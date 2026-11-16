@@ -708,13 +708,16 @@ fun MainScreen(
                 // L'app dello schermo diviso: la scheda scelta se è un'app, altrimenti l'ultima app usata finché la sua scheda c'è:
                 // lo schermo diviso resta cambiando scheda (utente, 15/11/2026: «dovrebbe essere persistente»; prima l'app si
                 // staccava e tornava solo riscegliendo la sua scheda)
-                val splitAppId = if (splitOn && isBrowserVisible) {
+                // Due pagine web affiancate (dal gestore delle schede): hanno la precedenza sull'app, che non c'è in quel caso
+                val pairPartnerId = if (isBrowserVisible) TabManager.sideBySidePartnerId() else null
+                val pairMode = pairPartnerId != null
+                val splitAppId = if (!pairMode && splitOn && isBrowserVisible) {
                     if (activeIsApp) activeTab?.id
                     else TabManager.tabs.firstOrNull { it.id == lastAppTabId && VirtualApps.isAppUrl(it.url) }?.id
                 } else null
                 val splitActive = splitAppId != null
                 // Il browser accanto all'app: la scheda web scelta, o con l'app scelta l'ultima scheda web usata
-                val companionId = if (!splitActive) null else if (!activeIsApp) activeTab?.id else {
+                val companionId = if (pairMode) pairPartnerId else if (!splitActive) null else if (!activeIsApp) activeTab?.id else {
                     (TabManager.tabs.firstOrNull { it.id == lastWebTabId && !VirtualApps.isAppUrl(it.url) }
                         ?: TabManager.tabs.firstOrNull { !VirtualApps.isAppUrl(it.url) })?.id
                 }
@@ -761,6 +764,22 @@ fun MainScreen(
                         androidx.compose.runtime.key(tab.id) { // Se qui forzo il ricaricamneto immediato della pagina web al cambio giorno notte si blocca la musica in riproduzione
                             val virtualApp = VirtualApps.packageOf(tab.url)
                             val tabModifier = when {
+                                // Due pagine affiancate: la compagna prende il posto che avrebbe l'app (percentuale e lato
+                                // delle Impostazioni, VirtualSplit), la scheda attiva il resto
+                                pairMode && isTabActive ->
+                                    if (splitSide == VirtualSplit.Side.RIGHT) {
+                                        Modifier.fillMaxSize().padding(start = dockPadding, end = splitAppWidth, top = webTopPadding)
+                                    } else {
+                                        Modifier.fillMaxSize().padding(start = dockPadding + splitAppWidth, top = webTopPadding)
+                                    }
+
+                                pairMode && isCompanion ->
+                                    if (splitSide == VirtualSplit.Side.RIGHT) {
+                                        Modifier.fillMaxSize().padding(start = dockPadding + splitWebWidth, top = webTopPadding)
+                                    } else {
+                                        Modifier.fillMaxSize().padding(start = dockPadding, end = splitWebWidth, top = webTopPadding)
+                                    }
+
                                 splitActive && virtualApp != null && isSplitApp ->
                                     if (splitSide == VirtualSplit.Side.RIGHT) {
                                         Modifier.fillMaxSize().padding(start = dockPadding + splitWebWidth, top = appTopPadding)
@@ -810,7 +829,8 @@ fun MainScreen(
                                         TabManager.updateTabUrl(tab.id, newUrl)
                                         if (isTabActive) AppSettings.setLastUrl(context, newUrl)
                                     },
-                                    onWebViewCreated = { if (interactive) activeWebView = it },
+                                    // Con due pagine affiancate la pagina da controllare (Indietro, ricarica) è solo quella attiva
+                                    onWebViewCreated = { if (if (pairMode) isTabActive else interactive) activeWebView = it },
                                     onFullScreenChange = { if (isTabActive) isFullScreen = it },
                                     onShowFeedback = { if (interactive) feedbackMessage = it },
                                     onOpenMediaLists = { section ->
@@ -1075,6 +1095,10 @@ fun MainScreen(
                         TabManagerScreen(
                             onTabSelected = { index ->
                                 TabManager.switchTab(index)
+                                currentScreen = Screen.Browser
+                            },
+                            onSideBySide = { index ->
+                                TabManager.toggleSideBySide(index)
                                 currentScreen = Screen.Browser
                             },
                             onCloseTab = { index -> TabManager.closeTab(index) },

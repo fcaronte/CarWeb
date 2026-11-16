@@ -514,4 +514,6 @@
     <string name="bt_input_hint">Tieni aperta questa schermata: il mouse e la tastiera collegati al telefono comandano lo schermo dell\'auto. Clic destro o Esc: indietro. F5: ricarica. Ctrl+L: cerca. Ctrl+T e Ctrl+W: nuova scheda e chiudi scheda. Ctrl+Tab: scheda successiva. Tocca questa schermata per riattivare il mouse. Indietro per uscire.</string>
     <string name="bt_search_hint">Invio per cercare, Esc per annullare</string>
     <string name="bt_input_shortcut">Bluetooth</string>
+    <string name="tab_side_by_side_on">Affianca a questa pagina</string>
+    <string name="tab_side_by_side_off">Togli dal fianco</string>
 </resources>

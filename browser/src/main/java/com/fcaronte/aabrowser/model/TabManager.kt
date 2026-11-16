@@ -3,6 +3,7 @@ package com.fcaronte.aabrowser.model
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.utils.LocalPlayer
@@ -29,6 +30,48 @@ object TabManager {
     val activeTab: TabState?
         get() = if (activeTabIndex in tabs.indices) tabs[activeTabIndex] else null
 
+    // Due pagine web affiancate nello schermo diviso della Main: la scheda attiva e la sua compagna. Vale finché la scheda
+    // attiva è una delle due; chiudendo una delle due, o passando a una terza scheda, la coppia finisce
+    private var sideBySide by mutableStateOf<Pair<String, String>?>(null)
+
+    /** La scheda affiancata alla scheda attiva, se la coppia è valida (due pagine web, entrambe aperte). */
+    fun sideBySidePartnerId(): String? {
+        val pair = sideBySide ?: return null
+        val active = activeTab?.id ?: return null
+        val partner = when (active) {
+            pair.first -> pair.second
+            pair.second -> pair.first
+            else -> return null
+        }
+        val ok = tabs.any { it.id == partner } && tabs.none { VirtualApps.isAppUrl(it.url) && it.id in pair.toList() }
+        return partner.takeIf { ok }
+    }
+
+    /** «Affianca» o «Togli dal fianco» per la scheda [index], dal gestore delle schede: la coppia è la scheda attiva e questa. */
+    fun toggleSideBySide(index: Int) {
+        val target = tabs.getOrNull(index) ?: return
+        val active = activeTab ?: return
+        if (VirtualApps.isAppUrl(target.url) || VirtualApps.isAppUrl(active.url)) return
+        val pair = sideBySide
+        if (pair != null && target.id in pair.toList()) {
+            sideBySide = null
+        } else if (target.id != active.id) {
+            sideBySide = active.id to target.id
+        }
+    }
+
+    fun clearSideBySide() {
+        sideBySide = null
+    }
+
+    fun isSideBySide(id: String): Boolean = sideBySide?.let { id == it.first || id == it.second } == true
+
+    // La coppia finisce quando la scheda attiva non ne fa più parte
+    private fun dropSideBySideIfLeft() {
+        val pair = sideBySide ?: return
+        if (activeTab?.id !in pair.toList()) sideBySide = null
+    }
+
     fun addTab(
         url: String,
         title: String = "New Tab",
@@ -49,6 +92,7 @@ object TabManager {
         tabs.add(newTab)
         if (setActive) {
             activeTabIndex = tabs.size - 1
+            dropSideBySideIfLeft()
         }
         return newTab
     }
@@ -151,6 +195,8 @@ object TabManager {
 
     fun closeTab(index: Int) {
         if (index in tabs.indices) {
+            val pair = sideBySide
+            if (pair != null && tabs[index].id in pair.toList()) sideBySide = null
             removeTabAt(index)
         }
     }
@@ -170,6 +216,7 @@ object TabManager {
     fun switchTab(index: Int) {
         if (index in tabs.indices) {
             activeTabIndex = index
+            dropSideBySideIfLeft()
         }
     }
 
@@ -197,5 +244,6 @@ object TabManager {
     fun closeAllTabs() {
         tabs.clear()
         activeTabIndex = -1
+        sideBySide = null
     }
 }

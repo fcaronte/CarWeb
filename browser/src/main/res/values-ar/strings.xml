@@ -559,4 +559,6 @@
     <string name="bt_input_hint">أبقِ هذه الشاشة مفتوحة: الماوس ولوحة المفاتيح المتصلان بالهاتف يتحكمان في شاشة السيارة. النقر بزر الماوس الأيمن أو Esc: رجوع. F5: إعادة التحميل. Ctrl+L: بحث. Ctrl+T وCtrl+W: علامة تبويب جديدة وإغلاقها. Ctrl+Tab: علامة التبويب التالية. المس هذه الشاشة لإعادة تفعيل الماوس. زر الرجوع للخروج.</string>
     <string name="bt_search_hint">Enter للبحث، Esc للإلغاء</string>
     <string name="bt_input_shortcut">Bluetooth</string>
+    <string name="tab_side_by_side_on">عرض بجانب هذه الصفحة</string>
+    <string name="tab_side_by_side_off">إيقاف العرض بجانب الصفحة</string>
 </resources>

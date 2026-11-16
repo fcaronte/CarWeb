@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.model.TabManager
 import com.fcaronte.aabrowser.model.TabState
+import com.fcaronte.aabrowser.smartphone.VirtualApps
 import java.net.URI
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,7 +57,8 @@ fun TabManagerScreen(
     onTabSelected: (Int) -> Unit,
     onCloseTab: (Int) -> Unit,
     onAddTab: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onSideBySide: (Int) -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -100,6 +103,10 @@ fun TabManagerScreen(
                 TabCard(
                     tab = tab,
                     isActive = index == TabManager.activeTabIndex,
+                    sideBySideAllowed = !VirtualApps.isAppUrl(tab.url) &&
+                        (index != TabManager.activeTabIndex || TabManager.isSideBySide(tab.id)),
+                    sideBySide = TabManager.isSideBySide(tab.id),
+                    onSideBySide = { onSideBySide(index) },
                     onClick = { onTabSelected(index) },
                     onClose = {
                         onCloseTab(index)
@@ -117,6 +124,9 @@ fun TabManagerScreen(
 fun TabCard(
     tab: TabState,
     isActive: Boolean,
+    sideBySideAllowed: Boolean,
+    sideBySide: Boolean,
+    onSideBySide: () -> Unit,
     onClick: () -> Unit,
     onClose: () -> Unit
 ) {
@@ -216,6 +226,20 @@ fun TabCard(
             }
 
             Spacer(Modifier.width(8.dp))
+
+            // Pagina accanto a quella attiva nello schermo diviso (due pagine web, Main)
+            if (sideBySideAllowed) {
+                IconButton(onClick = onSideBySide, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        imageVector = Icons.Default.VerticalSplit,
+                        contentDescription = stringResource(
+                            if (sideBySide) R.string.tab_side_by_side_off else R.string.tab_side_by_side_on
+                        ),
+                        tint = if (sideBySide) MaterialTheme.colorScheme.primary else contentColor,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
 
             IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
                 Icon(

@@ -555,4 +555,6 @@
     <string name="bt_input_hint">Tartsa nyitva ezt a képernyőt: a telefonhoz csatlakoztatott egér és billentyűzet az autó képernyőjét vezérli. Jobb kattintás vagy Esc: vissza. F5: újratöltés. Ctrl+L: keresés. Ctrl+T és Ctrl+W: új fül és fül bezárása. Ctrl+Tab: következő fül. Érintse meg ezt a képernyőt az egér újbóli bekapcsolásához. A Vissza gomb kilép.</string>
     <string name="bt_search_hint">Enter: keresés, Esc: mégse</string>
     <string name="bt_input_shortcut">Bluetooth</string>
+    <string name="tab_side_by_side_on">Megjelenítés egymás mellett ezzel az oldallal</string>
+    <string name="tab_side_by_side_off">Egymás melletti megjelenítés kikapcsolása</string>
 </resources>

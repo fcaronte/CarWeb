@@ -557,4 +557,6 @@
     <string name="bt_input_hint">Не закрывайте этот экран: мышь и клавиатура, подключённые к телефону, управляют экраном автомобиля. Правый клик или Esc: назад. F5: обновить. Ctrl+L: поиск. Ctrl+T и Ctrl+W: новая и закрыть вкладку. Ctrl+Tab: следующая вкладка. Коснитесь этого экрана, чтобы снова включить мышь. «Назад» — выход.</string>
     <string name="bt_search_hint">Enter — искать, Esc — отмена</string>
     <string name="bt_input_shortcut">Bluetooth</string>
+    <string name="tab_side_by_side_on">Показать рядом с этой страницей</string>
+    <string name="tab_side_by_side_off">Убрать из режима рядом</string>
 </resources>

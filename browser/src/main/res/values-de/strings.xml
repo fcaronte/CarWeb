@@ -555,4 +555,6 @@
     <string name="bt_input_hint">Lass diesen Bildschirm geöffnet: Maus und Tastatur am Smartphone steuern den Autobildschirm. Rechtsklick oder Esc: zurück. F5: neu laden. Strg+L: suchen. Strg+T und Strg+W: neuer Tab und Tab schließen. Strg+Tab: nächster Tab. Tippe auf diesen Bildschirm, um die Maus wieder zu aktivieren. Zurück beendet.</string>
     <string name="bt_search_hint">Eingabe zum Suchen, Esc zum Abbrechen</string>
     <string name="bt_input_shortcut">Bluetooth</string>
+    <string name="tab_side_by_side_on">Nebeneinander mit dieser Seite anzeigen</string>
+    <string name="tab_side_by_side_off">Nicht mehr nebeneinander anzeigen</string>
 </resources>

@@ -556,4 +556,6 @@
     <string name="bt_input_hint">Mantenha este ecrã aberto: o rato e o teclado ligados ao telemóvel controlam o ecrã do carro. Clique direito ou Esc: voltar. F5: recarregar. Ctrl+L: pesquisar. Ctrl+T e Ctrl+W: novo separador e fechar separador. Ctrl+Tab: separador seguinte. Toque neste ecrã para reativar o rato. Voltar para sair.</string>
     <string name="bt_search_hint">Enter para pesquisar, Esc para cancelar</string>
     <string name="bt_input_shortcut">Bluetooth</string>
+    <string name="tab_side_by_side_on">Mostrar lado a lado com esta página</string>
+    <string name="tab_side_by_side_off">Parar de mostrar lado a lado</string>
 </resources>
