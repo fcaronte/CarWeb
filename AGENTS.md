@@ -2,8 +2,8 @@
 
 Questo file è per qualsiasi agente AI che lavora su questo repository (non solo Claude). Leggi in quest'ordine:
 
-1. `AABrowser.md`: architettura, funzioni, regole per chi modifica il codice (sezione 4).
-2. `PROJECT_MEMORY.md`: stato attuale, decisioni architetturali e TODO. È il file da aggiornare a fine lavoro (sezione 0 di `AABrowser.md`).
+1. `CarWeb.md`: architettura, funzioni, regole per chi modifica il codice (sezione 4).
+2. `PROJECT_MEMORY.md`: stato attuale, decisioni architetturali e TODO. È il file da aggiornare a fine lavoro (sezione 0 di `CarWeb.md`).
 3. `PROJECT_MEMORY_ARCHIVE.md`: storico completo dei lavori, da consultare solo quando serve. Non caricarlo per intero.
 
 Regole base:
