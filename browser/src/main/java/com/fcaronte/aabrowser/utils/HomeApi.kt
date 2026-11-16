@@ -122,7 +122,7 @@ object HomeApi {
         val app = AppLocale.wrap(context)
         val list = FavoritesRepository(context).loadFavorites()
         val favorites = JSONArray()
-        list.forEach { favorites.put(favoriteJson(it, list)) }
+        list.filterNot { FavoritesRepository.isHidden(it) }.forEach { favorites.put(favoriteJson(it, list)) }
         // Dopo i preferiti, le app del telefono con la stella (pagina "Altre App"): si aprono sullo schermo virtuale
         val apps = JSONArray()
         try {

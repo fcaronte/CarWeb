@@ -521,6 +521,8 @@
     <string name="vapp_keyboard_error">कीबोर्ड: %1$s</string>
     <string name="standby_title">CarWeb चालू है</string>
     <string name="standby_hint">अनलॉक करने के लिए स्वाइप करें</string>
+    <string name="vapp_enabled_label">अन्य ऐप्स (Shizuku)</string>
+    <string name="vapp_enabled_desc">«अन्य ऐप्स» पेज और फ़ोन के ऐप्स कार की स्क्रीन पर दिखाता है। Shizuku चाहिए। इस्तेमाल न करते हों तो बंद करें।</string>
     <string name="vapp_standby_label">फ़ोन स्क्रीनसेवर</string>
     <string name="vapp_standby_desc">जब तक फ़ोन का कोई ऐप कार की स्क्रीन पर है, फ़ोन चालू रहता है पर काली स्क्रीन “CarWeb चालू है” दिखाता है (अनलॉक करने के लिए स्वाइप करें), और फ़ोन का उपयोग बंद करने पर उसे फिर दिखाता है।</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->

@@ -172,6 +172,10 @@ object AppSettings {
     private val _virtualStandby = mutableStateOf(true)
     val virtualStandby: State<Boolean> = _virtualStandby
 
+    // Altre App (Shizuku) acceso: spento sparisce la pagina, le sue app dai preferiti e i controlli di Shizuku
+    private val _virtualAppsEnabled = mutableStateOf(true)
+    val virtualAppsEnabled: State<Boolean> = _virtualAppsEnabled
+
     // La dimensione delle app sullo schermo virtuale in percentuale (la densità del display: più alta = app più grandi)
     private val _virtualAppScale = mutableIntStateOf(100)
     val virtualAppScale: State<Int> = _virtualAppScale
@@ -288,6 +292,7 @@ object AppSettings {
         _tabBarActions.value = TabBarAction.parse(prefs.getString("tab_bar_actions", null))
         _tabBarVisibleCount.intValue = prefs.getInt("tab_bar_visible", TabBarAction.MAX_VISIBLE).coerceIn(1, TabBarAction.MAX_VISIBLE)
         _virtualStandby.value = prefs.getBoolean("virtual_standby", true)
+        _virtualAppsEnabled.value = prefs.getBoolean("virtual_apps_enabled", true)
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
         _virtualSplitEnabled.value = prefs.getBoolean("virtual_split_enabled", false)
         _virtualSplitFraction.intValue = VirtualSplit.clampPercent(prefs.getInt("virtual_split_fraction", VirtualSplit.DEFAULT_PERCENT))
@@ -429,6 +434,11 @@ object AppSettings {
         val value = count.coerceIn(1, TabBarAction.MAX_VISIBLE)
         _tabBarVisibleCount.intValue = value
         saveInt(context, "tab_bar_visible", value)
+    }
+
+    fun setVirtualAppsEnabled(context: Context, enabled: Boolean) {
+        _virtualAppsEnabled.value = enabled
+        saveBoolean(context, "virtual_apps_enabled", enabled)
     }
 
     fun setVirtualStandby(context: Context, enabled: Boolean) {

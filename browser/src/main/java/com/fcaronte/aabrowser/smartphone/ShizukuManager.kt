@@ -140,15 +140,22 @@ object ShizukuManager {
     }
 
     /**
-     * Requests Shizuku permission from the user.
+     * Chiede a Shizuku il permesso all'utente. false se non si è potuto chiedere: Shizuku spento (la sua API lancia
+     * un'eccezione senza servizio attivo, e prima così non si vedeva niente) o una versione precedente alla 11, che
+     * non ha il permesso per le app. Il motivo va nel log.
      */
-    fun requestPermission(requestCode: Int = PERMISSION_REQUEST_CODE) {
-        try {
-            if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-                Shizuku.requestPermission(requestCode)
+    fun requestPermission(requestCode: Int = PERMISSION_REQUEST_CODE): Boolean {
+        return try {
+            if (Shizuku.isPreV11()) {
+                Log.w(TAG, "Shizuku is older than 11 (${Shizuku.getVersion()}): it has no permission for apps, update it")
+                return false
             }
+            if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) return true
+            Shizuku.requestPermission(requestCode)
+            true
         } catch (e: Throwable) {
-            Log.e(TAG, "Error requesting Shizuku permission", e)
+            Log.w(TAG, "Shizuku permission not requested: Shizuku is not running (${e.javaClass.simpleName})")
+            false
         }
     }
 

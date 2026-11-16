@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.ui
 
+import com.fcaronte.aabrowser.model.FavoritesRepository
 import android.app.Application
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -273,7 +274,9 @@ fun DashboardScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.weight(1f),
             ) {
-                itemsIndexed(favorites, key = { _, site -> site.id }) { index, site ->
+                // Il preferito "Altre App" spento non si mostra; l'indice delle frecce resta quello della lista intera
+                itemsIndexed(favorites.filterNot { FavoritesRepository.isHidden(it) }, key = { _, site -> site.id }) { _, site ->
+                    val index = favorites.indexOf(site)
                     FavoriteCard(
                         site = site,
                         isEditMode = isEditMode,

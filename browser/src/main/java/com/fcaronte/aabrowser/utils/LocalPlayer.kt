@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.utils
 
+import com.fcaronte.aabrowser.settings.AppSettings
 import android.content.ContentResolver
 import android.content.Context
 import android.content.res.Configuration
@@ -119,7 +120,8 @@ object LocalPlayer {
                 path == "/podcast-progress.js" -> asset(context, "player/podcast-progress.js", "application/javascript")
                 path == "/podcast.css" -> asset(context, "player/podcast.css", "text/css")
                 // Altre App: le app del telefono da aprire sullo schermo virtuale (Shizuku)
-                path == "/apps" || path == "/apps/" -> AppsApi.page(context, token, themeCss(context))
+                path == "/apps" || path == "/apps/" ->
+                    if (AppSettings.virtualAppsEnabled.value) AppsApi.page(context, token, themeCss(context)) else status(404, "Not Found")
                 path == "/apps.js" -> asset(context, "player/apps.js", "application/javascript")
                 path == "/apps.css" -> asset(context, "player/apps.css", "text/css")
                 path == "/apps.svg" -> asset(context, "player/apps.svg", "image/svg+xml")

@@ -523,6 +523,8 @@
     <string name="vapp_keyboard_error">Клавиатура: %1$s</string>
     <string name="standby_title">CarWeb активен</string>
     <string name="standby_hint">Проведите пальцем, чтобы разблокировать</string>
+    <string name="vapp_enabled_label">Другие приложения (Shizuku)</string>
+    <string name="vapp_enabled_desc">Показывает страницу «Другие приложения» и приложения телефона на экране автомобиля. Нужен Shizuku. Выключите, если не пользуетесь.</string>
     <string name="vapp_standby_label">Заставка на телефоне</string>
     <string name="vapp_standby_desc">Пока приложение телефона на экране автомобиля, телефон остаётся включённым, но показывает чёрный экран «CarWeb активен» (проведите, чтобы разблокировать), и снова показывает его, когда вы перестаёте пользоваться телефоном.</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->

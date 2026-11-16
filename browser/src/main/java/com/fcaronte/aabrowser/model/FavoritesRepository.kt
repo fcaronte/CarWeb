@@ -71,6 +71,13 @@ class FavoritesRepository(private val context: Context) {
         }
 
         val knownVersion = storedDefaultsVersion()
+        if (knownVersion < NAMES_REFRESHED_IN) {
+            // Una volta sola, su tutti: i predefiniti riprendono il nome attuale (anche "AAB Media" o un nome dato
+            // prima) e i preferiti ritirati escono. Poi ognuno può rinominarli come vuole.
+            refreshDefaultNames(list)
+            list.removeAll { normalizeUrl(it.url) in RETIRED_URLS }
+            migrationNeeded = true
+        }
         val defaultsAdded = addNewDefaults(list, knownVersion)
         if (migrationNeeded || defaultsAdded || knownVersion < DEFAULTS_VERSION) {
             save(list, maxOf(knownVersion, DEFAULTS_VERSION))
@@ -95,6 +102,18 @@ class FavoritesRepository(private val context: Context) {
             }
         }
         return added
+    }
+
+    /** Il primo preferito con l'indirizzo di un predefinito prende il nome del predefinito (gli altri doppioni no). */
+    private fun refreshDefaultNames(list: MutableList<FavoriteSite>) {
+        val defaults = getDefaultFavorites().associateBy { normalizeUrl(it.url) }
+        val seen = mutableSetOf<String>()
+        for (i in list.indices) {
+            val address = normalizeUrl(list[i].url)
+            val default = defaults[address] ?: continue
+            if (!seen.add(address)) continue
+            if (list[i].name != default.name) list[i] = list[i].copy(name = default.name)
+        }
     }
 
     private fun storedDefaultsVersion(): Int =
@@ -172,7 +191,15 @@ class FavoritesRepository(private val context: Context) {
         // Il preferito DAZN è stato rimosso; chi lo aveva già mantiene la propria voce salvata.
         private const val KEY_DEFAULTS_VERSION = "DefaultsVersion"
         private const val FIRST_DEFAULTS_VERSION = 1 // predefiniti fino alla 2.2 (e liste salvate senza versione)
-        private const val DEFAULTS_VERSION = 8
+        private const val DEFAULTS_VERSION = 9
+        /** Dalla versione 9: nomi dei predefiniti rinfrescati e preferiti ritirati tolti, una volta, su ogni installazione. */
+        private const val NAMES_REFRESHED_IN = 9
+        /**
+         * Indirizzi (normalizzati, [normalizeUrl]) di preferiti dismessi: si tolgono da ogni lista al primo avvio della
+         * versione 9. Per ritirarne altri in una versione successiva serve una costante nuova (come NAMES_REFRESHED_IN).
+         */
+        // AeroPlayer (sito IPTV, predefinito dal 18/10/2026 al 04/11/2026): tolto dai predefiniti, da togliere anche dalle liste salvate
+        private val RETIRED_URLS: Set<String> = setOf("aeroplayer.tv/it")
         private val DEFAULTS_ADDED_IN = mapOf(
             "0" to 5, // Media (2.5)
             "1" to 5, // IPTV (2.5)
@@ -191,6 +218,14 @@ class FavoritesRepository(private val context: Context) {
         private val UNSAFE_SCHEMES = listOf("javascript:", "vbscript:", "data:", "file:", "content:", "intent:", "about:")
 
         fun isUnsafeUrl(url: String): Boolean = url.trim().lowercase().let { u -> UNSAFE_SCHEMES.any { u.startsWith(it) } }
+
+        /**
+         * Il preferito "Altre App" con la funzione spenta: resta salvato (si ritrova acceso) ma non si mostra, né in
+         * dashboard né nella home della Wide. Solo la vista: le modifiche lavorano sulla lista intera.
+         */
+        fun isHidden(site: FavoriteSite): Boolean =
+            !com.fcaronte.aabrowser.settings.AppSettings.virtualAppsEnabled.value &&
+                normalizeUrl(site.url) == normalizeUrl("${LocalPlayer.BASE_URL}apps")
 
         /** Una pagina di CarWeb stessa (Media, TV, Radio, Podcast, Altre App, Impostazioni) o un'app del telefono: non è un sito. */
         fun isOwnPage(url: String): Boolean = LocalPlayer.isPlayerUrl(url) || VirtualApps.isAppUrl(url)

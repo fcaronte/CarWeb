@@ -520,6 +520,8 @@
     <string name="vapp_keyboard_error">键盘：%1$s</string>
     <string name="standby_title">CarWeb 运行中</string>
     <string name="standby_hint">滑动解锁</string>
+    <string name="vapp_enabled_label">其他应用（Shizuku）</string>
+    <string name="vapp_enabled_desc">在车机屏幕上显示“其他应用”页面和手机应用。需要 Shizuku。不用的话请关闭。</string>
     <string name="vapp_standby_label">手机屏保</string>
     <string name="vapp_standby_desc">手机应用显示在车机屏幕上时，手机保持唤醒，但显示黑色的“CarWeb 运行中”画面（滑动解锁），不再使用手机时会再次显示该画面。</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->

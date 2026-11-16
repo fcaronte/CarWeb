@@ -49,14 +49,13 @@ object AppsApi {
         return response(html.toByteArray(Charsets.UTF_8), "text/html", mapOf("Cache-Control" to "no-store", "X-Frame-Options" to "DENY"))
     }
 
-    fun handle(context: Context, path: String, url: Uri): WebResourceResponse? = when (path) {
+    fun handle(context: Context, path: String, url: Uri): WebResourceResponse? = if (!com.fcaronte.aabrowser.settings.AppSettings.virtualAppsEnabled.value) null else when (path) {
         "/api/apps/list" -> list(context)
         "/api/apps/status" -> json(JSONObject().put("status", statusName(ShizukuManager.status(context))))
         "/api/apps/favorite" -> favorite(context, url)
         "/api/apps/authorize" -> {
             // Il permesso si chiede da qui: la finestra di Shizuku compare sul telefono
-            ShizukuManager.requestPermission()
-            json(JSONObject().put("ok", true))
+            json(JSONObject().put("ok", ShizukuManager.requestPermission()))
         }
         "/api/app/icon" -> icon(context, url.getQueryParameter("pkg"))
         else -> null

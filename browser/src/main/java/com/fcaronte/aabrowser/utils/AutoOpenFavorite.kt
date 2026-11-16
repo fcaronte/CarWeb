@@ -2,6 +2,7 @@ package com.fcaronte.aabrowser.utils
 
 import android.content.Context
 import com.fcaronte.aabrowser.model.FavoriteSite
+import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.smartphone.FavoriteAppsManager
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 
@@ -16,14 +17,14 @@ object AutoOpenFavorite {
      * launcher). CarWeb stessa no: all'avvio aprirebbe CarWeb sul display virtuale, che all'avvio aprirebbe CarWeb… a catena.
      */
     fun options(context: Context, sites: List<FavoriteSite>): List<Pair<String, String>> {
-        val apps = FavoriteAppsManager(context).loadFavoritePackageNames()
+        val apps = if (!AppSettings.virtualAppsEnabled.value) emptyList<Pair<String, String>>() else FavoriteAppsManager(context).loadFavoritePackageNames()
             .filter { it != context.packageName && VirtualApps.isAvailable(context, it) }
             .map { VirtualApps.urlFor(it) to VirtualApps.label(context, it) }
         return sites.map { it.id to it.name } + apps
     }
 
-    /** Il pacchetto dell'app scelta; null se la scelta è un sito (o non è una scelta). */
-    fun appPackage(id: String?): String? = VirtualApps.packageOf(id)
+    /** Il pacchetto dell'app scelta; null se la scelta è un sito (o non è una scelta, o Altre App è spento). */
+    fun appPackage(id: String?): String? = if (AppSettings.virtualAppsEnabled.value) VirtualApps.packageOf(id) else null
 
     /**
      * Il pacchetto da aprire all'avvio: [appPackage], ma mai CarWeb stessa (un valore salvato prima, o di un ripristino, non

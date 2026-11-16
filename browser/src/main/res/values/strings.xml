@@ -529,6 +529,8 @@
     <string name="vapp_keyboard_error">Keyboard: %1$s</string>
     <string name="standby_title">CarWeb is active</string>
     <string name="standby_hint">Swipe to unlock</string>
+    <string name="vapp_enabled_label">Other Apps (Shizuku)</string>
+    <string name="vapp_enabled_desc">Shows the Other Apps page and the phone apps on the car screen. Needs Shizuku. Turn it off if you do not use it: the page, its favourite and the Shizuku checks go away.</string>
     <string name="vapp_standby_label">Phone screensaver</string>
     <string name="vapp_standby_desc">While a phone app is on the car screen, the phone stays awake but shows a black “CarWeb is active” screen (swipe to unlock), and shows it again when you stop using the phone.</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->

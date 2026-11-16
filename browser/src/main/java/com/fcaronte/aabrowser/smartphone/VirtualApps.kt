@@ -115,6 +115,8 @@ object VirtualApps {
 
     /** Le app con la stella: si aprono dalla home di CarWeb (Main e Wide). */
     fun favorites(context: Context): List<AppEntry> {
+        // Altre App spento: nessuna app sullo schermo dell'auto e nessuna chiamata ai preferiti delle app
+        if (!com.fcaronte.aabrowser.settings.AppSettings.virtualAppsEnabled.value) return emptyList()
         val manager = FavoriteAppsManager(context)
         return manager.loadFavoritePackageNames()
             .filter { isAvailable(context, it) }

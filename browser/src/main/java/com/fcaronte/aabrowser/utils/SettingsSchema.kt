@@ -289,7 +289,8 @@ internal object SettingsSchema {
                     ),
                 )
             ),
-            // Altre App: le app del telefono sullo schermo dell'auto (Shizuku)
+            // Altre App: le app del telefono sullo schermo dell'auto (Shizuku). Spenta, le altre schede della sezione si nascondono
+            Card(listOf(Switch("virtual_apps_enabled", R.string.vapp_enabled_label, R.string.vapp_enabled_desc))),
             Card(
                 listOf(
                     Switch("virtual_standby", R.string.vapp_standby_label, R.string.vapp_standby_desc),
@@ -312,7 +313,8 @@ internal object SettingsSchema {
                         ),
                         buttons = true, showIf = listOf(on("virtual_split_enabled"))
                     ),
-                )
+                ),
+                showIf = listOf(on("virtual_apps_enabled"))
             ),
             // Mouse e tastiera Bluetooth collegati al telefono che comandano lo schermo dell'auto: la schermata si apre dal telefono
             Card(
