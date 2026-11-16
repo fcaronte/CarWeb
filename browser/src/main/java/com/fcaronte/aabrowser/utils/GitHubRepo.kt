@@ -35,8 +35,8 @@ object GitHubRepo {
         live = null
     }
 
-    // Finché non si sa quale risponde, il vecchio: è l'unico che funziona sia prima del cambio sia dopo (GitHub lo manda al nuovo)
-    private fun name(): String = live ?: NAMES.last()
+    // Finché non si sa quale risponde, il nuovo: il repository è stato rinominato, e GitHub manda il vecchio al nuovo
+    private fun name(): String = live ?: NAMES.first()
 
     /** Pagina del progetto, da aprire o da dire ai servizi che lo chiedono. */
     fun pageUrl(): String = "https://github.com/$OWNER/${name()}"

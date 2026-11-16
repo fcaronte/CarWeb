@@ -93,13 +93,8 @@ class GitHubRepoTest {
     }
 
     @Test
-    fun linksUseTheOldNameUntilTheNewOneAnswers() {
-        // Prima del primo controllo: il nome vecchio, che funziona prima e dopo il cambio di nome
-        assertEquals("https://github.com/fcaronte/AABrowser", GitHubRepo.pageUrl())
-        assertEquals("https://github.com/fcaronte/AABrowser/blob/main/README.md", GitHubRepo.readmeUrl())
-
-        // Il repository è stato rinominato: risponde il nome nuovo
-        GitHubRepo.markLive("CarWeb")
+    fun linksUseTheNewNameUntilAnotherOneAnswers() {
+        // Prima del primo controllo: il nome nuovo, perché il repository è stato rinominato
         assertEquals("https://github.com/fcaronte/CarWeb", GitHubRepo.pageUrl())
         assertEquals("https://github.com/fcaronte/CarWeb/blob/main/README.md", GitHubRepo.readmeUrl())
 
@@ -107,16 +102,17 @@ class GitHubRepoTest {
         GitHubRepo.markLive("Altro")
         assertEquals("https://github.com/fcaronte/CarWeb", GitHubRepo.pageUrl())
 
+        // Un'installazione vecchia trova il repository con il nome vecchio: i link seguono quello
         GitHubRepo.markLive("AABrowser")
         assertEquals("https://github.com/fcaronte/AABrowser", GitHubRepo.pageUrl())
     }
 
     @Test
     fun servicesGetTheNameVersionAndWhereToFindTheApp() {
-        val old = GitHubRepo.userAgent()
-        assertTrue(old, old.startsWith("CarWeb/"))
-        assertTrue(old, old.endsWith(" (https://github.com/fcaronte/AABrowser)"))
-        GitHubRepo.markLive("CarWeb")
-        assertTrue(GitHubRepo.userAgent().endsWith(" (https://github.com/fcaronte/CarWeb)"))
+        val fresh = GitHubRepo.userAgent()
+        assertTrue(fresh, fresh.startsWith("CarWeb/"))
+        assertTrue(fresh, fresh.endsWith(" (https://github.com/fcaronte/CarWeb)"))
+        GitHubRepo.markLive("AABrowser")
+        assertTrue(GitHubRepo.userAgent().endsWith(" (https://github.com/fcaronte/AABrowser)"))
     }
 }
