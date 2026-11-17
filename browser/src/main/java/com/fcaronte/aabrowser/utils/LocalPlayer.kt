@@ -22,6 +22,7 @@ import android.webkit.WebResourceResponse
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
+import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.ui.appColorScheme
 import org.json.JSONArray
@@ -125,6 +126,10 @@ object LocalPlayer {
                 path == "/apps.js" -> asset(context, "player/apps.js", "application/javascript")
                 path == "/apps.css" -> asset(context, "player/apps.css", "text/css")
                 path == "/apps.svg" -> asset(context, "player/apps.svg", "image/svg+xml")
+                // Prova dei tocchi della Wide (solo build debug)
+                path == TouchTestApi.PAGE_PATH || path == TouchTestApi.PAGE_PATH + "/" -> TouchTestApi.page(context, token, themeCss(context))
+                path == "/touchtest.js" && BuildConfig.DEBUG -> asset(context, "player/touchtest.js", "application/javascript")
+                path == "/touchtest.css" && BuildConfig.DEBUG -> asset(context, "player/touchtest.css", "text/css")
                 // Impostazioni come pagina: la Wide non ha schermate sue, la Main può usare la stessa
                 path == "/settings" || path == "/settings/" -> SettingsApi.page(context, token, themeCss(context))
                 path == "/settings.js" -> asset(context, "player/settings.js", "application/javascript")
@@ -140,6 +145,7 @@ object LocalPlayer {
                 path.startsWith("/api/tv/") -> IptvApi.handle(context, path, url) ?: status(404, "Not Found")
                 path.startsWith("/api/radio/") -> RadioApi.handle(context, path, url) ?: status(404, "Not Found")
                 path.startsWith("/api/podcast/") -> PodcastApi.handle(context, path, url) ?: status(404, "Not Found")
+                path.startsWith("/api/touchtest/") -> TouchTestApi.handle(context, path, url) ?: status(404, "Not Found")
                 path.startsWith("/api/settings/") -> SettingsApi.handle(context, path, url) ?: status(404, "Not Found")
                 // Comandi vocali: quello in attesa per la pagina che chiede, e cosa fare se non ha trovato niente
                 path == "/api/voice" -> json(MediaVoice.take(url.getQueryParameter("section")))

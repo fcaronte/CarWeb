@@ -84,6 +84,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.mediaservice.CarMediaService
 import com.fcaronte.aabrowser.mediaservice.MediaFocusManager
@@ -122,6 +123,7 @@ import com.fcaronte.aabrowser.utils.SslErrorPrompts
 import kotlinx.coroutines.flow.drop
 import com.fcaronte.aabrowser.utils.UpdateManager
 import com.fcaronte.aabrowser.utils.UrlUtils
+import com.fcaronte.aabrowser.utils.WideTouchProbe
 import com.fcaronte.aabrowser.utils.MediaVoice
 import com.fcaronte.aabrowser.utils.VideoFit
 import com.fcaronte.aabrowser.utils.VoiceCommandRouter
@@ -547,6 +549,13 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     init {
         activeInstance = this
+        // Sonda dei tocchi (debug): le misure della superficie e dove sta la pagina su di essa, per convertire le coordinate
+        if (BuildConfig.DEBUG) {
+            WideTouchProbe.layoutProvider = {
+                val view = webView
+                WideTouchProbe.Layout(surfaceWidth, surfaceHeight, view?.left ?: 0, view?.top ?: 0, view?.width ?: 0, view?.height ?: 0)
+            }
+        }
         // Risponde l'ultimo registrato: quello che sta più sopra (tastiera, codice QR) prima del video a schermo intero
         carContext.onBackPressedDispatcher.addCallback(this, closeVideoOnBack)
         carContext.onBackPressedDispatcher.addCallback(this, closeKeyboardOnBack)
@@ -735,7 +744,31 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             dockButtons[action] = button
             sb.addView(button)
         }
+        // Solo build debug: la pagina di prova dei tocchi (sonda di Shizuku contro i gesti di Android Auto)
+        if (BuildConfig.DEBUG) {
+            sb.addView(ImageButton(ctx).apply {
+                background = null
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setImageBitmap(touchTestIcon())
+                contentDescription = "Prova touch"
+                setOnClickListener { loadUrl(LocalPlayer.BASE_URL + "touchtest") }
+            })
+        }
         refreshDockStates()
+    }
+
+    /** L'icona del tasto «Prova touch» (solo debug): un cerchio con il puntino di un dito. */
+    private fun touchTestIcon(): Bitmap {
+        val size = 96
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 7f
+        canvas.drawCircle(size / 2f, size / 2f, 34f, paint)
+        paint.style = Paint.Style.FILL
+        canvas.drawCircle(size / 2f, size / 2f, 14f, paint)
+        return bitmap
     }
 
     /** Cambiata la scelta dei tasti (Impostazioni): il dock si ricostruisce e la pagina si riadatta. */
@@ -1865,6 +1898,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     override fun onClick(x: Float, y: Float) {
         // In movimento senza la Modalità passeggero la pagina è coperta: i tocchi si fermano
         if (isDriveLocked()) return
+        // Sonda dei tocchi (solo guarda: il gesto va avanti come prima)
+        if (BuildConfig.DEBUG) WideTouchProbe.hostClick(x, y)
 
         // La scheda della ricerca scritta con la tastiera Bluetooth: un tocco la chiude
         if (isBtSearchOpen) {
@@ -1961,6 +1996,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     }
 
     override fun onScroll(distanceX: Float, distanceY: Float) {
+        if (BuildConfig.DEBUG) WideTouchProbe.hostScroll(distanceX, distanceY)
         if (isInputPopupVisible || isPageCovered()) return
         // Nello schermo diviso con un video a schermo intero nel pannello del browser l'app resta usabile: lo scorrimento va a lei
         // se è il pannello attivo (il video non scorre)
@@ -1997,6 +2033,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     }
 
     override fun onFling(velocityX: Float, velocityY: Float) {
+        if (BuildConfig.DEBUG) WideTouchProbe.hostFling(velocityX, velocityY)
         if (isInputPopupVisible || isPageCovered()) return
         if (virtualApp.receivesGestures()) {
             virtualApp.onFling(velocityX, velocityY)
@@ -2021,6 +2058,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     }
 
     override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) {
+        if (BuildConfig.DEBUG) WideTouchProbe.hostScale(focusX, focusY, scaleFactor)
         // Il pizzico ha la posizione delle dita: nello schermo diviso va al pannello sotto di loro, e quel pannello riceve poi
         // anche scorrimenti e Indietro
         val onApp = if (virtualApp.isSplit) {
