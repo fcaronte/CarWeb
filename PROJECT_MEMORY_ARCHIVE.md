@@ -898,3 +898,17 @@ Attenzione: l'id 10 è stato riusato (AeroPlayer prima, Zappr adesso). Il riuso 
 - Verify YouTube voice search in the Wide on the car (mic routing through Android Auto).
 - Verify the Wide keyboard on DHU/car: tap a field -> ⌨️ -> type -> text in the field (YouTube search submits). `AABrowser.md` still says the keyboard is disabled in Wide Mode: update it if the test passes.
 - Verify YouTube tap-to-seek on the device (Main phone/car and Wide). If YouTube renames the bar class, update the selector in `getTapToSeekScript()`.
+
+
+## Spostato dal file principale (17/11/2026, limite a 100k caratteri)
+
+### Next Steps: verifiche vecchie (audit del 30-31/10/2026)
+- Test (user) after the second 31/10 round: WhatsApp Web in the Main (car keyboard and dictation, phone and car): if it still writes nothing, a debug log with the `Voice input written` / `Car keyboard text written` lines. Still to try: `confirm()` on w3schools tryit pages (tryjs_confirm, tryjs_alert, tryjs_prompt).
+- Test (user) after audit Block 5: open WhatsApp Web in the Wide with the Main alive (phone or car): no "Usa qui" unless WhatsApp is also open in a Main tab; the Main tab bar has no "Wide:" tab; closing/switching tabs still works. Renderer crash: not easy to trigger by hand (it happens when Android kills the WebView renderer for memory); after it the Main tabs reload their pages instead of staying blank.
+- Test (user) after audit Block 4 (debug build): Settings > "Update test" on, back to the dashboard: banner and notification of the latest release; Wide closed and reopened: home banner; "Download": the APK downloads, then either KingInstaller opens (same signing key as the release) or the "not valid" message (debug key); turn the switch off after the test.
+- Test (user) after audit Block 3: a page `confirm()` (e.g. delete in a web app) shows the question, Cancel keeps the item (Main phone, Main car, Wide); Google login popup shows accounts.google.com at the top and closes; "open in new tab" links and login popups still open after a tap; Wide lens title translated.
+- Test (user) after audit Block 2: YouTube voice search asks the microphone once per site; Google Maps in the browser asks the location; "Solo questa volta" asks again after leaving the site, "Non consentire" never until removed in Settings; the Settings list (expand, remove) and Clear data; in the car: Main popup and Wide screen (three choices, back = not now), a file input of a site asks once, AAB Media "Choose folder" does not ask; "grant without asking" on = no prompts.
+- Test (user) after audit Block 1: Main in the car: type a quote `"`, a backslash and an apostrophe with the car keyboard and with the voice input; "open in the app" links (intent://) on sites still open the web page (Main and Wide); Wide home: "reopen last page" and "fixed sidebar" toggles and the update banner links still work.
+
+### Lavoro del 17/11/2026: sonda dei tocchi della Wide
+File creati o modificati: `hiddenstubs/` (modulo compileOnly), `settings.gradle`, `browser/build.gradle`, `IVirtualDisplayService.aidl`, `IWideTouchCallback.aidl`, `smartphone/WideTouchModel.kt`, `smartphone/WideTouchMonitor.kt`, `smartphone/VirtualDisplayService.kt`, `smartphone/ShizukuAppBridge.kt`, `utils/WideTouchProbe.kt`, `utils/TouchTestApi.kt`, `utils/LocalPlayer.kt`, `car/WideScreen.kt`, `assets/player/touchtest.html|css|js`, test `WideTouchModelTest.kt` e `touchtest.test.js`. Commit `3851186`, `3fea4a6`, `9296823` (+ documentazione).
