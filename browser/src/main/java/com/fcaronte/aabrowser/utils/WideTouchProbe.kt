@@ -50,6 +50,10 @@ object WideTouchProbe {
     var isActive = false
         private set
 
+    /** La pagina di prova è aperta: i gesti dell'host si contano anche se il monitor di Shizuku non è partito. */
+    @Volatile
+    private var pageOpen = false
+
     private val entries = ArrayDeque<Entry>()
     private var seq = 0L
     private var probeCount = 0L
@@ -79,6 +83,7 @@ object WideTouchProbe {
         appContext = context.applicationContext
         reset()
         lastPollAt = SystemClock.uptimeMillis()
+        pageOpen = true
         if (DrivingState.isLocked) {
             setState("locked", "bloccato: l'auto è in movimento")
             return
@@ -96,6 +101,7 @@ object WideTouchProbe {
     fun stop(context: Context? = null) {
         val ctx = context ?: appContext
         isActive = false
+        pageOpen = false
         if (ctx != null) ShizukuAppBridge.stopTouchMonitor(ctx)
         setState("off", "fermo")
     }
@@ -223,8 +229,12 @@ object WideTouchProbe {
     fun hostScale(fx: Float, fy: Float, factor: Float) = host("scale", fx, fy, 0f, 0f, factor)
 
     private fun host(kind: String, x: Float, y: Float, dx: Float, dy: Float, factor: Float) {
-        if (!isActive || DrivingState.isLocked) return
+        if (!pageOpen || DrivingState.isLocked) return
         val now = SystemClock.uptimeMillis()
+        if (now - lastPollAt > STALE_POLL_MS) {
+            pageOpen = false
+            return
+        }
         synchronized(lock) {
             hostCount++
             // Tempo dall'ultimo evento della sonda a questo gesto (nessuno entro 3 s = non si sa)
