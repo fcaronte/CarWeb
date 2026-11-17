@@ -860,6 +860,8 @@ fun BrowserScreen(
                                 @Suppress("unused")
                                 fun onMediaTimeUpdate(time: Float, speed: Float, isPlaying: Boolean) {
                                     AppLog.d("BrowserScreenBridge", "onMediaTimeUpdate time=$time, speed=$speed, isPlaying=$isPlaying, tabId=$tabId")
+                                    // Il punto d'ascolto si aggiorna ogni ~5 s: l'URL della pagina può essere noto solo dopo il primo avvio
+                                    if (isPlaying) rememberResumePoint(context, tabId, true, time, lifecycleOwner.lifecycle.currentState, 5000L)
                                     @Suppress("DEPRECATION")
                                     mediaSessionManager?.updatePlaybackState(
                                         if (isPlaying) {
@@ -876,6 +878,7 @@ fun BrowserScreen(
                                 @Suppress("unused")
                                 fun onMediaStatusChanged(isPlaying: Boolean, time: Float, speed: Float) {
                                     AppLog.d("BrowserScreenBridge", "onMediaStatusChanged isPlaying=$isPlaying, time=$time, speed=$speed, tabId=$tabId")
+                                    rememberResumePoint(context, tabId, isPlaying, time, lifecycleOwner.lifecycle.currentState)
                                     @Suppress("DEPRECATION")
                                     mediaSessionManager?.updatePlaybackState(
                                         if (isPlaying) {
@@ -1255,6 +1258,12 @@ fun BrowserScreen(
 
                         webViewClient = @SuppressLint("MissingOnRenderProcessGone")
                         object : WebViewClient() {
+                            // YouTube cambia pagina senza ricaricare: l'URL vero serve al ricordo della ripresa
+                            override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
+                                if (!url.isNullOrEmpty()) liveTabUrls[tabId] = url
+                                super.doUpdateVisitedHistory(view, url, isReload)
+                            }
+
                             override fun onPageStarted(
                                 view: WebView?,
                                 url: String?,
@@ -1276,6 +1285,10 @@ fun BrowserScreen(
                                 if (currentIsTabActive &&
                                     VoiceCommandRouter.consumeAutoplay(VoiceCommandRouter.Target.MAIN, url)
                                 ) {
+                                    voiceAutoplay = true
+                                }
+                                // Ripresa all'apertura della Main (video di YouTube, YouTube Music, Spotify): niente tocco richiesto
+                                if (currentIsTabActive && VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.MAIN, url)) {
                                     voiceAutoplay = true
                                 }
                                 // Le pagine di CarWeb Media partono solo se glielo si chiede (tocco o comando vocale)
@@ -1500,6 +1513,16 @@ fun BrowserScreen(
                                                 null
                                             )
                                             AppLog.d("YouTubeSpeed", "Restored playback speed = $savedSpeed")
+                                        }
+                                        // Ripresa all'apertura: la pagina è pronta, si preme play (due tentativi: Spotify è lento)
+                                        if (currentIsTabActive && VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.MAIN, url)) {
+                                            webView.settings.mediaPlaybackRequiresUserGesture = false
+                                            val script = BrowserJavascript.PLAY_SCRIPT.trimIndent()
+                                            webView.postDelayed({ webView.evaluateJavascript(script, null) }, 3000)
+                                            webView.postDelayed({
+                                                webView.evaluateJavascript(script, null)
+                                                VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.MAIN)
+                                            }, 7000)
                                         }
                                         // Ricerca del comando vocale "metti …": parte il primo risultato
                                         if (currentIsTabActive && VoiceCommandRouter.consumePlayFirstResult(
@@ -1773,5 +1796,44 @@ fun BrowserScreen(
             else -> null
         }
         PhoneBackHandler(enabled = isTabActive && isScreenVisible && closeOnBack != null) { closeOnBack?.invoke() }
+    }
+}
+
+/**
+ * Con "Riapri ultima pagina" acceso la Main ricorda il video di YouTube che suona (con il punto raggiunto) per
+ * riprenderlo alla riapertura. Una pausa con la schermata davanti vuol dire che l'utente ha smesso: si dimentica;
+ * una pausa arrivata mentre la Main va dietro o si chiude (auto staccata) no.
+ */
+private var lastResumeSaveAt = 0L
+private val liveTabUrls = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+private fun rememberResumePoint(
+    context: Context,
+    tabId: String,
+    isPlaying: Boolean,
+    time: Float,
+    state: androidx.lifecycle.Lifecycle.State,
+    minIntervalMs: Long = 0L
+) {
+    if (!AppSettings.autoplayMedia.value) return
+    val now = android.os.SystemClock.uptimeMillis()
+    if (minIntervalMs > 0 && now - lastResumeSaveAt < minIntervalMs) return
+    val pageUrl = liveTabUrls[tabId] ?: TabManager.tabs.firstOrNull { it.id == tabId }?.url ?: return
+    if (!VoiceCommandRouter.isResumable(pageUrl)) {
+        AppLog.d("ResumePoint", "not resumable: playing=$isPlaying, host=${android.net.Uri.parse(pageUrl).host}, watch=${pageUrl.contains("/watch")}")
+        return
+    }
+    AppLog.d("ResumePoint", if (isPlaying) "saved at ${time.toInt()} s" else "pause, state=$state: " + if (state.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) "forgotten" else "kept")
+    if (isPlaying) {
+        lastResumeSaveAt = now
+        if (VoiceCommands.isYouTubeUrl(pageUrl)) {
+            val base = pageUrl.replace(Regex("([?&])t=[^&]*"), "$1").trimEnd('&', '?')
+            val joiner = if (base.contains('?')) "&" else "?"
+            AppSettings.setMainResumeUrl(context, "$base${joiner}t=${time.toInt()}s")
+        } else {
+            AppSettings.setMainResumeUrl(context, pageUrl)
+        }
+    } else if (state.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+        AppSettings.setMainResumeUrl(context, "")
     }
 }

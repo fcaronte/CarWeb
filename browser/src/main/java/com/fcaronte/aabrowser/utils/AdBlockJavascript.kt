@@ -528,7 +528,8 @@ object AdBlockJavascript {
                     // controlla una volta sola per video, all'inizio e solo nella pagina del video. Mai le anteprime
                     // mute della home (prenderebbero il player dell'auto) e mai un muto messo dall'utente dopo
                     video.dataset.aabStartAudioKey = videoKey(video);
-                    if (video.muted && video.currentTime < 5) {
+                    // con il parametro t= (ripresa dal punto raggiunto) il primo controllo può cadere oltre i 5 s
+                    if (video.muted && (video.currentTime < 5 || /[?&]t=\d/.test(window.location.search))) {
                         if (player && typeof player.unMute === 'function') player.unMute();
                         video.muted = false;
                     }

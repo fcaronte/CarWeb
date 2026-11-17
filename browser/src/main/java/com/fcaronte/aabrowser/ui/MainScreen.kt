@@ -281,6 +281,21 @@ fun MainScreen(
         } else {
             currentScreen = Screen.Dashboard
         }
+
+        // 3. "Riapri ultima pagina": il video di YouTube che suonava quando l'auto si è staccata riparte dal punto in cui era
+        val resumeUrl = AppSettings.mainResumeUrl.value
+        AppLog.d("ResumePoint", "start: option=${AppSettings.autoplayMedia.value}, saved=${resumeUrl.isNotEmpty()}, commandOpened=$commandOpenedPage")
+        if (AppSettings.autoplayMedia.value && resumeUrl.isNotEmpty() && !commandOpenedPage &&
+            VoiceCommandRouter.isResumable(resumeUrl)
+        ) {
+            if (VoiceCommands.isYouTubeUrl(resumeUrl)) VoiceCommandRouter.requestAutoplay(VoiceCommandRouter.Target.MAIN)
+            VoiceCommandRouter.requestResume(VoiceCommandRouter.Target.MAIN, resumeUrl)
+            // Le schede restano in memoria finché il processo vive: quella già aperta sullo stesso sito si sostituisce
+            val old = TabManager.findTabIndexByUrlOrHost(resumeUrl)
+            if (old != -1) TabManager.closeTab(old)
+            TabManager.addTab(url = resumeUrl, title = android.net.Uri.parse(resumeUrl).host ?: "")
+            currentScreen = Screen.Browser
+        }
     }
 
     val themeMode by AppSettings.themeMode

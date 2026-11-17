@@ -46,13 +46,24 @@ internal object MainHandOver {
     @Volatile
     private var mainOpenedWideAt = 0L
 
+    // Alla riconnessione Android Auto riapre la Wide da solo, a volte senza i segni di avvio: non è un comando vocale
+    private const val AFTER_CONNECTION_MS = 30_000L
+
+    @Volatile
+    private var carConnectedAt = -AFTER_CONNECTION_MS
+
+    fun noteCarConnected() {
+        carConnectedAt = SystemClock.elapsedRealtime()
+    }
+
     fun noteMainOpensWide() {
         mainOpenedWideAt = SystemClock.elapsedRealtime()
     }
 
     fun isAssistantOpen(intent: Intent): Boolean =
         intent.action == null && intent.hasExtra("AppKey") && LAUNCH_MARKERS.none { intent.hasExtra(it) } &&
-                SystemClock.elapsedRealtime() - mainOpenedWideAt > MAIN_OPENS_WIDE_MS
+                SystemClock.elapsedRealtime() - mainOpenedWideAt > MAIN_OPENS_WIDE_MS &&
+                SystemClock.elapsedRealtime() - carConnectedAt > AFTER_CONNECTION_MS
 
     fun wantsMain(): Boolean = AppSettings.playerCardOpensMain.value &&
             MediaFocusManager.getActiveSource() != MediaFocusManager.Source.WIDE_APP

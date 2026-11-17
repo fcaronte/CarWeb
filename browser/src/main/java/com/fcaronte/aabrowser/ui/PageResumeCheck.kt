@@ -22,7 +22,7 @@ internal class PageResumeCheck(private val webView: WebView) {
 
     fun start() {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.VISUAL_STATE_CALLBACK)) return
-        WebViewCompat.postVisualStateCallback(webView, startedAt) { drawn = true }
+        if (!post { drawn = true }) return
         handler.postDelayed(::check, DRAW_TIMEOUT_MS)
     }
 
@@ -32,10 +32,17 @@ internal class PageResumeCheck(private val webView: WebView) {
         webView.visibility = View.INVISIBLE
         handler.postDelayed({
             webView.visibility = View.VISIBLE
-            WebViewCompat.postVisualStateCallback(webView, startedAt) {
-                Log.d(TAG, "Page drawn again ${elapsed()} ms after resume")
-            }
+            post { Log.d(TAG, "Page drawn again ${elapsed()} ms after resume") }
         }, SHOW_AGAIN_MS)
+    }
+
+    // La scheda può essere chiusa (WebView distrutta) prima dei 2 s: allora non c'è più niente da controllare
+    private fun post(onDrawn: () -> Unit): Boolean = try {
+        WebViewCompat.postVisualStateCallback(webView, startedAt) { onDrawn() }
+        true
+    } catch (e: IllegalStateException) {
+        Log.d(TAG, "WebView already destroyed: check skipped")
+        false
     }
 
     private fun state(): String = "attached=${webView.isAttachedToWindow} shown=${webView.isShown} " +

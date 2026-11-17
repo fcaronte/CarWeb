@@ -217,6 +217,37 @@ object VoiceCommandRouter {
         return true
     }
 
+    private val resumeRequests = HashMap<Target, Pair<String, Long>>()
+
+    /** Indirizzi che la Main sa riprendere da soli alla riapertura: video di YouTube e YouTube Music, pagine di Spotify. */
+    fun isResumable(url: String?): Boolean {
+        if (url.isNullOrEmpty()) return false
+        val host = try { java.net.URI(url).host?.lowercase() } catch (_: Exception) { null } ?: return false
+        return (VoiceCommands.isYouTubeUrl(url) && url.contains("/watch")) || host == "open.spotify.com"
+    }
+
+    /** La Main riapre [url] per riprendere la riproduzione: la pagina di quel sito parte da sola (anche senza tocco). */
+    fun requestResume(target: Target, url: String) {
+        val host = try { java.net.URI(url).host?.lowercase() } catch (_: Exception) { null } ?: return
+        resumeRequests[target] = host to SystemClock.uptimeMillis()
+    }
+
+    /** true se [url] è del sito che la Main sta riprendendo (valido 60 s dalla richiesta). */
+    fun isResumeTarget(target: Target, url: String?): Boolean {
+        val (host, at) = resumeRequests[target] ?: return false
+        if (SystemClock.uptimeMillis() - at > 60_000L) {
+            resumeRequests.remove(target)
+            return false
+        }
+        val pageHost = try { java.net.URI(url ?: return false).host?.lowercase() } catch (_: Exception) { null }
+        return pageHost == host
+    }
+
+    /** Pagina finita di caricare: la richiesta di ripresa è servita (una volta sola). */
+    fun finishResume(target: Target) {
+        resumeRequests.remove(target)
+    }
+
     /** C'è una ricerca da far partire su [target] (la pagina dei risultati non è ancora arrivata). */
     fun isPlayFirstPending(target: Target): Boolean {
         val requestedAt = playFirstRequests[target] ?: return false

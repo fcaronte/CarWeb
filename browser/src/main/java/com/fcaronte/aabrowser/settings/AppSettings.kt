@@ -100,6 +100,10 @@ object AppSettings {
     private val _preloadFavoritesCount = mutableIntStateOf(4)
     val preloadFavoritesCount: State<Int> = _preloadFavoritesCount
 
+    /** Video di YouTube che suonava nella Main quando l'auto si è staccata (vuoto = niente da riprendere). */
+    private val _mainResumeUrl = mutableStateOf("")
+    val mainResumeUrl: State<String> = _mainResumeUrl
+
     private val _wideReopenLastPage = mutableStateOf(false)
     val wideReopenLastPage: State<Boolean> = _wideReopenLastPage
 
@@ -276,6 +280,7 @@ object AppSettings {
         _desktopScale.floatValue = prefs.getFloat("desktop_scale", 1.0f)
         _lastUrl.value = prefs.getString("last_url", "") ?: ""
         _wideLastUrl.value = prefs.getString("wide_last_url", "") ?: ""
+        _mainResumeUrl.value = prefs.getString("main_resume_url", "") ?: ""
         _dashboardThreeColumns.value = prefs.getBoolean("dashboard_three_columns", false)
         _openDashboardOnNewTab.value = prefs.getBoolean("open_dashboard_on_new_tab", false)
         _forceEnglish.value = prefs.getBoolean("force_english", false)
@@ -557,6 +562,12 @@ object AppSettings {
     fun setLastUrl(context: Context, url: String) {
         _lastUrl.value = url
         saveString(context, "last_url", url)
+    }
+
+    fun setMainResumeUrl(context: Context, url: String) {
+        if (_mainResumeUrl.value == url) return
+        _mainResumeUrl.value = url
+        saveString(context, "main_resume_url", url)
     }
 
     fun setWideLastUrl(context: Context, url: String) {

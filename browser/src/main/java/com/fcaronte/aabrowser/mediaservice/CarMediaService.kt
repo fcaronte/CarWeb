@@ -109,6 +109,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
     private fun onNewCarConnection() {
         val state = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
         AppLog.d(TAG, "New car connection (playback state=$state)")
+        com.fcaronte.aabrowser.car.MainHandOver.noteCarConnected()
         if (isPlayingState(state)) return
         isUserPaused = false
         showingWeather = true
