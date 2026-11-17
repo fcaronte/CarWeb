@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prova touch</title>
+    <link rel="stylesheet" href="/player.css">
+    <link rel="stylesheet" href="/touchtest.css">
+    <style>/*AAB_THEME*/</style>
+    <script>/*AAB_CONFIG*/</script>
+</head>
+<body>
+<!-- Solo build debug: i tocchi veri visti da Shizuku (arancione) contro i gesti di Android Auto (azzurro) -->
+<header class="bar">
+    <strong class="title">Prova touch</strong>
+    <div class="status" id="status">
+        <span id="stShizuku">Shizuku: …</span>
+        <span id="stDisplay">Display: …</span>
+        <span id="stMonitor">Monitor: …</span>
+    </div>
+    <div class="legend"><span class="sw probe"></span>sonda <span class="sw host"></span>Android Auto</div>
+</header>
+
+<main class="stage" id="stage">
+    <canvas id="trace"></canvas>
+
+    <div class="target" id="t-tl" data-id="tl"></div>
+    <div class="target" id="t-tr" data-id="tr"></div>
+    <div class="target" id="t-c" data-id="c"></div>
+    <div class="target" id="t-bl" data-id="bl"></div>
+    <div class="target" id="t-br" data-id="br"></div>
+
+    <section class="card card-left" id="gestureCard">
+        <div class="card-title">Ultimo gesto</div>
+        <div id="gSonda">sonda: -</div>
+        <div id="gHost">host: -</div>
+        <div id="gLatency">latenza sonda → host: -</div>
+        <div id="gCount">eventi sonda 0 · gesti host 0</div>
+    </section>
+
+    <section class="card card-right" id="targetCard">
+        <div class="card-title">Bersagli (scarto in px della superficie)</div>
+        <div id="r-tl">↖ -</div>
+        <div id="r-tr">↗ -</div>
+        <div id="r-c">● -</div>
+        <div id="r-bl">↙ -</div>
+        <div id="r-br">↘ -</div>
+    </section>
+
+    <div class="controls" id="controls">
+        <button class="text-button" id="copy">Copia report</button>
+        <button class="text-button" id="reset">Azzera</button>
+        <button class="text-button" id="restart">Riavvia sonda</button>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+    <pre class="report" id="reportBox" hidden></pre>
+</main>
+
+<script src="/touchtest.js"></script>
+</body>
+</html>
