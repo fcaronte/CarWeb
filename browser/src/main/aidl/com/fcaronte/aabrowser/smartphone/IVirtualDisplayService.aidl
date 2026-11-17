@@ -5,6 +5,7 @@ package com.fcaronte.aabrowser.smartphone;
 import android.content.ComponentName;
 import android.view.MotionEvent;
 import android.view.Surface;
+import com.fcaronte.aabrowser.smartphone.IWideTouchCallback;
 
 interface IVirtualDisplayService {
     // Convenzione di Shizuku: destroy() ha questo numero di transazione, così lo scollegamento può fermare il processo.
@@ -50,6 +51,18 @@ interface IVirtualDisplayService {
     // Riaccende il telefono spento o bloccato (il tasto di blocco): prende di nuovo il blocco dello schermo e chiama
     // PowerManager.wakeUp. Risponde "OK interactive=<true|false> was=<true|false>" o "ERROR:<motivo>".
     String wakePhone() = 12;
+
+    // Sonda dei tocchi veri dello schermo dell'auto (Wide): trova il display di proiezione di Android Auto (o usa [displayId], se
+    // non è negativo) e ci apre un monitor di input (solo lettura: i tocchi continuano ad andare dove andavano). Gli eventi vanno
+    // a [callback]. Non tiene sveglio il telefono. La prima riga è "OK:display=..." o "ERROR:<motivo>", le righe dopo sono tutti
+    // i display trovati.
+    String startTouchMonitor(IWideTouchCallback callback, int displayId) = 13;
+
+    // Chiude il monitor. "OK" o "OK: non era aperto".
+    String stopTouchMonitor() = 14;
+
+    // Stato del monitor e display trovati, per il rapporto della pagina di prova.
+    String touchMonitorInfo() = 15;
 
     // Riga di diagnosi: versione di Android, uid, display aperti.
     String info() = 11;

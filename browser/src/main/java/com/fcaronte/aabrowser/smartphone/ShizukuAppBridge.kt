@@ -25,7 +25,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 4
+    private const val SERVICE_VERSION = 5
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -156,6 +156,33 @@ object ShizukuAppBridge {
             val reply = service.wakePhone()
             Log.i(TAG, "wakePhone -> $reply")
             onResult?.let { callback -> main.post { callback(reply) } }
+        }
+    }
+
+    /**
+     * Sonda dei tocchi della Wide: apre il monitor di input sul display di Android Auto ([displayId] negativo = lo sceglie il
+     * servizio). [onResult] (thread principale): prima riga "OK:display=…" o "ERROR:…", poi i display trovati.
+     */
+    fun startTouchMonitor(context: Context, displayId: Int, callback: IWideTouchCallback, onResult: (String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult("ERROR:$message") } }) { service ->
+            val reply = service.startTouchMonitor(callback, displayId)
+            Log.i(TAG, "startTouchMonitor -> ${reply.lineSequence().firstOrNull().orEmpty().take(300)}")
+            main.post { onResult(reply) }
+        }
+    }
+
+    fun stopTouchMonitor(context: Context, onResult: ((String) -> Unit)? = null) {
+        run(context.applicationContext, onFailure = { message -> onResult?.let { main.post { it("ERROR:$message") } } }) { service ->
+            val reply = service.stopTouchMonitor()
+            onResult?.let { callback -> main.post { callback(reply) } }
+        }
+    }
+
+    /** Stato del monitor e display trovati, per il rapporto. */
+    fun touchMonitorInfo(context: Context, onResult: (String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult("ERROR:$message") } }) { service ->
+            val reply = service.touchMonitorInfo()
+            main.post { onResult(reply) }
         }
     }
 

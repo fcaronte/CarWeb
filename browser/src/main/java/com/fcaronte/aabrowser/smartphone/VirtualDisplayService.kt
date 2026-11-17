@@ -81,6 +81,10 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     private var phoneManager: PowerManager? = null
 
     override fun destroy() {
+        try {
+            touchMonitor.stop()
+        } catch (_: Throwable) {
+        }
         synchronized(this) { releaseAll() }
         System.exit(0)
     }
@@ -609,6 +613,30 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         } catch (_: NoSuchMethodException) {
             pm.javaClass.getMethod("wakeUp", long).invoke(pm, SystemClock.uptimeMillis())
         }
+    }
+
+    // ------------------------------------------------------------------ sonda dei tocchi della Wide
+
+    private val touchMonitor by lazy { WideTouchMonitor { displayManager() } }
+
+    // Non sincronizzati con i display: la sonda ha il suo stato e il suo thread
+    override fun startTouchMonitor(callback: IWideTouchCallback?, displayId: Int): String = try {
+        touchMonitor.start(callback, displayId)
+    } catch (error: Throwable) {
+        Log.e("WideTouch", "start failed", error)
+        "ERROR:${describe(error)}"
+    }
+
+    override fun stopTouchMonitor(): String = try {
+        touchMonitor.stop()
+    } catch (error: Throwable) {
+        "ERROR:${describe(error)}"
+    }
+
+    override fun touchMonitorInfo(): String = try {
+        touchMonitor.info()
+    } catch (error: Throwable) {
+        "ERROR:${describe(error)}"
     }
 
     @Synchronized

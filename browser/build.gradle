@@ -102,6 +102,9 @@ android {
 dependencies {
     implementation fileTree(dir: 'libs/v4', include: ['*.jar', '*.aar'])
 
+    // Firme delle classi nascoste di Android per la sonda dei tocchi (solo per compilare, non vanno nell'APK)
+    compileOnly project(':hiddenstubs')
+
     implementation libs.androidx.appcompat
     implementation libs.androidx.constraintlayout
     implementation libs.androidx.media

@@ -1,0 +1,27 @@
+// Solo per compilare: le classi nascoste di Android (InputChannel, InputEventReceiver) che il servizio di Shizuku usa per la
+// sonda dei tocchi non sono nell'android.jar pubblico. Qui ci sono le firme; il modulo dell'app le vede come compileOnly,
+// quindi non finiscono nell'APK e a runtime valgono le classi vere del sistema.
+plugins {
+    id 'java-library'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+def androidJar = {
+    def props = new Properties()
+    def file = rootProject.file('local.properties')
+    if (file.exists()) file.withInputStream { props.load(it) }
+    def sdk = props.getProperty('sdk.dir') ?: System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
+    if (sdk == null) throw new GradleException('Android SDK non trovato (sdk.dir in local.properties o ANDROID_HOME)')
+    // compileSdk 37: la cartella si chiama android-37.0 o android-37
+    def jar = ['android-37.0', 'android-37'].collect { new File(sdk, "platforms/${it}/android.jar") }.find { it.exists() }
+    if (jar == null) throw new GradleException("android.jar della piattaforma 37 non trovato in $sdk")
+    return jar
+}()
+
+dependencies {
+    compileOnly files(androidJar)
+}
