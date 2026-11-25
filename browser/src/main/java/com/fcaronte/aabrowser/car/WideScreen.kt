@@ -1485,7 +1485,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
      * (il margine dell'host accanto alla sua barra, un pannello più stretto dell'area riservata) resterebbe un vuoto tra
      * il menu e il bordo. I tasti stanno al centro dello schermo, mai dentro le fasce dell'host; su schermi bassi si stringono, mai fuori.
      */
-    private fun layoutSidebar(sb: LinearLayout, width: Int, edgeInset: Int, rtl: Boolean) {
+    private fun layoutSidebar(sb: LinearLayout, width: Int, edgeInset: Int, rtl: Boolean, buttonOnLeft: Boolean = false) {
         sb.layoutParams = FrameLayout.LayoutParams(edgeInset + width, ViewGroup.LayoutParams.MATCH_PARENT).apply {
             gravity = Gravity.TOP or (if (rtl) Gravity.END else Gravity.START)
         }
@@ -1508,16 +1508,19 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         }
         val total = count * icon + (count - 1) * gap
         val firstTop = ((surfaceHeight - total) / 2).coerceAtLeast(0)
+        // Quando il tasto obbligatorio è a sinistra (DPI bassi), abbassiamo i bottoni per evitare sovrapposizione
+        val buttonOffset = if (buttonOnLeft && !rtl) (icon + 24) else 0
+        val adjustedFirstTop = (firstTop + buttonOffset).coerceAtLeast(0)
         Log.d(
             TAG,
-            "dock count=$count icon=$icon gap=$gap total=$total first=$firstTop edge=$edge surfaceHeight=$surfaceHeight"
+            "dock count=$count icon=$icon gap=$gap total=$total first=$adjustedFirstTop edge=$edge surfaceHeight=$surfaceHeight buttonOffset=$buttonOffset"
         )
         val iconPadding = icon / 10
         for (i in 0 until count) {
             val button = sb.getChildAt(i)
             button.setPadding(iconPadding, iconPadding, iconPadding, iconPadding)
             button.layoutParams = LinearLayout.LayoutParams(icon, icon).apply {
-                topMargin = if (i == 0) firstTop else 0
+                topMargin = if (i == 0) adjustedFirstTop else 0
                 bottomMargin = if (i == count - 1) 0 else gap
                 gravity = Gravity.CENTER_HORIZONTAL
             }
@@ -1701,24 +1704,38 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         val fixed = dockVisible
         val rtl = isRtl
 
-        // La fascia stretta sul bordo (angoli arrotondati dell'host) resta alla sidebar fissa; un pannello
-        // dell'host da quel lato (es. il menu delle app in split, con la Wide a destra) la sposta accanto a sé.
-        // Prima veniva ignorato: sidebar e pagina restavano sotto il menu. Il confine non cambia con la dimensione
-        // scelta per il menu: la fascia stretta è sempre la stessa
-        val panelThreshold = (SIDEBAR_WIDTH_DP * surfaceScale()).toInt()
-        val sidebarEdge = (if (rtl) rightAreaM else leftAreaM).let { if (it >= panelThreshold) it else 0 }
+        // Debug DPI: con DPI bassi su Android Auto, il tasto obbligatorio può finire a sinistra
+        // (leftAreaM > rightAreaM) anche se la lingua non è RTL. Ma la sidebar NON si sposta:
+        // resta a sinistra per LTR (guida a sinistra), a destra per RTL (guida a destra).
+        // Il tasto, se appare a sinistra, SOVRAPPONE sidebar e WebView (z-order), non le sposta.
+        val buttonOnLeft = leftAreaM > rightAreaM && !rtl
+        // sidebarEdge = margine dove inizia la sidebar (sinistra per LTR, destra per RTL)
+        // Quando buttonOnLeft=true, il sidebar inizia a 0 per coprire l'area del tasto
+        val sidebarEdge = if (buttonOnLeft && !rtl) 0 else if (rtl) rightAreaM else leftAreaM
 
         Log.d(
             TAG,
             "layout raw=$visibleArea surface=${surfaceWidth}x$surfaceHeight " +
                     "stable=$stableArea rawRight=${rawRightInsetPx()} reserveL=${buttonsReserveLeft()} reserveR=${buttonsReserveRight()} -> left=$leftAreaM right=$rightAreaM " +
-                    "fixed=$fixed rtl=$rtl"
+                    "fixed=$fixed rtl=$rtl buttonOnLeft=$buttonOnLeft sidebarEdge=$sidebarEdge"
+        )
+
+        // Applica classi CSS per spostare brand e grid quando tasto a sinistra
+        wv.evaluateJavascript(
+            "(function(){" +
+            "document.documentElement.classList.toggle('button-on-left', $buttonOnLeft);" +
+            "document.documentElement.classList.toggle('sidebar-visible', $fixed);" +
+            "})()".replace("\$buttonOnLeft", buttonOnLeft.toString())
+                .replace("\$fixed", fixed.toString()),
+            null
         )
 
         if (fixed) {
             sb.visibility = View.VISIBLE
             sb.alpha = 1f
-            layoutSidebar(sb, sidebarWidthPx, sidebarEdge, rtl)
+            // Sidebar position basata SOLO su RTL (guida a sinistra = sinistra, guida a destra = destra)
+            // buttonOnLeft è solo per debug: il tasto a sinistra per DPI bassi sovrappone (z-order)
+            layoutSidebar(sb, sidebarWidthPx, sidebarEdge, rtl, buttonOnLeft)
         } else {
             sb.visibility = View.GONE
         }
@@ -1728,15 +1745,25 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         lp.width = ViewGroup.LayoutParams.MATCH_PARENT
         lp.height = ViewGroup.LayoutParams.MATCH_PARENT
         if (fixed) {
+            // Sidebar position basata SOLO su RTL. Il tasto sovrappone (z-order), non cambia layout.
             if (rtl) {
+                // Guida a destra (RTL): sidebar a destra, WebView a sinistra
                 lp.leftMargin = leftAreaM
                 lp.rightMargin = sidebarEdge + sidebarWidthPx
+            } else if (buttonOnLeft) {
+                // Guida a sinistra con tasto a sinistra (DPI bassi): sidebar a 0, WebView a destra
+                lp.leftMargin = sidebarWidthPx
+                lp.rightMargin = rightAreaM
             } else {
+                // Guida a sinistra (LTR) normale: sidebar a sinistra, WebView a destra
                 lp.leftMargin = sidebarEdge + sidebarWidthPx
                 lp.rightMargin = rightAreaM
             }
         } else {
-            lp.leftMargin = leftAreaM
+            // Sidebar nascosta: se tasto a sinistra per DPI bassi, WebView parte da 0 per evitare bordo nero
+            // Non aggiungere sidebarWidthPx perché il sidebar è nascosto
+            val sidebarEdgeHidden = if (buttonOnLeft && !rtl) 0 else sidebarEdge
+            lp.leftMargin = sidebarEdgeHidden
             lp.rightMargin = rightAreaM
         }
         lp.topMargin = 0
@@ -1744,25 +1771,32 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         wv.layoutParams = lp
         wv.requestLayout()
         // L'app del telefono va anche sotto i tasti di Android Auto, con il solo tasto in alto a destra e con tutti (utente,
-        // 14/11/2026), come il video a schermo intero: stessi margini (fullscreenMargins). Restano fuori il menu fisso della
+        // 14/11/2026), come il video a schermo interno: stessi margini (fullscreenMargins). Restano fuori il menu fisso della
         // Wide, i pannelli dell'host (split) e quello che Android Auto toglie in più del solito (una chiamata)
         val appMargins = visibleArea?.takeUnless { it.isEmpty }?.let { fullscreenMargins(it) } ?: IntArray(4)
-        if (fixed) {
+        // Quando buttonOnLeft=true, il sidebar parte da 0, quindi il margine sinistro effettivo è 0 + sidebarWidthPx
+        val effectiveSidebarLeft = if (fixed && buttonOnLeft && !rtl) sidebarWidthPx else if (fixed) sidebarEdge + sidebarWidthPx else if (buttonOnLeft && !rtl) 0 else sidebarEdge
+        if (fixed && !buttonOnLeft) {
             if (rtl) appMargins[2] = maxOf(appMargins[2], lp.rightMargin)
             else appMargins[0] = maxOf(appMargins[0], lp.leftMargin)
         }
+        // Per split view: regionLeft deve considerare buttonOnLeft=true (sidebar a 0)
+        val splitRegionLeft = if (buttonOnLeft && !rtl) 0 else appMargins[0]
         // Schermo diviso (VirtualSplit): la regione dell'app (sotto i tasti di Android Auto, senza la sidebar) si divide in due, 65/35
         // di serie: l'app ha il suo pannello e la pagina l'altro, visibile e toccabile. Il confine è lo stesso per tutti e due
         if (virtualApp.isSplit) {
-            val regionLeft = appMargins[0]
-            val regionWidth = (surfaceWidth - appMargins[0] - appMargins[2]).coerceAtLeast(0)
+            // In split view il browser panel usa TUTTA la surface (0 to surfaceWidth), non l'area visibile
+            // che ha l'inset di sistema (es. 11px). Il browser deve partire da 0.
+            val regionLeft = 0
+            val regionWidth = surfaceWidth
             // Mai un pannello troppo stretto per il dito: la barra dell'app più 240 dp dell'auto (VirtualSplit.MIN_DISPLAY_DP)
             val minAppPanel = (VirtualSplit.MIN_DISPLAY_DP * surfaceDensity / 160f).toInt() + (if (dockVisible) sidebarWidthPx() else 0)
             val panels = VirtualSplit.panels(
                 regionWidth, AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value, minAppPanel
             )
-            lp.leftMargin = maxOf(lp.leftMargin, regionLeft + panels.browserStart)
-            lp.rightMargin = maxOf(lp.rightMargin, surfaceWidth - (regionLeft + panels.browserStart + panels.browserWidth))
+            // Browser SEMPRE da 0 in split view
+            lp.leftMargin = 0
+            lp.rightMargin = surfaceWidth - panels.browserWidth
             wv.layoutParams = lp
             wv.requestLayout()
             appMargins[0] = regionLeft + panels.appStart

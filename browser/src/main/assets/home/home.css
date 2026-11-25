@@ -689,3 +689,20 @@ svg {
         display: none;
     }
 }
+
+/* Spostamento solo brand (CarWebWide + versione) quando il tasto obbligatorio è a sinistra (DPI bassi) */
+/* ~1.5cm = ~72px quando sidebar nascosta, ~0.5cm = ~24px quando sidebar visibile */
+.button-on-left:not(.sidebar-visible) .brand {
+    transform: translateX(72px);
+    transition: transform 0.2s ease;
+}
+
+.button-on-left.sidebar-visible .brand {
+    transform: translateX(24px);
+    transition: transform 0.2s ease;
+}
+
+/* Per RTL (guida a destra): il tasto è a destra, non serve spostamento */
+[dir="rtl"].button-on-left .brand {
+    transform: none;
+}
