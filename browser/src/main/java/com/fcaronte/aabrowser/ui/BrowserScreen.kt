@@ -532,6 +532,8 @@ fun BrowserScreen(
     // Effetto separato per la pulizia definitiva quando la scheda viene rimossa dalla composizione
     DisposableEffect(tabId) {
         onDispose {
+            // Scheda chiusa: il video che ricordava non va riaperto al viaggio dopo
+            forgetResumePoint(context, tabId)
             // Se il player era di questa scheda viene azzerato
             mediaSessionManager?.disconnect()
             sslPrompts.cancelAll()
@@ -1515,7 +1517,12 @@ fun BrowserScreen(
                                             AppLog.d("YouTubeSpeed", "Restored playback speed = $savedSpeed")
                                         }
                                         // Ripresa all'apertura: la pagina è pronta, si preme play (due tentativi: Spotify è lento)
-                                        if (currentIsTabActive && VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.MAIN, url)) {
+                                        if (currentIsTabActive && LocalPlayer.isPlayerUrl(url) &&
+                                            VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.MAIN, url)
+                                        ) {
+                                            // La pagina di CarWeb Media riprende da sola (MediaVoice): niente tasto play premuto da fuori
+                                            VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.MAIN)
+                                        } else if (currentIsTabActive && VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.MAIN, url)) {
                                             webView.settings.mediaPlaybackRequiresUserGesture = false
                                             val script = BrowserJavascript.PLAY_SCRIPT.trimIndent()
                                             webView.postDelayed({ webView.evaluateJavascript(script, null) }, 3000)
@@ -1800,12 +1807,14 @@ fun BrowserScreen(
 }
 
 /**
- * Con "Riapri ultima pagina" acceso la Main ricorda il video di YouTube che suona (con il punto raggiunto) per
- * riprenderlo alla riapertura. Una pausa con la schermata davanti vuol dire che l'utente ha smesso: si dimentica;
- * una pausa arrivata mentre la Main va dietro o si chiude (auto staccata) no.
+ * Con "Riproduzione automatica media" acceso la Main ricorda il video di YouTube che suona (con il punto raggiunto)
+ * per riprenderlo alla riapertura. Una pausa con la schermata davanti vuol dire che l'utente ha smesso: si dimentica;
+ * una pausa arrivata mentre la Main va dietro o si chiude (auto staccata) no. La scheda chiusa si dimentica sempre:
+ * uscire dalla pagina prima di scendere dall'auto non deve riaprirla al viaggio dopo.
  */
 private var lastResumeSaveAt = 0L
 private val liveTabUrls = java.util.concurrent.ConcurrentHashMap<String, String>()
+private val resumeSavedByTab = java.util.concurrent.ConcurrentHashMap<String, String>()
 
 private fun rememberResumePoint(
     context: Context,
@@ -1826,14 +1835,39 @@ private fun rememberResumePoint(
     AppLog.d("ResumePoint", if (isPlaying) "saved at ${time.toInt()} s" else "pause, state=$state: " + if (state.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) "forgotten" else "kept")
     if (isPlaying) {
         lastResumeSaveAt = now
-        if (VoiceCommands.isYouTubeUrl(pageUrl)) {
+        val section = VoiceCommands.mediaSectionOf(pageUrl)
+        val saved = if (section != null) {
+            // CarWeb Media: la pagina sa da sola cosa stava suonando (stazione, canale, episodio, brano): si ricorda solo quale
+            VoiceCommands.mediaSectionUrl(section)
+        } else if (VoiceCommands.isYouTubeUrl(pageUrl)) {
             val base = pageUrl.replace(Regex("([?&])t=[^&]*"), "$1").trimEnd('&', '?')
             val joiner = if (base.contains('?')) "&" else "?"
-            AppSettings.setMainResumeUrl(context, "$base${joiner}t=${time.toInt()}s")
+            "$base${joiner}t=${time.toInt()}s"
         } else {
-            AppSettings.setMainResumeUrl(context, pageUrl)
+            pageUrl
         }
+        resumeSavedByTab[tabId] = saved
+        AppSettings.setMainResumeUrl(context, saved)
     } else if (state.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+        resumeSavedByTab.remove(tabId)
         AppSettings.setMainResumeUrl(context, "")
     }
+}
+
+/**
+ * La ripresa sta sostituendo la scheda vecchia con una nuova dello stesso sito: la chiusura non è dell'utente
+ * e non deve dimenticare la pagina.
+ */
+internal fun detachResumePoint(tabId: String) {
+    resumeSavedByTab.remove(tabId)
+}
+
+/** Scheda chiusa dall'utente: se era lei a suonare, il viaggio dopo non la riapre. */
+private fun forgetResumePoint(context: Context, tabId: String) {
+    liveTabUrls.remove(tabId)
+    val saved = resumeSavedByTab.remove(tabId) ?: return
+    // Un'altra scheda ha già scritto un punto più nuovo: quello resta
+    if (AppSettings.mainResumeUrl.value != saved) return
+    AppLog.d("ResumePoint", "tab closed: forgotten")
+    AppSettings.setMainResumeUrl(context, "")
 }

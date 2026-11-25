@@ -219,11 +219,12 @@ object VoiceCommandRouter {
 
     private val resumeRequests = HashMap<Target, Pair<String, Long>>()
 
-    /** Indirizzi che la Main sa riprendere da soli alla riapertura: video di YouTube e YouTube Music, pagine di Spotify. */
+    /** Indirizzi che la Main sa riprendere da soli alla riapertura: video di YouTube e YouTube Music, pagine di Spotify, le pagine di CarWeb Media (Media, TV, Radio, Podcast). */
     fun isResumable(url: String?): Boolean {
         if (url.isNullOrEmpty()) return false
         val host = try { java.net.URI(url).host?.lowercase() } catch (_: Exception) { null } ?: return false
-        return (VoiceCommands.isYouTubeUrl(url) && url.contains("/watch")) || host == "open.spotify.com"
+        return (VoiceCommands.isYouTubeUrl(url) && url.contains("/watch")) || host == "open.spotify.com" ||
+            VoiceCommands.mediaSectionOf(url) != null
     }
 
     /** La Main riapre [url] per riprendere la riproduzione: la pagina di quel sito parte da sola (anche senza tocco). */

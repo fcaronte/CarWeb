@@ -288,11 +288,21 @@ fun MainScreen(
         if (AppSettings.autoplayMedia.value && resumeUrl.isNotEmpty() && !commandOpenedPage &&
             VoiceCommandRouter.isResumable(resumeUrl)
         ) {
-            if (VoiceCommands.isYouTubeUrl(resumeUrl)) VoiceCommandRouter.requestAutoplay(VoiceCommandRouter.Target.MAIN)
+            val mediaSection = VoiceCommands.mediaSectionOf(resumeUrl)
+            if (mediaSection != null) {
+                // Radio, TV, Podcast, Media: la pagina chiede all'app "riprendi" (come "metti la radio") e riparte da sola
+                MediaVoice.submit(VoiceCommands.Plan.Media(mediaSection, play = true), VoiceCommandRouter.Target.MAIN)
+            } else if (VoiceCommands.isYouTubeUrl(resumeUrl)) {
+                VoiceCommandRouter.requestAutoplay(VoiceCommandRouter.Target.MAIN)
+            }
             VoiceCommandRouter.requestResume(VoiceCommandRouter.Target.MAIN, resumeUrl)
-            // Le schede restano in memoria finché il processo vive: quella già aperta sullo stesso sito si sostituisce
+            // Le schede restano in memoria finché il processo vive: quella già aperta sullo stesso sito si sostituisce.
+            // Non è l'utente che la chiude: il punto di ripresa resta
             val old = TabManager.findTabIndexByUrlOrHost(resumeUrl)
-            if (old != -1) TabManager.closeTab(old)
+            if (old != -1) {
+                detachResumePoint(TabManager.tabs[old].id)
+                TabManager.closeTab(old)
+            }
             TabManager.addTab(url = resumeUrl, title = android.net.Uri.parse(resumeUrl).host ?: "")
             currentScreen = Screen.Browser
         }

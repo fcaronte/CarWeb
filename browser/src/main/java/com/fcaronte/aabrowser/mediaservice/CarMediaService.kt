@@ -1,6 +1,8 @@
 package com.fcaronte.aabrowser.mediaservice
 
+import android.app.ActivityOptions
 import android.app.Notification
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -110,10 +112,48 @@ class CarMediaService : MediaBrowserServiceCompat() {
         val state = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
         AppLog.d(TAG, "New car connection (playback state=$state)")
         com.fcaronte.aabrowser.car.MainHandOver.noteCarConnected()
+        // Prova: con "Riproduzione automatica media" la pagina ricordata si apre sullo schermo del telefono,
+        // rimandata subito dietro. Android 10+ può rifiutare l'avvio dallo sfondo: il rifiuto è nel log di sistema.
+        // Si apre sempre se c'è una pagina da riprendere (anche se il video è già suonando).
+        openPhoneScreenForResume()
         if (isPlayingState(state)) return
         isUserPaused = false
         showingWeather = true
         checkAndUpdateWeatherMetadata()
+    }
+
+    /**
+     * Apre la Main del telefono con la pagina ricordata e la rimanda dietro (MainActivity legge l'extra).
+     * Un PendingIntent della notifica multimediale è una delle eccezioni che Android lascia partire dallo sfondo:
+     * se anche quello viene rifiutato, il log lo dice e si torna alla WebView nascosta.
+     */
+    private fun openPhoneScreenForResume() {
+        val prefs = getSharedPreferences("aa_browser_settings", MODE_PRIVATE)
+        val enabled = prefs.getBoolean("autoplay_media", false)
+        val saved = prefs.getString("main_resume_url", "").orEmpty()
+        if (!enabled || saved.isEmpty()) {
+            Log.i(TAG, "Media resume: nothing to reopen (option=$enabled, saved=${saved.isNotEmpty()})")
+            return
+        }
+        val open = Intent(this, com.fcaronte.aabrowser.MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(com.fcaronte.aabrowser.MainActivity.EXTRA_RESUME_BEHIND, true)
+        try {
+            val pending = PendingIntent.getActivity(
+                this, 0, open,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val options = ActivityOptions.makeBasic()
+            if (Build.VERSION.SDK_INT >= 34) {
+                options.setPendingIntentBackgroundActivityStartMode(
+                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
+                )
+            }
+            pending.send(this, 0, null, null, null, null, options.toBundle())
+            Log.i(TAG, "Media resume: asked Android to open the phone screen")
+        } catch (e: Exception) {
+            Log.w(TAG, "Media resume: Android refused to open the phone screen: ${e.javaClass.simpleName} ${e.message}")
+        }
     }
 
     /**

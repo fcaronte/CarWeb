@@ -6,7 +6,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -40,12 +43,33 @@ class MainActivity : ComponentActivity() {
         // Solo al primo avvio dell'activity: ricreata (rotazione) ripeterebbe il comando
         if (savedInstanceState == null) handleVoiceSearch(intent)
 
+        // Prova: alla riconnessione il servizio multimediale apre questa schermata sullo schermo del telefono
+        // (la stessa WebView che già suona in background) e la rimanda subito dietro. Android 10+ può rifiutare
+        // un avvio dallo sfondo: il rifiuto resta nel log di sistema, qui si vede solo se l'apertura è arrivata
+        if (intent?.getBooleanExtra(EXTRA_RESUME_BEHIND, false) == true) {
+            Log.i(RESUME_TAG, "Phone screen opened for the media resume: sending it behind")
+            scheduleMoveToBack()
+        }
+
         checkAndRequestAppPermissions()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         handleVoiceSearch(intent)
+        if (intent.getBooleanExtra(EXTRA_RESUME_BEHIND, false)) {
+            Log.i(RESUME_TAG, "Phone screen brought up for the media resume: sending it behind")
+            scheduleMoveToBack()
+        }
+    }
+
+    // Dopo il primo disegno: prima la pagina si carica, poi la schermata torna dov'era
+    private fun scheduleMoveToBack() {
+        Handler(Looper.getMainLooper()).post {
+            val moved = moveTaskToBack(true)
+            Log.i(RESUME_TAG, "Phone screen sent behind: $moved")
+        }
     }
 
     // "Ok Google, metti … su AABrowser" sul telefono, sui sistemi che aprono l'app con l'intent invece di usare la
@@ -102,6 +126,13 @@ class MainActivity : ComponentActivity() {
         if (permissionsToRequest.isNotEmpty()) {
             requestPermissions(permissionsToRequest.toTypedArray(), permissionRequestCode)
         }
+    }
+
+    companion object {
+        /** Alla riconnessione, con "Riproduzione automatica media": apri e rimanda subito dietro. */
+        const val EXTRA_RESUME_BEHIND = "com.fcaronte.aabrowser.RESUME_BEHIND"
+
+        private const val RESUME_TAG = "ResumePoint"
     }
 
 }
