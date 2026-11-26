@@ -690,19 +690,22 @@ svg {
     }
 }
 
-/* Spostamento solo brand (CarWebWide + versione) quando il tasto obbligatorio è a sinistra (DPI bassi) */
+/* Spostamento di brand (CarWebWide + versione) e sottotitolo quando il tasto obbligatorio è a sinistra (DPI bassi) */
 /* ~1.5cm = ~72px quando sidebar nascosta, ~0.5cm = ~24px quando sidebar visibile */
-.button-on-left:not(.sidebar-visible) .brand {
+.button-on-left:not(.sidebar-visible) .brand,
+.button-on-left:not(.sidebar-visible) .subtitle {
     transform: translateX(72px);
     transition: transform 0.2s ease;
 }
 
-.button-on-left.sidebar-visible .brand {
+.button-on-left.sidebar-visible .brand,
+.button-on-left.sidebar-visible .subtitle {
     transform: translateX(24px);
     transition: transform 0.2s ease;
 }
 
 /* Per RTL (guida a destra): il tasto è a destra, non serve spostamento */
-[dir="rtl"].button-on-left .brand {
+[dir="rtl"].button-on-left .brand,
+[dir="rtl"].button-on-left .subtitle {
     transform: none;
 }
