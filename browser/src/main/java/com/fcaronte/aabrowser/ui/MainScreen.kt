@@ -462,8 +462,8 @@ fun MainScreen(
             // Telefono e messaggi: risponde a voce e, per rispondere a un messaggio, apre la pagina con la bozza
             is VoiceCommands.Plan.Phone -> com.fcaronte.aabrowser.phone.PhoneVoice.run(context, plan.action, plan.who) {
                 TabManager.openOrSwitchTo(
-                    url = LocalPlayer.BASE_URL + "phone",
-                    title = localizedContext.getString(R.string.phone_title)
+                    url = LocalPlayer.BASE_URL + "messages",
+                    title = localizedContext.getString(R.string.phone_messages)
                 )
                 currentScreen = Screen.Browser
             }

@@ -613,7 +613,8 @@
     <string name="phone_access_off">O acesso às notificações ainda não está permitido</string>
     <string name="phone_hide_text_label">Ocultar o texto das mensagens</string>
     <string name="phone_hide_text_desc">Na página só se vê quem escreveu, não o quê: útil com passageiros no carro. A leitura em voz alta também fica desligada.</string>
-    <string name="favorite_default_name_14">Telefone e mensagens</string>
+    <string name="favorite_default_name_14">Mensagens</string>
+    <string name="favorite_default_name_15">Telefone</string>
     <string name="phone_calls_no_permission">Para atender e ligar o CarWeb precisa de permissões: toque em «Permitir chamadas» em Definições > Telefone e mensagens, no telemóvel.</string>
     <string name="phone_calls_incoming">Chamada a receber</string>
     <string name="phone_calls_in_progress">Em chamada</string>

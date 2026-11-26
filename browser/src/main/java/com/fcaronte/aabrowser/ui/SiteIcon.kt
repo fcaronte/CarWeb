@@ -35,6 +35,7 @@ fun siteIconModel(url: String, faviconUrl: String?, domain: String, context: Con
     // Le icone delle pagine di CarWeb sono quelle della Wide (assets/player/*.svg, convertite in vettori: ic_tile_*), non i glifi
     // bianchi di prima: utente, 15/11/2026, «le icone preferisco quelle della Wide e le mettiamo sulla Main»
     LocalPlayer.isAppsUrl(url) -> R.drawable.ic_tile_apps
+    LocalPlayer.isMessagesUrl(url) -> R.drawable.ic_tile_messages
     LocalPlayer.isPhoneUrl(url) -> R.drawable.ic_tile_phone
     LocalPlayer.isRadioUrl(url) -> R.drawable.ic_tile_radio
     LocalPlayer.isPodcastUrl(url) -> R.drawable.ic_tile_podcast

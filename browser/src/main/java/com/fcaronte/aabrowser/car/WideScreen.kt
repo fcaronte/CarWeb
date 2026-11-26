@@ -3574,7 +3574,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             }
             is VoiceCommands.Plan.Phone -> com.fcaronte.aabrowser.phone.PhoneVoice.run(carContext, plan.action, plan.who) {
                 hideCustomView()
-                loadUrl(LocalPlayer.BASE_URL + "phone")
+                loadUrl(LocalPlayer.BASE_URL + "messages")
             }
             VoiceCommands.Plan.Back -> goBack()
             VoiceCommands.Plan.Reload -> webView?.reload()

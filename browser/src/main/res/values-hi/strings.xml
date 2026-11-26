@@ -612,7 +612,8 @@
     <string name="phone_access_off">नोटिफ़िकेशन की पहुँच अभी नहीं मिली</string>
     <string name="phone_hide_text_label">संदेशों का टेक्स्ट छिपाएँ</string>
     <string name="phone_hide_text_desc">पेज पर केवल यह दिखता है कि किसने लिखा, क्या लिखा नहीं: कार में यात्रियों के साथ उपयोगी। ज़ोर से पढ़ना भी बंद रहता है।</string>
-    <string name="favorite_default_name_14">फ़ोन और संदेश</string>
+    <string name="favorite_default_name_14">संदेश</string>
+    <string name="favorite_default_name_15">फ़ोन</string>
     <string name="phone_calls_no_permission">कॉल उठाने और करने के लिए CarWeb को अनुमतियाँ चाहिए: फ़ोन पर सेटिंग्स > फ़ोन और संदेश में «कॉल की अनुमति दें» दबाएँ।</string>
     <string name="phone_calls_incoming">आने वाली कॉल</string>
     <string name="phone_calls_in_progress">कॉल पर</string>

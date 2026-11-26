@@ -140,10 +140,12 @@ object LocalPlayer {
                 path == "/apps.css" -> asset(context, "player/apps.css", "text/css")
                 path == "/apps.svg" -> asset(context, "player/apps.svg", "image/svg+xml")
                 // Telefono e messaggi: le conversazioni dalle notifiche, risposta dettata o scritta
-                path == "/phone" || path == "/phone/" -> PhoneApi.page(context, token, themeCss(context))
+                path == "/phone" || path == "/phone/" -> PhoneApi.page(context, token, themeCss(context), "calls")
+                path == "/messages" || path == "/messages/" -> PhoneApi.page(context, token, themeCss(context), "messages")
                 path == "/phone.js" -> asset(context, "player/phone.js", "application/javascript")
                 path == "/phone.css" -> asset(context, "player/phone.css", "text/css")
                 path == "/phone.svg" -> asset(context, "player/phone.svg", "image/svg+xml")
+                path == "/messages.svg" -> asset(context, "player/messages.svg", "image/svg+xml")
                 // Prova dei tocchi della Wide (solo build debug)
                 path == TouchTestApi.PAGE_PATH || path == TouchTestApi.PAGE_PATH + "/" -> TouchTestApi.page(context, token, themeCss(context))
                 path == "/touchtest.js" && BuildConfig.DEBUG -> asset(context, "player/touchtest.js", "application/javascript")
@@ -256,13 +258,27 @@ object LocalPlayer {
         return uri.scheme == "https" && uri.host == HOST && uri.path in setOf("/apps", "/apps/")
     }
 
-    /** «Telefono e messaggi»: la pagina delle conversazioni e delle chiamate. */
-    fun isPhoneUrl(url: String?): Boolean {
-        val uri = url?.let(Uri::parse) ?: return false
-        return uri.scheme == "https" && uri.host == HOST && uri.path in setOf("/phone", "/phone/")
+    /**
+     * Le due pagine del telefono: «phone» (chiamate) e «messages» (messaggi). Stesso HTML, si passa dall'una all'altra dalle
+     * schede in alto. Null per ogni altro indirizzo.
+     */
+    fun phonePage(url: String?): String? {
+        val uri = url?.let(Uri::parse) ?: return null
+        if (uri.scheme != "https" || uri.host != HOST) return null
+        return when (uri.path) {
+            "/phone", "/phone/" -> "phone"
+            "/messages", "/messages/" -> "messages"
+            else -> null
+        }
     }
 
+    /** Una delle due pagine del telefono (chiamate o messaggi). */
+    fun isPhoneUrl(url: String?): Boolean = phonePage(url) != null
+
+    fun isMessagesUrl(url: String?): Boolean = phonePage(url) == "messages"
+
     const val PHONE_ICON_URL = "${BASE_URL}phone.svg"
+    const val MESSAGES_ICON_URL = "${BASE_URL}messages.svg"
 
     fun isTvUrl(url: String?): Boolean {
         val uri = url?.let(Uri::parse) ?: return false

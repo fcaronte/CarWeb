@@ -614,7 +614,8 @@
     <string name="phone_access_off">Доступ к уведомлениям ещё не разрешён</string>
     <string name="phone_hide_text_label">Скрывать текст сообщений</string>
     <string name="phone_hide_text_desc">На странице видно только, кто написал, но не что: удобно с пассажирами. Чтение вслух тоже отключено.</string>
-    <string name="favorite_default_name_14">Телефон и сообщения</string>
+    <string name="favorite_default_name_14">Сообщения</string>
+    <string name="favorite_default_name_15">Телефон</string>
     <string name="phone_calls_no_permission">Чтобы отвечать на звонки и звонить, CarWeb нужны разрешения: нажмите «Разрешить звонки» на телефоне в Настройки > Телефон и сообщения.</string>
     <string name="phone_calls_incoming">Входящий звонок</string>
     <string name="phone_calls_in_progress">Идёт разговор</string>

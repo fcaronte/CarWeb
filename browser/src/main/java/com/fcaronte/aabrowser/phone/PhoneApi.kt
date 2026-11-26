@@ -23,7 +23,8 @@ object PhoneApi {
     fun hasAccess(context: Context): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
 
-    fun page(context: Context, token: String, theme: String): WebResourceResponse {
+    /** [initial]: la scheda che si apre, «messages» o «calls» (la pagina /messages o /phone). */
+    fun page(context: Context, token: String, theme: String, initial: String = "messages"): WebResourceResponse {
         val app = AppLocale.wrap(context)
         val strings = JSONObject()
             .put("title", app.getString(R.string.phone_title))
@@ -58,7 +59,7 @@ object PhoneApi {
             .put("calls_answer", app.getString(R.string.phone_calls_answer))
             .put("calls_in_progress", app.getString(R.string.phone_calls_in_progress))
             .put("calls_incoming", app.getString(R.string.phone_calls_incoming))
-        val config = JSONObject().put("token", token).put("strings", strings)
+        val config = JSONObject().put("token", token).put("strings", strings).put("initial", initial)
         val html = app.assets.open("player/phone.html").bufferedReader().use { it.readText() }
             .replace("/*AAB_CONFIG*/", "window.AAB_PHONE = $config;")
             .replace("/*AAB_THEME*/", theme)

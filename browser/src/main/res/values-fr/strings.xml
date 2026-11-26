@@ -613,7 +613,8 @@
     <string name="phone_access_off">L\'accès aux notifications n\'est pas encore autorisé</string>
     <string name="phone_hide_text_label">Masquer le texte des messages</string>
     <string name="phone_hide_text_desc">Sur la page on ne voit que qui a écrit, pas quoi : utile avec des passagers dans la voiture. La lecture à voix haute est aussi désactivée.</string>
-    <string name="favorite_default_name_14">Téléphone et messages</string>
+    <string name="favorite_default_name_14">Messages</string>
+    <string name="favorite_default_name_15">Téléphone</string>
     <string name="phone_calls_no_permission">Pour répondre et appeler, CarWeb a besoin d\'autorisations : touchez « Autoriser les appels » dans Réglages > Téléphone et messages, sur le téléphone.</string>
     <string name="phone_calls_incoming">Appel entrant</string>
     <string name="phone_calls_in_progress">En appel</string>

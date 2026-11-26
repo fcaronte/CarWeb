@@ -304,18 +304,40 @@
         } catch (e) {}
     }
 
+    // Tastiera numerica: ogni tasto aggiunge una cifra; il campo cerca per nome (lettere) o per numero e, con le sole cifre, anche i
+    // nomi le cui lettere stanno su quei tasti
+    const KEYS = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['⌫', ''], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['+', ''],
+        ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['#', ''], ['*', ''], ['0', '+'], ['', ''], ['', '']];
+    byId('keypad').replaceChildren(...KEYS.filter((k) => k[0]).map(([key, letters]) => {
+        const button = document.createElement('button');
+        button.className = 'key' + (key === '⌫' ? ' erase' : '');
+        button.append(document.createTextNode(key));
+        if (letters && key !== '0') {
+            const small = document.createElement('small');
+            small.textContent = letters;
+            button.append(small);
+        }
+        button.addEventListener('click', () => {
+            callSearch.value = key === '⌫' ? callSearch.value.slice(0, -1) : callSearch.value + key;
+            callSearch.dispatchEvent(new Event('input'));
+        });
+        return button;
+    }));
+
     let searchTimer = 0;
+    const DIGITS = /^[0-9+*#\s-]+$/;
     callSearch.addEventListener('input', () => {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(async () => {
             const q = callSearch.value.trim();
-            if (q.length < 2 || /^[0-9+*#\s-]+$/.test(q)) {
+            const numeric = DIGITS.test(q);
+            if (!q || (!numeric && q.length < 2)) {
                 byId('contactResults').replaceChildren();
                 return;
             }
             const data = await getJson('/api/phone/contacts', { q: q }).catch(() => ({ contacts: [] }));
             byId('contactResults').replaceChildren(...data.contacts.map((c) => entryRow(c.name, c.number, () => placeCall(c.number), false)));
-        }, 300);
+        }, 200);
     });
     callButton.addEventListener('click', () => {
         const q = callSearch.value.trim();
@@ -338,6 +360,7 @@
     }
     setInterval(refreshDraft, 1200);
 
+    showTab(config.initial === 'calls' ? 'calls' : 'messages');
     refreshList();
     refreshCall();
     listTimer = setInterval(() => { if (!current && tab === 'messages') refreshList(); }, 3000);

@@ -616,7 +616,8 @@
     <string name="phone_access_off">الوصول إلى الإشعارات غير مسموح بعد</string>
     <string name="phone_hide_text_label">إخفاء نص الرسائل</string>
     <string name="phone_hide_text_desc">تظهر في الصفحة هوية المرسل فقط دون المحتوى: مفيد مع الركاب في السيارة. تتوقف القراءة بصوت عالٍ أيضًا.</string>
-    <string name="favorite_default_name_14">الهاتف والرسائل</string>
+    <string name="favorite_default_name_14">الرسائل</string>
+    <string name="favorite_default_name_15">الهاتف</string>
     <string name="phone_calls_no_permission">للرد على المكالمات والاتصال يحتاج CarWeb إلى أذونات: اضغط «السماح بالمكالمات» على الهاتف من الإعدادات > الهاتف والرسائل.</string>
     <string name="phone_calls_incoming">مكالمة واردة</string>
     <string name="phone_calls_in_progress">في مكالمة</string>

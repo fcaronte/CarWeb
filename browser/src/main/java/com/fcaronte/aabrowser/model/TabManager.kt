@@ -159,7 +159,7 @@ object TabManager {
         if (VirtualApps.isAppUrl(targetUrl)) return tabs.indexOfFirst { it.url == targetUrl }
         // "Altre App" sta su player.local come Media, TV, Radio e Podcast: non è la scheda di nessuna di loro
         if (LocalPlayer.isAppsUrl(targetUrl)) return tabs.indexOfFirst { LocalPlayer.isAppsUrl(it.url) }
-        if (LocalPlayer.isPhoneUrl(targetUrl)) return tabs.indexOfFirst { LocalPlayer.isPhoneUrl(it.url) }
+        LocalPlayer.phonePage(targetUrl)?.let { page -> return tabs.indexOfFirst { LocalPlayer.phonePage(it.url) == page } }
         // Media, TV, Radio e Podcast hanno lo stesso host ma sono pagine diverse: il preferito della Radio non deve finire
         // sulla scheda di Media
         VoiceCommands.mediaSectionOf(targetUrl)?.let { section ->

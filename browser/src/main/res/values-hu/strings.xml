@@ -612,7 +612,8 @@
     <string name="phone_access_off">Az értesítések elérése még nincs engedélyezve</string>
     <string name="phone_hide_text_label">Az üzenetek szövegének elrejtése</string>
     <string name="phone_hide_text_desc">Az oldalon csak az látszik, ki írt, az nem, hogy mit: hasznos utasokkal az autóban. A felolvasás is ki van kapcsolva.</string>
-    <string name="favorite_default_name_14">Telefon és üzenetek</string>
+    <string name="favorite_default_name_14">Üzenetek</string>
+    <string name="favorite_default_name_15">Telefon</string>
     <string name="phone_calls_no_permission">A híváshoz és a fogadáshoz a CarWebnek engedélyek kellenek: koppints a «Hívások engedélyezése» gombra a telefonon, a Beállítások > Telefon és üzenetek menüben.</string>
     <string name="phone_calls_incoming">Bejövő hívás</string>
     <string name="phone_calls_in_progress">Hívásban</string>

@@ -127,6 +127,7 @@ class FavoritesRepository(private val context: Context) {
             FavoriteSite("12", context.getString(R.string.favorite_default_name_12), context.getString(R.string.favorite_default_url_12), 0xFF7B1FA2),
             FavoriteSite("13", context.getString(R.string.favorite_default_name_13), context.getString(R.string.favorite_default_url_13), 0xFF3949AB),
             FavoriteSite("14", context.getString(R.string.favorite_default_name_14), context.getString(R.string.favorite_default_url_14), 0xFF1E88E5),
+            FavoriteSite("15", context.getString(R.string.favorite_default_name_15), context.getString(R.string.favorite_default_url_15), 0xFF34A853),
             FavoriteSite("3", context.getString(R.string.favorite_default_name_3), context.getString(R.string.favorite_default_url_3), 0xFF4285F4),
             FavoriteSite("4", context.getString(R.string.favorite_default_name_4), context.getString(R.string.favorite_default_url_4), 0xFFFF0000),
             FavoriteSite("5", context.getString(R.string.favorite_default_name_5), context.getString(R.string.favorite_default_url_5), 0xFFFF0000),
@@ -192,7 +193,7 @@ class FavoritesRepository(private val context: Context) {
         // Il preferito DAZN è stato rimosso; chi lo aveva già mantiene la propria voce salvata.
         private const val KEY_DEFAULTS_VERSION = "DefaultsVersion"
         private const val FIRST_DEFAULTS_VERSION = 1 // predefiniti fino alla 2.2 (e liste salvate senza versione)
-        private const val DEFAULTS_VERSION = 10
+        private const val DEFAULTS_VERSION = 11
         /** Dalla versione 9: nomi dei predefiniti rinfrescati e preferiti ritirati tolti, una volta, su ogni installazione. */
         private const val NAMES_REFRESHED_IN = 9
         /**
@@ -207,7 +208,8 @@ class FavoritesRepository(private val context: Context) {
             "2" to 6, // Radio
             "12" to 7, // Podcast
             "13" to 8, // Altre App
-            "14" to 10 // Telefono e messaggi
+            "14" to 10, // Messaggi
+            "15" to 11 // Telefono
         )
 
         /** [list] con la modalità desktop generale come scelta dei preferiti che non ne avevano una; null se non cambia niente. */

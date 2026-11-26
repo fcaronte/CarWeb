@@ -611,7 +611,8 @@
     <string name="phone_access_off">尚未允许访问通知</string>
     <string name="phone_hide_text_label">隐藏消息内容</string>
     <string name="phone_hide_text_desc">页面只显示是谁发的，不显示内容：车里有乘客时很有用。朗读也会关闭。</string>
-    <string name="favorite_default_name_14">电话和消息</string>
+    <string name="favorite_default_name_14">消息</string>
+    <string name="favorite_default_name_15">电话</string>
     <string name="phone_calls_no_permission">要接听和拨打电话，CarWeb 需要权限：请在手机的“设置 > 电话和消息”中点“允许通话”。</string>
     <string name="phone_calls_incoming">来电</string>
     <string name="phone_calls_in_progress">通话中</string>

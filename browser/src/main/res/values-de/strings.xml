@@ -612,7 +612,8 @@
     <string name="phone_access_off">Zugriff auf Benachrichtigungen ist noch nicht erlaubt</string>
     <string name="phone_hide_text_label">Text der Nachrichten ausblenden</string>
     <string name="phone_hide_text_desc">Auf der Seite sieht man nur, wer geschrieben hat, nicht was: nützlich mit Mitfahrern im Auto. Auch das Vorlesen ist aus.</string>
-    <string name="favorite_default_name_14">Telefon und Nachrichten</string>
+    <string name="favorite_default_name_14">Nachrichten</string>
+    <string name="favorite_default_name_15">Telefon</string>
     <string name="phone_calls_no_permission">Zum Annehmen und Anrufen braucht CarWeb Berechtigungen: am Telefon unter Einstellungen > Telefon und Nachrichten auf «Anrufe erlauben» tippen.</string>
     <string name="phone_calls_incoming">Eingehender Anruf</string>
     <string name="phone_calls_in_progress">Im Gespräch</string>
