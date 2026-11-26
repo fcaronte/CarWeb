@@ -546,6 +546,8 @@
     <string name="direct_mode_desc">Bekapcsolja a közvetlen módot. Alapból ki van kapcsolva.</string>
     <string name="direct_dev_label">Fejlesztői szerver</string>
     <string name="direct_dev_desc">Helyi socketen (@carweb_hu) figyel egy számítógépes fejegységre: adb forward tcp:5277 localabstract:carweb_hu, majd csatlakoztasd a Desktop Head Unitot a localhost:5277 címre.</string>
+    <string name="direct_test_label">Tesztoldal a Main helyett</string>
+    <string name="direct_test_desc">Érintési célpontokat mutató oldalt jelenít meg a CarWeb Main helyett: megkülönbözteti a kapcsolati hibákat a Main hibáitól. A következő kapcsolódástól él.</string>
     <string name="direct_channel_name">Közvetlen mód</string>
     <string name="direct_notification_title">A CarWeb közvetlen módja</string>
     <string name="direct_notification_text">Fejlesztői szerver aktív</string>

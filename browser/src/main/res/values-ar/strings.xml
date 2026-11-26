@@ -550,6 +550,8 @@
     <string name="direct_mode_desc">يشغّل الوضع المباشر. متوقف افتراضيًا.</string>
     <string name="direct_dev_label">خادم التطوير</string>
     <string name="direct_dev_desc">يستمع على مقبس محلي (@carweb_hu) لوحدة رئيسية على الحاسوب: adb forward tcp:5277 localabstract:carweb_hu ثم صِل Desktop Head Unit بـ localhost:5277.</string>
+    <string name="direct_test_label">صفحة اختبار بدل Main</string>
+    <string name="direct_test_desc">تعرض صفحة بأهداف للمس بدل Main في CarWeb: تفرّق بين مشاكل الاتصال ومشاكل Main. تسري من الاتصال التالي.</string>
     <string name="direct_channel_name">الوضع المباشر</string>
     <string name="direct_notification_title">الوضع المباشر في CarWeb</string>
     <string name="direct_notification_text">خادم التطوير نشط</string>

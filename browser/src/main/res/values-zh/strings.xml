@@ -545,6 +545,8 @@
     <string name="direct_mode_desc">开启直连模式。默认关闭。</string>
     <string name="direct_dev_label">开发服务器</string>
     <string name="direct_dev_desc">在本地套接字（@carweb_hu）上监听电脑上的车机：adb forward tcp:5277 localabstract:carweb_hu，然后将 Desktop Head Unit 连接到 localhost:5277。</string>
+    <string name="direct_test_label">用测试页代替 Main</string>
+    <string name="direct_test_desc">显示带触控目标的页面，而不是 CarWeb 的 Main：用来区分连接问题和 Main 的问题。下次连接时生效。</string>
     <string name="direct_channel_name">直连模式</string>
     <string name="direct_notification_title">CarWeb 直连模式</string>
     <string name="direct_notification_text">开发服务器已启用</string>

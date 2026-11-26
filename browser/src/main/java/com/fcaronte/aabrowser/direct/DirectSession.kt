@@ -11,6 +11,7 @@ import aap_protobuf.service.media.sink.message.AudioStreamTypeOuterClass.AudioSt
 import aap_protobuf.service.media.sink.message.VideoCodecResolutionTypeOuterClass.VideoCodecResolutionType
 import aap_protobuf.service.media.sink.message.VideoConfigurationOuterClass.VideoConfiguration
 import aap_protobuf.service.sensorsource.message.SensorBatchOuterClass.SensorBatch
+import com.fcaronte.aabrowser.input.DrivingState
 import com.fcaronte.aabrowser.utils.AppLog
 import net.prototux.aare.aap.AapLog
 import net.prototux.aare.aap.AapSession
@@ -70,7 +71,10 @@ internal class DirectSession(
                             override fun onInput(report: InputReport) = onTouchReport(report)
                         }).also { inputChannel = it }
                         service.hasSensorSourceService() -> SensorChannel(service, object : SensorChannel.Listener {
-                            override fun onSensors(batch: SensorBatch) = Unit
+                            override fun onSensors(batch: SensorBatch) {
+                                // Stato di guida dell'autoradio: lo stesso dato che dava Android Auto (0 = ferma, altro = in movimento)
+                                batch.drivingStatusDataList.lastOrNull()?.let { DrivingState.onStatus(it.status, "direct") }
+                            }
                         })
                         service.hasNavigationStatusService() -> NavigationStatusChannel(service)
                         service.hasMediaPlaybackService() -> MediaPlaybackChannel(service)

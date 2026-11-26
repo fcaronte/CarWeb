@@ -546,6 +546,8 @@
     <string name="direct_mode_desc">Schaltet den Direktmodus ein. Standardmäßig aus.</string>
     <string name="direct_dev_label">Entwicklungsserver</string>
     <string name="direct_dev_desc">Hört auf einem lokalen Socket (@carweb_hu) für ein Head Unit am Computer: adb forward tcp:5277 localabstract:carweb_hu, dann das Desktop Head Unit mit localhost:5277 verbinden.</string>
+    <string name="direct_test_label">Testseite statt Main</string>
+    <string name="direct_test_desc">Zeigt eine Seite mit Touch-Zielen statt der CarWeb-Main: so lassen sich Verbindungsprobleme von Main-Problemen unterscheiden. Gilt ab der nächsten Verbindung.</string>
     <string name="direct_channel_name">Direktmodus</string>
     <string name="direct_notification_title">CarWeb-Direktmodus</string>
     <string name="direct_notification_text">Entwicklungsserver aktiv</string>

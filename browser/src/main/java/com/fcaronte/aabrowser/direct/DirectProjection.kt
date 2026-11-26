@@ -12,17 +12,25 @@ import android.view.View
 import android.view.WindowManager
 import android.webkit.WebView
 import android.widget.FrameLayout
+import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.ui.MainScreen
 
 /**
  * Lo schermo dell'auto: un display virtuale che disegna sulla superficie del codificatore, e sopra una `Presentation` con
  * quello che si vede (come fa la Wide, ma qui l'immagine va all'autoradio come video). Tutto dal thread principale.
  *
- * Nella prima tappa (M1) il contenuto è una pagina di prova con bersagli da toccare; la Main intera arriva con M2.
+ * Il contenuto è la Main di CarWeb (schede, dock, schermo diviso: M2), o con l'opzione «pagina di prova» una pagina con bersagli
+ * da toccare, per separare i problemi del collegamento da quelli della Main.
  */
 internal class DirectProjection(private val context: Context) {
     private var display: VirtualDisplay? = null
     private var presentation: Presentation? = null
     private var webView: WebView? = null
+    private var owner: DirectOwner? = null
 
     val isShown: Boolean get() = presentation != null
 
@@ -42,10 +50,28 @@ internal class DirectProjection(private val context: Context) {
             override fun onCreate(savedInstanceState: Bundle?) {
                 super.onCreate(savedInstanceState)
                 window?.setType(WindowManager.LayoutParams.TYPE_PRIVATE_PRESENTATION)
-                val page = WebView(context).also { webView = it }
-                page.settings.javaScriptEnabled = true
-                page.loadDataWithBaseURL(null, TEST_PAGE, "text/html", "utf-8", null)
-                setContentView(FrameLayout(context).apply { addView(page, FrameLayout.LayoutParams(-1, -1)) })
+                if (AppSettings.directTestPage.value) {
+                    val page = WebView(context).also { webView = it }
+                    page.settings.javaScriptEnabled = true
+                    page.loadDataWithBaseURL(null, TEST_PAGE, "text/html", "utf-8", null)
+                    setContentView(FrameLayout(context).apply { addView(page, FrameLayout.LayoutParams(-1, -1)) })
+                } else {
+                    // La Main così com'è, come in MainCarActivity ma con il nostro ciclo di vita invece di quello di Android Auto
+                    val host = DirectOwner().also { owner = it }
+                    window?.decorView?.let {
+                        it.setViewTreeLifecycleOwner(host)
+                        it.setViewTreeViewModelStoreOwner(host)
+                        it.setViewTreeSavedStateRegistryOwner(host)
+                    }
+                    val compose = ComposeView(context).apply {
+                        setViewTreeLifecycleOwner(host)
+                        setViewTreeViewModelStoreOwner(host)
+                        setViewTreeSavedStateRegistryOwner(host)
+                        setContent { MainScreen(carInputManager = null, isAutomotive = true) }
+                    }
+                    setContentView(compose)
+                    host.start()
+                }
             }
         }.also { it.show() }
         Log.i(TAG, "display ${target.displayId} ${width}x$height@$dpi shown")
@@ -69,6 +95,8 @@ internal class DirectProjection(private val context: Context) {
         presentation = null
         webView?.destroy()
         webView = null
+        owner?.destroy()
+        owner = null
         display?.release()
         display = null
     }

@@ -546,6 +546,8 @@
     <string name="direct_mode_desc">डायरेक्ट मोड चालू करता है। डिफ़ॉल्ट रूप से बंद।</string>
     <string name="direct_dev_label">डेवलपमेंट सर्वर</string>
     <string name="direct_dev_desc">कंप्यूटर पर हेड यूनिट के लिए लोकल सॉकेट (@carweb_hu) पर सुनता है: adb forward tcp:5277 localabstract:carweb_hu, फिर Desktop Head Unit को localhost:5277 से जोड़ें।</string>
+    <string name="direct_test_label">Main की जगह टेस्ट पेज</string>
+    <string name="direct_test_desc">CarWeb Main की जगह छूने के लक्ष्य वाला पेज दिखाता है: कनेक्शन की समस्याओं को Main की समस्याओं से अलग पहचानने के लिए। अगले कनेक्शन से लागू।</string>
     <string name="direct_channel_name">डायरेक्ट मोड</string>
     <string name="direct_notification_title">CarWeb डायरेक्ट मोड</string>
     <string name="direct_notification_text">डेवलपमेंट सर्वर चालू</string>

@@ -257,6 +257,7 @@ object SettingsApi {
         flag("virtual_apps_enabled", { AppSettings.virtualAppsEnabled.value }) { c, v -> AppSettings.setVirtualAppsEnabled(c, v) }
         flag("direct_mode", { AppSettings.directMode.value }) { c, v -> AppSettings.setDirectMode(c, v); com.fcaronte.aabrowser.direct.DirectModeService.apply(c) }
         flag("direct_dev_server", { AppSettings.directDevServer.value }) { c, v -> AppSettings.setDirectDevServer(c, v); com.fcaronte.aabrowser.direct.DirectModeService.apply(c) }
+        flag("direct_test_page", { AppSettings.directTestPage.value }) { c, v -> AppSettings.setDirectTestPage(c, v) }
         flag("virtual_system_apps", { AppSettings.virtualSystemApps.value }) { c, v -> AppSettings.setVirtualSystemApps(c, v) }
         flag("virtual_standby", { AppSettings.virtualStandby.value }) { c, v -> AppSettings.setVirtualStandby(c, v) }
         pick("virtual_app_scale", { AppSettings.virtualAppScale.value.toString() }) { c, v ->

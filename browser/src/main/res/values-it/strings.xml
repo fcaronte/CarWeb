@@ -505,6 +505,8 @@
     <string name="direct_mode_desc">Accende la modalità diretta. Spenta di serie.</string>
     <string name="direct_dev_label">Server di sviluppo</string>
     <string name="direct_dev_desc">Ascolta su un socket locale (@carweb_hu) per una autoradio sul computer: adb forward tcp:5277 localabstract:carweb_hu, poi collega il Desktop Head Unit a localhost:5277.</string>
+    <string name="direct_test_label">Pagina di prova al posto della Main</string>
+    <string name="direct_test_desc">Mostra una pagina con bersagli da toccare invece della Main di CarWeb: serve a distinguere i problemi del collegamento da quelli della Main. Vale dalla prossima connessione.</string>
     <string name="direct_channel_name">Modalità diretta</string>
     <string name="direct_notification_title">Modalità diretta di CarWeb</string>
     <string name="direct_notification_text">Server di sviluppo attivo</string>

@@ -548,6 +548,8 @@
     <string name="direct_mode_desc">Включает прямой режим. По умолчанию выключен.</string>
     <string name="direct_dev_label">Сервер разработки</string>
     <string name="direct_dev_desc">Слушает локальный сокет (@carweb_hu) для головного устройства на компьютере: adb forward tcp:5277 localabstract:carweb_hu, затем подключите Desktop Head Unit к localhost:5277.</string>
+    <string name="direct_test_label">Тестовая страница вместо Main</string>
+    <string name="direct_test_desc">Показывает страницу с мишенями для касаний вместо Main CarWeb: помогает отличить проблемы соединения от проблем Main. Действует со следующего подключения.</string>
     <string name="direct_channel_name">Прямой режим</string>
     <string name="direct_notification_title">Прямой режим CarWeb</string>
     <string name="direct_notification_text">Сервер разработки включён</string>

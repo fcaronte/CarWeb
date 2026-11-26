@@ -547,6 +547,8 @@
     <string name="direct_mode_desc">Liga o modo direto. Desligado por defeito.</string>
     <string name="direct_dev_label">Servidor de desenvolvimento</string>
     <string name="direct_dev_desc">Escuta num socket local (@carweb_hu) para uma unidade principal no computador: adb forward tcp:5277 localabstract:carweb_hu e depois liga o Desktop Head Unit a localhost:5277.</string>
+    <string name="direct_test_label">Página de teste em vez da Main</string>
+    <string name="direct_test_desc">Mostra uma página com alvos para tocar em vez da Main do CarWeb: distingue os problemas de ligação dos da Main. Vale a partir da próxima ligação.</string>
     <string name="direct_channel_name">Modo direto</string>
     <string name="direct_notification_title">Modo direto do CarWeb</string>
     <string name="direct_notification_text">Servidor de desenvolvimento ativo</string>

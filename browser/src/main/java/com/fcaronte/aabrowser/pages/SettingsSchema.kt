@@ -400,6 +400,7 @@ internal object SettingsSchema {
                     Heading(R.string.direct_title, R.string.direct_intro),
                     Switch("direct_mode", R.string.direct_mode_label, R.string.direct_mode_desc),
                     Switch("direct_dev_server", R.string.direct_dev_label, R.string.direct_dev_desc, showIf = listOf(on("direct_mode"))),
+                    Switch("direct_test_page", R.string.direct_test_label, R.string.direct_test_desc, showIf = listOf(on("direct_mode"))),
                 )
             )
         )
