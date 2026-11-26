@@ -538,6 +538,8 @@
     <string name="vapp_enabled_desc">Affiche la page Autres applis et les applis du téléphone sur l’écran de la voiture. Nécessite Shizuku. Désactivez-la si vous ne l’utilisez pas.</string>
     <string name="vapp_standby_label">Économiseur d\'écran du téléphone</string>
     <string name="vapp_standby_desc">Tant qu\'une appli du téléphone est sur l\'écran de la voiture, le téléphone reste allumé mais affiche un écran noir « CarWeb est actif » (balayez pour déverrouiller), et le réaffiche quand vous ne l\'utilisez plus.</string>
+    <string name="vapp_system_label">Afficher les applications système</string>
+    <string name="vapp_system_desc">La page Autres applications liste aussi les applications préinstallées du téléphone (réglages, appareil photo, téléphone…). Les favoris et les applications que vous avez installées s\'affichent toujours.</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Boutons à droite des onglets</string>
     <string name="tab_bar_actions_desc">Choisissez lesquels afficher et dans quel ordre. Si vous en gardez plus que vous n\'en voulez voir à la fois, les autres s\'atteignent en faisant glisser les boutons vers la droite ou la gauche.</string>

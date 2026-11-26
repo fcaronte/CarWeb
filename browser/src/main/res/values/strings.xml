@@ -545,6 +545,8 @@
     <string name="vapp_enabled_desc">Shows the Other Apps page and the phone apps on the car screen. Needs Shizuku. Turn it off if you do not use it: the page, its favourite and the Shizuku checks go away.</string>
     <string name="vapp_standby_label">Phone screensaver</string>
     <string name="vapp_standby_desc">While a phone app is on the car screen, the phone stays awake but shows a black “CarWeb is active” screen (swipe to unlock), and shows it again when you stop using the phone.</string>
+    <string name="vapp_system_label">Show system apps</string>
+    <string name="vapp_system_desc">The Other Apps page also lists the apps that came with the phone (settings, camera, dialer…). Your favorites and the apps you installed are always shown.</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Buttons at the right of the tabs</string>
     <string name="tab_bar_actions_desc">Choose which ones to show and in what order. If you keep more than you want to see at once, the others are reached by swiping the buttons left or right.</string>

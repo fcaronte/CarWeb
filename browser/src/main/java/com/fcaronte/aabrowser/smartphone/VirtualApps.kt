@@ -65,8 +65,11 @@ object VirtualApps {
         VirtualAppSession.Kind.FAILED -> context.getString(R.string.vapp_error_failed, problem.detail)
     }
 
-    /** Tutte le app con un'icona nel launcher (CarWeb compresa), per nome. */
-    fun installed(context: Context): List<AppEntry> {
+    /**
+     * Le app con un'icona nel launcher (CarWeb compresa), per nome. Le app di sistema (preinstallate e mai aggiornate) solo con
+     * [includeSystem] e se sono in [alwaysShow] (i preferiti): un preferito non sparisce.
+     */
+    fun installed(context: Context, includeSystem: Boolean = true, alwaysShow: Set<String> = emptySet()): List<AppEntry> {
         val pm = context.packageManager
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         val found = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
@@ -79,6 +82,10 @@ object VirtualApps {
         for (info in found) {
             val pkg = info.activityInfo.packageName
             if (byPackage.containsKey(pkg)) continue
+            val flags = info.activityInfo.applicationInfo?.flags ?: 0
+            val system = flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM != 0 &&
+                flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP == 0
+            if (system && !includeSystem && pkg !in alwaysShow && pkg != context.packageName) continue
             byPackage[pkg] = AppEntry(pkg, info.loadLabel(pm)?.toString()?.takeIf { it.isNotBlank() } ?: pkg)
         }
         return byPackage.values.sortedBy { it.name.lowercase() }

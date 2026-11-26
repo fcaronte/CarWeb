@@ -541,6 +541,8 @@
     <string name="vapp_enabled_desc">يعرض صفحة «تطبيقات أخرى» وتطبيقات الهاتف على شاشة السيارة. يحتاج إلى Shizuku. أوقفه إن لم تكن تستخدمه.</string>
     <string name="vapp_standby_label">شاشة توقف الهاتف</string>
     <string name="vapp_standby_desc">ما دام تطبيق من الهاتف على شاشة السيارة، يبقى الهاتف مضاءً لكنه يعرض شاشة سوداء «CarWeb نشط» (اسحب لإلغاء القفل)، ويعرضها من جديد عندما تتوقف عن استخدامه.</string>
+    <string name="vapp_system_label">إظهار تطبيقات النظام</string>
+    <string name="vapp_system_desc">تعرض صفحة التطبيقات الأخرى أيضًا التطبيقات المثبّتة مسبقًا على الهاتف (الإعدادات والكاميرا والهاتف…). تظهر المفضلات والتطبيقات التي ثبّتّها دائمًا.</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">الأزرار على يمين علامات التبويب</string>
     <string name="tab_bar_actions_desc">اختر ما تريد عرضه وبأي ترتيب. إذا أبقيت أكثر مما تريد رؤيته دفعة واحدة، يمكن الوصول إلى الباقي بتمرير الأزرار يميناً أو يساراً.</string>

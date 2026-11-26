@@ -537,6 +537,8 @@
     <string name="vapp_enabled_desc">Megjeleníti az Egyéb appok oldalt és a telefon appjait az autó kijelzőjén. Shizuku szükséges. Ha nem használja, kapcsolja ki.</string>
     <string name="vapp_standby_label">Telefon képernyővédő</string>
     <string name="vapp_standby_desc">Amíg egy telefonos alkalmazás az autó képernyőjén van, a telefon ébren marad, de fekete „A CarWeb aktív” képernyőt mutat (húzd el a feloldáshoz), és újra megmutatja, ha nem használod.</string>
+    <string name="vapp_system_label">Rendszeralkalmazások megjelenítése</string>
+    <string name="vapp_system_desc">A Más alkalmazások oldalon a telefon előre telepített alkalmazásai is megjelennek (beállítások, kamera, telefon…). A kedvencek és a saját telepítésű alkalmazások mindig látszanak.</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">A lapok jobb oldali gombjai</string>
     <string name="tab_bar_actions_desc">Válaszd ki, melyik látszódjon és milyen sorrendben. Ha többet tartasz meg, mint amennyit egyszerre látni szeretnél, a többit a gombok jobbra vagy balra húzásával éred el.</string>

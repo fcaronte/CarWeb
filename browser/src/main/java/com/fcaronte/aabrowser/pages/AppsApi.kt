@@ -6,6 +6,7 @@ import android.net.Uri
 import android.util.LruCache
 import android.webkit.WebResourceResponse
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.smartphone.FavoriteAppsManager
 import com.fcaronte.aabrowser.smartphone.ShizukuManager
 import com.fcaronte.aabrowser.smartphone.VirtualApps
@@ -95,7 +96,7 @@ object AppsApi {
     private fun list(context: Context): WebResourceResponse {
         val favorites = FavoriteAppsManager(context).loadFavoritePackageNames().toSet()
         val apps = JSONArray()
-        VirtualApps.installed(context).forEach { app ->
+        VirtualApps.installed(context, AppSettings.virtualSystemApps.value, favorites).forEach { app ->
             apps.put(JSONObject().put("p", app.packageName).put("n", app.name).put("f", app.packageName in favorites))
         }
         return json(JSONObject().put("apps", apps))

@@ -294,6 +294,7 @@ internal object SettingsSchema {
             Card(listOf(Switch("virtual_apps_enabled", R.string.vapp_enabled_label, R.string.vapp_enabled_desc))),
             Card(
                 listOf(
+                    Switch("virtual_system_apps", R.string.vapp_system_label, R.string.vapp_system_desc),
                     Switch("virtual_standby", R.string.vapp_standby_label, R.string.vapp_standby_desc),
                     Choice(
                         "virtual_app_scale", R.string.vapp_scale_label, R.string.vapp_scale_desc,

@@ -538,6 +538,8 @@
     <string name="vapp_enabled_desc">Mostra a página Outras apps e as apps do telemóvel no ecrã do carro. Precisa do Shizuku. Desligue se não o usa.</string>
     <string name="vapp_standby_label">Protetor de ecrã do telemóvel</string>
     <string name="vapp_standby_desc">Enquanto uma app do telemóvel está no ecrã do automóvel, o telemóvel fica ligado mas mostra um ecrã preto «CarWeb ativo» (deslize para desbloquear), e volta a mostrá-lo quando deixa de o usar.</string>
+    <string name="vapp_system_label">Mostrar as apps do sistema</string>
+    <string name="vapp_system_desc">A página Outras apps também lista as apps pré-instaladas do telemóvel (definições, câmara, telefone…). Os favoritos e as apps que instalou aparecem sempre.</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Botões à direita dos separadores</string>
     <string name="tab_bar_actions_desc">Escolha quais mostrar e por que ordem. Se mantiver mais do que quer ver de cada vez, os outros alcançam-se deslizando os botões para a direita ou para a esquerda.</string>

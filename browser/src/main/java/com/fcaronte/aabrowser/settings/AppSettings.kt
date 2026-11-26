@@ -173,6 +173,10 @@ object AppSettings {
     val tabBarVisibleCount: State<Int> = _tabBarVisibleCount
 
     // App del telefono sullo schermo virtuale (Altre App): schermata di attesa sul telefono
+    private val _virtualSystemApps = mutableStateOf(false)
+
+    /** Mostra anche le app di sistema nella pagina Altre App (di serie no: restano quelle installate dall'utente e i preferiti). */
+    val virtualSystemApps: State<Boolean> = _virtualSystemApps
     private val _virtualStandby = mutableStateOf(true)
     val virtualStandby: State<Boolean> = _virtualStandby
 
@@ -303,6 +307,7 @@ object AppSettings {
         _tabBarActions.value = TabBarAction.parse(prefs.getString("tab_bar_actions", null))
         _tabBarVisibleCount.intValue = prefs.getInt("tab_bar_visible", TabBarAction.MAX_VISIBLE).coerceIn(1, TabBarAction.MAX_VISIBLE)
         _virtualStandby.value = prefs.getBoolean("virtual_standby", true)
+        _virtualSystemApps.value = prefs.getBoolean("virtual_system_apps", false)
         _virtualAppsEnabled.value = prefs.getBoolean("virtual_apps_enabled", true)
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
         _virtualSplitEnabled.value = prefs.getBoolean("virtual_split_enabled", false)
@@ -450,6 +455,11 @@ object AppSettings {
     fun setVirtualAppsEnabled(context: Context, enabled: Boolean) {
         _virtualAppsEnabled.value = enabled
         saveBoolean(context, "virtual_apps_enabled", enabled)
+    }
+
+    fun setVirtualSystemApps(context: Context, enabled: Boolean) {
+        _virtualSystemApps.value = enabled
+        saveBoolean(context, "virtual_system_apps", enabled)
     }
 
     fun setVirtualStandby(context: Context, enabled: Boolean) {

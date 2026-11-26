@@ -496,6 +496,8 @@
     <string name="vapp_enabled_desc">Mostra la pagina Altre App e le app del telefono sullo schermo dell’auto. Serve Shizuku. Spegnila se non la usi: spariscono la pagina, il suo preferito e i controlli di Shizuku.</string>
     <string name="vapp_standby_label">Salvaschermo telefono</string>
     <string name="vapp_standby_desc">Mentre un\'app del telefono è sullo schermo dell\'auto, il telefono resta acceso ma mostra una schermata nera “CarWeb attivo” (scorri per sbloccare), e la rimostra quando non lo usi più.</string>
+    <string name="vapp_system_label">Mostra le app di sistema</string>
+    <string name="vapp_system_desc">La pagina Altre App elenca anche le app preinstallate nel telefono (impostazioni, fotocamera, telefono…). I preferiti e le app installate da te si vedono sempre.</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Pulsanti a destra delle schede</string>
     <string name="tab_bar_actions_desc">Scegli quali mostrare e in che ordine. Se ne tieni più di quanti ne vuoi vedere insieme, gli altri si raggiungono strisciando i pulsanti a destra o a sinistra.</string>
