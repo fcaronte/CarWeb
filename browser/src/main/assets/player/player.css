@@ -795,7 +795,7 @@ body.is-playing .control.main .icon-stop {
     }
 }
 
-/* --- Media: barra in alto e comandi un po' più bassi (schermi piccoli) --- */
+/* --- Barra in alto (Media) e comandi (tutte le pagine del lettore) un po' più bassi, per gli schermi piccoli --- */
 
 .media-page .bar {
     padding-block: 6px;
@@ -811,22 +811,22 @@ body.is-playing .control.main .icon-stop {
     height: 24px;
 }
 
-.media-page .control {
+.control {
     width: 50px;
     height: 50px;
 }
 
-.media-page .control svg {
+.control svg {
     width: 28px;
     height: 28px;
 }
 
-.media-page .control.main {
+.control.main {
     width: 62px;
     height: 62px;
 }
 
-.media-page .control.main svg {
+.control.main svg {
     width: 36px;
     height: 36px;
 }
