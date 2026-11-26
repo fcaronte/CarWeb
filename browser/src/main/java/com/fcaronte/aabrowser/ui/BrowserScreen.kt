@@ -532,8 +532,10 @@ fun BrowserScreen(
     // Effetto separato per la pulizia definitiva quando la scheda viene rimossa dalla composizione
     DisposableEffect(tabId) {
         onDispose {
-            // Scheda chiusa: il video che ricordava non va riaperto al viaggio dopo
-            forgetResumePoint(context, tabId)
+            // Scheda chiusa dall'utente (non più in TabManager): il video che ricordava non va riaperto al viaggio dopo.
+            // Se invece la composizione finisce perché l'auto si è staccata (Activity distrutta) la scheda esiste ancora
+            // e il punto di ripresa deve restare
+            if (TabManager.tabs.none { it.id == tabId }) forgetResumePoint(context, tabId)
             // Se il player era di questa scheda viene azzerato
             mediaSessionManager?.disconnect()
             sslPrompts.cancelAll()
