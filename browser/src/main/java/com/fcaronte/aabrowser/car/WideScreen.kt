@@ -1710,7 +1710,9 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // (leftAreaM > rightAreaM) anche se la lingua non è RTL. Ma la sidebar NON si sposta:
         // resta a sinistra per LTR (guida a sinistra), a destra per RTL (guida a destra).
         // Il tasto, se appare a sinistra, SOVRAPPONE sidebar e WebView (z-order), non le sposta.
-        val buttonOnLeft = leftAreaM > rightAreaM && !rtl
+        // Solo una fascia stretta è il tasto: un pannello vero dell'host (impostazioni di Android Auto, player, menu) è più largo
+        // della fascia dei tasti e la Wide va accanto a lui, senza i trucchi del tasto (sidebar a 0, pagina e app sotto il pannello)
+        val buttonOnLeft = leftAreaM > rightAreaM && leftAreaM <= surfaceWidth * BUTTON_BAND_MAX_WIDTH && !rtl
         // sidebarEdge = margine dove inizia la sidebar (sinistra per LTR, destra per RTL)
         // Quando buttonOnLeft=true, il sidebar inizia a 0 per coprire l'area del tasto
         val sidebarEdge = if (buttonOnLeft && !rtl) 0 else if (rtl) rightAreaM else leftAreaM
