@@ -56,6 +56,7 @@
     const hintText = byId('hintText');
     const releases = byId('releases');
     const releasesQr = byId('releasesQr');
+    const qrOverlay = byId('qrOverlay');
     const shizuku = byId('shizuku');
     const shizukuText = byId('shizukuText');
     const authorize = byId('authorize');
@@ -180,10 +181,19 @@
         query = search.value;
         render();
     });
+    // Sul telefono il link si apre subito (il ponte della Main risponde true); in auto o nella Wide si mostra il codice QR
     releases.addEventListener('click', () => {
-        fetch(api('/api/apps/shizuku-open')).catch(() => {});
+        const bridge = window.AndroidBridge;
+        try {
+            if (bridge && typeof bridge.openShizukuReleases === 'function' && bridge.openShizukuReleases()) return;
+        } catch (e) {}
         releasesQr.src = api('/api/apps/shizuku-qr', { r: String(Date.now()) });
-        releasesQr.hidden = false;
+        byId('qrTitle').textContent = strings.releases || '';
+        byId('qrUrl').textContent = strings.releasesUrl || '';
+        qrOverlay.hidden = false;
+    });
+    qrOverlay.addEventListener('click', () => {
+        qrOverlay.hidden = true;
     });
     authorize.addEventListener('click', () => {
         fetch(api('/api/apps/authorize')).catch(() => {});

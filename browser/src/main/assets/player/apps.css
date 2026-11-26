@@ -78,13 +78,51 @@ body {
     margin-top: 8px;
 }
 
-.hint-qr {
-    display: block;
-    width: 160px;
-    height: 160px;
-    margin-top: 10px;
+.qr-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+/* display: flex batterebbe l'attributo hidden */
+.qr-overlay[hidden] {
+    display: none;
+}
+
+.qr-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: 90%;
+    padding: 20px;
+    border-radius: 20px;
+    background: var(--panel);
+    color: var(--text);
+}
+
+.qr-title {
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.qr-image {
+    width: 200px;
+    height: 200px;
     border-radius: 8px;
     background: #fff;
+}
+
+.qr-url {
+    color: var(--muted);
+    font-size: 14px;
+    word-break: break-all;
+    text-align: center;
 }
 
 .apps-grid {

@@ -969,6 +969,15 @@ fun BrowserScreen(
                                 fun otherAudioPlaying(): Boolean =
                                     LocalPlayer.isPlayerHost(pageHost.get()) && VirtualAppAudio.otherAudioPlaying(context)
 
+                                // «Apri le release di Shizuku Next» nella pagina Altre App: sul telefono apre il link e dice true; in auto
+                                // false, e la pagina mostra il codice QR
+                                @JavascriptInterface
+                                @Suppress("unused")
+                                fun openShizukuReleases(): Boolean {
+                                    if (activity == null || !LocalPlayer.isPlayerHost(pageHost.get())) return false
+                                    return com.fcaronte.aabrowser.pages.AppsApi.openShizukuReleases(context)
+                                }
+
                                 @JavascriptInterface
                                 @Suppress("unused")
                                 fun openMediaLists(section: String): Boolean {

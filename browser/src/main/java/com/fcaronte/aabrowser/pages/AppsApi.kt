@@ -49,6 +49,7 @@ object AppsApi {
             .put("hint", app.getString(R.string.apps_hint_phone))
             .put("required", app.getString(R.string.apps_shizuku_required))
             .put("releases", app.getString(R.string.apps_shizuku_releases))
+            .put("releasesUrl", SHIZUKU_RELEASES_URL)
         val config = JSONObject().put("token", token).put("strings", strings)
         val html = app.assets.open("player/apps.html").bufferedReader().use { it.readText() }
             .replace("/*AAB_CONFIG*/", "window.AAB_APPS = $config;")
@@ -63,11 +64,6 @@ object AppsApi {
         "/api/apps/authorize" -> {
             // Il permesso si chiede da qui: la finestra di Shizuku compare sul telefono
             json(JSONObject().put("ok", ShizukuManager.requestPermission()))
-        }
-        "/api/apps/shizuku-open" -> {
-            // Sul telefono si apre la pagina; in auto Android può rifiutare l'apertura dallo sfondo: per questo la pagina mostra anche il QR
-            val opened = openShizukuReleases(context)
-            json(JSONObject().put("ok", opened))
         }
         "/api/apps/shizuku-qr" -> QRCodeUtils.generateQRCode(SHIZUKU_RELEASES_URL, 512)?.let { bitmap ->
             val out = ByteArrayOutputStream()

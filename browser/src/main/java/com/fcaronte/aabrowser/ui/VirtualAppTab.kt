@@ -240,7 +240,7 @@ fun VirtualAppTab(
                     )
                 }
 
-                VirtualAppStatus(session = session, onClose = onClose)
+                VirtualAppStatus(session = session, onClose = onClose, inCar = inCar)
 
                 // Il telefono dorme (tasto di blocco): il display è fermo e l'auto resta nera. Lo si dice, e un tocco lo riaccende
                 if (VirtualScreenPower.asleep) {
@@ -315,7 +315,7 @@ private fun SidebarButton(icon: ImageVector, label: Int, onClick: () -> Unit, ti
 
 /** Mentre l'app parte, o se non riesce: lo spiega (Shizuku spento o senza permesso, app non apribile) e propone cosa fare. */
 @Composable
-private fun VirtualAppStatus(session: VirtualAppSession, onClose: () -> Unit) {
+private fun VirtualAppStatus(session: VirtualAppSession, onClose: () -> Unit, inCar: Boolean) {
     val problem = session.problem
     when {
         session.phase == VirtualAppSession.Phase.RUNNING -> Unit
@@ -356,7 +356,8 @@ private fun VirtualAppStatus(session: VirtualAppSession, onClose: () -> Unit) {
                     Button(onClick = { ShizukuManager.requestPermission() }) { Text(stringResource(R.string.apps_authorize)) }
                 }
                 Button(onClick = session::retry) { Text(stringResource(R.string.vapp_retry)) }
-                if (problem.kind == VirtualAppSession.Kind.SHIZUKU_MISSING || problem.kind == VirtualAppSession.Kind.SHIZUKU_STOPPED) {
+                // In auto il browser del telefono non si apre: il link e il QR sono nella pagina Altre App
+                if (!inCar && (problem.kind == VirtualAppSession.Kind.SHIZUKU_MISSING || problem.kind == VirtualAppSession.Kind.SHIZUKU_STOPPED)) {
                     val context = androidx.compose.ui.platform.LocalContext.current
                     OutlinedButton(onClick = { com.fcaronte.aabrowser.pages.AppsApi.openShizukuReleases(context) }) {
                         Text(stringResource(R.string.apps_shizuku_releases), color = Color.White)
