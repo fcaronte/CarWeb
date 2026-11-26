@@ -245,6 +245,10 @@ When modifying code, refactoring, or generating files for AABrowser, strictly ad
 
 4\. \*\*Dependency Management (TOML)\*\*: Always define dependencies and library versions in \`gradle/libs.versions.toml\` (Version Catalog). Never hardcode dependency strings directly in \`build.gradle\` files.
 
+\### License
+
+\- From the first release after 2.9 the project is **GPL-3.0-or-later** (`LICENSE`, README); versions up to 2.9 are MIT. Reason: the planned direct mode (phone side of the Android Auto protocol, inspired by AARE, GPL-3.0) may reuse GPL code, and the project derives from `kododake/AABrowser` (GPL-3.0). New files may carry `SPDX-License-Identifier: GPL-3.0-or-later`; third-party code keeps its own license and notice (hls.js, mpegts.js, Shizuku API: Apache 2.0, compatible). Ideas from other GPL projects (AnyAuto) are still rewritten, not copied, unless the file says otherwise.
+
 \### Release Changelog Generation Standard
 
 When tasked with creating release updates, strictly follow this format:

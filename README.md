@@ -243,7 +243,7 @@ If you like the project, you can buy me a coffee to support the hours of sleep l
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **GNU General Public License v3.0 or later** (GPL-3.0-or-later) - see the [LICENSE](LICENSE) file for details. Versions up to 2.9 were released under the MIT License; that grant stays valid for those versions.
 
 ---
 
@@ -503,4 +503,4 @@ Se ti piace il progetto, puoi offrirmi un caffè per supportare le ore di sonno 
 
 ## Licenza
 
-Questo progetto è distribuito sotto licenza MIT - vedi il file [LICENSE](LICENSE) per i dettagli.
+Questo progetto è distribuito sotto licenza **GNU General Public License v3.0 o successiva** (GPL-3.0-or-later) - vedi il file [LICENSE](LICENSE) per i dettagli. Le versioni fino alla 2.9 sono state rilasciate con licenza MIT; quella concessione resta valida per quelle versioni.
