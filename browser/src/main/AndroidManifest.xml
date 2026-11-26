@@ -201,6 +201,17 @@
             </intent-filter>
         </receiver>
 
+        <!-- Telefono e messaggi: legge le notifiche delle app di messaggi (permesso «accesso alle notifiche» dato dall'utente) -->
+        <service
+            android:name=".phone.MessageListener"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <service
             android:name=".direct.DirectModeService"
             android:exported="false"

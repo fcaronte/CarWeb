@@ -155,7 +155,7 @@ internal object SettingsSchema {
     private fun eq(key: String, value: String) = Cond(key, eq = value)
 
     /** Le impostazioni, nell'ordine in cui si mostrano. [debug]: la build di prova ha anche la scelta per provare gli aggiornamenti. */
-    fun sections(debug: Boolean): List<Section> = listOf(app(), wide(), passenger(), direct(), media(), web(), more(debug))
+    fun sections(debug: Boolean): List<Section> = listOf(app(), wide(), passenger(), phone(), direct(), media(), web(), more(debug))
 
     private fun app() = Section(
         "app", R.string.settings_category_app,
@@ -390,6 +390,23 @@ internal object SettingsSchema {
             )
         )
     }
+
+    // Telefono e messaggi: l'accesso alle notifiche (lo dà l'utente da Android) e la privacy del testo sullo schermo dell'auto
+    private fun phone() = Section(
+        "phone", R.string.settings_category_phone,
+        listOf(
+            Card(
+                listOf(
+                    Heading(R.string.phone_title, R.string.phone_settings_intro),
+                    Buttons(
+                        descKey = "phone_access_info",
+                        buttons = listOf(Btn(R.string.phone_access_open, nat = "phone_notification_access", notPhone = R.string.not_available_in_car)),
+                    ),
+                    Switch("phone_hide_text", R.string.phone_hide_text_label, R.string.phone_hide_text_desc),
+                )
+            )
+        )
+    )
 
     // Modalità diretta (CarWeb al posto di Android Auto sul telefono): sperimentale, spenta di serie
     private fun direct() = Section(

@@ -37,6 +37,7 @@ import com.fcaronte.aabrowser.player.IptvApi
 import com.fcaronte.aabrowser.player.IptvProxy
 import com.fcaronte.aabrowser.player.LastFileSelection
 import com.fcaronte.aabrowser.player.MediaMatcher
+import com.fcaronte.aabrowser.phone.PhoneApi
 import com.fcaronte.aabrowser.player.MediaPages
 import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.player.PodcastApi
@@ -138,6 +139,11 @@ object LocalPlayer {
                 path == "/apps.js" -> asset(context, "player/apps.js", "application/javascript")
                 path == "/apps.css" -> asset(context, "player/apps.css", "text/css")
                 path == "/apps.svg" -> asset(context, "player/apps.svg", "image/svg+xml")
+                // Telefono e messaggi: le conversazioni dalle notifiche, risposta dettata o scritta
+                path == "/phone" || path == "/phone/" -> PhoneApi.page(context, token, themeCss(context))
+                path == "/phone.js" -> asset(context, "player/phone.js", "application/javascript")
+                path == "/phone.css" -> asset(context, "player/phone.css", "text/css")
+                path == "/phone.svg" -> asset(context, "player/phone.svg", "image/svg+xml")
                 // Prova dei tocchi della Wide (solo build debug)
                 path == TouchTestApi.PAGE_PATH || path == TouchTestApi.PAGE_PATH + "/" -> TouchTestApi.page(context, token, themeCss(context))
                 path == "/touchtest.js" && BuildConfig.DEBUG -> asset(context, "player/touchtest.js", "application/javascript")
@@ -157,6 +163,7 @@ object LocalPlayer {
                 path.startsWith("/api/tv/") -> IptvApi.handle(context, path, url) ?: status(404, "Not Found")
                 path.startsWith("/api/radio/") -> RadioApi.handle(context, path, url) ?: status(404, "Not Found")
                 path.startsWith("/api/podcast/") -> PodcastApi.handle(context, path, url) ?: status(404, "Not Found")
+                path.startsWith("/api/phone/") -> PhoneApi.handle(context, path, url) ?: status(404, "Not Found")
                 path.startsWith("/api/touchtest/") -> TouchTestApi.handle(context, path, url) ?: status(404, "Not Found")
                 path.startsWith("/api/settings/") -> SettingsApi.handle(context, path, url) ?: status(404, "Not Found")
                 // Comandi vocali: quello in attesa per la pagina che chiede, e cosa fare se non ha trovato niente
@@ -248,6 +255,14 @@ object LocalPlayer {
         val uri = url?.let(Uri::parse) ?: return false
         return uri.scheme == "https" && uri.host == HOST && uri.path in setOf("/apps", "/apps/")
     }
+
+    /** «Telefono e messaggi»: la pagina delle conversazioni e delle chiamate. */
+    fun isPhoneUrl(url: String?): Boolean {
+        val uri = url?.let(Uri::parse) ?: return false
+        return uri.scheme == "https" && uri.host == HOST && uri.path in setOf("/phone", "/phone/")
+    }
+
+    const val PHONE_ICON_URL = "${BASE_URL}phone.svg"
 
     fun isTvUrl(url: String?): Boolean {
         val uri = url?.let(Uri::parse) ?: return false

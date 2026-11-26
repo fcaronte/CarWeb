@@ -199,6 +199,7 @@ object HomeApi {
      */
     private fun iconCandidates(url: String, stored: String?): List<String> {
         if (LocalPlayer.isAppsUrl(url)) return listOf(LocalPlayer.APPS_ICON_URL)
+        if (LocalPlayer.isPhoneUrl(url)) return listOf(LocalPlayer.PHONE_ICON_URL)
         if (LocalPlayer.isTvUrl(url)) return listOf(LocalPlayer.TV_ICON_URL)
         if (LocalPlayer.isRadioUrl(url)) return listOf(LocalPlayer.RADIO_ICON_URL)
         if (LocalPlayer.isPodcastUrl(url)) return listOf(LocalPlayer.PODCAST_ICON_URL)

@@ -11,6 +11,7 @@ import android.webkit.WebResourceResponse
 import androidx.compose.runtime.snapshots.Snapshot
 import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.phone.PhoneApi
 import com.fcaronte.aabrowser.smartphone.ShizukuManager
 import com.fcaronte.aabrowser.direct.DirectCertificate
 import com.fcaronte.aabrowser.direct.DirectModeService
@@ -268,6 +269,7 @@ object SettingsApi {
             if (v in listOf("auto", "builtin", "adapter")) { AppSettings.setDirectHandshake(c, v); true } else false
         }
         flag("direct_cert_auto", { AppSettings.directCertAuto.value }) { c, v -> AppSettings.setDirectCertAuto(c, v); if (v) DirectCertificate.autoRenewIfDue(c, force = true) }
+        flag("phone_hide_text", { AppSettings.phoneHideText.value }) { c, v -> AppSettings.setPhoneHideText(c, v) }
         flag("direct_test_page", { AppSettings.directTestPage.value }) { c, v -> AppSettings.setDirectTestPage(c, v) }
         flag("virtual_system_apps", { AppSettings.virtualSystemApps.value }) { c, v -> AppSettings.setVirtualSystemApps(c, v) }
         flag("virtual_standby", { AppSettings.virtualStandby.value }) { c, v -> AppSettings.setVirtualStandby(c, v) }
@@ -524,6 +526,7 @@ object SettingsApi {
         "adblock_custom_url" to { _, _ -> AdBlockSettings.customListUrl.value },
         "adblock_custom_set" to { _, _ -> flagText(AdBlockSettings.customListUrl.value.isNotBlank()) },
         "adblock_list_info" to { _, app -> adBlockInfo(app, AdBlockLists.info.value) },
+        "phone_access_info" to { c, app -> app.getString(if (PhoneApi.hasAccess(c)) R.string.phone_access_on else R.string.phone_access_off) },
         "direct_cert_info" to { c, app -> directCertInfo(c, app) },
         "direct_aa_info" to { c, app -> directAndroidAutoInfo(c, app) },
     )

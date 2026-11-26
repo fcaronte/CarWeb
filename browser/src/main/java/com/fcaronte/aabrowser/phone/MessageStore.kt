@@ -1,0 +1,144 @@
+package com.fcaronte.aabrowser.phone
+
+import android.app.Notification
+import android.app.PendingIntent
+import android.app.RemoteInput
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.service.notification.StatusBarNotification
+import androidx.core.app.NotificationCompat
+import java.security.MessageDigest
+
+/**
+ * Le conversazioni delle app di messaggi, dalle notifiche (servizio [MessageListener]): chi scrive, gli ultimi messaggi e l'azione
+ * «rispondi» che l'app ha messo nella notifica. Solo in memoria: il testo dei messaggi non si salva su disco e non va mai nel
+ * registro. Chiamate da più thread: tutto sincronizzato.
+ */
+object MessageStore {
+    class Msg(val sender: String, val text: String, val time: Long, val fromMe: Boolean)
+
+    class Conversation(
+        val id: String,
+        val key: String,
+        val app: String,
+        val appLabel: String,
+        var title: String,
+        var messages: List<Msg>,
+        var time: Long,
+        var reply: Notification.Action?,
+        var markRead: Notification.Action?,
+    ) {
+        val canReply: Boolean get() = reply != null
+    }
+
+    private const val MAX_CONVERSATIONS = 40
+    private const val MAX_MESSAGES = 20
+
+    private val conversations = LinkedHashMap<String, Conversation>()
+    private val listeners = mutableListOf<() -> Unit>()
+
+    @Synchronized
+    fun list(): List<Conversation> = conversations.values.sortedByDescending { it.time }
+
+    @Synchronized
+    fun find(id: String): Conversation? = conversations.values.firstOrNull { it.id == id }
+
+    @Synchronized
+    fun clear() {
+        conversations.clear()
+    }
+
+    @Synchronized
+    fun remove(key: String) {
+        conversations.remove(key)
+    }
+
+    @Synchronized
+    fun addListener(listener: () -> Unit) {
+        listeners.add(listener)
+    }
+
+    /** Una notifica nuova o aggiornata: se è un messaggio entra tra le conversazioni, altrimenti si ignora. */
+    fun onPosted(context: Context, sbn: StatusBarNotification) {
+        val conversation = parse(context, sbn) ?: return
+        synchronized(this) {
+            conversations[sbn.key] = conversation
+            while (conversations.size > MAX_CONVERSATIONS) {
+                val oldest = conversations.values.minByOrNull { it.time } ?: break
+                conversations.remove(oldest.key)
+            }
+        }
+        listeners.toList().forEach { it() }
+    }
+
+    private fun parse(context: Context, sbn: StatusBarNotification): Conversation? {
+        if (sbn.packageName == context.packageName) return null
+        val notification = sbn.notification ?: return null
+        if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
+        val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification)
+        val isMessage = notification.category == Notification.CATEGORY_MESSAGE || style != null
+        if (!isMessage) return null
+
+        val extras = notification.extras
+        val messages = if (style != null) {
+            style.messages.takeLast(MAX_MESSAGES).mapNotNull { message ->
+                val text = message.text?.toString()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val name = message.person?.name?.toString().orEmpty()
+                Msg(name, text, message.timestamp, fromMe = false)
+            }
+        } else {
+            val text = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString()
+            if (text.isNullOrBlank()) emptyList()
+            else listOf(Msg(extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty(), text, sbn.postTime, fromMe = false))
+        }
+        if (messages.isEmpty()) return null
+
+        val title = style?.conversationTitle?.toString()?.takeIf { it.isNotBlank() }
+            ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.takeIf { it.isNotBlank() }
+            ?: messages.last().sender
+        val label = try {
+            context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(sbn.packageName, 0)).toString()
+        } catch (_: Exception) {
+            sbn.packageName
+        }
+        val actions = notification.actions.orEmpty()
+        val reply = actions.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_REPLY && !it.remoteInputs.isNullOrEmpty() }
+            ?: actions.firstOrNull { action -> action.remoteInputs?.any { it.allowFreeFormInput } == true }
+        val markRead = actions.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ }
+        return Conversation(
+            id = idOf(sbn.key), key = sbn.key, app = sbn.packageName, appLabel = label, title = title,
+            messages = messages, time = sbn.postTime, reply = reply, markRead = markRead,
+        )
+    }
+
+    /** Manda [text] come risposta con l'azione della notifica (la stessa del tasto «Rispondi» di Android). Vero se partita. */
+    fun sendReply(context: Context, conversation: Conversation, text: String): Boolean {
+        val action = conversation.reply ?: return false
+        val inputs = action.remoteInputs ?: return false
+        val input = inputs.firstOrNull { it.allowFreeFormInput } ?: inputs.first()
+        return try {
+            val intent = Intent()
+            val results = Bundle().apply { putCharSequence(input.resultKey, text) }
+            RemoteInput.addResultsToIntent(inputs, intent, results)
+            RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
+            action.actionIntent.send(context, 0, intent)
+            true
+        } catch (_: PendingIntent.CanceledException) {
+            false
+        }
+    }
+
+    /** «Segna come letto» dell'app, se l'ha messo nella notifica. */
+    fun markAsRead(context: Context, conversation: Conversation) {
+        val action = conversation.markRead ?: return
+        try {
+            action.actionIntent.send(context, 0, Intent())
+        } catch (_: PendingIntent.CanceledException) {
+        }
+    }
+
+    /** Un id che la pagina può usare senza conoscere la chiave della notifica né il nome dell'app. */
+    private fun idOf(key: String): String =
+        MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
+}

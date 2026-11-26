@@ -176,6 +176,9 @@ object AppSettings {
     // Modalità diretta (CarWeb al posto di Android Auto sul telefono, sperimentale): spenta di serie
     private val _directMode = mutableStateOf(false)
     val directMode: State<Boolean> = _directMode
+    // Pagina Telefono e messaggi: con questa acceso sullo schermo dell'auto non compare il testo dei messaggi, solo chi scrive
+    private val _phoneHideText = mutableStateOf(false)
+    val phoneHideText: State<Boolean> = _phoneHideText
     private val _directWirelessDevice = mutableStateOf("")
     val directWirelessDevice: State<String> = _directWirelessDevice
     private val _directHandshake = mutableStateOf("auto")
@@ -326,6 +329,7 @@ object AppSettings {
         _directTestPage.value = prefs.getBoolean("direct_test_page", false)
         _directCertAuto.value = prefs.getBoolean("direct_cert_auto", false)
         _directWirelessDevice.value = prefs.getString("direct_wireless_device", "") ?: ""
+        _phoneHideText.value = prefs.getBoolean("phone_hide_text", false)
         _directHandshake.value = prefs.getString("direct_handshake", "auto") ?: "auto"
         _virtualAppsEnabled.value = prefs.getBoolean("virtual_apps_enabled", true)
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
@@ -479,6 +483,11 @@ object AppSettings {
     fun setDirectMode(context: Context, enabled: Boolean) {
         _directMode.value = enabled
         saveBoolean(context, "direct_mode", enabled)
+    }
+
+    fun setPhoneHideText(context: Context, enabled: Boolean) {
+        _phoneHideText.value = enabled
+        saveBoolean(context, "phone_hide_text", enabled)
     }
 
     fun setDirectWirelessDevice(context: Context, address: String) {

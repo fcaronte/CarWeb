@@ -157,6 +157,9 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
                 "backup_import" -> importFile.launch(arrayOf("*/*"))
                 "direct_cert_import" -> certificateFiles.launch(arrayOf("*/*"))
                 "direct_aa_settings" -> DirectAndroidAuto.openSystemSettings(context)
+                "phone_notification_access" -> runCatching {
+                    context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
                 "direct_wireless_permissions" -> {
                     val missing = com.fcaronte.aabrowser.direct.wireless.WirelessConnector(context, com.fcaronte.aabrowser.direct.DirectLog).missingPermissions()
                     if (missing.isEmpty()) Toast.makeText(context, R.string.direct_aa_done, Toast.LENGTH_SHORT).show()

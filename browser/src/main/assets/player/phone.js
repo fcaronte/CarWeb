@@ -1,0 +1,231 @@
+/*
+ * Telefono e messaggi: le conversazioni delle app di messaggi (dalle notifiche), la lettura a voce e la risposta dettata o scritta.
+ * Tutti i dati vengono dall'app (token nella pagina); il testo dei messaggi non si salva da nessuna parte.
+ */
+(function (root) {
+    'use strict';
+
+    const config = root.AAB_PHONE || { token: '', strings: {} };
+    const S = config.strings || {};
+    const byId = (id) => document.getElementById(id);
+    const api = (path, params) => {
+        const url = new URL(path, location.href);
+        url.searchParams.set('t', config.token);
+        Object.keys(params || {}).forEach((key) => url.searchParams.set(key, params[key]));
+        return url.toString();
+    };
+    const getJson = (path, params) => fetch(api(path, params), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+
+    const listView = byId('listView');
+    const threadView = byId('threadView');
+    const notice = byId('notice');
+    const conversationsList = byId('conversations');
+    const bubbles = byId('bubbles');
+    const replyText = byId('replyText');
+    const dictateButton = byId('dictateButton');
+    const sendButton = byId('sendButton');
+    const threadNotice = byId('threadNotice');
+
+    let current = null;          // id della conversazione aperta
+    let canReply = false;
+    let listTimer = 0;
+    let threadTimer = 0;
+    let dictationTimer = 0;
+
+    document.title = S.title || document.title;
+    byId('tabMessages').textContent = S.messages || 'Messages';
+    sendButton.textContent = S.send || 'Send';
+    replyText.placeholder = S.typeHint || '';
+    dictateButton.setAttribute('aria-label', S.dictate || 'Dictate');
+    byId('speakButton').setAttribute('aria-label', S.readAloud || 'Read aloud');
+    byId('threadBack').setAttribute('aria-label', S.back || 'Back');
+
+    function timeText(ms) {
+        const date = new Date(ms);
+        const today = new Date();
+        const sameDay = date.toDateString() === today.toDateString();
+        return sameDay ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : date.toLocaleDateString([], { day: '2-digit', month: '2-digit' });
+    }
+
+    function showNotice(box, text) {
+        box.textContent = text || '';
+        box.hidden = !text;
+    }
+
+    // --- Elenco ---
+
+    function renderList(items, hideText) {
+        conversationsList.replaceChildren(...items.map((c) => {
+            const li = document.createElement('li');
+            li.dataset.id = c.id;
+            const top = document.createElement('div');
+            top.className = 'conv-top';
+            const title = document.createElement('span');
+            title.className = 'conv-title';
+            title.textContent = c.title;
+            const time = document.createElement('span');
+            time.className = 'conv-time';
+            time.textContent = c.app + ' · ' + timeText(c.time);
+            top.append(title, time);
+            const preview = document.createElement('div');
+            preview.className = 'conv-preview';
+            preview.textContent = hideText || !c.preview ? (S.hidden || '') : c.preview;
+            li.append(top, preview);
+            li.addEventListener('click', () => openThread(c.id));
+            return li;
+        }));
+    }
+
+    async function refreshList() {
+        try {
+            const status = await getJson('/api/phone/status');
+            if (!status.access) {
+                conversationsList.replaceChildren();
+                showNotice(notice, S.noAccess);
+                return;
+            }
+            const data = await getJson('/api/phone/messages');
+            showNotice(notice, data.conversations.length ? '' : S.noMessages);
+            renderList(data.conversations, status.hideText);
+        } catch (e) {}
+    }
+
+    // --- Una conversazione ---
+
+    function renderThread(data) {
+        byId('threadTitle').textContent = data.title + ' · ' + data.app;
+        canReply = data.canReply;
+        byId('composer').hidden = !canReply;
+        showNotice(threadNotice, canReply ? '' : S.cannotReply);
+        const stick = bubbles.scrollTop + bubbles.clientHeight >= bubbles.scrollHeight - 40;
+        bubbles.replaceChildren(...data.messages.map((m) => {
+            const li = document.createElement('li');
+            if (m.from) {
+                const from = document.createElement('span');
+                from.className = 'bubble-from';
+                from.textContent = m.from;
+                li.append(from);
+            }
+            li.append(document.createTextNode(m.text || (S.hidden || '')));
+            return li;
+        }));
+        if (stick) bubbles.scrollTop = bubbles.scrollHeight;
+    }
+
+    async function refreshThread() {
+        if (!current) return;
+        try {
+            renderThread(await getJson('/api/phone/thread', { id: current }));
+        } catch (e) {
+            // La notifica è sparita (letta o chiusa): si torna all'elenco
+            closeThread();
+        }
+    }
+
+    function openThread(id) {
+        current = id;
+        listView.hidden = true;
+        threadView.hidden = false;
+        replyText.value = '';
+        showNotice(threadNotice, '');
+        refreshThread().then(() => { bubbles.scrollTop = bubbles.scrollHeight; });
+        clearInterval(threadTimer);
+        threadTimer = setInterval(refreshThread, 3000);
+    }
+
+    function closeThread() {
+        clearInterval(threadTimer);
+        clearInterval(dictationTimer);
+        fetch(api('/api/phone/stop-speaking')).catch(() => {});
+        getJson('/api/phone/dictate', { op: 'cancel' }).catch(() => {});
+        dictateButton.classList.remove('listening');
+        current = null;
+        threadView.hidden = true;
+        listView.hidden = false;
+        refreshList();
+    }
+
+    // --- Dettatura e invio ---
+
+    function dictationFinished(state) {
+        clearInterval(dictationTimer);
+        dictateButton.classList.remove('listening');
+        dictateButton.setAttribute('aria-label', S.dictate || 'Dictate');
+        if (state.phase === 'done' && state.text) {
+            replyText.value = state.text;
+            replyText.focus();
+            showNotice(threadNotice, '');
+        } else if (state.phase === 'no_permission') {
+            showNotice(threadNotice, S.noMic);
+        } else if (state.phase === 'unavailable') {
+            showNotice(threadNotice, S.noSpeech);
+        } else if (state.phase === 'error') {
+            showNotice(threadNotice, S.dictationError);
+        }
+    }
+
+    dictateButton.addEventListener('click', async () => {
+        if (dictateButton.classList.contains('listening')) {
+            const state = await getJson('/api/phone/dictate', { op: 'stop' }).catch(() => null);
+            if (state) dictationFinished(state);
+            return;
+        }
+        showNotice(threadNotice, '');
+        const first = await getJson('/api/phone/dictate', { op: 'start' }).catch(() => null);
+        if (!first || first.phase === 'no_permission' || first.phase === 'unavailable') {
+            if (first) dictationFinished(first);
+            return;
+        }
+        dictateButton.classList.add('listening');
+        dictateButton.setAttribute('aria-label', S.stop || 'Stop');
+        showNotice(threadNotice, S.listening);
+        clearInterval(dictationTimer);
+        dictationTimer = setInterval(async () => {
+            const state = await getJson('/api/phone/dictate', { op: 'state' }).catch(() => null);
+            if (!state) return;
+            // Il testo si vede mentre si parla, da correggere prima di inviare
+            if (state.text) replyText.value = state.text;
+            if (state.phase !== 'listening') dictationFinished(state);
+        }, 400);
+    });
+
+    async function send() {
+        const text = replyText.value.trim();
+        if (!text || !current || !canReply) return;
+        sendButton.disabled = true;
+        try {
+            const result = await getJson('/api/phone/reply', { id: current, text: text });
+            if (result.ok) {
+                replyText.value = '';
+                showNotice(threadNotice, S.sent);
+                setTimeout(() => showNotice(threadNotice, ''), 2500);
+            } else {
+                showNotice(threadNotice, S.sendFailed);
+            }
+        } catch (e) {
+            showNotice(threadNotice, S.sendFailed);
+        } finally {
+            sendButton.disabled = false;
+        }
+    }
+
+    sendButton.addEventListener('click', send);
+    replyText.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') send();
+    });
+    byId('speakButton').addEventListener('click', () => {
+        if (current) fetch(api('/api/phone/speak', { id: current })).catch(() => {});
+    });
+    byId('threadBack').addEventListener('click', closeThread);
+
+    // Indietro (tasto di Android, dell'auto) chiude prima la conversazione
+    window.aabPhoneBack = function () {
+        if (!current) return false;
+        closeThread();
+        return true;
+    };
+
+    refreshList();
+    listTimer = setInterval(() => { if (!current) refreshList(); }, 3000);
+})(typeof window !== 'undefined' ? window : globalThis);
