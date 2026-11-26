@@ -19,6 +19,12 @@ import java.util.concurrent.ConcurrentHashMap
 object VirtualApps {
     const val SCHEME = "app://"
 
+    /**
+     * "App" speciale: la schermata Home del telefono (il launcher) sul display virtuale, da cui si aprono le app che si vogliono
+     * (su Samsung parte DeX). Ha la forma di un nome di pacchetto per passare dagli stessi indirizzi `app://` delle altre app.
+     */
+    const val HOME = "carweb.system.home"
+
     // Nome di pacchetto di Android: segmenti separati da punti, lettere, cifre e trattino basso
     private val PACKAGE_NAME = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+")
 
@@ -47,9 +53,10 @@ object VirtualApps {
     }
 
     /** Si può aprire sul display virtuale: installata, con un'attività nel launcher (anche CarWeb). */
-    fun isAvailable(context: Context, packageName: String): Boolean = launchComponent(context, packageName) != null
+    fun isAvailable(context: Context, packageName: String): Boolean =
+        packageName == HOME || launchComponent(context, packageName) != null
 
-    fun label(context: Context, packageName: String): String = try {
+    fun label(context: Context, packageName: String): String = if (packageName == HOME) context.getString(R.string.home_button) else try {
         val pm = context.packageManager
         pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
     } catch (_: Exception) {

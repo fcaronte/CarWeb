@@ -211,6 +211,9 @@
     search.setAttribute('aria-label', strings.search || 'Search');
     search.placeholder = strings.search || '';
     authorize.textContent = strings.authorize || '';
+    const homeButton = byId('homeButton');
+    homeButton.textContent = strings.home || 'Home';
+    homeButton.addEventListener('click', () => open(strings.homePackage || 'carweb.system.home'));
     releases.textContent = strings.releases || '';
     document.title = strings.title || document.title;
     showStatus();

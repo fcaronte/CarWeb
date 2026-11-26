@@ -48,6 +48,8 @@ object AppsApi {
             .put("favoriteAdd", app.getString(R.string.apps_favorite_add))
             .put("favoriteRemove", app.getString(R.string.apps_favorite_remove))
             .put("hint", app.getString(R.string.apps_hint_phone))
+            .put("home", app.getString(R.string.home_button))
+            .put("homePackage", VirtualApps.HOME)
             .put("required", app.getString(R.string.apps_shizuku_required))
             .put("releases", app.getString(R.string.apps_shizuku_releases))
             .put("releasesUrl", SHIZUKU_RELEASES_URL)

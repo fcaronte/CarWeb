@@ -68,7 +68,7 @@ class VirtualAppSession(
 
     // Dopo il tasto Home della barra: il display ha le decorazioni di sistema e ci gira la schermata Home del telefono, da cui
     // si aprono le app che si vogliono (prova: dipende dal produttore del telefono)
-    private var homeMode = false
+    private var homeMode = packageName == VirtualApps.HOME
     private var inUse = false
 
     // Il display divide il gruppo del telefono (se dorme, il display si ferma): finché non lo si sa, si suppone di sì
