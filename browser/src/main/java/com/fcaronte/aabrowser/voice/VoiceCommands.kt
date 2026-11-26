@@ -20,6 +20,9 @@ object VoiceCommands {
     /** Le pagine di CarWeb Media. */
     enum class MediaSection { MEDIA, TV, RADIO, PODCAST }
 
+    /** Telefono e messaggi (pagina Telefono): cosa chiede il comando vocale. */
+    enum class PhoneAction { ANSWER, HANGUP, CALL, READ, READ_FROM, REPLY }
+
     sealed interface Command {
         /** "cerca …": sul sito aperto se si può (YouTube, ...), altrimenti col motore di ricerca. */
         data class Search(val query: String) : Command
@@ -43,6 +46,8 @@ object VoiceCommands {
         data object Back : Command
         data object Reload : Command
         data object Home : Command
+        /** "rispondi", "rifiuta", "chiama Marco", "leggi i messaggi", "rispondi a Marco": [who] = il nome o il numero, se c'è. */
+        data class Phone(val action: PhoneAction, val who: String = "") : Command
         data object Pause : Command
         data object Resume : Command
         data object Next : Command
@@ -84,6 +89,7 @@ object VoiceCommands {
         data object Back : Plan
         data object Reload : Plan
         data object Home : Plan
+        data class Phone(val action: PhoneAction, val who: String) : Plan
     }
 
     /** Per il messaggio che conferma il comando. */
@@ -95,6 +101,8 @@ object VoiceCommands {
     // ("… su YouTube Music" prima di "… su YouTube", "metti … su YouTube" prima di "… su YouTube"). La ricerca su un
     // sito viene prima di quella web: "cerca su google maps …" è Google Maps, "cerca … su google" torna web ([WEB_NAMES])
     private enum class Kind {
+        // Telefono e messaggi: frasi intere, prima di tutto ("rispondi" non deve diventare una ricerca)
+        PHONE_ANSWER, PHONE_HANGUP, PHONE_CALL, MESSAGES_READ, MESSAGES_READ_FROM, MESSAGES_REPLY,
         BACK, RELOAD, HOME, PAUSE, RESUME, NEXT, PREVIOUS,
         MUSIC_PLAY, MUSIC_SEARCH, YOUTUBE_PLAY, YOUTUBE_SEARCH,
         RADIO_PLAY, RADIO_SEARCH, TV_PLAY, TV_SEARCH, MEDIA_PLAY, MEDIA_SEARCH, PODCAST_PLAY, PODCAST_SEARCH,
@@ -106,6 +114,84 @@ object VoiceCommands {
     // Nomi sempre nella forma "youtube", "youtube music", "google": le altre grafie diventano queste ([ALIASES]).
     // Lingue in ordine: it, en, es, fr, de, pt, ru, hu, ar, hi, zh
     private val PHRASES: Map<Kind, List<String>> = mapOf(
+        Kind.PHONE_ANSWER to listOf(
+            "rispondi", "rispondi alla chiamata", "rispondi al telefono",
+            "answer", "answer the call", "pick up", "answer the phone",
+            "contesta", "contesta la llamada", "responde la llamada", "coge la llamada",
+            "décroche", "décrocher", "réponds", "réponds à l'appel",
+            "geh ran", "anruf annehmen", "nimm an", "ans telefon gehen",
+            "atende", "atender", "atende a chamada",
+            "ответь", "ответить на звонок", "прими звонок",
+            "fogadd a hívást", "vedd fel",
+            "رد على المكالمة", "أجب", "اجب على المكالمة",
+            "कॉल उठाओ", "फोन उठाओ", "कॉल का जवाब दो",
+            "接听", "接电话", "接听电话"
+        ),
+        Kind.PHONE_HANGUP to listOf(
+            "rifiuta", "rifiuta la chiamata", "chiudi la chiamata", "riaggancia", "termina la chiamata",
+            "decline", "decline the call", "reject the call", "hang up", "end the call",
+            "rechaza", "rechaza la llamada", "cuelga", "termina la llamada",
+            "raccroche", "refuse l'appel", "refuse", "termine l'appel",
+            "auflegen", "anruf ablehnen", "lehne ab", "beende den anruf",
+            "recusa", "recusar a chamada", "desliga", "termina a chamada",
+            "отклони", "отклонить звонок", "положи трубку", "завершить звонок",
+            "utasítsd el a hívást", "tedd le", "hívás befejezése",
+            "ارفض المكالمة", "أنهِ المكالمة", "اغلق المكالمة",
+            "कॉल काटो", "कॉल रद्द करो", "फोन काटो",
+            "拒接", "挂断", "挂电话", "结束通话"
+        ),
+        Kind.PHONE_CALL to listOf(
+            "chiama {q}", "telefona a {q}", "chiama il numero {q}",
+            "call {q}", "phone {q}", "ring {q}",
+            "llama a {q}", "llama {q}", "telefonea a {q}",
+            "appelle {q}", "appelle le {q}",
+            "ruf {q} an", "rufe {q} an", "anrufen {q}",
+            "liga para {q}", "liga a {q}", "chama {q}",
+            "позвони {q}", "позвонить {q}", "набери {q}",
+            "hívd {q}", "tárcsázd {q}",
+            "اتصل ب{q}", "اتصل بـ {q}", "اتصل {q}",
+            "{q} को कॉल करो", "{q} को फोन करो",
+            "打电话给{q}", "呼叫{q}", "给{q}打电话"
+        ),
+        Kind.MESSAGES_READ to listOf(
+            "leggi i messaggi", "leggi il messaggio", "leggi l'ultimo messaggio", "leggimi i messaggi",
+            "read my messages", "read messages", "read the last message", "read the message",
+            "lee los mensajes", "lee mis mensajes", "lee el último mensaje",
+            "lis les messages", "lis mes messages", "lis le dernier message",
+            "lies die nachrichten", "lies meine nachrichten", "lies die letzte nachricht",
+            "lê as mensagens", "lê as minhas mensagens", "lê a última mensagem",
+            "прочитай сообщения", "прочитай мои сообщения", "прочитай последнее сообщение",
+            "olvasd fel az üzeneteket", "olvasd fel az utolsó üzenetet",
+            "اقرأ الرسائل", "اقرأ آخر رسالة",
+            "संदेश पढ़ो", "मेरे संदेश पढ़ो", "आखिरी संदेश पढ़ो",
+            "读消息", "读短信", "念消息", "读最新消息"
+        ),
+        Kind.MESSAGES_READ_FROM to listOf(
+            "leggi i messaggi di {q}", "leggi il messaggio di {q}", "leggi cosa ha scritto {q}",
+            "read messages from {q}", "read the message from {q}", "read what {q} wrote",
+            "lee los mensajes de {q}", "lee el mensaje de {q}",
+            "lis les messages de {q}", "lis le message de {q}",
+            "lies die nachrichten von {q}", "lies die nachricht von {q}",
+            "lê as mensagens de {q}", "lê a mensagem de {q}",
+            "прочитай сообщения от {q}", "прочитай сообщение от {q}",
+            "olvasd fel {q} üzeneteit", "olvasd fel {q} üzenetét",
+            "اقرأ رسائل {q}", "اقرأ رسالة {q}",
+            "{q} के संदेश पढ़ो", "{q} का संदेश पढ़ो",
+            "读{q}的消息", "念{q}的消息"
+        ),
+        Kind.MESSAGES_REPLY to listOf(
+            "rispondi a {q}", "scrivi a {q}", "manda un messaggio a {q}",
+            "reply to {q}", "write to {q}", "message {q}", "text {q}",
+            "responde a {q}", "escribe a {q}", "manda un mensaje a {q}",
+            "réponds à {q}", "écris à {q}", "envoie un message à {q}",
+            "antworte {q}", "antworte auf {q}", "schreib {q}", "schreibe {q}",
+            "responde a {q}", "escreve a {q}", "manda mensagem a {q}",
+            "ответь {q}", "ответь на сообщение от {q}", "напиши {q}",
+            "válaszolj {q}", "írj {q}",
+            "رد على {q}", "اكتب إلى {q}",
+            "{q} को जवाब दो", "{q} को संदेश भेजो",
+            "回复{q}", "给{q}发消息", "回{q}的消息"
+        ),
         Kind.BACK to listOf(
             "indietro", "torna indietro", "vai indietro", "pagina precedente",
             "back", "go back", "previous page",
@@ -693,6 +779,12 @@ object VoiceCommands {
     }
 
     private fun toCommand(kind: Kind, q: String): Command = when (kind) {
+        Kind.PHONE_ANSWER -> Command.Phone(PhoneAction.ANSWER)
+        Kind.PHONE_HANGUP -> Command.Phone(PhoneAction.HANGUP)
+        Kind.PHONE_CALL -> Command.Phone(PhoneAction.CALL, q)
+        Kind.MESSAGES_READ -> Command.Phone(PhoneAction.READ)
+        Kind.MESSAGES_READ_FROM -> Command.Phone(PhoneAction.READ_FROM, q)
+        Kind.MESSAGES_REPLY -> Command.Phone(PhoneAction.REPLY, q)
         Kind.BACK -> Command.Back
         Kind.RELOAD -> Command.Reload
         Kind.HOME -> Command.Home
@@ -737,6 +829,7 @@ object VoiceCommands {
     ): Plan = when (command) {
         is Command.Search -> mediaSectionOf(currentUrl)?.let { Plan.Media(it, command.query) }
             ?: searchPlan(siteSearchUrl(command.query), command.query)
+        is Command.Phone -> Plan.Phone(command.action, command.who)
         is Command.Unmatched -> unmatchedPlan(command.text, currentUrl, siteSearchUrl)
         is Command.MediaRequest -> Plan.Media(command.section, command.query, command.play)
         is Command.WebSearch -> Plan.Load(webSearchUrl(command.query), command.query, LoadKind.SEARCH)

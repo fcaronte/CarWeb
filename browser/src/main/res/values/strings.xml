@@ -636,6 +636,21 @@
     <string name="phone_calls_permissions">Allow calls</string>
     <string name="phone_calls_perm_on">Call permissions are allowed</string>
     <string name="phone_calls_perm_off">Call permissions are missing</string>
+    <string name="phone_say_calling">Calling %1$s. Say yes or cancel.</string>
+    <string name="phone_say_not_found">I cannot find %1$s</string>
+    <string name="phone_say_reply_to">Replying to %1$s. What should I write?</string>
+    <string name="phone_say_confirm">Sending to %1$s: %2$s. Say send or cancel.</string>
+    <string name="phone_say_draft_ready">Message ready. Tap Send on the page.</string>
+    <string name="phone_say_sent">Sent</string>
+    <string name="phone_say_cancelled">Cancelled</string>
+    <string name="phone_say_no_messages">No messages</string>
+    <string name="phone_say_message_from">Message from %1$s: %2$s</string>
+    <string name="phone_say_cannot_reply">I cannot reply to %1$s from here</string>
+    <string name="phone_say_no_permission">The call permissions are missing</string>
+    <string name="phone_voice_confirm_label">Voice confirmation</string>
+    <string name="phone_voice_confirm_desc">Before sending a reply or making a call by voice, CarWeb repeats it and waits for «yes / send» or «cancel». With it off the reply stays on the page as a draft and the call starts at once. You can always confirm with a tap.</string>
+    <string name="phone_auto_read_label">Read new messages aloud</string>
+    <string name="phone_auto_read_desc">When a message arrives it is read aloud by itself (not while on a call). Off by default. Off too with the text hidden.</string>
     <string name="favorite_default_url_14" translatable="false">https://player.local/phone</string>
     <string name="direct_channel_name">Direct mode</string>
     <string name="direct_notification_title">CarWeb direct mode</string>

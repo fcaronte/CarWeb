@@ -209,6 +209,7 @@
             const result = await getJson('/api/phone/reply', { id: current, text: text });
             if (result.ok) {
                 replyText.value = '';
+                lastDraft = '';
                 showNotice(threadNotice, S.sent);
                 setTimeout(() => showNotice(threadNotice, ''), 2500);
             } else {
@@ -320,6 +321,22 @@
         const q = callSearch.value.trim();
         if (/^[0-9+*#\s-]+$/.test(q)) placeCall(q);
     });
+
+    // La risposta dettata a voce (comando vocale): si apre la conversazione e il testo va nel campo, da inviare con un tocco
+    let lastDraft = '';
+    async function refreshDraft() {
+        try {
+            const draft = await getJson('/api/phone/draft');
+            if (!draft.id) { lastDraft = ''; return; }
+            const key = draft.id + '|' + draft.text;
+            if (key === lastDraft) return;
+            lastDraft = key;
+            if (tab !== 'messages') showTab('messages');
+            if (current !== draft.id) openThread(draft.id);
+            setTimeout(() => { replyText.value = draft.text; }, 400);
+        } catch (e) {}
+    }
+    setInterval(refreshDraft, 1200);
 
     refreshList();
     refreshCall();

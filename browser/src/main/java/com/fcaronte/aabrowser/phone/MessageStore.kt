@@ -62,7 +62,10 @@ object MessageStore {
     /** Una notifica nuova o aggiornata: se è un messaggio entra tra le conversazioni, altrimenti si ignora. */
     fun onPosted(context: Context, sbn: StatusBarNotification) {
         val conversation = parse(context, sbn) ?: return
+        var isNew = false
         synchronized(this) {
+            val before = conversations[sbn.key]
+            isNew = before == null || before.messages.last().time < conversation.messages.last().time
             conversations[sbn.key] = conversation
             while (conversations.size > MAX_CONVERSATIONS) {
                 val oldest = conversations.values.minByOrNull { it.time } ?: break
@@ -70,6 +73,8 @@ object MessageStore {
             }
         }
         listeners.toList().forEach { it() }
+        // Lettura a voce dei messaggi appena arrivati (opzione, spenta di serie): solo se la notifica ha un messaggio nuovo
+        if (isNew) PhoneVoice.autoRead(context, conversation)
     }
 
     private fun parse(context: Context, sbn: StatusBarNotification): Conversation? {

@@ -406,6 +406,8 @@ internal object SettingsSchema {
                         descKey = "phone_calls_info",
                         buttons = listOf(Btn(R.string.phone_calls_permissions, nat = "phone_calls_permissions", notPhone = R.string.not_available_in_car)),
                     ),
+                    Switch("phone_voice_confirm", R.string.phone_voice_confirm_label, R.string.phone_voice_confirm_desc),
+                    Switch("phone_auto_read", R.string.phone_auto_read_label, R.string.phone_auto_read_desc),
                     Switch("phone_hide_text", R.string.phone_hide_text_label, R.string.phone_hide_text_desc),
                 )
             )

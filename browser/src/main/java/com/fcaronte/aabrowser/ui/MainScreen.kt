@@ -459,6 +459,15 @@ fun MainScreen(
                 feedbackMessage = localizedContext.getString(R.string.voice_command_navigate, plan.destination)
             }
 
+            // Telefono e messaggi: risponde a voce e, per rispondere a un messaggio, apre la pagina con la bozza
+            is VoiceCommands.Plan.Phone -> com.fcaronte.aabrowser.phone.PhoneVoice.run(context, plan.action, plan.who) {
+                TabManager.openOrSwitchTo(
+                    url = LocalPlayer.BASE_URL + "phone",
+                    title = localizedContext.getString(R.string.phone_title)
+                )
+                currentScreen = Screen.Browser
+            }
+
             VoiceCommands.Plan.Back ->
                 if (currentScreen == Screen.Browser) goBack()
                 else if (TabManager.activeTab != null) currentScreen = Screen.Browser

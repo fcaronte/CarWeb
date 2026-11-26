@@ -29,20 +29,31 @@ object Dictation {
 
     @Volatile
     private var text = ""
+    private var callback: ((String?) -> Unit)? = null
+
+    private fun finish(result: String?) {
+        val done = callback
+        callback = null
+        done?.invoke(result)
+    }
 
     fun state() = State(phase, text)
 
-    fun start(context: Context) {
+    /** [onFinished] (thread principale) riceve il testo detto, o null se non si è capito o manca il permesso. */
+    fun start(context: Context, onFinished: ((String?) -> Unit)? = null) {
         val app = context.applicationContext
         main.post {
             stopNow()
             text = ""
+            callback = onFinished
             if (app.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 phase = Phase.NO_PERMISSION
+                finish(null)
                 return@post
             }
             if (!SpeechRecognizer.isRecognitionAvailable(app)) {
                 phase = Phase.UNAVAILABLE
+                finish(null)
                 return@post
             }
             val created = SpeechRecognizer.createSpeechRecognizer(app)
@@ -62,12 +73,14 @@ object Dictation {
                 override fun onResults(results: Bundle?) {
                     text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                     phase = if (text.isBlank()) Phase.ERROR else Phase.DONE
+                    finish(text.takeIf { it.isNotBlank() })
                     release()
                 }
 
                 override fun onError(error: Int) {
                     // Il testo parziale già detto resta: l'utente lo vede e decide
                     phase = if (text.isNotBlank()) Phase.DONE else Phase.ERROR
+                    finish(text.takeIf { it.isNotBlank() })
                     release()
                 }
             })

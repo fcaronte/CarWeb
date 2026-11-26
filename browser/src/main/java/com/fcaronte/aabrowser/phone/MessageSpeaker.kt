@@ -16,33 +16,59 @@ object MessageSpeaker {
     private var tts: TextToSpeech? = null
     private var ready = false
     private var pending: String? = null
+    private var pendingDone: (() -> Unit)? = null
+    private val doneCallbacks = HashMap<String, () -> Unit>()
+    private var counter = 0
 
-    fun speak(context: Context, text: String) {
+    /** Dice [text]; [onDone] parte (sul thread principale) quando ha finito o se non si può parlare. */
+    fun speak(context: Context, text: String, onDone: (() -> Unit)? = null) {
         val app = context.applicationContext
         main.post {
             val engine = tts
             if (engine != null && ready) {
-                engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "carweb-message")
+                say(engine, text, onDone)
                 return@post
             }
             pending = text
+            pendingDone = onDone
             if (engine == null) {
                 tts = TextToSpeech(app) { status ->
                     ready = status == TextToSpeech.SUCCESS
                     val created = tts
                     if (ready && created != null) {
                         created.language = Locale.getDefault()
+                        created.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() {
+                            override fun onStart(utteranceId: String?) {}
+                            override fun onDone(utteranceId: String?) = finished(utteranceId)
+                            @Deprecated("Deprecated in Java")
+                            override fun onError(utteranceId: String?) = finished(utteranceId)
+                        })
                         created.setAudioAttributes(
                             AudioAttributes.Builder()
                                 .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
                                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
                         )
-                        pending?.let { created.speak(it, TextToSpeech.QUEUE_FLUSH, null, "carweb-message") }
+                        pending?.let { say(created, it, pendingDone) }
                         pending = null
+                        pendingDone = null
+                    } else {
+                        pendingDone?.let { done -> main.post { done() } }
+                        pending = null
+                        pendingDone = null
                     }
                 }
             }
         }
+    }
+
+    private fun say(engine: TextToSpeech, text: String, onDone: (() -> Unit)?) {
+        val id = "carweb-message-${counter++}"
+        if (onDone != null) doneCallbacks[id] = onDone
+        if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) finished(id)
+    }
+
+    private fun finished(id: String?) {
+        main.post { id?.let { doneCallbacks.remove(it) }?.invoke() }
     }
 
     fun stop() {

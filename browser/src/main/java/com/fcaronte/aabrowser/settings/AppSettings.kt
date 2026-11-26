@@ -177,6 +177,10 @@ object AppSettings {
     private val _directMode = mutableStateOf(false)
     val directMode: State<Boolean> = _directMode
     // Pagina Telefono e messaggi: con questa acceso sullo schermo dell'auto non compare il testo dei messaggi, solo chi scrive
+    private val _phoneVoiceConfirm = mutableStateOf(true)
+    val phoneVoiceConfirm: State<Boolean> = _phoneVoiceConfirm
+    private val _phoneAutoRead = mutableStateOf(false)
+    val phoneAutoRead: State<Boolean> = _phoneAutoRead
     private val _phoneHideText = mutableStateOf(false)
     val phoneHideText: State<Boolean> = _phoneHideText
     private val _directWirelessDevice = mutableStateOf("")
@@ -330,6 +334,8 @@ object AppSettings {
         _directCertAuto.value = prefs.getBoolean("direct_cert_auto", false)
         _directWirelessDevice.value = prefs.getString("direct_wireless_device", "") ?: ""
         _phoneHideText.value = prefs.getBoolean("phone_hide_text", false)
+        _phoneVoiceConfirm.value = prefs.getBoolean("phone_voice_confirm", true)
+        _phoneAutoRead.value = prefs.getBoolean("phone_auto_read", false)
         _directHandshake.value = prefs.getString("direct_handshake", "auto") ?: "auto"
         _virtualAppsEnabled.value = prefs.getBoolean("virtual_apps_enabled", true)
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
@@ -483,6 +489,16 @@ object AppSettings {
     fun setDirectMode(context: Context, enabled: Boolean) {
         _directMode.value = enabled
         saveBoolean(context, "direct_mode", enabled)
+    }
+
+    fun setPhoneVoiceConfirm(context: Context, enabled: Boolean) {
+        _phoneVoiceConfirm.value = enabled
+        saveBoolean(context, "phone_voice_confirm", enabled)
+    }
+
+    fun setPhoneAutoRead(context: Context, enabled: Boolean) {
+        _phoneAutoRead.value = enabled
+        saveBoolean(context, "phone_auto_read", enabled)
     }
 
     fun setPhoneHideText(context: Context, enabled: Boolean) {

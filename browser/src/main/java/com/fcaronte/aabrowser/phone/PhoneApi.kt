@@ -79,6 +79,7 @@ object PhoneApi {
         }
         "/api/phone/reply" -> reply(context, url.getQueryParameter("id"), url.getQueryParameter("text"))
         "/api/phone/dictate" -> dictate(context, url.getQueryParameter("op"))
+        "/api/phone/draft" -> draft(url.getQueryParameter("op"))
         "/api/phone/callstate" -> callState(context)
         "/api/phone/answer" -> json(JSONObject().put("ok", PhoneCalls.answer(context)))
         "/api/phone/hangup" -> json(JSONObject().put("ok", PhoneCalls.hangUp(context)))
@@ -128,7 +129,10 @@ object PhoneApi {
         val body = text?.trim().orEmpty()
         if (body.isEmpty() || body.length > MAX_REPLY) return status(400, "Bad Request")
         val sent = MessageStore.sendReply(context, c, body)
-        if (sent) MessageStore.markAsRead(context, c)
+        if (sent) {
+            MessageStore.markAsRead(context, c)
+            PhoneVoice.clearDraft()
+        }
         return json(JSONObject().put("ok", sent))
     }
 
@@ -140,6 +144,13 @@ object PhoneApi {
         }
         val state = Dictation.state()
         return json(JSONObject().put("phase", state.phase.name.lowercase()).put("text", state.text))
+    }
+
+    // La risposta dettata a voce in attesa di essere inviata: la pagina la mette nel campo di risposta
+    private fun draft(op: String?): WebResourceResponse {
+        if (op == "clear") PhoneVoice.clearDraft()
+        val draft = PhoneVoice.draft
+        return json(if (draft == null) JSONObject() else JSONObject().put("id", draft.id).put("title", draft.title).put("text", draft.text))
     }
 
     private fun callState(context: Context): WebResourceResponse {
