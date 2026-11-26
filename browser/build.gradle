@@ -16,8 +16,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
 
@@ -104,6 +104,9 @@ dependencies {
 
     // Firme delle classi nascoste di Android per la sonda dei tocchi (solo per compilare, non vanno nell'APK)
     compileOnly project(':hiddenstubs')
+
+    // Il protocollo di Android Auto lato telefono (modalità diretta): copiato da AARE, vedi aap/NOTICE.md
+    implementation project(':aap')
 
     implementation libs.androidx.appcompat
     implementation libs.androidx.constraintlayout

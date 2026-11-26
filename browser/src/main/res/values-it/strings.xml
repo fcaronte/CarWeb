@@ -498,6 +498,16 @@
     <string name="vapp_standby_desc">Mentre un\'app del telefono è sullo schermo dell\'auto, il telefono resta acceso ma mostra una schermata nera “CarWeb attivo” (scorri per sbloccare), e la rimostra quando non lo usi più.</string>
     <string name="vapp_system_label">Mostra le app di sistema</string>
     <string name="vapp_system_desc">La pagina Altre App elenca anche le app preinstallate nel telefono (impostazioni, fotocamera, telefono…). I preferiti e le app installate da te si vedono sempre.</string>
+    <string name="settings_category_direct">Modalità diretta (sperimentale)</string>
+    <string name="direct_title">Modalità diretta</string>
+    <string name="direct_intro">CarWeb prende il posto di Android Auto sul telefono e parla da solo con l\'auto, con i tocchi veri e senza i limiti di Android Auto. Sperimentale: per ora funziona solo il server di sviluppo, per provarla sul computer.</string>
+    <string name="direct_mode_label">Modalità diretta</string>
+    <string name="direct_mode_desc">Accende la modalità diretta. Spenta di serie.</string>
+    <string name="direct_dev_label">Server di sviluppo</string>
+    <string name="direct_dev_desc">Ascolta su un socket locale (@carweb_hu) per una autoradio sul computer: adb forward tcp:5277 localabstract:carweb_hu, poi collega il Desktop Head Unit a localhost:5277.</string>
+    <string name="direct_channel_name">Modalità diretta</string>
+    <string name="direct_notification_title">Modalità diretta di CarWeb</string>
+    <string name="direct_notification_text">Server di sviluppo attivo</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Pulsanti a destra delle schede</string>
     <string name="tab_bar_actions_desc">Scegli quali mostrare e in che ordine. Se ne tieni più di quanti ne vuoi vedere insieme, gli altri si raggiungono strisciando i pulsanti a destra o a sinistra.</string>

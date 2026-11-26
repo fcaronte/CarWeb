@@ -1,0 +1,212 @@
+package com.fcaronte.aabrowser.direct
+
+import android.content.Context
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import aap_protobuf.service.control.message.ServiceDiscoveryResponseOuterClass.ServiceDiscoveryResponse
+import aap_protobuf.service.inputsource.message.InputReportOuterClass.InputReport
+import aap_protobuf.service.media.sink.message.AudioStreamTypeOuterClass.AudioStreamType
+import aap_protobuf.service.media.sink.message.VideoCodecResolutionTypeOuterClass.VideoCodecResolutionType
+import aap_protobuf.service.media.sink.message.VideoConfigurationOuterClass.VideoConfiguration
+import aap_protobuf.service.sensorsource.message.SensorBatchOuterClass.SensorBatch
+import com.fcaronte.aabrowser.utils.AppLog
+import net.prototux.aare.aap.AapLog
+import net.prototux.aare.aap.AapSession
+import net.prototux.aare.aap.PhoneDescription
+import net.prototux.aare.aap.PhoneIdentity
+import net.prototux.aare.aap.ServiceChannel
+import net.prototux.aare.aap.SessionOptions
+import net.prototux.aare.aap.Transport
+import net.prototux.aare.aap.channels.AudioChannel
+import net.prototux.aare.aap.channels.InputChannel
+import net.prototux.aare.aap.channels.MediaPlaybackChannel
+import net.prototux.aare.aap.channels.MicrophoneChannel
+import net.prototux.aare.aap.channels.NavigationStatusChannel
+import net.prototux.aare.aap.channels.SensorChannel
+import net.prototux.aare.aap.channels.VideoChannel
+
+/**
+ * Una connessione con un'autoradio (modalità diretta): il protocollo è del modulo `aap` (AapSession), qui si collegano i
+ * pezzi di CarWeb: la scelta della configurazione video, il codificatore e il display virtuale ([DirectVideo],
+ * [DirectProjection]) e i tocchi che tornano ([DirectTouch]). Le chiamate del protocollo arrivano da thread suoi; tutto quello
+ * che tocca viste e display passa dal thread principale.
+ */
+internal class DirectSession(
+    private val context: Context,
+    transport: Transport,
+    identity: PhoneIdentity,
+    private val onEnded: (DirectSession) -> Unit,
+) {
+    private val main = Handler(Looper.getMainLooper())
+    private val projection = DirectProjection(context)
+    private var encoder: DirectVideo? = null
+    private var video: VideoChannel? = null
+    private var inputChannel: InputChannel? = null
+    private var touch: DirectTouch? = null
+    private var width = 0
+    private var height = 0
+
+    @Volatile
+    private var closed = false
+
+    private val session = AapSession(
+        transport, identity,
+        PhoneDescription(Build.MODEL ?: "Android", "CarWeb", instanceId = "carweb-direct"),
+        object : AapSession.Callbacks {
+            override fun onServiceDiscovery(session: AapSession, response: ServiceDiscoveryResponse): List<ServiceChannel> =
+                response.channelsList.mapNotNull { service ->
+                    when {
+                        service.hasMediaSinkService() && service.mediaSinkService.videoConfigsCount > 0 ->
+                            VideoChannel(service, videoListener).also { video = it }
+                        // Audio e microfono si accettano ma non si usano ancora (tappa M4)
+                        service.hasMediaSinkService() && service.mediaSinkService.audioType != AudioStreamType.AUDIO_STREAM_TELEPHONY ->
+                            AudioChannel(service)
+                        service.hasMediaSourceService() -> MicrophoneChannel(service, object : MicrophoneChannel.Listener {
+                            override fun onMicData(data: ByteArray, offset: Int, length: Int, timestampUs: Long) = Unit
+                        })
+                        service.hasInputSourceService() -> InputChannel(service, object : InputChannel.Listener {
+                            override fun onInput(report: InputReport) = onTouchReport(report)
+                        }).also { inputChannel = it }
+                        service.hasSensorSourceService() -> SensorChannel(service, object : SensorChannel.Listener {
+                            override fun onSensors(batch: SensorBatch) = Unit
+                        })
+                        service.hasNavigationStatusService() -> NavigationStatusChannel(service)
+                        service.hasMediaPlaybackService() -> MediaPlaybackChannel(service)
+                        else -> null
+                    }
+                }
+
+            override fun onRunning(session: AapSession) {
+                AppLog.i(TAG, "running with head unit ${session.headUnitVersion}")
+                video?.requestProjectedFocus()
+            }
+
+            override fun onClosed(session: AapSession, reason: String, error: Throwable?) {
+                AppLog.i(TAG, "closed during ${session.closedDuring}: $reason ${error?.javaClass?.simpleName ?: ""}")
+                end()
+            }
+        },
+        log = AndroidAapLog,
+        options = SessionOptions(sendPings = true),
+    )
+
+    private val videoListener = object : VideoChannel.Listener {
+        override fun chooseConfiguration(configs: List<VideoConfiguration>, preferred: List<Int>): Int {
+            configs.forEachIndexed { i, c ->
+                AppLog.i(TAG, "video config $i: ${c.codecResolution} ${c.frameRate} density=${c.density} margins=${c.widthMargin}x${c.heightMargin}")
+            }
+            return preferred.firstOrNull() ?: 0
+        }
+
+        override fun onVideoStart(index: Int, config: VideoConfiguration) {
+            main.post { startProjection(config) }
+        }
+
+        override fun onVideoFocus(projected: Boolean) {
+            AppLog.i(TAG, "video focus: ${if (projected) "projected" else "native"}")
+            if (projected) encoder?.requestKeyFrame()
+        }
+
+        override fun onKeyFrameNeeded() {
+            encoder?.requestKeyFrame()
+        }
+    }
+
+    fun start() = session.start()
+
+    fun stop() {
+        session.stop()
+        end()
+    }
+
+    private fun startProjection(config: VideoConfiguration) {
+        if (closed) return
+        val (w, h) = sizeOf(config.codecResolution)
+        width = w
+        height = h
+        val dpi = config.density.takeIf { it > 0 } ?: 160
+        val channel = video ?: return
+        val newEncoder = DirectVideo(
+            w, h, frameRateOf(config), bitRateFor(w, h),
+            onConfig = { data -> channel.sendCodecConfig(data, 0, data.size) },
+            onFrame = { data, pts, key ->
+                // 10 byte liberi prima del fotogramma: li usa l'impacchettamento del protocollo
+                val buffer = ByteArray(HEADROOM + data.size)
+                System.arraycopy(data, 0, buffer, HEADROOM, data.size)
+                channel.sendFrame(buffer, HEADROOM, data.size, pts, key) {}
+            },
+        )
+        encoder?.stop()
+        encoder = newEncoder
+        try {
+            newEncoder.start()
+            projection.show(newEncoder.inputSurface ?: return, w, h, dpi)
+        } catch (error: Exception) {
+            AppLog.w(TAG, "projection failed: ${error.javaClass.simpleName} ${error.message}")
+            stop()
+        }
+    }
+
+    private fun onTouchReport(report: InputReport) {
+        if (!report.hasTouchEvent()) return
+        val event = report.touchEvent
+        main.post {
+            if (closed || !projection.isShown) return@post
+            val panel = inputChannel?.touchScreen
+            val mapper = touch ?: DirectTouch(
+                panel?.width?.takeIf { it > 0 } ?: width, panel?.height?.takeIf { it > 0 } ?: height, width, height
+            ).also { touch = it }
+            mapper.convert(event)?.let { projection.dispatch(it) }
+        }
+    }
+
+    private fun end() {
+        if (closed) return
+        closed = true
+        main.post {
+            encoder?.stop()
+            encoder = null
+            projection.release()
+            onEnded(this)
+        }
+    }
+
+    private fun sizeOf(resolution: VideoCodecResolutionType): Pair<Int, Int> = when (resolution) {
+        VideoCodecResolutionType.VIDEO_800x480 -> 800 to 480
+        VideoCodecResolutionType.VIDEO_1280x720 -> 1280 to 720
+        VideoCodecResolutionType.VIDEO_1920x1080 -> 1920 to 1080
+        VideoCodecResolutionType.VIDEO_2560x1440 -> 2560 to 1440
+        VideoCodecResolutionType.VIDEO_3840x2160 -> 3840 to 2160
+        VideoCodecResolutionType.VIDEO_720x1280 -> 720 to 1280
+        VideoCodecResolutionType.VIDEO_1080x1920 -> 1080 to 1920
+        VideoCodecResolutionType.VIDEO_1440x2560 -> 1440 to 2560
+        VideoCodecResolutionType.VIDEO_2160x3840 -> 2160 to 3840
+        else -> 800 to 480
+    }
+
+    private fun frameRateOf(config: VideoConfiguration): Int = if (config.frameRate.name.contains("60")) 60 else 30
+
+    // Circa 0,12 bit per pixel e fotogramma, tra 2 e 12 Mbit/s: abbastanza per una pagina web senza appesantire il collegamento
+    private fun bitRateFor(w: Int, h: Int): Int = (w.toLong() * h * 30 * 0.12).toInt().coerceIn(2_000_000, 12_000_000)
+
+    private object AndroidAapLog : AapLog {
+        override fun i(msg: String) {
+            Log.i("AapProtocol", msg)
+        }
+
+        override fun w(msg: String, t: Throwable?) {
+            Log.w("AapProtocol", msg, t)
+        }
+
+        override fun e(msg: String, t: Throwable?) {
+            Log.e("AapProtocol", msg, t)
+        }
+    }
+
+    companion object {
+        private const val TAG = "DirectSession"
+        private const val HEADROOM = 10
+    }
+}

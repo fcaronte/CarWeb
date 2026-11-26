@@ -539,6 +539,16 @@
     <string name="vapp_standby_desc">Amíg egy telefonos alkalmazás az autó képernyőjén van, a telefon ébren marad, de fekete „A CarWeb aktív” képernyőt mutat (húzd el a feloldáshoz), és újra megmutatja, ha nem használod.</string>
     <string name="vapp_system_label">Rendszeralkalmazások megjelenítése</string>
     <string name="vapp_system_desc">A Más alkalmazások oldalon a telefon előre telepített alkalmazásai is megjelennek (beállítások, kamera, telefon…). A kedvencek és a saját telepítésű alkalmazások mindig látszanak.</string>
+    <string name="settings_category_direct">Közvetlen mód (kísérleti)</string>
+    <string name="direct_title">Közvetlen mód</string>
+    <string name="direct_intro">A CarWeb az Android Auto helyére lép a telefonon, és maga beszél az autóval, valódi érintésekkel és az Android Auto korlátai nélkül. Kísérleti: egyelőre csak a fejlesztői szerver működik, számítógépen kipróbálásra.</string>
+    <string name="direct_mode_label">Közvetlen mód</string>
+    <string name="direct_mode_desc">Bekapcsolja a közvetlen módot. Alapból ki van kapcsolva.</string>
+    <string name="direct_dev_label">Fejlesztői szerver</string>
+    <string name="direct_dev_desc">Helyi socketen (@carweb_hu) figyel egy számítógépes fejegységre: adb forward tcp:5277 localabstract:carweb_hu, majd csatlakoztasd a Desktop Head Unitot a localhost:5277 címre.</string>
+    <string name="direct_channel_name">Közvetlen mód</string>
+    <string name="direct_notification_title">A CarWeb közvetlen módja</string>
+    <string name="direct_notification_text">Fejlesztői szerver aktív</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">A lapok jobb oldali gombjai</string>
     <string name="tab_bar_actions_desc">Válaszd ki, melyik látszódjon és milyen sorrendben. Ha többet tartasz meg, mint amennyit egyszerre látni szeretnél, a többit a gombok jobbra vagy balra húzásával éred el.</string>

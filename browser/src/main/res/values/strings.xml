@@ -547,6 +547,16 @@
     <string name="vapp_standby_desc">While a phone app is on the car screen, the phone stays awake but shows a black “CarWeb is active” screen (swipe to unlock), and shows it again when you stop using the phone.</string>
     <string name="vapp_system_label">Show system apps</string>
     <string name="vapp_system_desc">The Other Apps page also lists the apps that came with the phone (settings, camera, dialer…). Your favorites and the apps you installed are always shown.</string>
+    <string name="settings_category_direct">Direct mode (experimental)</string>
+    <string name="direct_title">Direct mode</string>
+    <string name="direct_intro">CarWeb takes Android Auto\'s place on the phone and talks to the car itself, with real touches and none of Android Auto\'s limits. Experimental: for now only the development server works, to try it on a computer.</string>
+    <string name="direct_mode_label">Direct mode</string>
+    <string name="direct_mode_desc">Turns the direct mode on. Off by default.</string>
+    <string name="direct_dev_label">Development server</string>
+    <string name="direct_dev_desc">Listens on a local socket (@carweb_hu) for a head unit on a computer: adb forward tcp:5277 localabstract:carweb_hu, then connect the Desktop Head Unit to localhost:5277.</string>
+    <string name="direct_channel_name">Direct mode</string>
+    <string name="direct_notification_title">CarWeb direct mode</string>
+    <string name="direct_notification_text">Development server active</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Buttons at the right of the tabs</string>
     <string name="tab_bar_actions_desc">Choose which ones to show and in what order. If you keep more than you want to see at once, the others are reached by swiping the buttons left or right.</string>

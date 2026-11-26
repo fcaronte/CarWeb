@@ -540,6 +540,16 @@
     <string name="vapp_standby_desc">Enquanto uma app do telemóvel está no ecrã do automóvel, o telemóvel fica ligado mas mostra um ecrã preto «CarWeb ativo» (deslize para desbloquear), e volta a mostrá-lo quando deixa de o usar.</string>
     <string name="vapp_system_label">Mostrar as apps do sistema</string>
     <string name="vapp_system_desc">A página Outras apps também lista as apps pré-instaladas do telemóvel (definições, câmara, telefone…). Os favoritos e as apps que instalou aparecem sempre.</string>
+    <string name="settings_category_direct">Modo direto (experimental)</string>
+    <string name="direct_title">Modo direto</string>
+    <string name="direct_intro">O CarWeb ocupa o lugar do Android Auto no telemóvel e fala sozinho com o carro, com toques reais e sem os limites do Android Auto. Experimental: por agora só funciona o servidor de desenvolvimento, para experimentar no computador.</string>
+    <string name="direct_mode_label">Modo direto</string>
+    <string name="direct_mode_desc">Liga o modo direto. Desligado por defeito.</string>
+    <string name="direct_dev_label">Servidor de desenvolvimento</string>
+    <string name="direct_dev_desc">Escuta num socket local (@carweb_hu) para uma unidade principal no computador: adb forward tcp:5277 localabstract:carweb_hu e depois liga o Desktop Head Unit a localhost:5277.</string>
+    <string name="direct_channel_name">Modo direto</string>
+    <string name="direct_notification_title">Modo direto do CarWeb</string>
+    <string name="direct_notification_text">Servidor de desenvolvimento ativo</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Botões à direita dos separadores</string>
     <string name="tab_bar_actions_desc">Escolha quais mostrar e por que ordem. Se mantiver mais do que quer ver de cada vez, os outros alcançam-se deslizando os botões para a direita ou para a esquerda.</string>

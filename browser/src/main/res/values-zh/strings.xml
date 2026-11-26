@@ -538,6 +538,16 @@
     <string name="vapp_standby_desc">手机应用显示在车机屏幕上时，手机保持唤醒，但显示黑色的“CarWeb 运行中”画面（滑动解锁），不再使用手机时会再次显示该画面。</string>
     <string name="vapp_system_label">显示系统应用</string>
     <string name="vapp_system_desc">“其他应用”页面还会列出手机自带的应用（设置、相机、电话等）。收藏的应用和你自己安装的应用始终显示。</string>
+    <string name="settings_category_direct">直连模式（实验性）</string>
+    <string name="direct_title">直连模式</string>
+    <string name="direct_intro">CarWeb 在手机上取代 Android Auto，自己与汽车通信：真实触控，没有 Android Auto 的限制。实验性：目前只有开发服务器可用，用于在电脑上试用。</string>
+    <string name="direct_mode_label">直连模式</string>
+    <string name="direct_mode_desc">开启直连模式。默认关闭。</string>
+    <string name="direct_dev_label">开发服务器</string>
+    <string name="direct_dev_desc">在本地套接字（@carweb_hu）上监听电脑上的车机：adb forward tcp:5277 localabstract:carweb_hu，然后将 Desktop Head Unit 连接到 localhost:5277。</string>
+    <string name="direct_channel_name">直连模式</string>
+    <string name="direct_notification_title">CarWeb 直连模式</string>
+    <string name="direct_notification_text">开发服务器已启用</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">标签页右侧的按钮</string>
     <string name="tab_bar_actions_desc">选择要显示的按钮及其顺序。如果保留的按钮多于想同时看到的数量，其余按钮可通过向左或向右滑动按钮来访问。</string>

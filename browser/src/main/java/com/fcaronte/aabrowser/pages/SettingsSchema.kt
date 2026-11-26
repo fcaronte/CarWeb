@@ -155,7 +155,7 @@ internal object SettingsSchema {
     private fun eq(key: String, value: String) = Cond(key, eq = value)
 
     /** Le impostazioni, nell'ordine in cui si mostrano. [debug]: la build di prova ha anche la scelta per provare gli aggiornamenti. */
-    fun sections(debug: Boolean): List<Section> = listOf(app(), wide(), passenger(), media(), web(), more(debug))
+    fun sections(debug: Boolean): List<Section> = listOf(app(), wide(), passenger(), direct(), media(), web(), more(debug))
 
     private fun app() = Section(
         "app", R.string.settings_category_app,
@@ -390,6 +390,20 @@ internal object SettingsSchema {
             )
         )
     }
+
+    // Modalità diretta (CarWeb al posto di Android Auto sul telefono): sperimentale, spenta di serie
+    private fun direct() = Section(
+        "direct", R.string.settings_category_direct,
+        listOf(
+            Card(
+                listOf(
+                    Heading(R.string.direct_title, R.string.direct_intro),
+                    Switch("direct_mode", R.string.direct_mode_label, R.string.direct_mode_desc),
+                    Switch("direct_dev_server", R.string.direct_dev_label, R.string.direct_dev_desc, showIf = listOf(on("direct_mode"))),
+                )
+            )
+        )
+    )
 
     // Le liste di TV, Radio e Podcast: si vedono e si tolgono dovunque, si aggiungono dal telefono (indirizzi e password non
     // passano dalla pagina: le finestre per scriverli sono quelle dell'app)

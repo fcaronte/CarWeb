@@ -16,6 +16,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"
         tools:ignore="ForegroundServicesPolicy" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -158,6 +159,16 @@
             <meta-data
                 android:name="androidx.car.app.minCarApiLevel"
                 android:value="5" />
+        </service>
+
+        <!-- Modalità diretta: tiene la connessione con l'autoradio (server di sviluppo, USB e wireless nelle tappe dopo) -->
+        <service
+            android:name=".direct.DirectModeService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Phone side of the Android Auto protocol: keeps the connection with the car head unit" />
         </service>
 
         <service

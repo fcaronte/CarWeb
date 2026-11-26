@@ -539,6 +539,16 @@
     <string name="vapp_standby_desc">Solange eine App des Telefons auf dem Autobildschirm läuft, bleibt das Telefon an, zeigt aber einen schwarzen Bildschirm „CarWeb ist aktiv“ (zum Entsperren wischen) und zeigt ihn wieder, wenn du das Telefon nicht mehr benutzt.</string>
     <string name="vapp_system_label">Systemanwendungen anzeigen</string>
     <string name="vapp_system_desc">Die Seite „Weitere Apps“ listet auch die vorinstallierten Apps des Telefons auf (Einstellungen, Kamera, Telefon …). Favoriten und selbst installierte Apps werden immer angezeigt.</string>
+    <string name="settings_category_direct">Direktmodus (experimentell)</string>
+    <string name="direct_title">Direktmodus</string>
+    <string name="direct_intro">CarWeb übernimmt auf dem Telefon die Rolle von Android Auto und spricht selbst mit dem Auto, mit echten Berührungen und ohne die Grenzen von Android Auto. Experimentell: bisher funktioniert nur der Entwicklungsserver, zum Testen am Computer.</string>
+    <string name="direct_mode_label">Direktmodus</string>
+    <string name="direct_mode_desc">Schaltet den Direktmodus ein. Standardmäßig aus.</string>
+    <string name="direct_dev_label">Entwicklungsserver</string>
+    <string name="direct_dev_desc">Hört auf einem lokalen Socket (@carweb_hu) für ein Head Unit am Computer: adb forward tcp:5277 localabstract:carweb_hu, dann das Desktop Head Unit mit localhost:5277 verbinden.</string>
+    <string name="direct_channel_name">Direktmodus</string>
+    <string name="direct_notification_title">CarWeb-Direktmodus</string>
+    <string name="direct_notification_text">Entwicklungsserver aktiv</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Tasten rechts neben den Tabs</string>
     <string name="tab_bar_actions_desc">Wähle, welche angezeigt werden und in welcher Reihenfolge. Wenn du mehr behältst, als du gleichzeitig sehen willst, erreichst du die anderen durch Wischen der Tasten nach rechts oder links.</string>

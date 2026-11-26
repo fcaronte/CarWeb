@@ -539,6 +539,16 @@
     <string name="vapp_standby_desc">जब तक फ़ोन का कोई ऐप कार की स्क्रीन पर है, फ़ोन चालू रहता है पर काली स्क्रीन “CarWeb चालू है” दिखाता है (अनलॉक करने के लिए स्वाइप करें), और फ़ोन का उपयोग बंद करने पर उसे फिर दिखाता है।</string>
     <string name="vapp_system_label">सिस्टम ऐप्स दिखाएँ</string>
     <string name="vapp_system_desc">अन्य ऐप्स पेज पर फ़ोन के पहले से इंस्टॉल ऐप्स (सेटिंग्स, कैमरा, फ़ोन…) भी दिखेंगे। पसंदीदा और आपके इंस्टॉल किए ऐप्स हमेशा दिखते हैं।</string>
+    <string name="settings_category_direct">डायरेक्ट मोड (प्रायोगिक)</string>
+    <string name="direct_title">डायरेक्ट मोड</string>
+    <string name="direct_intro">CarWeb फ़ोन पर Android Auto की जगह लेता है और कार से खुद बात करता है: असली टच और Android Auto की सीमाओं के बिना। प्रायोगिक: अभी केवल डेवलपमेंट सर्वर चलता है, कंप्यूटर पर आज़माने के लिए।</string>
+    <string name="direct_mode_label">डायरेक्ट मोड</string>
+    <string name="direct_mode_desc">डायरेक्ट मोड चालू करता है। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="direct_dev_label">डेवलपमेंट सर्वर</string>
+    <string name="direct_dev_desc">कंप्यूटर पर हेड यूनिट के लिए लोकल सॉकेट (@carweb_hu) पर सुनता है: adb forward tcp:5277 localabstract:carweb_hu, फिर Desktop Head Unit को localhost:5277 से जोड़ें।</string>
+    <string name="direct_channel_name">डायरेक्ट मोड</string>
+    <string name="direct_notification_title">CarWeb डायरेक्ट मोड</string>
+    <string name="direct_notification_text">डेवलपमेंट सर्वर चालू</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">टैब के दाईं ओर के बटन</string>
     <string name="tab_bar_actions_desc">चुनें कि कौन से दिखें और किस क्रम में। यदि आप एक साथ दिखाने से अधिक रखते हैं, तो बाकी बटनों को दाएँ या बाएँ स्वाइप करके पहुँचा जा सकता है।</string>

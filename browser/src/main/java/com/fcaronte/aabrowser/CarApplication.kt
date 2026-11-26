@@ -31,6 +31,8 @@ class CarApplication : Application() {
         CarShareTarget.watch(this)
         WebStateRepository.init(this)
         watchStartupStalls()
+        // Modalità diretta: se è accesa (server di sviluppo) il servizio riparte con l'app
+        if (AppSettings.directMode.value && AppSettings.directDevServer.value) com.fcaronte.aabrowser.direct.DirectModeService.apply(this)
     }
 
     /**

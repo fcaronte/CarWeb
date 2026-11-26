@@ -173,6 +173,11 @@ object AppSettings {
     val tabBarVisibleCount: State<Int> = _tabBarVisibleCount
 
     // App del telefono sullo schermo virtuale (Altre App): schermata di attesa sul telefono
+    // Modalità diretta (CarWeb al posto di Android Auto sul telefono, sperimentale): spenta di serie
+    private val _directMode = mutableStateOf(false)
+    val directMode: State<Boolean> = _directMode
+    private val _directDevServer = mutableStateOf(false)
+    val directDevServer: State<Boolean> = _directDevServer
     private val _virtualSystemApps = mutableStateOf(false)
 
     /** Mostra anche le app di sistema nella pagina Altre App (di serie no: restano quelle installate dall'utente e i preferiti). */
@@ -308,6 +313,8 @@ object AppSettings {
         _tabBarVisibleCount.intValue = prefs.getInt("tab_bar_visible", TabBarAction.MAX_VISIBLE).coerceIn(1, TabBarAction.MAX_VISIBLE)
         _virtualStandby.value = prefs.getBoolean("virtual_standby", true)
         _virtualSystemApps.value = prefs.getBoolean("virtual_system_apps", false)
+        _directMode.value = prefs.getBoolean("direct_mode", false)
+        _directDevServer.value = prefs.getBoolean("direct_dev_server", false)
         _virtualAppsEnabled.value = prefs.getBoolean("virtual_apps_enabled", true)
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
         _virtualSplitEnabled.value = prefs.getBoolean("virtual_split_enabled", false)
@@ -455,6 +462,16 @@ object AppSettings {
     fun setVirtualAppsEnabled(context: Context, enabled: Boolean) {
         _virtualAppsEnabled.value = enabled
         saveBoolean(context, "virtual_apps_enabled", enabled)
+    }
+
+    fun setDirectMode(context: Context, enabled: Boolean) {
+        _directMode.value = enabled
+        saveBoolean(context, "direct_mode", enabled)
+    }
+
+    fun setDirectDevServer(context: Context, enabled: Boolean) {
+        _directDevServer.value = enabled
+        saveBoolean(context, "direct_dev_server", enabled)
     }
 
     fun setVirtualSystemApps(context: Context, enabled: Boolean) {

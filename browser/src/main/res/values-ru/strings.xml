@@ -541,6 +541,16 @@
     <string name="vapp_standby_desc">Пока приложение телефона на экране автомобиля, телефон остаётся включённым, но показывает чёрный экран «CarWeb активен» (проведите, чтобы разблокировать), и снова показывает его, когда вы перестаёте пользоваться телефоном.</string>
     <string name="vapp_system_label">Показывать системные приложения</string>
     <string name="vapp_system_desc">На странице «Другие приложения» будут и предустановленные приложения телефона (настройки, камера, телефон…). Избранное и установленные вами приложения показываются всегда.</string>
+    <string name="settings_category_direct">Прямой режим (экспериментальный)</string>
+    <string name="direct_title">Прямой режим</string>
+    <string name="direct_intro">CarWeb занимает место Android Auto на телефоне и сам общается с автомобилем: настоящие касания и без ограничений Android Auto. Экспериментально: пока работает только сервер разработки, чтобы попробовать на компьютере.</string>
+    <string name="direct_mode_label">Прямой режим</string>
+    <string name="direct_mode_desc">Включает прямой режим. По умолчанию выключен.</string>
+    <string name="direct_dev_label">Сервер разработки</string>
+    <string name="direct_dev_desc">Слушает локальный сокет (@carweb_hu) для головного устройства на компьютере: adb forward tcp:5277 localabstract:carweb_hu, затем подключите Desktop Head Unit к localhost:5277.</string>
+    <string name="direct_channel_name">Прямой режим</string>
+    <string name="direct_notification_title">Прямой режим CarWeb</string>
+    <string name="direct_notification_text">Сервер разработки включён</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Кнопки справа от вкладок</string>
     <string name="tab_bar_actions_desc">Выберите, какие показывать и в каком порядке. Если оставить больше кнопок, чем нужно видеть сразу, остальные доступны смахиванием кнопок вправо или влево.</string>
