@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.player
 
 import android.content.Context
 import android.content.Intent
@@ -11,6 +11,8 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.Locale
 import java.util.UUID
+import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.utils.AppLog
 
 /**
  * Liste di CarWeb Media. TV: playlist IPTV-org automatica, M3U via URL o file e account Xtream. Radio: stazioni del

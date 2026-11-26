@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.player
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

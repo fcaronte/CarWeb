@@ -110,7 +110,7 @@ import com.fcaronte.aabrowser.web.DaznProxy
 import com.fcaronte.aabrowser.web.DesktopModeSites
 import com.fcaronte.aabrowser.utils.DrivingState
 import com.fcaronte.aabrowser.web.GoogleLoginManager
-import com.fcaronte.aabrowser.utils.IptvSources
+import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.web.JsDialogRequest
 import com.fcaronte.aabrowser.utils.HomeApi
 import com.fcaronte.aabrowser.utils.LocalPlayer
@@ -124,7 +124,7 @@ import kotlinx.coroutines.flow.drop
 import com.fcaronte.aabrowser.utils.UpdateManager
 import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.utils.WideTouchProbe
-import com.fcaronte.aabrowser.utils.MediaVoice
+import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.web.VideoFit
 import com.fcaronte.aabrowser.utils.VoiceCommandRouter
 import com.fcaronte.aabrowser.utils.VoiceCommands

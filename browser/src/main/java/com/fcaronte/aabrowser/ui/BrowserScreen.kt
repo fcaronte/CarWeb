@@ -87,7 +87,7 @@ import com.fcaronte.aabrowser.web.DesktopModeSites
 import com.fcaronte.aabrowser.web.DaznProxy
 import com.fcaronte.aabrowser.web.GoogleLoginManager
 import com.fcaronte.aabrowser.utils.InactivityTracker
-import com.fcaronte.aabrowser.utils.IptvSources
+import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.web.JsDialogRequest
 import com.fcaronte.aabrowser.utils.LocalPlayer
 import com.fcaronte.aabrowser.web.PendingSitePermission
@@ -100,7 +100,7 @@ import com.fcaronte.aabrowser.web.SitePermissions
 import com.fcaronte.aabrowser.web.SponsorBlock
 import com.fcaronte.aabrowser.web.SslErrorPrompts
 import com.fcaronte.aabrowser.web.UrlUtils
-import com.fcaronte.aabrowser.utils.MediaVoice
+import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.web.VideoFit
 import com.fcaronte.aabrowser.utils.VoiceCommandRouter
 import com.fcaronte.aabrowser.utils.VoiceCommands

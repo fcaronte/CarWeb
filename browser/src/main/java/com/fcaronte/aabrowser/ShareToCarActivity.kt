@@ -14,7 +14,7 @@ import com.fcaronte.aabrowser.utils.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.utils.CarShareTarget
 import com.fcaronte.aabrowser.web.SharedLink
-import com.fcaronte.aabrowser.utils.SharedMedia
+import com.fcaronte.aabrowser.player.SharedMedia
 import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.utils.VoiceCommandRouter
 

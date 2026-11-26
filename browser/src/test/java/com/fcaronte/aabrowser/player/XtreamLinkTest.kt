@@ -1,6 +1,6 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.player
 
-import com.fcaronte.aabrowser.utils.XtreamLink.Login
+import com.fcaronte.aabrowser.player.XtreamLink.Login
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

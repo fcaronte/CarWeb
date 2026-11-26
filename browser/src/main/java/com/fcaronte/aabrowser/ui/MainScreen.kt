@@ -80,9 +80,9 @@ import com.fcaronte.aabrowser.utils.AutoOpenFavorite
 import com.fcaronte.aabrowser.utils.BtInput
 import com.fcaronte.aabrowser.web.DesktopModeSites
 import com.fcaronte.aabrowser.utils.DrivingState
-import com.fcaronte.aabrowser.utils.IptvSources
+import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.utils.LocalPlayer
-import com.fcaronte.aabrowser.utils.MediaVoice
+import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.utils.VoiceCommandRouter
 import com.fcaronte.aabrowser.utils.VoiceCommands

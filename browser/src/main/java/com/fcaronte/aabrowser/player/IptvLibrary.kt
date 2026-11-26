@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.player
 
 import android.content.Context
 import android.net.Uri
@@ -12,6 +12,7 @@ import java.io.InputStreamReader
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 import com.fcaronte.aabrowser.web.UrlUtils
+import com.fcaronte.aabrowser.utils.AppLog
 
 /**
  * Canali delle liste della TV di CarWeb Media: legge la lista M3U da URL o file, oppure chiede all'account Xtream i

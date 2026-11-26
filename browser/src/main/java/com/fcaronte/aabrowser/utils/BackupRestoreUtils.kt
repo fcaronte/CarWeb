@@ -6,6 +6,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.InputStream
 import java.io.OutputStream
+import com.fcaronte.aabrowser.player.MediaPages
 
 /**
  * File di backup delle Impostazioni, nel posto scelto dall'utente: lo si rilegge anche dopo una reinstallazione o su

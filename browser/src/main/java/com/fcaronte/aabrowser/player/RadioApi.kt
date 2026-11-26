@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.player
 
 import android.content.Context
 import android.net.Uri
@@ -19,6 +19,9 @@ import java.nio.charset.CodingErrorAction
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.utils.AppLog
+import com.fcaronte.aabrowser.utils.GitHubRepo
 
 /**
  * Stazioni di https://player.local/radio: Radio Browser (il Paese della lingua dell'app, altri Paesi) e le liste M3U

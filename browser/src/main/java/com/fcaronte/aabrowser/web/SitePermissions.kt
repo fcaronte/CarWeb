@@ -12,7 +12,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.LastFileSelection
+import com.fcaronte.aabrowser.player.LastFileSelection
 import com.fcaronte.aabrowser.utils.LocalPlayer
 
 /** Permessi che i siti chiedono e che si concedono sito per sito (Main e Wide). */

@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.player
 
 import android.content.ContentResolver
 import android.content.Context
@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import java.util.UUID
+import com.fcaronte.aabrowser.utils.AppLog
+import com.fcaronte.aabrowser.utils.LocalPlayer
 
 /**
  * La foto, il video o il file audio condivisi dal telefono ("Condividi su CarWeb"): l'ultimo condiviso, aperto in una

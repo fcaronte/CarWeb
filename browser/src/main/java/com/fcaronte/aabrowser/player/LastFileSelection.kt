@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.player
 
 import android.annotation.SuppressLint
 import android.content.ContentResolver
@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.fcaronte.aabrowser.utils.AppLog
 
 /**
  * Ultima scelta fatta con il selettore di file del telefono.

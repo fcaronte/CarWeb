@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.player
 
 import android.webkit.WebResourceResponse
 import java.io.BufferedInputStream
@@ -11,6 +11,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
+import com.fcaronte.aabrowser.utils.AppLog
 
 /**
  * Tramite degli stream della TV di CarWeb Media. I server IPTV di solito sono in http e non permettono alle pagine di

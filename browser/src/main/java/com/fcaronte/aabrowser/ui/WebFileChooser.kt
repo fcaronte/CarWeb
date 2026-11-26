@@ -26,7 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.LastFileSelection
+import com.fcaronte.aabrowser.player.LastFileSelection
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 

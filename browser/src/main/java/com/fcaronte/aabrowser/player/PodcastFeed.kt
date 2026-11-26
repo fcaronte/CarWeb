@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.player
 
 import org.xml.sax.Attributes
 import org.xml.sax.InputSource

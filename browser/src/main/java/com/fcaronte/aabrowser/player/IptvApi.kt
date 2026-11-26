@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.player
 
 import android.content.Context
 import android.net.Uri
@@ -7,6 +7,8 @@ import com.fcaronte.aabrowser.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import com.fcaronte.aabrowser.utils.AppLog
+import com.fcaronte.aabrowser.utils.LocalPlayer
 
 /**
  * TV di CarWeb Media (https://player.local/tv): la pagina e le sue richieste di dati (gruppi, canali, avvio di un

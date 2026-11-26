@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.player
 
 import java.util.Locale
 import org.junit.Assert.assertEquals

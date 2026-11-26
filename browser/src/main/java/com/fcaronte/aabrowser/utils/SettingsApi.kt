@@ -47,6 +47,7 @@ import com.fcaronte.aabrowser.web.SitePermission
 import com.fcaronte.aabrowser.web.SitePermissions
 import com.fcaronte.aabrowser.web.SponsorBlock
 import com.fcaronte.aabrowser.web.SslExceptions
+import com.fcaronte.aabrowser.player.IptvSources
 
 /**
  * Le impostazioni come pagina (https://player.local/settings, assets/player/settings.html): la stessa per la Main, che la

@@ -29,9 +29,9 @@ import androidx.compose.ui.unit.sp
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.adblock.AdBlockLists
 import com.fcaronte.aabrowser.utils.AppLocale
-import com.fcaronte.aabrowser.utils.IptvSources
-import com.fcaronte.aabrowser.utils.PodcastApi
-import com.fcaronte.aabrowser.utils.XtreamLink
+import com.fcaronte.aabrowser.player.IptvSources
+import com.fcaronte.aabrowser.player.PodcastApi
+import com.fcaronte.aabrowser.player.XtreamLink
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
