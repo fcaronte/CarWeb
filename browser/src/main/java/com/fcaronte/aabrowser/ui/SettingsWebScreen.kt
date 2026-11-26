@@ -61,11 +61,15 @@ internal class SettingsNative {
         }
     }
 
-    private companion object {
+    companion object {
         val COMMON = setOf("close", "restart")
-        val PHONE = setOf(
+
+        /** Le azioni che solo il telefono può fare: ogni `nat` dello schema deve starci, o il tocco viene scartato. */
+        internal val PHONE = setOf(
             "open_link", "share_logs", "change_language", "weather_permission", "backup_export", "backup_import",
             "iptv_m3u", "iptv_file", "iptv_xtream", "iptv_country", "iptv_rss", "iptv_opml", "adblock_custom", "bt_input",
+            // Modalità diretta: importare certificato e chiave, impostazioni di Android Auto, permessi del wireless
+            "direct_cert_import", "direct_aa_settings", "direct_wireless_permissions",
         )
     }
 }
