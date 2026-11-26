@@ -157,6 +157,11 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
                 "backup_import" -> importFile.launch(arrayOf("*/*"))
                 "direct_cert_import" -> certificateFiles.launch(arrayOf("*/*"))
                 "direct_aa_settings" -> DirectAndroidAuto.openSystemSettings(context)
+                "direct_wireless_permissions" -> {
+                    val missing = com.fcaronte.aabrowser.direct.wireless.WirelessConnector(context, com.fcaronte.aabrowser.direct.DirectLog).missingPermissions()
+                    if (missing.isEmpty()) Toast.makeText(context, R.string.direct_aa_done, Toast.LENGTH_SHORT).show()
+                    else activity?.requestPermissions(missing.toTypedArray(), 1006)
+                }
                 "iptv_m3u" -> sectionAmong(IptvSources.Section.TV, IptvSources.Section.RADIO)?.let {
                     dialog = PhoneDialog.Iptv(IptvSources.Type.M3U, it)
                 }

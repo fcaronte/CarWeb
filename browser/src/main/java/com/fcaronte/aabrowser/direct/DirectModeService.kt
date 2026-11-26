@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.bluetooth.BluetoothManager
 import android.content.pm.ServiceInfo
 import android.hardware.usb.UsbAccessory
 import android.hardware.usb.UsbManager
@@ -17,7 +18,11 @@ import androidx.core.content.IntentCompat
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.utils.AppLog
+import com.fcaronte.aabrowser.direct.wireless.HandshakeChoice
+import com.fcaronte.aabrowser.direct.wireless.WirelessConnector
+import com.fcaronte.aabrowser.direct.wireless.WirelessPermissionException
 import net.prototux.aare.aap.PhoneIdentity
+import net.prototux.aare.aap.wireless.WirelessBootstrap
 import net.prototux.aare.aap.cert.SelfSignedCertificate
 
 /**
@@ -45,14 +50,59 @@ class DirectModeService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val accessory = intent?.let { IntentCompat.getParcelableExtra(it, UsbManager.EXTRA_ACCESSORY, UsbAccessory::class.java) }
-        if (!AppSettings.directMode.value || (accessory == null && !AppSettings.directDevServer.value)) {
+        val wirelessAddress = intent?.getStringExtra(EXTRA_WIRELESS)
+        if (!AppSettings.directMode.value || (accessory == null && wirelessAddress == null && !AppSettings.directDevServer.value)) {
             stopSelf()
             return START_NOT_STICKY
         }
         startInForeground()
         if (accessory != null) startUsb(accessory)
+        if (wirelessAddress != null) connectWireless(wirelessAddress)
         if (AppSettings.directDevServer.value) startServer()
         return START_STICKY
+    }
+
+    @Volatile
+    private var wirelessRunning = false
+
+    /**
+     * Il collegamento wireless con l'autoradio [address] (già accoppiata in Bluetooth): RFCOMM, rete Wi-Fi dell'autoradio, TCP
+     * (vedi `direct/wireless/WirelessConnector`, da AARE). Fino a tre tentativi, perché l'autoradio può non essere pronta.
+     */
+    private fun connectWireless(address: String) {
+        if (wirelessRunning) return
+        wirelessRunning = true
+        Thread({
+            try {
+                val adapter = getSystemService(BluetoothManager::class.java)?.adapter
+                val device = adapter?.getRemoteDevice(address)
+                if (device == null) {
+                    AppLog.w(TAG, "wireless: no Bluetooth adapter")
+                    return@Thread
+                }
+                val options = WirelessConnector.Options(
+                    bootstrap = WirelessBootstrap.Options(handshake = HandshakeChoice.pick(AppSettings.directHandshake.value, null))
+                )
+                val connector = WirelessConnector(this, DirectLog, options)
+                var attempt = 0
+                while (attempt < WIRELESS_ATTEMPTS) {
+                    attempt++
+                    try {
+                        val transport = connector.connectBlocking(device)
+                        begin(transport)
+                        return@Thread
+                    } catch (error: WirelessPermissionException) {
+                        AppLog.w(TAG, "wireless: missing permissions ${error.missing.map { it.substringAfterLast('.') }}")
+                        return@Thread
+                    } catch (error: Exception) {
+                        AppLog.w(TAG, "wireless attempt $attempt/$WIRELESS_ATTEMPTS failed: ${error.javaClass.simpleName} ${error.message}")
+                        if (attempt < WIRELESS_ATTEMPTS) Thread.sleep(5_000)
+                    }
+                }
+            } finally {
+                wirelessRunning = false
+            }
+        }, "carweb-direct-wireless").start()
     }
 
     /** Un'autoradio con il cavo: la connessione nuova prende il posto di quella vecchia. */
@@ -147,6 +197,22 @@ class DirectModeService : Service() {
         private const val CHANNEL = "direct_mode"
         private const val NOTIFICATION_ID = 7310
         const val SOCKET_NAME = "carweb_hu"
+
+        const val EXTRA_WIRELESS = "wireless_address"
+        private const val WIRELESS_ATTEMPTS = 3
+
+        /** Avvia il collegamento wireless con [address]. Vero se il servizio è partito (Android può rifiutarlo dallo sfondo). */
+        fun connectWireless(context: Context, address: String): Boolean {
+            val app = context.applicationContext
+            if (!AppSettings.directMode.value) return false
+            return try {
+                app.startForegroundService(Intent(app, DirectModeService::class.java).putExtra(EXTRA_WIRELESS, address))
+                true
+            } catch (error: Exception) {
+                AppLog.w(TAG, "cannot start for wireless: ${error.javaClass.simpleName}")
+                false
+            }
+        }
 
         /** Chiamata da [DirectUsbActivity]: l'autoradio ha portato il telefono in modalità accessorio. */
         fun startUsb(context: Context, accessory: UsbAccessory) {

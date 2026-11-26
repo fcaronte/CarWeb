@@ -176,6 +176,10 @@ object AppSettings {
     // Modalità diretta (CarWeb al posto di Android Auto sul telefono, sperimentale): spenta di serie
     private val _directMode = mutableStateOf(false)
     val directMode: State<Boolean> = _directMode
+    private val _directWirelessDevice = mutableStateOf("")
+    val directWirelessDevice: State<String> = _directWirelessDevice
+    private val _directHandshake = mutableStateOf("auto")
+    val directHandshake: State<String> = _directHandshake
     private val _directCertAuto = mutableStateOf(false)
     val directCertAuto: State<Boolean> = _directCertAuto
     private val _directTestPage = mutableStateOf(false)
@@ -321,6 +325,8 @@ object AppSettings {
         _directDevServer.value = prefs.getBoolean("direct_dev_server", false)
         _directTestPage.value = prefs.getBoolean("direct_test_page", false)
         _directCertAuto.value = prefs.getBoolean("direct_cert_auto", false)
+        _directWirelessDevice.value = prefs.getString("direct_wireless_device", "") ?: ""
+        _directHandshake.value = prefs.getString("direct_handshake", "auto") ?: "auto"
         _virtualAppsEnabled.value = prefs.getBoolean("virtual_apps_enabled", true)
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
         _virtualSplitEnabled.value = prefs.getBoolean("virtual_split_enabled", false)
@@ -473,6 +479,16 @@ object AppSettings {
     fun setDirectMode(context: Context, enabled: Boolean) {
         _directMode.value = enabled
         saveBoolean(context, "direct_mode", enabled)
+    }
+
+    fun setDirectWirelessDevice(context: Context, address: String) {
+        _directWirelessDevice.value = address
+        saveString(context, "direct_wireless_device", address)
+    }
+
+    fun setDirectHandshake(context: Context, value: String) {
+        _directHandshake.value = value
+        saveString(context, "direct_handshake", value)
     }
 
     fun setDirectCertAuto(context: Context, enabled: Boolean) {

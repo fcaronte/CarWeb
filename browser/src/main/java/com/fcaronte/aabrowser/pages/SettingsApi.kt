@@ -13,6 +13,7 @@ import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.smartphone.ShizukuManager
 import com.fcaronte.aabrowser.direct.DirectCertificate
+import com.fcaronte.aabrowser.direct.DirectModeService
 import com.fcaronte.aabrowser.direct.DirectAndroidAuto
 import com.fcaronte.aabrowser.model.FavoritesRepository
 import com.fcaronte.aabrowser.settings.AdBlockSettings
@@ -260,6 +261,12 @@ object SettingsApi {
         flag("virtual_apps_enabled", { AppSettings.virtualAppsEnabled.value }) { c, v -> AppSettings.setVirtualAppsEnabled(c, v) }
         flag("direct_mode", { AppSettings.directMode.value }) { c, v -> AppSettings.setDirectMode(c, v); com.fcaronte.aabrowser.direct.DirectModeService.apply(c) }
         flag("direct_dev_server", { AppSettings.directDevServer.value }) { c, v -> AppSettings.setDirectDevServer(c, v); com.fcaronte.aabrowser.direct.DirectModeService.apply(c) }
+        pick("direct_wireless_device", { AppSettings.directWirelessDevice.value }) { c, v ->
+            if (v.isEmpty() || btDevices(c).any { it.first.equals(v, ignoreCase = true) }) { AppSettings.setDirectWirelessDevice(c, v); true } else false
+        }
+        pick("direct_handshake", { AppSettings.directHandshake.value }) { c, v ->
+            if (v in listOf("auto", "builtin", "adapter")) { AppSettings.setDirectHandshake(c, v); true } else false
+        }
         flag("direct_cert_auto", { AppSettings.directCertAuto.value }) { c, v -> AppSettings.setDirectCertAuto(c, v); if (v) DirectCertificate.autoRenewIfDue(c, force = true) }
         flag("direct_test_page", { AppSettings.directTestPage.value }) { c, v -> AppSettings.setDirectTestPage(c, v) }
         flag("virtual_system_apps", { AppSettings.virtualSystemApps.value }) { c, v -> AppSettings.setVirtualSystemApps(c, v) }
@@ -399,6 +406,16 @@ object SettingsApi {
                     Outcome(notice = message.ifEmpty { app.getString(R.string.direct_aa_need_shizuku) })
                 }
             }
+            "direct_wireless_connect" -> {
+                val address = AppSettings.directWirelessDevice.value
+                val missing = com.fcaronte.aabrowser.direct.wireless.WirelessConnector(context, com.fcaronte.aabrowser.direct.DirectLog).missingPermissions()
+                when {
+                    address.isEmpty() -> Outcome(notice = app.getString(R.string.direct_wireless_no_device))
+                    missing.isNotEmpty() -> Outcome(notice = app.getString(R.string.direct_wireless_missing))
+                    DirectModeService.connectWireless(context, address) -> Outcome(notice = app.getString(R.string.direct_wireless_connecting))
+                    else -> Outcome(notice = app.getString(R.string.direct_wireless_missing))
+                }
+            }
             "adblock_update" -> {
                 AdBlockLists.refresh(context)
                 OK
@@ -513,6 +530,18 @@ object SettingsApi {
 
     internal val derivedKeys: Set<String> get() = derived.keys
 
+    /** Le autoradio accoppiate in Bluetooth che offrono Android Auto wireless: (indirizzo, nome). Vuoto senza il permesso. */
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun btDevices(context: Context): List<Pair<String, String>> = try {
+        if (context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED &&
+            android.os.Build.VERSION.SDK_INT >= 31
+        ) emptyList()
+        else com.fcaronte.aabrowser.direct.wireless.WirelessConnector(context, com.fcaronte.aabrowser.direct.DirectLog)
+            .findHeadUnits().map { it.address to (it.name ?: it.address) }
+    } catch (_: Exception) {
+        emptyList()
+    }
+
     private fun directCertInfo(context: Context, app: Context): String {
         val stored = DirectCertificate.stored(context) ?: return app.getString(R.string.direct_cert_none)
         val day = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, java.util.Locale.getDefault()).format(stored.notAfter)
@@ -590,6 +619,7 @@ object SettingsApi {
     /** Gli elenchi che la pagina disegna: [withCache] = la dimensione della cache si legge dal disco, solo quando serve. */
     private val datasets: Map<String, (Context, Context, Boolean) -> JSONArray> = mapOf(
         "auto_open_options" to { c, _, _ -> options(autoOpenOptions(c)) },
+        "direct_bt_devices" to { c, app, _ -> options(listOf("" to app.getString(R.string.direct_wireless_none)) + btDevices(c)) },
         "wide_sidebar_size_options" to { _, _, _ -> options(AppSettings.wideSidebarSizes.map { it.toString() to "$it%" }) },
         "youtube_quality_options" to { _, _, _ -> options(AppSettings.youtubeQualityOptions) },
         "sponsorblock_options" to { _, app, _ ->

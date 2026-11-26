@@ -418,6 +418,29 @@ internal object SettingsSchema {
                 ),
                 showIf = listOf(on("direct_mode")),
             ),
+            // Wireless: l'autoradio accoppiata in Bluetooth, il modo di parlarle, e il collegamento a mano
+            Card(
+                listOf(
+                    Heading(R.string.direct_wireless_title, R.string.direct_wireless_desc),
+                    Choice("direct_wireless_device", R.string.direct_wireless_device, optionsData = "direct_bt_devices"),
+                    Choice(
+                        "direct_handshake", R.string.direct_handshake_label, R.string.direct_handshake_desc,
+                        options = listOf(
+                            Option("auto", R.string.direct_handshake_auto),
+                            Option("builtin", R.string.direct_handshake_builtin),
+                            Option("adapter", R.string.direct_handshake_adapter),
+                        ),
+                        buttons = true,
+                    ),
+                    Buttons(
+                        buttons = listOf(
+                            Btn(R.string.direct_wireless_permissions, nat = "direct_wireless_permissions", outline = true, notPhone = R.string.not_available_in_car),
+                            Btn(R.string.direct_wireless_connect, act = "direct_wireless_connect"),
+                        ),
+                    ),
+                ),
+                showIf = listOf(on("direct_mode")),
+            ),
             // Android Auto e CarWeb vogliono lo stesso accessorio USB
             Card(
                 listOf(

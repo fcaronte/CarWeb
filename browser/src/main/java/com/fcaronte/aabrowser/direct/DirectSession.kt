@@ -13,7 +13,6 @@ import aap_protobuf.service.media.sink.message.VideoConfigurationOuterClass.Vide
 import aap_protobuf.service.sensorsource.message.SensorBatchOuterClass.SensorBatch
 import com.fcaronte.aabrowser.input.DrivingState
 import com.fcaronte.aabrowser.utils.AppLog
-import net.prototux.aare.aap.AapLog
 import net.prototux.aare.aap.AapSession
 import net.prototux.aare.aap.PhoneDescription
 import net.prototux.aare.aap.PhoneIdentity
@@ -105,7 +104,7 @@ internal class DirectSession(
                 end()
             }
         },
-        log = AndroidAapLog,
+        log = DirectLog,
         options = SessionOptions(sendPings = true),
     )
 
@@ -227,20 +226,6 @@ internal class DirectSession(
 
     // Circa 0,12 bit per pixel e fotogramma, tra 2 e 12 Mbit/s: abbastanza per una pagina web senza appesantire il collegamento
     private fun bitRateFor(w: Int, h: Int): Int = (w.toLong() * h * 30 * 0.12).toInt().coerceIn(2_000_000, 12_000_000)
-
-    private object AndroidAapLog : AapLog {
-        override fun i(msg: String) {
-            Log.i("AapProtocol", msg)
-        }
-
-        override fun w(msg: String, t: Throwable?) {
-            Log.w("AapProtocol", msg, t)
-        }
-
-        override fun e(msg: String, t: Throwable?) {
-            Log.e("AapProtocol", msg, t)
-        }
-    }
 
     companion object {
         private const val TAG = "DirectSession"
