@@ -331,6 +331,31 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         }
     }
 
+    override fun openVoiceNote(appPackage: String, sinceMs: Long): ParcelFileDescriptor? {
+        if (appPackage != "com.whatsapp" && appPackage != "com.whatsapp.w4b") return null
+        val roots = listOf(
+            "/sdcard/Android/media/$appPackage/WhatsApp${if (appPackage.endsWith("w4b")) " Business" else ""}/Media/WhatsApp${if (appPackage.endsWith("w4b")) " Business" else ""} Voice Notes",
+            "/sdcard/WhatsApp${if (appPackage.endsWith("w4b")) " Business" else ""}/Media/WhatsApp${if (appPackage.endsWith("w4b")) " Business" else ""} Voice Notes",
+        )
+        var best: java.io.File? = null
+        for (root in roots) {
+            val base = java.io.File(root)
+            base.listFiles()?.forEach { week ->
+                (if (week.isDirectory) week.listFiles() else arrayOf(week))?.forEach { file ->
+                    if (file.isFile && file.length() > 0 && file.lastModified() >= sinceMs &&
+                        (best == null || file.lastModified() > best!!.lastModified())
+                    ) best = file
+                }
+            }
+        }
+        val file = best ?: return null
+        return try {
+            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     @Synchronized
     override fun stopAudioCapture(kind: Int): String {
         stopCapture(kind)

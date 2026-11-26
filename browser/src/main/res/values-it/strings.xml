@@ -638,4 +638,7 @@
     <string name="bt_input_shortcut">Bluetooth</string>
     <string name="tab_side_by_side_on">Affianca a questa pagina</string>
     <string name="tab_side_by_side_off">Togli dal fianco</string>
+    <string name="phone_voice_note">Messaggio vocale</string>
+    <string name="phone_say_no_voice">Nessun messaggio vocale da ascoltare</string>
+    <string name="phone_say_voice_failed">Non riesco a riprodurre il vocale. Serve Shizuku per leggere il file</string>
 </resources>

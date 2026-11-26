@@ -85,12 +85,13 @@ object Dictation {
                 }
             })
             phase = Phase.LISTENING
-            created.startListening(
-                Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-                    .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, app.packageName)
-            )
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, app.packageName)
+            // Modalità diretta: si parla nel microfono dell'auto
+            if (com.fcaronte.aabrowser.settings.AppSettings.directMode.value) com.fcaronte.aabrowser.direct.DirectMic.start(intent)
+            created.startListening(intent)
         }
     }
 
@@ -111,6 +112,7 @@ object Dictation {
     }
 
     private fun stopNow() {
+        com.fcaronte.aabrowser.direct.DirectMic.stop()
         recognizer?.let {
             runCatching { it.cancel() }
             runCatching { it.destroy() }

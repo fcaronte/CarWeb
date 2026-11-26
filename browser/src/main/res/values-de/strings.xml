@@ -679,4 +679,7 @@
     <string name="bt_input_shortcut">Bluetooth</string>
     <string name="tab_side_by_side_on">Nebeneinander mit dieser Seite anzeigen</string>
     <string name="tab_side_by_side_off">Nicht mehr nebeneinander anzeigen</string>
+    <string name="phone_voice_note">Sprachnachricht</string>
+    <string name="phone_say_no_voice">Keine Sprachnachricht zum Abspielen</string>
+    <string name="phone_say_voice_failed">Ich kann die Sprachnachricht nicht abspielen. Shizuku wird benötigt, um die Datei zu lesen</string>
 </resources>

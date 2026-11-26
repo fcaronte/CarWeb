@@ -35,6 +35,7 @@ object PhoneVoice {
             PhoneAction.READ -> read(app, strings, MessageStore.list().firstOrNull(), openPage)
             PhoneAction.READ_FROM -> read(app, strings, findConversation(who), openPage, who)
             PhoneAction.REPLY -> reply(app, strings, who, openPage)
+            PhoneAction.VOICE_NOTE -> voiceNote(app, strings, who, openPage)
         }
     }
 
@@ -62,6 +63,20 @@ object PhoneVoice {
                     say(app, strings.getString(R.string.phone_say_cancelled))
                 }
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ vocali
+
+    private fun voiceNote(app: Context, strings: Context, who: String, openPage: () -> Unit) {
+        val conversation = if (who.isBlank()) MessageStore.list().firstOrNull { it.hasVoiceNote } else findConversation(who)
+        if (conversation == null || !conversation.hasVoiceNote || AppSettings.phoneHideText.value) {
+            say(app, strings.getString(R.string.phone_say_no_voice))
+            return
+        }
+        openPage()
+        VoiceNotePlayer.play(app, conversation) { result ->
+            if (result != VoiceNotePlayer.Result.PLAYING) say(app, strings.getString(R.string.phone_say_voice_failed))
         }
     }
 

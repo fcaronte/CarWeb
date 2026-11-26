@@ -16,7 +16,12 @@ import java.security.MessageDigest
  * registro. Chiamate da più thread: tutto sincronizzato.
  */
 object MessageStore {
-    class Msg(val sender: String, val text: String, val time: Long, val fromMe: Boolean)
+    class Msg(val sender: String, val text: String, val time: Long, val fromMe: Boolean) {
+        /** Un vocale (WhatsApp lo scrive nella notifica con il microfono 🎤 e la durata). */
+        val isVoice: Boolean get() = !fromMe && isVoiceText(text)
+    }
+
+    internal fun isVoiceText(text: String): Boolean = text.trimStart().startsWith("\uD83C\uDFA4") || text.trimStart().startsWith("\uD83C\uDFA7")
 
     class Conversation(
         val id: String,
@@ -30,6 +35,10 @@ object MessageStore {
         var markRead: Notification.Action?,
     ) {
         val canReply: Boolean get() = reply != null
+
+        /** L'ultimo messaggio è un vocale di WhatsApp: si può ascoltare (serve Shizuku per leggere il file). */
+        val hasVoiceNote: Boolean
+            get() = (app == "com.whatsapp" || app == "com.whatsapp.w4b") && messages.lastOrNull()?.isVoice == true
     }
 
     private const val MAX_CONVERSATIONS = 40

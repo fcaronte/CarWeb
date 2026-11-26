@@ -3451,6 +3451,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
         }
         isVoiceListening = true
+        if (AppSettings.directMode.value) com.fcaronte.aabrowser.direct.DirectMic.start(intent)
         showVoiceCard(voiceHintText())
         try {
             recognizer.cancel()
@@ -3459,6 +3460,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         } catch (e: Exception) {
             AppLog.e(TAG, "Voice command: startListening failed", e)
             isVoiceListening = false
+        com.fcaronte.aabrowser.direct.DirectMic.stop()
             hideVoiceCard()
             showVoiceToast(strings.getString(R.string.voice_command_unavailable))
         }
@@ -3466,6 +3468,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     private fun stopVoiceCommand() {
         isVoiceListening = false
+        com.fcaronte.aabrowser.direct.DirectMic.stop()
         hideVoiceCard()
         try {
             voiceRecognizer?.cancel()
@@ -3483,6 +3486,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             // Annullato da noi (secondo tocco sul microfono, Wide chiusa): niente avvisi
             if (!isVoiceListening) return
             isVoiceListening = false
+        com.fcaronte.aabrowser.direct.DirectMic.stop()
             hideVoiceCard()
             val message = when (error) {
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> R.string.voice_command_mic_permission
@@ -3495,6 +3499,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         override fun onResults(results: Bundle?) {
             if (!isVoiceListening) return
             isVoiceListening = false
+        com.fcaronte.aabrowser.direct.DirectMic.stop()
             hideVoiceCard()
             val texts = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
                 .filter { it.isNotBlank() }

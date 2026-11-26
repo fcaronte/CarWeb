@@ -48,6 +48,7 @@
     sendButton.textContent = S.send || 'Send';
     replyText.placeholder = S.typeHint || '';
     dictateButton.setAttribute('aria-label', S.dictate || 'Dictate');
+    byId('voiceButton').setAttribute('aria-label', S.voiceNote || 'Voice message');
     byId('speakButton').setAttribute('aria-label', S.readAloud || 'Read aloud');
     byId('threadBack').setAttribute('aria-label', S.back || 'Back');
 
@@ -107,6 +108,7 @@
     function renderThread(data) {
         byId('threadTitle').textContent = data.title + ' · ' + data.app;
         canReply = data.canReply;
+        byId('voiceButton').hidden = !data.voice;
         byId('composer').hidden = !canReply;
         showNotice(threadNotice, canReply ? '' : S.cannotReply);
         const stick = bubbles.scrollTop + bubbles.clientHeight >= bubbles.scrollHeight - 40;
@@ -228,6 +230,12 @@
     });
     byId('speakButton').addEventListener('click', () => {
         if (current) fetch(api('/api/phone/speak', { id: current })).catch(() => {});
+    });
+    let voicePlaying = false;
+    byId('voiceButton').addEventListener('click', () => {
+        if (!current) return;
+        voicePlaying = !voicePlaying;
+        fetch(api('/api/phone/voicenote', voicePlaying ? { id: current } : { op: 'stop' })).catch(() => {});
     });
     byId('threadBack').addEventListener('click', closeThread);
 

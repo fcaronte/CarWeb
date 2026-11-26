@@ -108,3 +108,7 @@ dal codice di AARE (`app/.../car/`, `transport/`) si prende l'idea, e il codice 
 - **Responsabilità in guida:** il blocco in movimento e la modalità passeggero devono funzionare con la nostra lettura dei sensori.
 - **Consumo e calore:** codifica H.264 continua mentre l'auto è collegata.
 - **Convivenza con Android Auto:** due app per lo stesso accessorio USB.
+
+
+## Microfono dell'auto (26/11/2026, scritto, non provato)
+`DirectMic` apre il canale microfono dell'autoradio e ne manda il PCM al riconoscimento vocale come `EXTRA_AUDIO_SOURCE` (Android 13+). Usato dalla dettatura dei messaggi e dai comandi vocali (Main e Wide) solo con la modalità diretta accesa; altrimenti microfono del telefono. Da provare in auto: se non si sente nulla, il riconoscitore di Google potrebbe ignorare l'extra.

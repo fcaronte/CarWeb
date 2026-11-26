@@ -21,7 +21,7 @@ object VoiceCommands {
     enum class MediaSection { MEDIA, TV, RADIO, PODCAST }
 
     /** Telefono e messaggi (pagina Telefono): cosa chiede il comando vocale. */
-    enum class PhoneAction { ANSWER, HANGUP, CALL, READ, READ_FROM, REPLY }
+    enum class PhoneAction { ANSWER, HANGUP, CALL, READ, READ_FROM, REPLY, VOICE_NOTE }
 
     sealed interface Command {
         /** "cerca …": sul sito aperto se si può (YouTube, ...), altrimenti col motore di ricerca. */
@@ -102,7 +102,7 @@ object VoiceCommands {
     // sito viene prima di quella web: "cerca su google maps …" è Google Maps, "cerca … su google" torna web ([WEB_NAMES])
     private enum class Kind {
         // Telefono e messaggi: frasi intere, prima di tutto ("rispondi" non deve diventare una ricerca)
-        PHONE_ANSWER, PHONE_HANGUP, PHONE_CALL, MESSAGES_READ, MESSAGES_READ_FROM, MESSAGES_REPLY,
+        PHONE_ANSWER, PHONE_HANGUP, PHONE_CALL, MESSAGES_VOICE, MESSAGES_READ, MESSAGES_READ_FROM, MESSAGES_REPLY,
         BACK, RELOAD, HOME, PAUSE, RESUME, NEXT, PREVIOUS,
         MUSIC_PLAY, MUSIC_SEARCH, YOUTUBE_PLAY, YOUTUBE_SEARCH,
         RADIO_PLAY, RADIO_SEARCH, TV_PLAY, TV_SEARCH, MEDIA_PLAY, MEDIA_SEARCH, PODCAST_PLAY, PODCAST_SEARCH,
@@ -152,6 +152,19 @@ object VoiceCommands {
             "اتصل ب{q}", "اتصل بـ {q}", "اتصل {q}",
             "{q} को कॉल करो", "{q} को फोन करो",
             "打电话给{q}", "呼叫{q}", "给{q}打电话"
+        ),
+        Kind.MESSAGES_VOICE to listOf(
+            "ascolta il vocale", "ascolta l'ultimo vocale", "ascolta il vocale di {q}", "ascolta il messaggio vocale di {q}",
+            "listen to the voice message", "play the voice message", "listen to the voice message from {q}", "play the voice note from {q}",
+            "escucha el audio", "escucha el mensaje de voz", "escucha el audio de {q}", "escucha el mensaje de voz de {q}",
+            "écoute le vocal", "écoute le message vocal", "écoute le vocal de {q}", "écoute le message vocal de {q}",
+            "hör die sprachnachricht", "spiel die sprachnachricht ab", "hör die sprachnachricht von {q}", "spiel die sprachnachricht von {q} ab",
+            "ouve o áudio", "ouve a mensagem de voz", "ouve o áudio de {q}", "ouve a mensagem de voz de {q}",
+            "прослушай голосовое", "прослушай голосовое сообщение", "прослушай голосовое сообщение от {q}", "прослушай голосовое от {q}",
+            "hallgasd meg a hangüzenetet", "hallgasd meg {q} hangüzenetét",
+            "استمع إلى الرسالة الصوتية", "استمع إلى رسالة {q} الصوتية",
+            "वॉइस मैसेज सुनो", "{q} का वॉइस मैसेज सुनो",
+            "听语音", "听语音消息", "听{q}的语音"
         ),
         Kind.MESSAGES_READ to listOf(
             "leggi i messaggi", "leggi il messaggio", "leggi l'ultimo messaggio", "leggimi i messaggi",
@@ -782,6 +795,7 @@ object VoiceCommands {
         Kind.PHONE_ANSWER -> Command.Phone(PhoneAction.ANSWER)
         Kind.PHONE_HANGUP -> Command.Phone(PhoneAction.HANGUP)
         Kind.PHONE_CALL -> Command.Phone(PhoneAction.CALL, q)
+        Kind.MESSAGES_VOICE -> Command.Phone(PhoneAction.VOICE_NOTE, q)
         Kind.MESSAGES_READ -> Command.Phone(PhoneAction.READ)
         Kind.MESSAGES_READ_FROM -> Command.Phone(PhoneAction.READ_FROM, q)
         Kind.MESSAGES_REPLY -> Command.Phone(PhoneAction.REPLY, q)

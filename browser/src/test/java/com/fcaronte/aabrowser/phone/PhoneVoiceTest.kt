@@ -21,6 +21,17 @@ class PhoneVoiceTest {
         assertEquals(PhoneAction.HANGUP, phone("auflegen")?.action)
     }
 
+    @Test fun voiceNotes() {
+        assertEquals(PhoneAction.VOICE_NOTE, phone("ascolta il vocale")?.action)
+        val from = phone("ascolta il vocale di Marco")
+        assertEquals(PhoneAction.VOICE_NOTE, from?.action)
+        assertEquals("marco", from?.who)
+        assertEquals(PhoneAction.VOICE_NOTE, phone("play the voice message")?.action)
+        assertEquals(PhoneAction.VOICE_NOTE, phone("écoute le message vocal de Paul")?.action)
+        assertTrue(MessageStore.isVoiceText("\uD83C\uDFA4 Voice message (0:12)"))
+        assertFalse(MessageStore.isVoiceText("ciao"))
+    }
+
     @Test fun callSomeone() {
         val command = phone("chiama Marco Rossi")
         assertEquals(PhoneAction.CALL, command?.action)

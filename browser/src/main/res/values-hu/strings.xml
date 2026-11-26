@@ -679,4 +679,7 @@
     <string name="bt_input_shortcut">Bluetooth</string>
     <string name="tab_side_by_side_on">Megjelenítés egymás mellett ezzel az oldallal</string>
     <string name="tab_side_by_side_off">Egymás melletti megjelenítés kikapcsolása</string>
+    <string name="phone_voice_note">Hangüzenet</string>
+    <string name="phone_say_no_voice">Nincs meghallgatható hangüzenet</string>
+    <string name="phone_say_voice_failed">Nem tudom lejátszani a hangüzenetet. A fájl olvasásához Shizuku kell</string>
 </resources>

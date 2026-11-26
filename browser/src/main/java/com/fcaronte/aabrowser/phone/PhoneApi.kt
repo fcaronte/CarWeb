@@ -38,6 +38,7 @@ object PhoneApi {
             .put("stop", app.getString(R.string.phone_stop))
             .put("listening", app.getString(R.string.phone_listening))
             .put("readAloud", app.getString(R.string.phone_read_aloud))
+            .put("voiceNote", app.getString(R.string.phone_voice_note))
             .put("back", app.getString(R.string.phone_back))
             .put("hidden", app.getString(R.string.phone_hidden_text))
             .put("sent", app.getString(R.string.phone_sent))
@@ -78,6 +79,7 @@ object PhoneApi {
             MessageSpeaker.stop()
             json(JSONObject().put("ok", true))
         }
+        "/api/phone/voicenote" -> voiceNote(context, url.getQueryParameter("id"), url.getQueryParameter("op"))
         "/api/phone/reply" -> reply(context, url.getQueryParameter("id"), url.getQueryParameter("text"))
         "/api/phone/dictate" -> dictate(context, url.getQueryParameter("op"))
         "/api/phone/draft" -> draft(url.getQueryParameter("op"))
@@ -96,7 +98,7 @@ object PhoneApi {
             val last = c.messages.last()
             put(
                 JSONObject().put("id", c.id).put("app", c.appLabel).put("title", c.title)
-                    .put("preview", if (hide) "" else last.text.take(160)).put("time", c.time).put("canReply", c.canReply)
+                    .put("preview", if (hide) "" else last.text.take(160)).put("time", c.time).put("canReply", c.canReply).put("voice", c.hasVoiceNote && !hide)
             )
         }
     }
@@ -122,6 +124,18 @@ object PhoneApi {
             if (m.sender.isNotBlank() && c.messages.map { it.sender }.distinct().size > 1) "${m.sender}: ${m.text}" else m.text
         }
         MessageSpeaker.speak(context, if (c.title.isNotBlank()) "${c.title}. $text" else text)
+        return json(JSONObject().put("ok", true))
+    }
+
+    // Ascolta il vocale WhatsApp della conversazione (file letto con Shizuku); op=stop ferma. Con il testo nascosto no.
+    private fun voiceNote(context: Context, id: String?, op: String?): WebResourceResponse {
+        if (op == "stop") {
+            VoiceNotePlayer.stop()
+            return json(JSONObject().put("ok", true))
+        }
+        val c = id?.let(MessageStore::find) ?: return status(404, "Not Found")
+        if (AppSettings.phoneHideText.value || !c.hasVoiceNote) return json(JSONObject().put("ok", false))
+        VoiceNotePlayer.play(context, c)
         return json(JSONObject().put("ok", true))
     }
 

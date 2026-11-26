@@ -25,7 +25,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 8
+    private const val SERVICE_VERSION = 9
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -100,6 +100,14 @@ object ShizukuAppBridge {
             val reply = service.setAndroidAutoEnabled(enabled)
             Log.i(TAG, "setAndroidAutoEnabled($enabled) -> ${reply.take(160)}")
             main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
+        }
+    }
+
+    /** Il vocale WhatsApp più recente (modificato dopo [sinceMs]) in sola lettura; null se non c'è o senza Shizuku. */
+    fun openVoiceNote(context: Context, appPackage: String, sinceMs: Long, onResult: (android.os.ParcelFileDescriptor?) -> Unit) {
+        run(context.applicationContext, onFailure = { main.post { onResult(null) } }) { service ->
+            val file = service.openVoiceNote(appPackage, sinceMs)
+            main.post { onResult(file) }
         }
     }
 

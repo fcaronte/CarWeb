@@ -78,8 +78,9 @@ internal class DirectSession(
                                 }
                             })
                         service.hasMediaSourceService() -> MicrophoneChannel(service, object : MicrophoneChannel.Listener {
-                            override fun onMicData(data: ByteArray, offset: Int, length: Int, timestampUs: Long) = Unit
-                        })
+                            override fun onMicData(data: ByteArray, offset: Int, length: Int, timestampUs: Long) =
+                                DirectMic.onData(data, offset, length)
+                        }).also { DirectMic.attach(it) }
                         service.hasInputSourceService() -> InputChannel(service, object : InputChannel.Listener {
                             override fun onInput(report: InputReport) = onTouchReport(report)
                         }).also { inputChannel = it }
@@ -103,6 +104,7 @@ internal class DirectSession(
 
             override fun onClosed(session: AapSession, reason: String, error: Throwable?) {
                 AppLog.i(TAG, "closed during ${session.closedDuring}: $reason ${error?.javaClass?.simpleName ?: ""}")
+                DirectMic.detach()
                 end()
             }
         },

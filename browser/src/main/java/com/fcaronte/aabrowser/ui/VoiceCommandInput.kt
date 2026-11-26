@@ -43,6 +43,7 @@ class VoiceCommandInput internal constructor(
     // composizione: con la Main dietro (tasto 🎤 del player, doppio tocco su ⏮) l'interfaccia è ferma
     private fun setListening(listening: Boolean, text: String? = null) {
         isListening = listening
+        if (!listening) com.fcaronte.aabrowser.direct.DirectMic.stop()
         partialText = text
         CarMediaService.showVoiceListening(listening, text)
     }
@@ -69,6 +70,7 @@ class VoiceCommandInput internal constructor(
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
         }
         setListening(true)
+        if (com.fcaronte.aabrowser.settings.AppSettings.directMode.value) com.fcaronte.aabrowser.direct.DirectMic.start(intent)
         try {
             speech.cancel()
             speech.setRecognitionListener(listener)

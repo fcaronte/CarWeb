@@ -681,4 +681,7 @@
     <string name="bt_input_shortcut">Bluetooth</string>
     <string name="tab_side_by_side_on">Показать рядом с этой страницей</string>
     <string name="tab_side_by_side_off">Убрать из режима рядом</string>
+    <string name="phone_voice_note">Голосовое сообщение</string>
+    <string name="phone_say_no_voice">Нет голосового сообщения для прослушивания</string>
+    <string name="phone_say_voice_failed">Не удаётся воспроизвести голосовое сообщение. Для чтения файла нужен Shizuku</string>
 </resources>

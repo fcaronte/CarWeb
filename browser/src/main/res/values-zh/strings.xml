@@ -678,4 +678,7 @@
     <string name="bt_input_shortcut">蓝牙</string>
     <string name="tab_side_by_side_on">与此页面并排显示</string>
     <string name="tab_side_by_side_off">取消并排显示</string>
+    <string name="phone_voice_note">语音消息</string>
+    <string name="phone_say_no_voice">没有可播放的语音消息</string>
+    <string name="phone_say_voice_failed">无法播放语音消息。读取文件需要 Shizuku</string>
 </resources>

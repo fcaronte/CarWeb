@@ -85,5 +85,11 @@ interface IVirtualDisplayService {
 
     String stopAudioCapture(int kind) = 21;
 
+    /**
+     * Apre in sola lettura il vocale WhatsApp più recente (cartelle "WhatsApp Voice Notes" di WhatsApp o Business)
+     * modificato dopo sinceMs; null se non c'è o non si legge. L'app non può leggere quelle cartelle, la shell sì.
+     */
+    ParcelFileDescriptor openVoiceNote(String appPackage, long sinceMs) = 22;
+
     String info() = 11;
 }
