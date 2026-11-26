@@ -25,7 +25,7 @@ class SidebarActionTest {
         // Indietro, avanti, home, schede, ricarica, cerca, preferiti, AdBlock, desktop, voce, condividi, impostazioni, esci
         val ids = SidebarAction.ALL.map { it.id }.toSet()
         assertEquals(
-            setOf("back", "forward", "home", "tabs", "reload", "search", "favorite", "adblock", "desktop", "voice", "share", "settings", "exit"),
+            setOf("back", "forward", "home", "tabs", "reload", "search", "favorite", "adblock", "desktop", "voice", "share", "settings", "pair", "exit"),
             ids
         )
         // Gli id sono quelli salvati nelle preferenze: non devono ripetersi
@@ -77,9 +77,12 @@ class SidebarActionTest {
         // La Wide ha una pagina sola: niente schede
         assertFalse(SidebarAction.TABS in SidebarAction.forHost(all, SidebarHost.WIDE))
         assertTrue(SidebarAction.TABS in SidebarAction.forHost(all, SidebarHost.MAIN))
+        // Le due pagine affiancate sono solo della Wide
+        assertTrue(SidebarAction.PAIR in SidebarAction.forHost(all, SidebarHost.WIDE))
+        assertFalse(SidebarAction.PAIR in SidebarAction.forHost(all, SidebarHost.MAIN))
         // Il resto c'è in tutte e due
         assertEquals(all - SidebarAction.TABS, SidebarAction.forHost(all, SidebarHost.WIDE))
-        assertEquals(all, SidebarAction.forHost(all, SidebarHost.MAIN))
+        assertEquals(all - SidebarAction.PAIR, SidebarAction.forHost(all, SidebarHost.MAIN))
     }
 
     @Test
@@ -91,7 +94,7 @@ class SidebarActionTest {
         )
         // Nella Wide le schede non si propongono nemmeno
         assertEquals(
-            listOf(SidebarAction.SHARE, SidebarAction.EXIT),
+            listOf(SidebarAction.SHARE, SidebarAction.PAIR, SidebarAction.EXIT),
             SidebarAction.hidden(shown, SidebarHost.WIDE)
         )
     }
