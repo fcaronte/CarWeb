@@ -144,6 +144,7 @@
         shizuku.className = 'shizuku ' + statusKind(status);
         shizukuText.textContent = statusText(strings, status);
         authorize.hidden = status !== 'permission';
+        shizuku.classList.toggle('tappable', status === 'stopped');
         // Shizuku si accende e si autorizza dal telefono: in auto si dice dove
         hint.hidden = status === 'ready' || status === 'loading';
         // Le app vanno solo con Shizuku: si dice, e si offre la pagina da cui scaricarlo (QR per chi è in auto)
@@ -194,6 +195,14 @@
     });
     qrOverlay.addEventListener('click', () => {
         qrOverlay.hidden = true;
+    });
+    // Shizuku fermo: un tocco sulla scritta rossa apre la sua app, dove si avvia (solo sul telefono: in auto il ponte risponde false)
+    shizuku.addEventListener('click', () => {
+        if (status !== 'stopped') return;
+        const bridge = window.AndroidBridge;
+        try {
+            if (bridge && typeof bridge.openShizukuApp === 'function') bridge.openShizukuApp();
+        } catch (e) {}
     });
     authorize.addEventListener('click', () => {
         fetch(api('/api/apps/authorize')).catch(() => {});

@@ -26,6 +26,11 @@ body {
     font-weight: 600;
 }
 
+.shizuku.tappable {
+    cursor: pointer;
+    text-decoration: underline;
+}
+
 .shizuku .dot {
     flex: none;
     width: 14px;

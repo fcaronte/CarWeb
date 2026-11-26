@@ -969,6 +969,15 @@ fun BrowserScreen(
                                 fun otherAudioPlaying(): Boolean =
                                     LocalPlayer.isPlayerHost(pageHost.get()) && VirtualAppAudio.otherAudioPlaying(context)
 
+                                // Un tocco sulla scritta rossa «Shizuku non è avviato» (pagina Altre App): sul telefono apre l'app di
+                                // Shizuku per avviarla e dice true; in auto false, e la pagina non fa niente
+                                @JavascriptInterface
+                                @Suppress("unused")
+                                fun openShizukuApp(): Boolean {
+                                    if (activity == null || !LocalPlayer.isPlayerHost(pageHost.get())) return false
+                                    return com.fcaronte.aabrowser.smartphone.ShizukuManager.openApp(context)
+                                }
+
                                 // «Apri le release di Shizuku Next» nella pagina Altre App: sul telefono apre il link e dice true; in auto
                                 // false, e la pagina mostra il codice QR
                                 @JavascriptInterface

@@ -59,6 +59,24 @@ object ShizukuManager {
         return isShizukuRunning()
     }
 
+    /** Apre l'app di Shizuku (o di Shizuku Next) sul telefono, per avviarla: false se non è installata o Android non la lascia partire. */
+    fun openApp(context: Context): Boolean {
+        for (pkg in SHIZUKU_PACKAGES) {
+            val intent = try {
+                context.packageManager.getLaunchIntentForPackage(pkg)
+            } catch (_: Throwable) {
+                null
+            } ?: continue
+            return try {
+                context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                true
+            } catch (_: Throwable) {
+                false
+            }
+        }
+        return false
+    }
+
     /** Stato di Shizuku per chi deve usarlo: la pagina "Altre App" lo mostra (verde solo con [READY]). */
     enum class Status { NOT_INSTALLED, NOT_RUNNING, NO_PERMISSION, READY }
 
