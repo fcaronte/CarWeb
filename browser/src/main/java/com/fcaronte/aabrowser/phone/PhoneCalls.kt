@@ -136,14 +136,24 @@ object PhoneCalls {
         return result
     }
 
+    /**
+     * I contatti per [query]. Con un nome: quelli che lo contengono. Con solo cifre, come si digita su un telefono: il numero che
+     * le contiene, e anche i nomi le cui lettere stanno su quei tasti (626 = «Mar…»): ricerca «intelligente» alla T9.
+     */
     fun contacts(context: Context, query: String, limit: Int = 20): List<Contact> {
         if (!granted(context, Manifest.permission.READ_CONTACTS) || query.isBlank()) return emptyList()
+        val q = query.trim()
+        val digits = q.filter { it.isDigit() }
+        return if (q.all { it.isDigit() || it in "+*# " } && digits.isNotEmpty()) smartContacts(context, digits, limit) else byName(context, q, limit)
+    }
+
+    private fun byName(context: Context, query: String, limit: Int): List<Contact> {
         val result = ArrayList<Contact>()
         try {
             context.contentResolver.query(
                 ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
                 arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
-                "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ?", arrayOf("%${query.trim()}%"),
+                "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ?", arrayOf("%$query%"),
                 "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC"
             )?.use { cursor ->
                 while (cursor.moveToNext() && result.size < limit) {
@@ -153,6 +163,66 @@ object PhoneCalls {
         } catch (_: Exception) {
         }
         return result
+    }
+
+    private fun smartContacts(context: Context, digits: String, limit: Int): List<Contact> {
+        val scored = ArrayList<Pair<Int, Contact>>()
+        try {
+            context.contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+                null, null, "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC"
+            )?.use { cursor ->
+                while (cursor.moveToNext() && scored.size < MAX_SCANNED) {
+                    val contact = Contact(cursor.getString(0).orEmpty(), cursor.getString(1).orEmpty())
+                    val score = smartScore(contact.name, contact.number, digits)
+                    if (score > 0) scored.add(score to contact)
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return scored.sortedWith(compareByDescending<Pair<Int, Contact>> { it.first }.thenBy { it.second.name }).take(limit).map { it.second }
+    }
+
+    private const val MAX_SCANNED = 5000
+
+    /** I tasti di un telefono: abc=2 def=3 ghi=4 jkl=5 mno=6 pqrs=7 tuv=8 wxyz=9. Le altre lettere e i segni non contano. */
+    internal fun t9(text: String): String {
+        val plain = java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+        val out = StringBuilder()
+        for (c in plain) {
+            out.append(
+                when (c) {
+                    in 'a'..'c' -> '2'
+                    in 'd'..'f' -> '3'
+                    in 'g'..'i' -> '4'
+                    in 'j'..'l' -> '5'
+                    in 'm'..'o' -> '6'
+                    in 'p'..'s' -> '7'
+                    in 't'..'v' -> '8'
+                    in 'w'..'z' -> '9'
+                    ' ' -> ' '
+                    else -> continue
+                }
+            )
+        }
+        return out.toString()
+    }
+
+    /**
+     * Quanto un contatto corrisponde a [digits]: la parola del nome che comincia con quei tasti pesa di più, poi tutto il nome,
+     * poi il numero che comincia con le cifre, poi che le contiene. 0 = niente.
+     */
+    internal fun smartScore(name: String, number: String, digits: String): Int {
+        val keys = t9(name)
+        val numberDigits = number.filter { it.isDigit() }
+        return when {
+            keys.split(' ').any { it.startsWith(digits) } -> 4
+            keys.replace(" ", "").startsWith(digits) -> 3
+            numberDigits.startsWith(digits) || numberDigits.removePrefix("39").startsWith(digits) -> 2
+            digits.length >= 3 && (keys.replace(" ", "").contains(digits) || numberDigits.contains(digits)) -> 1
+            else -> 0
+        }
     }
 
     private fun nameOf(context: Context, number: String): String = try {
