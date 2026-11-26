@@ -241,6 +241,24 @@ If you like the project, you can buy me a coffee to support the hours of sleep l
 * **[Donate via PayPal](https://www.paypal.com/paypalme/FCaronte/4)**
 * **[Buy Me a Coffee](http://buymeacoffee.com/fcaronte)**
 
+## Credits and third-party licenses
+
+* **[AARE](https://github.com/prototux/AARE)** by prototux (GPL-3.0-or-later): the "direct mode" of CarWeb is inspired by it
+  and uses its work. The `aap/` module (the phone side of the Android Auto protocol) is copied from AARE (commit
+  `04030d190b28b90d130eeb1f62296289e3654ca1`, see [aap/NOTICE.md](aap/NOTICE.md)), and the wireless link, the USB accessory
+  transport and the certificate checks in `browser/src/main/java/com/fcaronte/aabrowser/direct/` are adapted from AARE's app,
+  with the credit in each file. Thank you to its author and contributors.
+* **[aasdk](https://github.com/opencardev/aasdk)** by f1x.studio and the OpenCarDev community (GPL-3.0-or-later): the protocol
+  message definitions used by the `aap/` module.
+* **[iscle/android-auto-certificates](https://github.com/iscle/android-auto-certificates)**: the public repository the app can
+  download Android Auto's phone certificate from, only when the user asks (or turns on the automatic renewal). Nothing from it is
+  included in the app.
+* Ideas from **AnyAuto** (GPL-3.0) for phone apps on a virtual display: the code was rewritten, not copied.
+* [Shizuku](https://github.com/RikkaApps/Shizuku-API), [hls.js](https://github.com/video-dev/hls.js) and
+  [mpegts.js](https://github.com/xqq/mpegts.js) (Apache 2.0, licenses in the app's assets).
+
+CarWeb is not affiliated with or endorsed by Google. Android Auto is a trademark of Google LLC.
+
 ## License
 
 This project is licensed under the **GNU General Public License v3.0 or later** (GPL-3.0-or-later) - see the [LICENSE](LICENSE) file for details. Versions up to 2.9 were released under the MIT License; that grant stays valid for those versions.
@@ -500,6 +518,24 @@ sono nati da quelle sessioni.
 Se ti piace il progetto, puoi offrirmi un caffè per supportare le ore di sonno perse a scrivere questo codice a litigare con Gemini e Claude 😂:
 * **[Donate via PayPal](https://www.paypal.com/paypalme/FCaronte/4)**
 * **[Buy Me a Coffee](http://buymeacoffee.com/fcaronte)**
+
+## Crediti e licenze di terzi
+
+* **[AARE](https://github.com/prototux/AARE)** di prototux (GPL-3.0-or-later): la «modalità diretta» di CarWeb è ispirata a lui e usa il
+  suo lavoro. Il modulo `aap/` (il protocollo di Android Auto lato telefono) è copiato da AARE (commit
+  `04030d190b28b90d130eeb1f62296289e3654ca1`, vedi [aap/NOTICE.md](aap/NOTICE.md)), e il collegamento wireless, il trasporto USB e
+  i controlli sui certificati in `browser/src/main/java/com/fcaronte/aabrowser/direct/` sono adattati dall'app di AARE, con il credito
+  in ogni file. Grazie all'autore e a chi contribuisce.
+* **[aasdk](https://github.com/opencardev/aasdk)** di f1x.studio e della comunità OpenCarDev (GPL-3.0-or-later): le definizioni dei
+  messaggi del protocollo usate dal modulo `aap/`.
+* **[iscle/android-auto-certificates](https://github.com/iscle/android-auto-certificates)**: il repository pubblico da cui l'app può
+  scaricare il certificato del telefono di Android Auto, solo quando lo chiede l'utente (o accende il rinnovo automatico). Niente di
+  quello che contiene è incluso nell'app.
+* Idee di **AnyAuto** (GPL-3.0) per le app del telefono su un display virtuale: il codice è stato riscritto, non copiato.
+* [Shizuku](https://github.com/RikkaApps/Shizuku-API), [hls.js](https://github.com/video-dev/hls.js) e
+  [mpegts.js](https://github.com/xqq/mpegts.js) (Apache 2.0, licenze negli asset dell'app).
+
+CarWeb non è affiliato né approvato da Google. Android Auto è un marchio di Google LLC.
 
 ## Licenza
 

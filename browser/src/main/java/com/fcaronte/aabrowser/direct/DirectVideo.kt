@@ -14,6 +14,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * Con lo schermo fermo il codificatore ripete l'ultimo fotogramma (KEY_REPEAT_PREVIOUS_FRAME_AFTER): alcune autoradio
  * tolgono l'immagine se per troppo tempo non arriva niente.
+ *
+ * Per le autoradio il flusso H.264 (configurazione a parte, fotogrammi con 10 byte liberi davanti) segue quello che fa AARE.
  */
 internal class DirectVideo(
     private val width: Int,

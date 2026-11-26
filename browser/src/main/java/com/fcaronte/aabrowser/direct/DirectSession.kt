@@ -34,6 +34,8 @@ import net.prototux.aare.aap.channels.VideoChannel
  * pezzi di CarWeb: la scelta della configurazione video, il codificatore e il display virtuale ([DirectVideo],
  * [DirectProjection]) e i tocchi che tornano ([DirectTouch]). Le chiamate del protocollo arrivano da thread suoi; tutto quello
  * che tocca viste e display passa dal thread principale.
+ *
+ * Il modo di collegare i canali segue il «telefono» da scrivania di AARE (aap/src/test/.../sim/PhoneSim.kt, GPL-3.0-or-later).
  */
 internal class DirectSession(
     private val context: Context,

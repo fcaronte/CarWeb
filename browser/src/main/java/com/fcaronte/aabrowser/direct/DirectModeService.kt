@@ -33,6 +33,8 @@ import net.prototux.aare.aap.cert.SelfSignedCertificate
  *
  * e a cui si collega una autoradio da scrivania (il DHU di Google, l'Open Head Unit) su localhost:5277. Il socket è locale, non
  * di rete: lo vede solo chi ha adb sul telefono. L'USB e il wireless arrivano nelle tappe dopo.
+ *
+ * Il server di sviluppo e la scelta dei trasporti seguono l'app di AARE (https://github.com/prototux/AARE, GPL-3.0-or-later).
  */
 class DirectModeService : Service() {
     private var server: LocalServerSocket? = null
