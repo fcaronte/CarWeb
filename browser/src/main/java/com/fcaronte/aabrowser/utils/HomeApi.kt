@@ -136,15 +136,6 @@ object HomeApi {
             }
         } catch (_: Exception) {
         }
-        // Solo build debug: seconda via d'accesso alla pagina della sonda dei tocchi (oltre al tasto in fondo al dock)
-        if (com.fcaronte.aabrowser.BuildConfig.DEBUG) {
-            apps.put(
-                JSONObject()
-                    .put("name", "Prova touch")
-                    .put("url", LocalPlayer.BASE_URL + "touchtest")
-                    .put("icon", "")
-            )
-        }
         val update = UpdateManager.lastInfo?.takeIf { it.isAvailable && !UpdateManager.isBannerDismissed }
         val version = try {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0"

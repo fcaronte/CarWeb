@@ -746,31 +746,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             dockButtons[action] = button
             sb.addView(button)
         }
-        // Solo build debug: la pagina di prova dei tocchi (sonda di Shizuku contro i gesti di Android Auto)
-        if (BuildConfig.DEBUG) {
-            sb.addView(ImageButton(ctx).apply {
-                background = null
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                setImageBitmap(touchTestIcon())
-                contentDescription = "Prova touch"
-                setOnClickListener { loadUrl(LocalPlayer.BASE_URL + "touchtest") }
-            })
-        }
         refreshDockStates()
-    }
-
-    /** L'icona del tasto «Prova touch» (solo debug): un cerchio con il puntino di un dito. */
-    private fun touchTestIcon(): Bitmap {
-        val size = 96
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 7f
-        canvas.drawCircle(size / 2f, size / 2f, 34f, paint)
-        paint.style = Paint.Style.FILL
-        canvas.drawCircle(size / 2f, size / 2f, 14f, paint)
-        return bitmap
     }
 
     /** Cambiata la scelta dei tasti (Impostazioni): il dock si ricostruisce e la pagina si riadatta. */
