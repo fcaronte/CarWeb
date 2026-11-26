@@ -231,6 +231,23 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         return startOn(displayId, intent, component.flattenToShortString())
     }
 
+    /**
+     * Android Auto si disattiva o si riattiva con `pm` (la shell di Shizuku può): solo per il suo pacchetto e solo queste due
+     * azioni, mai una riga di comando data dall'app. Non si disinstalla e non si toccano i suoi dati.
+     */
+    @Synchronized
+    override fun setAndroidAutoEnabled(enabled: Boolean): String = try {
+        val command = if (enabled) arrayOf("pm", "enable", "--user", "0", ANDROID_AUTO) else arrayOf("pm", "disable-user", "--user", "0", ANDROID_AUTO)
+        val process = ProcessBuilder(*command).redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }.trim().take(200)
+        val code = process.waitFor()
+        Log.i(TAG, "pm ${command[1]} android auto -> $code $output")
+        if (code == 0) "OK" else "ERROR:pm exit $code: $output"
+    } catch (error: Throwable) {
+        Log.w(TAG, "setAndroidAutoEnabled failed", error)
+        "ERROR:${describe(error)}"
+    }
+
     /** La schermata Home (il launcher del telefono) sul display: solo se è nato con le decorazioni di sistema. */
     @Synchronized
     override fun launchHome(displayId: Int): String {
@@ -714,6 +731,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     companion object {
         private const val TAG = "CarWebDisplayService"
         private const val SHELL = "com.android.shell"
+        private const val ANDROID_AUTO = "com.google.android.projection.gearhead"
         private const val MAX_SIDE = 8192
 
         // DisplayManager.VIRTUAL_DISPLAY_FLAG_* (oltre ai primi tre sono nascosti)

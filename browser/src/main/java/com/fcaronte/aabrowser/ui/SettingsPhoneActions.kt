@@ -22,6 +22,8 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.fcaronte.aabrowser.BtInputActivity
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.direct.DirectAndroidAuto
+import com.fcaronte.aabrowser.direct.DirectCertificate
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.adblock.AdBlockLists
@@ -96,6 +98,22 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
         }
     }
 
+    // Modalità diretta: il certificato e la chiave (PEM), due file scelti insieme
+    val certificateFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        scope.launch {
+            val message = withContext(Dispatchers.IO) {
+                runCatching {
+                    val texts = uris.take(4).map { uri -> context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }.orEmpty() }
+                    DirectCertificate.importFiles(context, texts)
+                    context.getString(R.string.direct_cert_done)
+                }.getOrElse { context.getString(R.string.direct_cert_bad) }
+            }
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            refresh()
+        }
+    }
+
     val playlistFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         try {
@@ -137,6 +155,8 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
                     exportFile.launch("carweb_backup_$day.json")
                 }
                 "backup_import" -> importFile.launch(arrayOf("*/*"))
+                "direct_cert_import" -> certificateFiles.launch(arrayOf("*/*"))
+                "direct_aa_settings" -> DirectAndroidAuto.openSystemSettings(context)
                 "iptv_m3u" -> sectionAmong(IptvSources.Section.TV, IptvSources.Section.RADIO)?.let {
                     dialog = PhoneDialog.Iptv(IptvSources.Type.M3U, it)
                 }

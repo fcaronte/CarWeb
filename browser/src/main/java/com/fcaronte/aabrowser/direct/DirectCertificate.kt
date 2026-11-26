@@ -152,6 +152,23 @@ object DirectCertificate {
         }
     }
 
+    /**
+     * Il rinnovo automatico, una volta al giorno al massimo ([force] lo fa subito): se l'utente lo ha acceso, in un thread suo.
+     * Si chiama all'avvio dell'app e quando si accende l'opzione.
+     */
+    fun autoRenewIfDue(context: Context, force: Boolean = false) {
+        if (!com.fcaronte.aabrowser.settings.AppSettings.directCertAuto.value) return
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences("direct_mode", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (!force && now - prefs.getLong("last_renew_check", 0L) < DAY_MS) return
+        prefs.edit().putLong("last_renew_check", now).apply()
+        Thread({
+            val renewed = renewIfNeeded(app)
+            com.fcaronte.aabrowser.utils.AppLog.i("DirectCertificate", "renew check done, new certificate: $renewed")
+        }, "carweb-direct-renew").start()
+    }
+
     // ------------------------------------------------------------------ controlli
 
     internal fun notAfter(certPem: String): Date = parseChain(certPem).first().notAfter

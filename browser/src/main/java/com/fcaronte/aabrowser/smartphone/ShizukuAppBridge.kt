@@ -25,7 +25,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 6
+    private const val SERVICE_VERSION = 7
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -91,6 +91,15 @@ object ShizukuAppBridge {
             val reply = service.launchHome(displayId)
             Log.i(TAG, "launchHome display=$displayId -> ${reply.take(160)}")
             onResult?.let { callback -> main.post { callback(reply.startsWith("OK"), reply.removePrefix("ERROR:")) } }
+        }
+    }
+
+    /** Disattiva o riattiva Android Auto (con Shizuku). Il risultato torna sul thread principale. */
+    fun setAndroidAutoEnabled(context: Context, enabled: Boolean, onResult: (Boolean, String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
+            val reply = service.setAndroidAutoEnabled(enabled)
+            Log.i(TAG, "setAndroidAutoEnabled($enabled) -> ${reply.take(160)}")
+            main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
         }
     }
 

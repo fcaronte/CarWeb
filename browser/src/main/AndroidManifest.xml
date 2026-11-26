@@ -33,6 +33,7 @@
     <queries>
         <package android:name="com.example.kinginstaller" />
         <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="com.google.android.projection.gearhead" />
         <package android:name="moe.shizuku.manager" />
         <package android:name="moe.shizuku.next" />
         <package android:name="ri.shizuku.server" />

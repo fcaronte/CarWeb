@@ -71,5 +71,8 @@ interface IVirtualDisplayService {
     /** Avvia la schermata Home (il launcher) sul display, che deve avere le decorazioni di sistema. */
     String launchHome(int displayId) = 18;
 
+    /** Disattiva (false) o riattiva (true) Android Auto per l'utente 0: `pm disable-user` / `pm enable`, mai disinstallarlo. */
+    String setAndroidAutoEnabled(boolean enabled) = 19;
+
     String info() = 11;
 }

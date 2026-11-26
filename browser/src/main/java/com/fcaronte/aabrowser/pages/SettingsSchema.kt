@@ -402,6 +402,35 @@ internal object SettingsSchema {
                     Switch("direct_dev_server", R.string.direct_dev_label, R.string.direct_dev_desc, showIf = listOf(on("direct_mode"))),
                     Switch("direct_test_page", R.string.direct_test_label, R.string.direct_test_desc, showIf = listOf(on("direct_mode"))),
                 )
+            ),
+            // Il certificato che il telefono presenta all'autoradio (le auto di serie vogliono quello di Android Auto)
+            Card(
+                listOf(
+                    Buttons(
+                        label = R.string.direct_cert_title, descKey = "direct_cert_info",
+                        buttons = listOf(
+                            Btn(R.string.direct_cert_download, act = "direct_cert_download", confirmTap = true),
+                            Btn(R.string.direct_cert_import, nat = "direct_cert_import", outline = true, notPhone = R.string.not_available_in_car),
+                            Btn(R.string.direct_cert_delete, act = "direct_cert_delete", outline = true, confirmTap = true),
+                        ),
+                    ),
+                    Switch("direct_cert_auto", R.string.direct_cert_auto_label, R.string.direct_cert_auto_desc),
+                ),
+                showIf = listOf(on("direct_mode")),
+            ),
+            // Android Auto e CarWeb vogliono lo stesso accessorio USB
+            Card(
+                listOf(
+                    Buttons(
+                        label = R.string.direct_aa_title, descKey = "direct_aa_info",
+                        buttons = listOf(
+                            Btn(R.string.direct_aa_open, nat = "direct_aa_settings", notPhone = R.string.not_available_in_car),
+                            Btn(R.string.direct_aa_disable, act = "direct_aa_disable", outline = true, confirmTap = true),
+                            Btn(R.string.direct_aa_enable, act = "direct_aa_enable", outline = true),
+                        ),
+                    ),
+                ),
+                showIf = listOf(on("direct_mode")),
             )
         )
     )

@@ -11,6 +11,9 @@ import android.webkit.WebResourceResponse
 import androidx.compose.runtime.snapshots.Snapshot
 import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.smartphone.ShizukuManager
+import com.fcaronte.aabrowser.direct.DirectCertificate
+import com.fcaronte.aabrowser.direct.DirectAndroidAuto
 import com.fcaronte.aabrowser.model.FavoritesRepository
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
@@ -257,6 +260,7 @@ object SettingsApi {
         flag("virtual_apps_enabled", { AppSettings.virtualAppsEnabled.value }) { c, v -> AppSettings.setVirtualAppsEnabled(c, v) }
         flag("direct_mode", { AppSettings.directMode.value }) { c, v -> AppSettings.setDirectMode(c, v); com.fcaronte.aabrowser.direct.DirectModeService.apply(c) }
         flag("direct_dev_server", { AppSettings.directDevServer.value }) { c, v -> AppSettings.setDirectDevServer(c, v); com.fcaronte.aabrowser.direct.DirectModeService.apply(c) }
+        flag("direct_cert_auto", { AppSettings.directCertAuto.value }) { c, v -> AppSettings.setDirectCertAuto(c, v); if (v) DirectCertificate.autoRenewIfDue(c, force = true) }
         flag("direct_test_page", { AppSettings.directTestPage.value }) { c, v -> AppSettings.setDirectTestPage(c, v) }
         flag("virtual_system_apps", { AppSettings.virtualSystemApps.value }) { c, v -> AppSettings.setVirtualSystemApps(c, v) }
         flag("virtual_standby", { AppSettings.virtualStandby.value }) { c, v -> AppSettings.setVirtualStandby(c, v) }
@@ -370,6 +374,31 @@ object SettingsApi {
                 SitePermissions.remove(origin, permission)
                 OK
             }
+            "direct_cert_download" -> try {
+                val stored = DirectCertificate.download(context)
+                Outcome(notice = app.getString(R.string.direct_cert_done) + " " + directCertInfo(context, app))
+            } catch (error: Exception) {
+                Outcome(notice = app.getString(R.string.direct_cert_failed, error.message ?: error.javaClass.simpleName))
+            }
+            "direct_cert_delete" -> {
+                DirectCertificate.delete(context)
+                OK
+            }
+            "direct_aa_disable", "direct_aa_enable" -> {
+                val enable = name == "direct_aa_enable"
+                if (ShizukuManager.status(context) != ShizukuManager.Status.READY) {
+                    Outcome(notice = app.getString(R.string.direct_aa_need_shizuku))
+                } else {
+                    val done = java.util.concurrent.CountDownLatch(1)
+                    var message = ""
+                    DirectAndroidAuto.setEnabled(context, enable) { ok, reason ->
+                        message = if (ok) app.getString(R.string.direct_aa_done) else reason
+                        done.countDown()
+                    }
+                    done.await(8, java.util.concurrent.TimeUnit.SECONDS)
+                    Outcome(notice = message.ifEmpty { app.getString(R.string.direct_aa_need_shizuku) })
+                }
+            }
             "adblock_update" -> {
                 AdBlockLists.refresh(context)
                 OK
@@ -478,9 +507,30 @@ object SettingsApi {
         "adblock_custom_url" to { _, _ -> AdBlockSettings.customListUrl.value },
         "adblock_custom_set" to { _, _ -> flagText(AdBlockSettings.customListUrl.value.isNotBlank()) },
         "adblock_list_info" to { _, app -> adBlockInfo(app, AdBlockLists.info.value) },
+        "direct_cert_info" to { c, app -> directCertInfo(c, app) },
+        "direct_aa_info" to { c, app -> directAndroidAutoInfo(c, app) },
     )
 
     internal val derivedKeys: Set<String> get() = derived.keys
+
+    private fun directCertInfo(context: Context, app: Context): String {
+        val stored = DirectCertificate.stored(context) ?: return app.getString(R.string.direct_cert_none)
+        val day = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM, java.util.Locale.getDefault()).format(stored.notAfter)
+        return when {
+            stored.expired -> app.getString(R.string.direct_cert_expired, day)
+            stored.origin == DirectCertificate.Origin.DOWNLOADED -> app.getString(R.string.direct_cert_downloaded, stored.version ?: "", day)
+            else -> app.getString(R.string.direct_cert_imported, day)
+        }
+    }
+
+    private fun directAndroidAutoInfo(context: Context, app: Context): String {
+        val state = when (DirectAndroidAuto.state(context)) {
+            DirectAndroidAuto.State.MISSING -> R.string.direct_aa_missing
+            DirectAndroidAuto.State.ENABLED -> R.string.direct_aa_on
+            DirectAndroidAuto.State.DISABLED -> R.string.direct_aa_off
+        }
+        return app.getString(state) + "\n" + app.getString(R.string.direct_aa_desc)
+    }
 
     private fun values(context: Context, app: Context): JSONObject {
         val values = JSONObject()
