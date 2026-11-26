@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.update
 
 import android.content.BroadcastReceiver
 import android.content.Context

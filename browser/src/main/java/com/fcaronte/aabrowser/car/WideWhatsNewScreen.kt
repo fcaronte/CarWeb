@@ -8,7 +8,7 @@ import androidx.car.app.model.LongMessageTemplate
 import androidx.car.app.model.Template
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.utils.AppLocale
-import com.fcaronte.aabrowser.utils.WhatsNew
+import com.fcaronte.aabrowser.update.WhatsNew
 
 /**
  * Le novità della versione nella Wide, la prima volta dopo un aggiornamento (se non le si sono già lette sul telefono o nella

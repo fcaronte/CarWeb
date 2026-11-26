@@ -21,7 +21,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import com.fcaronte.aabrowser.utils.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.GitHubRepo
+import com.fcaronte.aabrowser.update.GitHubRepo
 
 /**
  * Stazioni di https://player.local/radio: Radio Browser (il Paese della lingua dell'app, altri Paesi) e le liste M3U

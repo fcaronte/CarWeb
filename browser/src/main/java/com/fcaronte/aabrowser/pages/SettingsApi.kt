@@ -52,10 +52,10 @@ import com.fcaronte.aabrowser.utils.AppLocale
 import com.fcaronte.aabrowser.utils.AutoOpenFavorite
 import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.utils.CacheSize
-import com.fcaronte.aabrowser.utils.GitHubRepo
+import com.fcaronte.aabrowser.update.GitHubRepo
 import com.fcaronte.aabrowser.utils.QRCodeUtils
-import com.fcaronte.aabrowser.utils.UpdateManager
-import com.fcaronte.aabrowser.utils.WhatsNew
+import com.fcaronte.aabrowser.update.UpdateManager
+import com.fcaronte.aabrowser.update.WhatsNew
 
 /**
  * Le impostazioni come pagina (https://player.local/settings, assets/player/settings.html): la stessa per la Main, che la

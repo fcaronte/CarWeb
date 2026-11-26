@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.update
 
 import android.Manifest
 import android.app.DownloadManager
@@ -30,6 +30,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import com.fcaronte.aabrowser.utils.AppLog
 
 object UpdateManager {
     private const val TAG = "UpdateManager"

@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.update
 
 import org.junit.After
 import org.junit.Assert.assertEquals

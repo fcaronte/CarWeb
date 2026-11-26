@@ -64,7 +64,7 @@ import com.fcaronte.aabrowser.model.FavoritesViewModel
 import com.fcaronte.aabrowser.model.TabManager
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.smartphone.VirtualApps
-import com.fcaronte.aabrowser.utils.UpdateManager
+import com.fcaronte.aabrowser.update.UpdateManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

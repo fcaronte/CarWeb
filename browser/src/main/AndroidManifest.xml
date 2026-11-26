@@ -193,7 +193,7 @@
         </receiver>
 
         <receiver
-            android:name=".utils.UpdateDownloadReceiver"
+            android:name=".update.UpdateDownloadReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
@@ -202,7 +202,7 @@
 
         <!-- "Scarica" nella notifica di aggiornamento: lo raggiunge solo il PendingIntent dell'app -->
         <receiver
-            android:name=".utils.UpdateStartReceiver"
+            android:name=".update.UpdateStartReceiver"
             android:exported="false" />
 
         <provider

@@ -44,7 +44,7 @@ import com.fcaronte.aabrowser.player.RadioApi
 import com.fcaronte.aabrowser.player.SharedMedia
 import com.fcaronte.aabrowser.utils.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.GitHubRepo
+import com.fcaronte.aabrowser.update.GitHubRepo
 
 /**
  * Lettore multimediale locale dell'app (pagina in assets/player), uguale nella Main e nella Wide.

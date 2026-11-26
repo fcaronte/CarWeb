@@ -22,7 +22,7 @@ import java.util.Locale
 import java.util.UUID
 import com.fcaronte.aabrowser.utils.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.UpdateManager
+import com.fcaronte.aabrowser.update.UpdateManager
 
 /**
  * La home della Wide come pagina dell'app (assets/home), servita a https://home.local/ dalla WebView della Wide come le pagine

@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.fcaronte.aabrowser.R
-import com.fcaronte.aabrowser.utils.WhatsNew
+import com.fcaronte.aabrowser.update.WhatsNew
 
 /**
  * Le novità della versione, la prima volta che si apre l'app dopo un aggiornamento (WhatsNew). Sul telefono un riquadro,

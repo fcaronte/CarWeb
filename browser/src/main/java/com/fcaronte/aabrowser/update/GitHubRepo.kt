@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.update
 
 import com.fcaronte.aabrowser.BuildConfig
 import java.net.URI

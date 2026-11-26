@@ -121,7 +121,7 @@ import com.fcaronte.aabrowser.web.SitePermissionPrompts
 import com.fcaronte.aabrowser.web.SponsorBlock
 import com.fcaronte.aabrowser.web.SslErrorPrompts
 import kotlinx.coroutines.flow.drop
-import com.fcaronte.aabrowser.utils.UpdateManager
+import com.fcaronte.aabrowser.update.UpdateManager
 import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.input.WideTouchProbe
 import com.fcaronte.aabrowser.player.MediaVoice
@@ -129,7 +129,7 @@ import com.fcaronte.aabrowser.web.VideoFit
 import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
-import com.fcaronte.aabrowser.utils.WhatsNew
+import com.fcaronte.aabrowser.update.WhatsNew
 import kotlinx.coroutines.flow.first
 import com.fcaronte.aabrowser.web.YouTubeManager
 import kotlinx.coroutines.flow.drop

@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
 import com.fcaronte.aabrowser.adblock.AdBlockLists
 import com.fcaronte.aabrowser.utils.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.GitHubRepo
+import com.fcaronte.aabrowser.update.GitHubRepo
 
 /**
  * Pagina https://player.local/podcast. La classifica del Paese e la ricerca vengono da Apple, che dà solo nomi e indirizzi

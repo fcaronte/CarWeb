@@ -1,10 +1,11 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.update
 
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import kotlin.concurrent.thread
+import com.fcaronte.aabrowser.utils.AppLog
 
 class UpdateDownloadReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
