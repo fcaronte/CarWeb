@@ -44,12 +44,19 @@ dal codice di AARE (`app/.../car/`, `transport/`) si prende l'idea, e il codice 
 5. **Stato di guida e modalità passeggero:** dai sensori AAP (freno a mano, velocità, marcia). Oggi `DrivingState` legge
    Android Auto: va aggiunta una seconda fonte, e la copertura in movimento deve valere anche qui.
 6. **Tastiera:** la tastiera passeggero di CarWeb (la tastiera di Android Auto non c'è).
-7. **Audio (il pezzo difficile):** l'audio delle pagine esce dagli altoparlanti del telefono. Per portarlo all'auto va catturato
-   (AudioPlaybackCapture con MediaProjection su Android 10+, oppure Shizuku) e mandato sul canale audio AAP. Prima versione
-   senza audio; l'audio è la seconda pietra miliare.
+7. **Audio con Shizuku (scelta dell'utente, 26/11/2026: così si usano anche le app degli altri, non solo la nostra).** Le app
+   suonano dagli altoparlanti del telefono: per portare l'audio all'auto va catturato. La shell di Shizuku ha il permesso
+   `MODIFY_AUDIO_ROUTING`, quindi dal nostro servizio utente di Shizuku (quello che crea già i display virtuali) si registra
+   una **politica audio** (`AudioPolicy` con regole di mixaggio) che prende l'audio di tutte le app: la musica e la voce del
+   navigatore possono andare su canali separati dell'auto e l'altoparlante del telefono resta muto. L'audio torna all'app
+   dal servizio (tubo o memoria condivisa) e parte sul canale audio AAP. Serve Android 12 o più recente. Se il telefono rifiuta
+   la politica, ripiego su un metodo più debole (cattura dello schermo con MediaProjection: niente voce del navigatore su un
+   canale suo, e alcune app si possono escludere). Prima versione senza audio (M1-M3), l'audio è M4.
 8. **Menu «Modalità diretta»** (nello schema delle Impostazioni, `SettingsSchema` + `SettingsApi`, come ogni opzione):
    interruttore, stato della connessione, scheda certificati (importa, scarica, rinnovo automatico, scadenza), collegamento a
-   Android Auto, istruzioni per l'accessorio USB, server di sviluppo.
+   Android Auto, istruzioni per l'accessorio USB, server di sviluppo. Con Shizuku acceso un tasto (opzionale, con conferma e
+   reversibile) per **disattivare Android Auto** (`pm disable-user`, mai disinstallarlo né cancellargli i dati) e per riattivarlo
+   (`pm enable`): AARE fa così, e il servizio utente di Shizuku già c'è.
 
 ## Pietre miliari
 
@@ -59,7 +66,7 @@ dal codice di AARE (`app/.../car/`, `transport/`) si prende l'idea, e il codice 
 | M1 | Una pagina di CarWeb arriva sullo schermo del DHU / Open Head Unit via TCP, con i tocchi | prova sul PC, senza auto e senza certificati di Google |
 | M2 | La Main intera (schede, dock, schermo diviso) in M1, tastiera passeggero, copertura in movimento | prova sul PC con sensori finti |
 | M3 | USB in un'auto vera, certificati (importa/scarica), una sessione stabile | prova in auto, da fermi |
-| M4 | Audio (cattura e invio), microfono, tasti del volante | prova in auto |
+| M4 | Audio con Shizuku (politica audio, canali musica e navigazione), microfono, tasti del volante | prova in auto |
 | M5 | Wireless; rinnovo automatico dei certificati; menu completo e traduzioni (11 lingue) | prova in auto |
 | M6 | Pagine telefono e messaggi (notifiche, ruolo app telefono) | dopo M5 |
 
