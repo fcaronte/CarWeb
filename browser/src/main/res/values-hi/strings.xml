@@ -27,6 +27,8 @@
     <string name="resume_button">फिर से शुरू करें</string>
     <string name="tabs_button">टैब</string>
     <string name="settings_button">सेटिंग्स</string>
+    <string name="pair_button">दो पेज साथ-साथ</string>
+    <string name="pair_needs_no_app">पहले कार की स्क्रीन पर ऐप बंद करें: दो पेजों के लिए पूरी जगह चाहिए।</string>
     <string name="add_favorite_title">पसंदीदा जोड़ें</string>
     <string name="edit_favorite_title">पसंदीदा संपादित करें</string>
     <string name="favorite_added">पसंदीदा होम में जोड़ा गया</string>

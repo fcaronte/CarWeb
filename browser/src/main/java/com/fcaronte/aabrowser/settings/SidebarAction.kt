@@ -38,6 +38,9 @@ enum class SidebarAction(
     SHARE("share", R.string.share_button),
     SETTINGS("settings", R.string.settings_button),
 
+    /** Due pagine web una accanto all'altra: la pagina aperta resta e a fianco si apre la home per il secondo sito. Solo la Wide. */
+    PAIR("pair", R.string.pair_button, hosts = setOf(SidebarHost.WIDE)),
+
     /** Chiude l'app: di serie nascosto, un tocco sbagliato non deve chiudere tutto. */
     EXIT("exit", R.string.exit_button);
 

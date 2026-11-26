@@ -27,6 +27,8 @@
     <string name="resume_button">Reanudar</string>
     <string name="tabs_button">Pestañas</string>
     <string name="settings_button">Ajustes</string>
+    <string name="pair_button">Páginas en paralelo</string>
+    <string name="pair_needs_no_app">Cierra antes la app de la pantalla del coche: dos páginas necesitan todo el espacio.</string>
     <string name="add_favorite_title">Añadir favorito</string>
     <string name="edit_favorite_title">Editar favorito</string>
     <string name="favorite_added">Favorito añadido al inicio</string>

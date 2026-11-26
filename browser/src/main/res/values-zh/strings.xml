@@ -27,6 +27,8 @@
     <string name="resume_button">恢复</string>
     <string name="tabs_button">标签页</string>
     <string name="settings_button">设置</string>
+    <string name="pair_button">并排页面</string>
+    <string name="pair_needs_no_app">请先关闭车载屏幕上的应用：两个页面需要整个区域。</string>
     <string name="add_favorite_title">添加收藏</string>
     <string name="edit_favorite_title">编辑收藏</string>
     <string name="favorite_added">已添加到主屏幕收藏</string>

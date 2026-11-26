@@ -425,6 +425,15 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     private var updateInfo: UpdateManager.UpdateInfo? = null
 
     private val mediaSessionManager = MediaSessionManager(carContext, MediaFocusManager.Source.WIDE_APP)
+
+    // Schermo diviso a due pagine web (tasto «Affianca» del dock): la prima pagina a sinistra, la seconda a destra. `webView` è
+    // sempre la pagina attiva (l'ultima toccata): dock, Indietro, scorrimento, tastiera e script agiscono su di lei, come nello
+    // schermo diviso con un'app del telefono dove scorrimenti e Indietro vanno al pannello toccato per ultimo
+    private val mediaSessionManagerB = MediaSessionManager(carContext, MediaFocusManager.Source.WIDE_APP)
+    private var pageA: WebView? = null
+    private var pageB: WebView? = null
+    private var pairMode = false
+    private var createSecondPage: (() -> WebView)? = null
     private val handler = Handler(Looper.getMainLooper())
 
     // Un'app del telefono sullo schermo virtuale, sopra la pagina (Altre App)
@@ -433,7 +442,9 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             handler.post {
                 // Sotto l'app la pagina non serve: nascosta non si disegna. Nello schermo diviso resta accanto all'app.
                 // Il tasto in alto a destra cambia (template)
-                webView?.visibility = if (shown && !virtualApp.isSplit) View.INVISIBLE else View.VISIBLE
+                // Un'app a schermo intero non convive con le due pagine affiancate
+                if (shown && pairMode) closePair()
+                setPagesVisibility(if (shown && !virtualApp.isSplit) View.INVISIBLE else View.VISIBLE)
                 // La pagina prende il suo pannello accanto all'app (schermo diviso) o torna a tutta l'area libera
                 applyVisibleArea()
                 invalidate()
@@ -638,9 +649,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                 releaseVirtualDisplay()
                 mediaSessionManager.disconnect()
                 try {
-                    webView?.destroy()
+                    listOfNotNull(pageA, pageB, webView).distinct().forEach { it.destroy() }
                 } catch (_: Exception) {}
                 webView = null
+                mediaSessionManagerB.disconnect()
             }
         })
     }
@@ -778,7 +790,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // non si andava su un'altra pagina e la si riapriva)
         if (AppSettings.virtualSplitEnabled.value) virtualApp.reshowIfRunning()
         virtualApp.onSettingsChanged()
-        webView?.visibility = if (virtualApp.isShown && !virtualApp.isSplit) View.INVISIBLE else View.VISIBLE
+        setPagesVisibility(if (virtualApp.isShown && !virtualApp.isSplit) View.INVISIBLE else View.VISIBLE)
         applyVisibleArea()
         // La pagina torna visibile con le misure nuove: si ridisegna (dopo essere stata nascosta sotto l'app)
         webView?.post {
@@ -856,6 +868,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             SidebarAction.SHARE -> showShareCode()
             SidebarAction.SETTINGS -> loadUrl(LocalPlayer.SETTINGS_URL)
             SidebarAction.EXIT -> closeApp()
+            SidebarAction.PAIR -> togglePair()
             // Le schede sono solo della Main: la Wide ha una pagina sola
             SidebarAction.TABS -> Unit
         }
@@ -1651,6 +1664,101 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // arriva fino all'angolo. Si rimette a ogni pagina caricata (force) e quando cambia qualcosa
     private var pageFlags: String? = null
 
+    private fun setPagesVisibility(visibility: Int) {
+        pageA?.visibility = visibility
+        pageB?.visibility = visibility
+    }
+
+    // ------------------------------------------------------------------
+    // Due pagine web affiancate
+    // ------------------------------------------------------------------
+
+    /** Il tasto «Affianca»: la pagina aperta resta a sinistra e a destra si apre la home per scegliere il secondo sito; di nuovo = si chiude. */
+    private fun togglePair() {
+        if (pairMode) {
+            closePair()
+            return
+        }
+        // Con un'app del telefono davanti non c'è posto per due pagine: prima si chiude l'app
+        if (virtualApp.isShown) {
+            CarToast.makeText(carContext, strings.getString(R.string.pair_needs_no_app), CarToast.LENGTH_LONG).show()
+            return
+        }
+        hideCustomView()
+        val second = pageB ?: createSecondPage?.invoke() ?: return
+        pageB = second
+        pairMode = true
+        second.visibility = View.VISIBLE
+        focusPage(second)
+        applyVisibleArea()
+        loadUrl(HomePage.BASE_URL)
+        Log.d(TAG, "pair: opened")
+    }
+
+    private fun closePair() {
+        if (!pairMode && pageB == null) return
+        pairMode = false
+        val first = pageA
+        val second = pageB
+        pageB = null
+        if (first != null) focusPage(first)
+        if (second != null) {
+            hideCustomView()
+            (second.parent as? ViewGroup)?.removeView(second)
+            try {
+                second.stopLoading()
+                second.destroy()
+            } catch (_: Exception) {
+            }
+        }
+        mediaSessionManagerB.disconnect()
+        applyVisibleArea()
+        Log.d(TAG, "pair: closed")
+    }
+
+    /** La pagina attiva diventa [page]: da ora dock, Indietro, scorrimento e tastiera agiscono su di lei. */
+    private fun focusPage(page: WebView) {
+        if (webView === page) return
+        webView = page
+        refreshDockStates()
+        Log.d(TAG, "pair: focus on ${if (page === pageA) "first" else "second"}")
+    }
+
+    /** La pagina sotto il punto [x] nello schermo a due pagine, o null (sidebar, fuori). */
+    private fun pagePanelAt(x: Float): WebView? {
+        if (!pairMode) return null
+        return listOfNotNull(pageA, pageB).firstOrNull { it.visibility == View.VISIBLE && x >= it.left && x < it.right }
+    }
+
+    /** Le due pagine si dividono la regione libera ([baseLeft], [baseRight]: i margini che avrebbe una pagina sola). */
+    private fun layoutPair(baseLeft: Int, baseRight: Int) {
+        val first = pageA ?: return
+        val second = pageB ?: return
+        val region = (surfaceWidth - baseLeft - baseRight).coerceAtLeast(0)
+        val half = region / 2
+        val boundary = baseLeft + half
+        fun params(view: WebView, left: Int, right: Int) {
+            val lp = (view.layoutParams as? FrameLayout.LayoutParams)
+                ?: FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            lp.width = ViewGroup.LayoutParams.MATCH_PARENT
+            lp.height = ViewGroup.LayoutParams.MATCH_PARENT
+            lp.leftMargin = left
+            lp.rightMargin = right
+            lp.topMargin = 0
+            lp.bottomMargin = 0
+            view.layoutParams = lp
+            view.requestLayout()
+        }
+        // In RTL la prima pagina sta a destra, accanto alla sidebar
+        if (isRtl) {
+            params(first, boundary, baseRight)
+            params(second, baseLeft, surfaceWidth - boundary)
+        } else {
+            params(first, baseLeft, surfaceWidth - boundary)
+            params(second, boundary, baseRight)
+        }
+    }
+
     private fun applyPageFlags(force: Boolean = false) {
         val wv = webView ?: return
         val area = (stableArea ?: visibleArea)?.takeUnless { it.isEmpty }
@@ -1750,6 +1858,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         lp.bottomMargin = 0
         wv.layoutParams = lp
         wv.requestLayout()
+        if (pairMode) layoutPair(lp.leftMargin, lp.rightMargin)
         // L'app del telefono usa tutto lo schermo: il tasto obbligatorio di Android Auto le sta sopra e non le toglie spazio, a
         // qualunque DPI e da qualunque lato (utente, 25/11/2026: bordi a sinistra e in alto che comparivano a certi DPI). Restano
         // fuori solo i pannelli veri dell'host (inset senza la fascia dei tasti), il dock della Wide e le fasce molto più larghe
@@ -1804,7 +1913,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                         "backdropWidth=${backdrop?.width} marginL=${lp.leftMargin} marginR=${lp.rightMargin}"
             )
         }
-        customView?.let { layoutCustomView(it, lp) }
+        // Un video a schermo intero riempie solo il pannello della pagina attiva (con due pagine: la sua metà)
+        customView?.let { layoutCustomView(it, (wv.layoutParams as? FrameLayout.LayoutParams) ?: lp) }
         updateFocusMark()
 
         updatePopupPosition()
@@ -1963,6 +2073,9 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             return
         }
 
+        // Due pagine affiancate: il tocco rende attiva la pagina sotto il dito (poi scorrimenti, Indietro e dock sono suoi)
+        pagePanelAt(x)?.let { focusPage(it) }
+
         lastTapAt = SystemClock.uptimeMillis()
         webView?.evaluateJavascript("window.__lastTouchX = $x; window.__lastTouchY = $y;", null)
 
@@ -2092,6 +2205,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             virtualApp.onScale(focusX, focusY, scaleFactor)
             return
         }
+        pagePanelAt(focusX)?.let { focusPage(it) }
         // Niente zoom sulla home o zoom improvviso (doppio tap to zoom dell'host Android Auto)
         if (isInputPopupVisible || customView != null || isHome() || isPageCovered()) return
 
@@ -2467,7 +2581,9 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     driveLockReference = driveLock
                     driveLockCardReference = driveLockCard
 
-                    val wv = WebView(ctx).apply {
+                    // [secondary]: la seconda pagina dello schermo diviso a due pagine (con la sua sessione multimediale)
+                    fun buildPageWebView(secondary: Boolean): WebView = WebView(ctx).apply {
+                        val msm = if (secondary) mediaSessionManagerB else mediaSessionManager
                         settings.apply {
                             javaScriptEnabled = true
                             domStorageEnabled = true
@@ -2484,8 +2600,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                         CookieManager.getInstance().setAcceptCookie(true)
                         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
 
-                        mediaSessionManager.connect()
-                        mediaSessionManager.apply {
+                        msm.connect()
+                        msm.apply {
                             onPlay = { evaluateJavascript(BrowserJavascript.PLAY_SCRIPT.trimIndent(), null) }
                             onPause = { evaluateJavascript(BrowserJavascript.PAUSE_SCRIPT.trimIndent(), null) }
                             onStop = { evaluateJavascript(BrowserJavascript.STOP_SCRIPT.trimIndent(), null) }
@@ -2497,7 +2613,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                             }
                         }
                         // Titolo della pagina finché il sito non invia i metadati del media
-                        mediaSessionManager.fallbackTitle = { title }
+                        msm.fallbackTitle = { title }
 
                         // Script all'inizio di ogni pagina. L'AdBlock di YouTube NON va qui:
                         // lo inietta WebViewScriptRouter solo sui domini YouTube.
@@ -2552,7 +2668,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                                 fun onVideoStarted(time: Float) {
                                     AppLog.d("WideScreenBridge", "onVideoStarted time=$time")
                                     @Suppress("DEPRECATION")
-                                    mediaSessionManager.updatePlaybackState(
+                                    msm.updatePlaybackState(
                                         PlaybackStateCompat.STATE_PLAYING,
                                         (time * 1000).toLong(),
                                         1.0f,
@@ -2565,7 +2681,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                                 fun onMediaTimeUpdate(time: Float, speed: Float, isPlaying: Boolean) {
                                     AppLog.d("WideScreenBridge", "onMediaTimeUpdate time=$time, speed=$speed, isPlaying=$isPlaying")
                                     @Suppress("DEPRECATION")
-                                    mediaSessionManager.updatePlaybackState(
+                                    msm.updatePlaybackState(
                                         if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED,
                                         (time * 1000).toLong(),
                                         speed
@@ -2577,7 +2693,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                                 fun onMediaStatusChanged(isPlaying: Boolean, time: Float, speed: Float) {
                                     AppLog.d("WideScreenBridge", "onMediaStatusChanged isPlaying=$isPlaying, time=$time, speed=$speed")
                                     @Suppress("DEPRECATION")
-                                    mediaSessionManager.updatePlaybackState(
+                                    msm.updatePlaybackState(
                                         if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED,
                                         (time * 1000).toLong(),
                                         speed,
@@ -2589,7 +2705,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                                 @Suppress("unused")
                                 fun updateMediaMetadata(title: String, artist: String, albumArtUrl: String, duration: Float) {
                                     AppLog.d("WideScreenBridge", "updateMediaMetadata title='$title', artist='$artist', duration=$duration")
-                                    mediaSessionManager.updateMetadata(
+                                    msm.updateMetadata(
                                         title,
                                         artist,
                                         albumArtUrl,
@@ -2614,8 +2730,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                                         val lowerTitle = title.lowercase()
                                         val ignoredTitles = listOf("buonasera", "buongiorno", "buon pomeriggio", "good evening", "good morning", "spotify", "home", "search", "cerca")
                                         if (title.isNotEmpty() && !ignoredTitles.any { lowerTitle.contains(it) }) {
-                                            mediaSessionManager.updateMetadata(title, artist, coverUrl, duration)
-                                            mediaSessionManager.updatePlaybackState(
+                                            msm.updateMetadata(title, artist, coverUrl, duration)
+                                            msm.updatePlaybackState(
                                                 if (isPlaying) PlaybackStateCompat.STATE_PLAYING
                                                 else PlaybackStateCompat.STATE_PAUSED,
                                                 position,
@@ -2630,7 +2746,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                                 @JavascriptInterface
                                 @Suppress("unused")
                                 fun updateMediaCapabilities(canSeek: Boolean, canSkipNext: Boolean, canSkipPrevious: Boolean) {
-                                    mediaSessionManager.setPlaybackCapabilities(canSeek, canSkipNext, canSkipPrevious)
+                                    msm.setPlaybackCapabilities(canSeek, canSkipNext, canSkipPrevious)
                                 }
 
                                 @JavascriptInterface
@@ -3013,7 +3129,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
                                 // Nuova pagina (anche la home): il media della precedente non esiste più,
                                 // e neanche le sue richieste in attesa di un avviso di certificato o di un permesso
-                                mediaSessionManager.releaseMediaFocus()
+                                msm.releaseMediaFocus()
                                 sslPrompts.cancelAll()
                                 sitePrompts.onPageStarted(url)
                                 jsDialogScreen?.finish()
@@ -3132,6 +3248,17 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                         }
                     }
 
+                    val wv = buildPageWebView(false)
+                    pageA = wv
+                    createSecondPage = {
+                        buildPageWebView(true).also { second ->
+                            frame.addView(
+                                second,
+                                frame.indexOfChild(wv) + 1,
+                                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                            )
+                        }
+                    }
                     webView = wv
 
                     // Il dock: i tasti scelti dall'utente (SidebarAction). Misure, posizione e dimensione: layoutSidebar
@@ -3603,12 +3730,20 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             webView?.url?.let {
                 if (it.isNotEmpty()) lastUrl = if (it.startsWith(HomePage.BASE_URL)) HOME else it
             }
-            webView?.stopLoading()
-            webView?.destroy()
+            // Tutte e due le pagine se sono affiancate: `webView` è solo quella attiva
+            (listOfNotNull(pageA, pageB, webView)).distinct().forEach {
+                it.stopLoading()
+                it.destroy()
+            }
         } catch (e: Exception) {
             Log.w(TAG, "release webView", e)
         }
         webView = null
+        pageA = null
+        pageB = null
+        pairMode = false
+        createSecondPage = null
+        mediaSessionManagerB.disconnect()
 
         try {
             presentation?.dismiss()

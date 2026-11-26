@@ -137,6 +137,8 @@ fun NavigationOverlay(
             SidebarAction.SHARE -> showQRCode = true
             SidebarAction.SETTINGS -> onOpenSettings()
             SidebarAction.EXIT -> onExit()
+            // Solo della Wide
+            SidebarAction.PAIR -> Unit
         }
     }
 

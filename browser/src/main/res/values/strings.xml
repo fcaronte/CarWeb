@@ -28,6 +28,8 @@
     <string name="resume_button">Resume</string>
     <string name="tabs_button">Tabs</string>
     <string name="settings_button">Settings</string>
+    <string name="pair_button">Side-by-side pages</string>
+    <string name="pair_needs_no_app">Close the app on the car screen first: two pages need the whole area.</string>
     <string name="add_favorite_title">Add Favorite</string>
     <string name="edit_favorite_title">Edit Favorite</string>
     <string name="favorite_added">Favorite added to Home</string>

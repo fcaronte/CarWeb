@@ -27,6 +27,8 @@
     <string name="resume_button">Retomar</string>
     <string name="tabs_button">Separadores</string>
     <string name="settings_button">Definições</string>
+    <string name="pair_button">Páginas lado a lado</string>
+    <string name="pair_needs_no_app">Feche primeiro a app no ecrã do carro: duas páginas precisam de todo o espaço.</string>
     <string name="add_favorite_title">Adicionar favorito</string>
     <string name="edit_favorite_title">Editar favorito</string>
     <string name="favorite_added">Favorito adicionado ao Início</string>

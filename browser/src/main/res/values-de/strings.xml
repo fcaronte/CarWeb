@@ -27,6 +27,8 @@
     <string name="resume_button">Fortsetzen</string>
     <string name="tabs_button">Tabs</string>
     <string name="settings_button">Einstellungen</string>
+    <string name="pair_button">Seiten nebeneinander</string>
+    <string name="pair_needs_no_app">Schließe zuerst die App auf dem Autobildschirm: Zwei Seiten brauchen den ganzen Platz.</string>
     <string name="add_favorite_title">Favorit hinzufügen</string>
     <string name="edit_favorite_title">Favorit bearbeiten</string>
     <string name="favorite_added">Favorit zur Startseite hinzugefügt</string>

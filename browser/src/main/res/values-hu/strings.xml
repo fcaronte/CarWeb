@@ -27,6 +27,8 @@
     <string name="resume_button">Folytatás</string>
     <string name="tabs_button">Lapok</string>
     <string name="settings_button">Beállítások</string>
+    <string name="pair_button">Oldalak egymás mellett</string>
+    <string name="pair_needs_no_app">Előbb zárd be az alkalmazást az autó kijelzőjén: két oldalhoz a teljes terület kell.</string>
     <string name="add_favorite_title">Kedvenc hozzáadása</string>
     <string name="edit_favorite_title">Kedvenc szerkesztése</string>
     <string name="favorite_added">Kedvenc hozzáadva a Kezdőlaphoz</string>

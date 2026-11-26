@@ -28,6 +28,8 @@
     <string name="resume_button">Riprendi</string>
     <string name="tabs_button">Schede</string>
     <string name="settings_button">Impostazioni</string>
+    <string name="pair_button">Pagine affiancate</string>
+    <string name="pair_needs_no_app">Chiudi prima l\'app sullo schermo dell\'auto: per due pagine serve tutto lo spazio.</string>
     <string name="add_favorite_title">Aggiungi Preferito</string>
     <string name="edit_favorite_title">Modifica Preferito</string>
     <string name="favorite_added">Preferito aggiunto alla Home</string>

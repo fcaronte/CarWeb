@@ -27,6 +27,8 @@
     <string name="resume_button">Продолжить</string>
     <string name="tabs_button">Вкладки</string>
     <string name="settings_button">Настройки</string>
+    <string name="pair_button">Две страницы рядом</string>
+    <string name="pair_needs_no_app">Сначала закройте приложение на экране автомобиля: двум страницам нужно всё место.</string>
     <string name="add_favorite_title">Добавить в избранное</string>
     <string name="edit_favorite_title">Изменить избранное</string>
     <string name="favorite_added">Сайт добавлен на главную</string>

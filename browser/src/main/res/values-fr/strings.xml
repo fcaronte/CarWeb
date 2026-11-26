@@ -27,6 +27,8 @@
     <string name="resume_button">Reprendre</string>
     <string name="tabs_button">Onglets</string>
     <string name="settings_button">Paramètres</string>
+    <string name="pair_button">Pages côte à côte</string>
+    <string name="pair_needs_no_app">Fermez d\'abord l\'application sur l\'écran de la voiture : deux pages ont besoin de toute la place.</string>
     <string name="add_favorite_title">Ajouter un favori</string>
     <string name="edit_favorite_title">Modifier le favori</string>
     <string name="favorite_added">Favori ajouté à l\'accueil</string>
