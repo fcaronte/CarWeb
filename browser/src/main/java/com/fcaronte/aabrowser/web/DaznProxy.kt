@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.web
 
 import android.content.Context
 import android.os.SystemClock
@@ -9,6 +9,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import com.fcaronte.aabrowser.utils.AppLog
 
 /**
  * Proxy per le chiamate di autenticazione/playback di DAZN, usato dallo script

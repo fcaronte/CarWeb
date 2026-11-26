@@ -16,8 +16,8 @@ import androidx.activity.enableEdgeToEdge
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.ui.MainScreen
 import com.fcaronte.aabrowser.utils.VoiceCommandRouter
-import com.fcaronte.aabrowser.utils.SitePermissions
-import com.fcaronte.aabrowser.utils.WebLocation
+import com.fcaronte.aabrowser.web.SitePermissions
+import com.fcaronte.aabrowser.web.WebLocation
 
 class MainActivity : ComponentActivity() {
 

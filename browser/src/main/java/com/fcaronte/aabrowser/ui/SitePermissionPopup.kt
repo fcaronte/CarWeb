@@ -34,9 +34,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fcaronte.aabrowser.R
-import com.fcaronte.aabrowser.utils.PendingSitePermission
-import com.fcaronte.aabrowser.utils.SitePermission
-import com.fcaronte.aabrowser.utils.SitePermissionChoice
+import com.fcaronte.aabrowser.web.PendingSitePermission
+import com.fcaronte.aabrowser.web.SitePermission
+import com.fcaronte.aabrowser.web.SitePermissionChoice
 
 /**
  * Richiesta di un permesso da parte di un sito (microfono, posizione, file del telefono in auto), come in Chrome.

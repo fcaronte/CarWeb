@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.web
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -6,6 +6,7 @@ import android.net.Uri
 import android.net.http.SslError
 import android.webkit.SslErrorHandler
 import java.security.MessageDigest
+import com.fcaronte.aabrowser.utils.AppLog
 
 /**
  * Avviso di certificato in attesa della scelta dell'utente: la pagina resta ferma finché non risponde.

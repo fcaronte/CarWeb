@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.web
 
 import android.content.Context
 import com.fcaronte.aabrowser.settings.AppSettings

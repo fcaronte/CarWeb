@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.SidebarAction
 import com.fcaronte.aabrowser.utils.LocalPlayer
-import com.fcaronte.aabrowser.utils.UrlUtils
+import com.fcaronte.aabrowser.web.UrlUtils
 
 /** Larghezza del dock della Main: stretta, i tasti da 44 dp bastano e alla pagina resta più spazio. */
 val MAIN_DOCK_WIDTH = 52.dp

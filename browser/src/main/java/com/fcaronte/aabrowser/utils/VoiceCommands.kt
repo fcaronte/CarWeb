@@ -5,6 +5,7 @@ import java.net.URI
 import java.net.URLEncoder
 import java.text.Normalizer
 import java.util.Locale
+import com.fcaronte.aabrowser.web.UrlUtils
 
 /**
  * Comandi vocali: tasto microfono della Main (barra delle schede e menu) e della Wide (sidebar o tasti in alto),

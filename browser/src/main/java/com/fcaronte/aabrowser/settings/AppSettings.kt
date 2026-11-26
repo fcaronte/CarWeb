@@ -22,7 +22,7 @@ import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.utils.BtInput
 import com.fcaronte.aabrowser.utils.CarShareTarget
 import com.fcaronte.aabrowser.utils.DrivingState
-import com.fcaronte.aabrowser.utils.SponsorBlock
+import com.fcaronte.aabrowser.web.SponsorBlock
 
 enum class ThemeMode {
     LIGHT, DARK, AMOLED

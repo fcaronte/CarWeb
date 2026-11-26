@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.web
 
 import android.Manifest
 import android.content.Context
@@ -11,6 +11,9 @@ import android.webkit.ValueCallback
 import androidx.compose.runtime.mutableIntStateOf
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.utils.AppLog
+import com.fcaronte.aabrowser.utils.LastFileSelection
+import com.fcaronte.aabrowser.utils.LocalPlayer
 
 /** Permessi che i siti chiedono e che si concedono sito per sito (Main e Wide). */
 enum class SitePermission(val key: String, val titleRes: Int, val messageRes: Int) {

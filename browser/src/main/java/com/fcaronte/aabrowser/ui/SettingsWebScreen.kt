@@ -32,7 +32,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.fcaronte.aabrowser.adblock.AdBlockLists
 import com.fcaronte.aabrowser.utils.IptvSources
 import com.fcaronte.aabrowser.utils.LocalPlayer
-import com.fcaronte.aabrowser.utils.SitePermissions
+import com.fcaronte.aabrowser.web.SitePermissions
 import java.io.ByteArrayInputStream
 import java.util.concurrent.atomic.AtomicReference
 

@@ -10,8 +10,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.utils.AppLocale
-import com.fcaronte.aabrowser.utils.PendingSitePermission
-import com.fcaronte.aabrowser.utils.SitePermissionChoice
+import com.fcaronte.aabrowser.web.PendingSitePermission
+import com.fcaronte.aabrowser.web.SitePermissionChoice
 
 /**
  * Richiesta di un permesso da parte di un sito nella Wide (microfono, posizione, file del telefono). Il messaggio di

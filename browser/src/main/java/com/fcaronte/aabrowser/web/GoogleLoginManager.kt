@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.web
 
 object GoogleLoginManager {
     fun getGoogleOauthFixScript(): String = GOOGLE_OAUTH_FIX_JS

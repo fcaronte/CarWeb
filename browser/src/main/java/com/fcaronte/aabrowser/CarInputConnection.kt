@@ -10,7 +10,7 @@ import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputContentInfo
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.BrowserJavascript
+import com.fcaronte.aabrowser.web.BrowserJavascript
 
 class CarInputConnection internal constructor(
     private val mCarinputmanager: CarInputManager?,

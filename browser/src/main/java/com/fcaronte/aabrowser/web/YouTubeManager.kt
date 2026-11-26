@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.web
 
 object YouTubeManager {
     fun getMetadataScript(): String {

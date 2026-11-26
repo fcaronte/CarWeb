@@ -33,7 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fcaronte.aabrowser.R
-import com.fcaronte.aabrowser.utils.JsDialogRequest
+import com.fcaronte.aabrowser.web.JsDialogRequest
 
 /**
  * alert, confirm e prompt di una pagina, come in Chrome ("sito dice"). Popup nella pagina e non finestra di dialogo,

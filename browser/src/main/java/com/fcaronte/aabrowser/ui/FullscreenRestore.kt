@@ -10,7 +10,7 @@ import android.view.ViewTreeObserver
 import android.webkit.WebView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import com.fcaronte.aabrowser.utils.BrowserJavascript
+import com.fcaronte.aabrowser.web.BrowserJavascript
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**

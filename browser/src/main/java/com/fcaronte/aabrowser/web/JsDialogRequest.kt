@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.web
 
 import android.net.Uri
 import android.webkit.JsPromptResult

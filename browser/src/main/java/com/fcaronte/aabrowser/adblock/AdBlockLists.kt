@@ -20,7 +20,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.atomic.AtomicBoolean
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.UrlUtils
+import com.fcaronte.aabrowser.web.UrlUtils
 
 /**
  * La lista dei siti pubblicitari dell'AdBlock, oltre ai pochi domini scritti in AdBlockHost: si sceglie nelle

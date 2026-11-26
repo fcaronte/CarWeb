@@ -15,7 +15,7 @@ import android.support.v4.media.session.PlaybackStateCompat
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.utils.LocalPlayer
-import com.fcaronte.aabrowser.utils.UrlUtils
+import com.fcaronte.aabrowser.web.UrlUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

@@ -10,7 +10,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.utils.AppLocale
-import com.fcaronte.aabrowser.utils.PendingSslError
+import com.fcaronte.aabrowser.web.PendingSslError
 
 /**
  * Avviso per un certificato non valido nella Wide (es. server di casa autofirmato), come quello di Chrome:

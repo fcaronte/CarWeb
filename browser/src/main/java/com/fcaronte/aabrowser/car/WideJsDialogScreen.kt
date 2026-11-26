@@ -9,7 +9,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.utils.AppLocale
-import com.fcaronte.aabrowser.utils.JsDialogRequest
+import com.fcaronte.aabrowser.web.JsDialogRequest
 
 /**
  * alert e confirm di una pagina nella Wide: OK (e Annulla per confirm). Indietro o schermata chiusa in altro modo =

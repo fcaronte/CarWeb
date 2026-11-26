@@ -10,7 +10,7 @@ import androidx.car.app.model.Template
 import androidx.core.net.toUri
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.settings.SearchEngine
-import com.fcaronte.aabrowser.utils.UrlUtils
+import com.fcaronte.aabrowser.web.UrlUtils
 
 /**
  * La home della Wide è una pagina dell'app (HomeApi, assets/home) servita a [BASE_URL]: qui restano l'indirizzo e i comandi che

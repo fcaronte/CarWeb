@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.web
 
 object DaznManager {
     fun getAuthProxyScript(): String = AUTH_PROXY_JS
