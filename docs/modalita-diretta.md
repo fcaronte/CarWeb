@@ -1,5 +1,32 @@
 # Modalità diretta (progetto, 26/11/2026)
 
+## Stato (26/11/2026, sera): scritto e compilato, NIENTE provato su un telefono né con un'autoradio
+
+| Tappa | Stato |
+|---|---|
+| M0 modulo `aap/` da AARE | fatto, 222 test del protocollo passano (`./gradlew :aap:test`) |
+| M1 video + tocchi su un'autoradio di prova | scritto (`direct/`: `DirectModeService`, `DirectSession`, `DirectVideo`, `DirectProjection`, `DirectTouch`), non provato |
+| M2 la Main nella proiezione, stato di guida dai sensori | scritto (`ComposeView` in una `Presentation`, `DirectOwner`), non provato |
+| M3 USB (AOA), certificati, menu | scritto: `DirectUsbActivity`, `UsbAccessoryTransport`, `DirectCertificate` (importa, scarica con controllo della CA di Google, rinnovo automatico opzionale, scadenza), menu nelle Impostazioni, disattiva/riattiva Android Auto con Shizuku (`DirectAndroidAuto`); il controllo del certificato ha i suoi test |
+| M4 audio con Shizuku | scritto (`DirectAudio`, `VirtualDisplayService.startAudioCapture`: politica audio per riflessione), non provato; tasti del volante inoltrati alla Main e al lettore; microfono dell'auto non usato |
+| M5 wireless | **non fatto**: in AARE sono circa 1.600 righe di codice Android (Bluetooth, associazione del dispositivo, rete Wi-Fi, ripristino del collegamento) piene di casi per auto diverse; portarle senza poterle provare darebbe codice che non si può giudicare. Il protocollo di avvio (`aap/.../wireless`) c'è già nel modulo |
+| M6 pagine telefono e messaggi | **non fatto**, dopo che la modalità funziona in un'auto |
+
+### Come provarla sul PC (M1-M2)
+
+1. Impostazioni > Modalità diretta: accendi la modalità e il server di sviluppo (e, per separare i problemi, la pagina di prova).
+2. Dal computer: `adb forward tcp:5277 localabstract:carweb_hu`.
+3. Avvia un'autoradio da scrivania e collegala a `localhost:5277` (il Desktop Head Unit di Google, o l'Open Head Unit).
+4. Cerca nel registro (`adb logcat | grep -E "DirectMode|DirectSession|DirectVideo|DirectProjection|AapProtocol"`): righe `video config`, `video focus: projected`, `encoder …`, `display … shown`.
+5. Se l'immagine non arriva, mandare il registro: dice dove si ferma (versione, configurazione video, codificatore, display).
+
+### Cosa potrebbe non andare (da leggere nel registro)
+
+- `createVirtualDisplay returned null` / la `Presentation` non si mostra: i flag del display o il tipo di finestra.
+- Nessun fotogramma: il codificatore non parte con il profilo Baseline o la superficie.
+- Tocchi nel posto sbagliato: la mappa dal pannello dell'autoradio al display (`DirectTouch`).
+- Audio assente: Shizuku non pronto o il sistema rifiuta la politica audio (riga `startAudioCapture … refused`).
+
 CarWeb prende il posto di Android Auto sul telefono: parla il protocollo di Android Auto (AAP) con l'autoradio, le manda
 la sua interfaccia come video H.264 e riceve i tocchi veri. Opzionale, spenta di serie, con un menu tutto suo nelle
 Impostazioni. Ispirata a [AARE](https://github.com/prototux/AARE) (GPL-3.0-or-later), come ha fatto Xtreme Player.
