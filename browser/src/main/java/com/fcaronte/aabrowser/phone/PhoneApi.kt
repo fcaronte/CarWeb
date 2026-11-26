@@ -46,6 +46,18 @@ object PhoneApi {
             .put("dictationError", app.getString(R.string.phone_dictation_error))
             .put("noMic", app.getString(R.string.phone_no_mic))
             .put("noSpeech", app.getString(R.string.phone_no_speech))
+            .put("calls_no_permission", app.getString(R.string.phone_calls_no_permission))
+            .put("calls_failed", app.getString(R.string.phone_calls_failed))
+            .put("calls_missed", app.getString(R.string.phone_calls_missed))
+            .put("calls_no_recent", app.getString(R.string.phone_calls_no_recent))
+            .put("calls_recent", app.getString(R.string.phone_calls_recent))
+            .put("calls_search", app.getString(R.string.phone_calls_search))
+            .put("calls_call", app.getString(R.string.phone_calls_call))
+            .put("calls_hangup", app.getString(R.string.phone_calls_hangup))
+            .put("calls_decline", app.getString(R.string.phone_calls_decline))
+            .put("calls_answer", app.getString(R.string.phone_calls_answer))
+            .put("calls_in_progress", app.getString(R.string.phone_calls_in_progress))
+            .put("calls_incoming", app.getString(R.string.phone_calls_incoming))
         val config = JSONObject().put("token", token).put("strings", strings)
         val html = app.assets.open("player/phone.html").bufferedReader().use { it.readText() }
             .replace("/*AAB_CONFIG*/", "window.AAB_PHONE = $config;")
@@ -67,6 +79,12 @@ object PhoneApi {
         }
         "/api/phone/reply" -> reply(context, url.getQueryParameter("id"), url.getQueryParameter("text"))
         "/api/phone/dictate" -> dictate(context, url.getQueryParameter("op"))
+        "/api/phone/callstate" -> callState(context)
+        "/api/phone/answer" -> json(JSONObject().put("ok", PhoneCalls.answer(context)))
+        "/api/phone/hangup" -> json(JSONObject().put("ok", PhoneCalls.hangUp(context)))
+        "/api/phone/call" -> json(JSONObject().put("ok", PhoneCalls.call(context, url.getQueryParameter("number").orEmpty())))
+        "/api/phone/recents" -> json(JSONObject().put("recents", recents(context)))
+        "/api/phone/contacts" -> json(JSONObject().put("contacts", contacts(context, url.getQueryParameter("q").orEmpty())))
         else -> null
     }
 
@@ -122,6 +140,24 @@ object PhoneApi {
         }
         val state = Dictation.state()
         return json(JSONObject().put("phase", state.phase.name.lowercase()).put("text", state.text))
+    }
+
+    private fun callState(context: Context): WebResourceResponse {
+        val status = PhoneCalls.status(context)
+        return json(
+            JSONObject().put("state", status.state.name.lowercase()).put("number", status.number).put("name", status.name)
+                .put("missing", JSONArray(PhoneCalls.missing(context).map { it.substringAfterLast('.') }))
+        )
+    }
+
+    private fun recents(context: Context) = JSONArray().apply {
+        PhoneCalls.recents(context).forEach { e ->
+            put(JSONObject().put("name", e.name).put("number", e.number).put("time", e.time).put("type", e.type))
+        }
+    }
+
+    private fun contacts(context: Context, query: String) = JSONArray().apply {
+        PhoneCalls.contacts(context, query).forEach { c -> put(JSONObject().put("name", c.name).put("number", c.number)) }
     }
 
     private fun json(body: JSONObject): WebResourceResponse =

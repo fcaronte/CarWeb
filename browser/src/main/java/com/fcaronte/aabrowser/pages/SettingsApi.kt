@@ -527,6 +527,7 @@ object SettingsApi {
         "adblock_custom_set" to { _, _ -> flagText(AdBlockSettings.customListUrl.value.isNotBlank()) },
         "adblock_list_info" to { _, app -> adBlockInfo(app, AdBlockLists.info.value) },
         "phone_access_info" to { c, app -> app.getString(if (PhoneApi.hasAccess(c)) R.string.phone_access_on else R.string.phone_access_off) },
+        "phone_calls_info" to { c, app -> app.getString(if (com.fcaronte.aabrowser.phone.PhoneCalls.missing(c).isEmpty()) R.string.phone_calls_perm_on else R.string.phone_calls_perm_off) },
         "direct_cert_info" to { c, app -> directCertInfo(c, app) },
         "direct_aa_info" to { c, app -> directAndroidAutoInfo(c, app) },
     )

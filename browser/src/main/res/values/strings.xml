@@ -621,6 +621,21 @@
     <string name="phone_hide_text_label">Hide the text of messages</string>
     <string name="phone_hide_text_desc">On the page only who wrote is shown, not what: useful with passengers in the car. Reading aloud is off too.</string>
     <string name="favorite_default_name_14">Phone and messages</string>
+    <string name="phone_calls_no_permission">To answer and make calls CarWeb needs permissions: tap «Allow calls» in Settings > Phone and messages, on the phone.</string>
+    <string name="phone_calls_incoming">Incoming call</string>
+    <string name="phone_calls_in_progress">On the call</string>
+    <string name="phone_calls_answer">Answer</string>
+    <string name="phone_calls_decline">Decline</string>
+    <string name="phone_calls_hangup">Hang up</string>
+    <string name="phone_calls_call">Call</string>
+    <string name="phone_calls_search">Search a contact or type a number</string>
+    <string name="phone_calls_recent">Recent</string>
+    <string name="phone_calls_no_recent">No recent calls</string>
+    <string name="phone_calls_missed">missed</string>
+    <string name="phone_calls_failed">Cannot call: check the permissions</string>
+    <string name="phone_calls_permissions">Allow calls</string>
+    <string name="phone_calls_perm_on">Call permissions are allowed</string>
+    <string name="phone_calls_perm_off">Call permissions are missing</string>
     <string name="favorite_default_url_14" translatable="false">https://player.local/phone</string>
     <string name="direct_channel_name">Direct mode</string>
     <string name="direct_notification_title">CarWeb direct mode</string>

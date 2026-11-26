@@ -32,8 +32,19 @@
     let threadTimer = 0;
     let dictationTimer = 0;
 
+    const callsView = byId('callsView');
+    const callCard = byId('callCard');
+    const callSearch = byId('callSearch');
+    const callButton = byId('callButton');
+    const callsNotice = byId('callsNotice');
+
     document.title = S.title || document.title;
     byId('tabMessages').textContent = S.messages || 'Messages';
+    byId('tabCalls').textContent = S.calls || 'Calls';
+    byId('answerButton').textContent = S.calls_answer || 'Answer';
+    callButton.textContent = S.calls_call || 'Call';
+    callSearch.placeholder = S.calls_search || '';
+    byId('recentTitle').textContent = S.calls_recent || '';
     sendButton.textContent = S.send || 'Send';
     replyText.placeholder = S.typeHint || '';
     dictateButton.setAttribute('aria-label', S.dictate || 'Dictate');
@@ -221,11 +232,97 @@
 
     // Indietro (tasto di Android, dell'auto) chiude prima la conversazione
     window.aabPhoneBack = function () {
-        if (!current) return false;
-        closeThread();
-        return true;
+        if (current) { closeThread(); return true; }
+        if (tab === 'calls') { showTab('messages'); return true; }
+        return false;
     };
 
+    // --- Schede, chiamate ---
+
+    let tab = 'messages';
+    function showTab(next) {
+        tab = next;
+        byId('tabMessages').classList.toggle('active', tab === 'messages');
+        byId('tabCalls').classList.toggle('active', tab === 'calls');
+        if (current) closeThread();
+        listView.hidden = tab !== 'messages';
+        callsView.hidden = tab !== 'calls';
+        if (tab === 'calls') refreshRecents();
+    }
+    byId('tabMessages').addEventListener('click', () => showTab('messages'));
+    byId('tabCalls').addEventListener('click', () => showTab('calls'));
+
+    let callState = 'idle';
+    async function refreshCall() {
+        try {
+            const data = await getJson('/api/phone/callstate');
+            callState = data.state;
+            const active = data.state !== 'idle';
+            callCard.hidden = !active;
+            if (active) {
+                byId('callState').textContent = data.state === 'ringing' ? (S.calls_incoming || '') : (S.calls_in_progress || '');
+                byId('callName').textContent = data.name || data.number || '';
+                byId('answerButton').hidden = data.state !== 'ringing';
+                byId('hangupButton').textContent = data.state === 'ringing' ? (S.calls_decline || 'Decline') : (S.calls_hangup || 'Hang up');
+            }
+            if (data.missing && data.missing.length && tab === 'calls') showNotice(callsNotice, S.calls_no_permission);
+        } catch (e) {}
+    }
+    byId('answerButton').addEventListener('click', () => getJson('/api/phone/answer').then(refreshCall).catch(() => {}));
+    byId('hangupButton').addEventListener('click', () => getJson('/api/phone/hangup').then(refreshCall).catch(() => {}));
+
+    function entryRow(title, subtitle, onTap, missed) {
+        const li = document.createElement('li');
+        const top = document.createElement('div');
+        top.className = 'conv-top';
+        const name = document.createElement('span');
+        name.className = 'conv-title';
+        name.textContent = title;
+        const meta = document.createElement('span');
+        meta.className = 'conv-time' + (missed ? ' missed' : '');
+        meta.textContent = subtitle;
+        top.append(name, meta);
+        li.append(top);
+        li.addEventListener('click', onTap);
+        return li;
+    }
+
+    async function placeCall(number) {
+        showNotice(callsNotice, '');
+        const result = await getJson('/api/phone/call', { number: number }).catch(() => null);
+        if (!result || !result.ok) showNotice(callsNotice, S.calls_failed);
+    }
+
+    async function refreshRecents() {
+        try {
+            const data = await getJson('/api/phone/recents');
+            const rows = data.recents.map((r) => entryRow(r.name || r.number, timeText(r.time) + (r.type === 3 ? ' · ' + (S.calls_missed || '') : ''),
+                () => placeCall(r.number), r.type === 3));
+            byId('recents').replaceChildren(...rows);
+            if (!rows.length) showNotice(callsNotice, S.calls_no_recent);
+        } catch (e) {}
+    }
+
+    let searchTimer = 0;
+    callSearch.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(async () => {
+            const q = callSearch.value.trim();
+            if (q.length < 2 || /^[0-9+*#\s-]+$/.test(q)) {
+                byId('contactResults').replaceChildren();
+                return;
+            }
+            const data = await getJson('/api/phone/contacts', { q: q }).catch(() => ({ contacts: [] }));
+            byId('contactResults').replaceChildren(...data.contacts.map((c) => entryRow(c.name, c.number, () => placeCall(c.number), false)));
+        }, 300);
+    });
+    callButton.addEventListener('click', () => {
+        const q = callSearch.value.trim();
+        if (/^[0-9+*#\s-]+$/.test(q)) placeCall(q);
+    });
+
     refreshList();
-    listTimer = setInterval(() => { if (!current) refreshList(); }, 3000);
+    refreshCall();
+    listTimer = setInterval(() => { if (!current && tab === 'messages') refreshList(); }, 3000);
+    setInterval(refreshCall, 1500);
 })(typeof window !== 'undefined' ? window : globalThis);

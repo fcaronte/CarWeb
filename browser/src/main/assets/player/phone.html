@@ -13,9 +13,19 @@
 <header class="bar">
     <div class="phone-tabs" role="tablist">
         <button class="phone-tab active" id="tabMessages" role="tab"></button>
-        <button class="phone-tab" id="tabCalls" role="tab" hidden></button>
+        <button class="phone-tab" id="tabCalls" role="tab"></button>
     </div>
 </header>
+
+<!-- Chiamata in arrivo o in corso: sempre in vista, anche dalla scheda dei messaggi -->
+<div class="call-card" id="callCard" hidden>
+    <div class="call-who">
+        <div class="call-state" id="callState"></div>
+        <div class="call-name" id="callName"></div>
+    </div>
+    <button class="call-btn answer" id="answerButton"></button>
+    <button class="call-btn hangup" id="hangupButton"></button>
+</div>
 
 <main id="listView">
     <div class="phone-notice" id="notice" hidden></div>
@@ -42,6 +52,18 @@
         <button class="text-button" id="sendButton"></button>
     </div>
     <div class="phone-notice" id="threadNotice" hidden></div>
+</section>
+
+<!-- Chiamate: cerca un contatto o scrivi un numero, poi i recenti -->
+<section id="callsView" hidden>
+    <div class="composer">
+        <input id="callSearch" type="text" inputmode="tel" autocomplete="off">
+        <button class="text-button" id="callButton"></button>
+    </div>
+    <div class="phone-notice" id="callsNotice" hidden></div>
+    <ul class="conversations" id="contactResults"></ul>
+    <div class="section-title" id="recentTitle"></div>
+    <ul class="conversations" id="recents"></ul>
 </section>
 
 <script src="/phone.js"></script>

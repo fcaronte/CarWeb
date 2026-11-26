@@ -184,3 +184,73 @@ body.phone-page {
 .icon-button[hidden] {
     display: none;
 }
+
+/* --- Chiamate --- */
+
+.call-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 12px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: var(--soft);
+}
+
+.call-card[hidden] {
+    display: none;
+}
+
+.call-who {
+    flex: 1;
+    min-width: 0;
+}
+
+.call-state {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.call-name {
+    font-size: 20px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.call-btn {
+    min-width: 96px;
+    min-height: 52px;
+    padding: 0 16px;
+    border-radius: 26px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.call-btn.answer {
+    background: #2e7d32;
+}
+
+.call-btn.hangup {
+    background: #c62828;
+}
+
+.call-btn[hidden] {
+    display: none;
+}
+
+#callsView[hidden] {
+    display: none;
+}
+
+.section-title {
+    padding: 10px 16px 4px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.conv-time.missed {
+    color: #ef4444;
+}

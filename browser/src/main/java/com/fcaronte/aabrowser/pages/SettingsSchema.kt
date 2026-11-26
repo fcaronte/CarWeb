@@ -402,6 +402,10 @@ internal object SettingsSchema {
                         descKey = "phone_access_info",
                         buttons = listOf(Btn(R.string.phone_access_open, nat = "phone_notification_access", notPhone = R.string.not_available_in_car)),
                     ),
+                    Buttons(
+                        descKey = "phone_calls_info",
+                        buttons = listOf(Btn(R.string.phone_calls_permissions, nat = "phone_calls_permissions", notPhone = R.string.not_available_in_car)),
+                    ),
                     Switch("phone_hide_text", R.string.phone_hide_text_label, R.string.phone_hide_text_desc),
                 )
             )

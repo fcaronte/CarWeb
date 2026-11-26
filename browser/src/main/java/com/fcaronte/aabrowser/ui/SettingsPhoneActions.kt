@@ -157,6 +157,11 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
                 "backup_import" -> importFile.launch(arrayOf("*/*"))
                 "direct_cert_import" -> certificateFiles.launch(arrayOf("*/*"))
                 "direct_aa_settings" -> DirectAndroidAuto.openSystemSettings(context)
+                "phone_calls_permissions" -> {
+                    val missing = com.fcaronte.aabrowser.phone.PhoneCalls.missing(context)
+                    if (missing.isEmpty()) Toast.makeText(context, R.string.direct_aa_done, Toast.LENGTH_SHORT).show()
+                    else activity?.requestPermissions(missing.toTypedArray(), 1007)
+                }
                 "phone_notification_access" -> runCatching {
                     context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
