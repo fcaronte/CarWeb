@@ -20,6 +20,8 @@ import net.prototux.aare.aap.PhoneIdentity
 import net.prototux.aare.aap.ServiceChannel
 import net.prototux.aare.aap.SessionOptions
 import net.prototux.aare.aap.Transport
+import aap_protobuf.service.control.message.AudioFocusRequestTypeOuterClass.AudioFocusRequestType
+import aap_protobuf.service.media.shared.message.AudioConfigurationOuterClass.AudioConfiguration
 import net.prototux.aare.aap.channels.AudioChannel
 import net.prototux.aare.aap.channels.InputChannel
 import net.prototux.aare.aap.channels.MediaPlaybackChannel
@@ -42,6 +44,7 @@ internal class DirectSession(
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val projection = DirectProjection(context)
+    private val audio = DirectAudio(context)
     private var encoder: DirectVideo? = null
     private var video: VideoChannel? = null
     private var inputChannel: InputChannel? = null
@@ -61,9 +64,18 @@ internal class DirectSession(
                     when {
                         service.hasMediaSinkService() && service.mediaSinkService.videoConfigsCount > 0 ->
                             VideoChannel(service, videoListener).also { video = it }
-                        // Audio e microfono si accettano ma non si usano ancora (tappa M4)
+                        // Musica e voce del navigatore passano da Shizuku (DirectAudio); gli altri canali si aprono e restano muti
                         service.hasMediaSinkService() && service.mediaSinkService.audioType != AudioStreamType.AUDIO_STREAM_TELEPHONY ->
-                            AudioChannel(service)
+                            AudioChannel(service, object : AudioChannel.Listener {
+                                override fun onAudioReady(channel: AudioChannel, config: AudioConfiguration) {
+                                    val kind = when (channel.streamType) {
+                                        AudioStreamType.AUDIO_STREAM_MEDIA -> 0
+                                        AudioStreamType.AUDIO_STREAM_GUIDANCE -> 1
+                                        else -> return
+                                    }
+                                    audio.start(kind, channel, config.samplingRate, config.numberOfChannels)
+                                }
+                            })
                         service.hasMediaSourceService() -> MicrophoneChannel(service, object : MicrophoneChannel.Listener {
                             override fun onMicData(data: ByteArray, offset: Int, length: Int, timestampUs: Long) = Unit
                         })
@@ -85,6 +97,7 @@ internal class DirectSession(
             override fun onRunning(session: AapSession) {
                 AppLog.i(TAG, "running with head unit ${session.headUnitVersion}")
                 video?.requestProjectedFocus()
+                session.requestAudioFocus(AudioFocusRequestType.AUDIO_FOCUS_GAIN)
             }
 
             override fun onClosed(session: AapSession, reason: String, error: Throwable?) {
@@ -154,6 +167,11 @@ internal class DirectSession(
     }
 
     private fun onTouchReport(report: InputReport) {
+        if (report.hasKeyEvent()) {
+            val keys = report.keyEvent.keysList
+            main.post { keys.forEach { onKey(it.keycode, it.down) } }
+            return
+        }
         if (!report.hasTouchEvent()) return
         val event = report.touchEvent
         main.post {
@@ -166,10 +184,25 @@ internal class DirectSession(
         }
     }
 
+    // Tasti dell'autoradio e del volante: i numeri sono quelli dei KeyEvent di Android. Indietro e le frecce vanno alla Main,
+    // i tasti multimediali al lettore (CarMediaService) come se fossero cuffie
+    private fun onKey(code: Int, down: Boolean) {
+        if (closed || code <= 0) return
+        val event = android.view.KeyEvent(if (down) android.view.KeyEvent.ACTION_DOWN else android.view.KeyEvent.ACTION_UP, code)
+        when (code) {
+            android.view.KeyEvent.KEYCODE_MEDIA_PLAY, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE,
+            android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, android.view.KeyEvent.KEYCODE_MEDIA_NEXT,
+            android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, android.view.KeyEvent.KEYCODE_MEDIA_STOP ->
+                (context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager).dispatchMediaKeyEvent(event)
+            else -> projection.dispatchKey(event)
+        }
+    }
+
     private fun end() {
         if (closed) return
         closed = true
         main.post {
+            audio.stopAll()
             encoder?.stop()
             encoder = null
             projection.release()

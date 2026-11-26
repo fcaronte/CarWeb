@@ -87,6 +87,11 @@ internal class DirectProjection(private val context: Context) {
         }
     }
 
+    /** Un tasto dell'autoradio per la Main (Indietro, frecce, Invio). */
+    fun dispatchKey(event: android.view.KeyEvent) {
+        presentation?.window?.decorView?.dispatchKeyEvent(event)
+    }
+
     fun release() {
         try {
             presentation?.dismiss()

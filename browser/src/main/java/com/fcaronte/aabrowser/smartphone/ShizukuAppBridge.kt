@@ -25,7 +25,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 7
+    private const val SERVICE_VERSION = 8
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -101,6 +101,19 @@ object ShizukuAppBridge {
             Log.i(TAG, "setAndroidAutoEnabled($enabled) -> ${reply.take(160)}")
             main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
         }
+    }
+
+    /** L'audio delle app come PCM a 16 bit da un tubo (vedi IVirtualDisplayService.startAudioCapture); null se non si può. */
+    fun startAudioCapture(context: Context, kind: Int, sampleRate: Int, channels: Int, onResult: (android.os.ParcelFileDescriptor?) -> Unit) {
+        run(context.applicationContext, onFailure = { main.post { onResult(null) } }) { service ->
+            val pipe = service.startAudioCapture(kind, sampleRate, channels)
+            Log.i(TAG, "startAudioCapture($kind, $sampleRate, $channels) -> ${if (pipe != null) "pipe" else "refused"}")
+            main.post { onResult(pipe) }
+        }
+    }
+
+    fun stopAudioCapture(context: Context, kind: Int) {
+        run(context.applicationContext, onFailure = {}) { service -> service.stopAudioCapture(kind) }
     }
 
     /** Un tocco sul display. L'evento si copia: chi chiama può riusare o riciclare il suo. */

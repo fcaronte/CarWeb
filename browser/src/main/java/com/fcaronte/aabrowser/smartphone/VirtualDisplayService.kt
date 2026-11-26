@@ -15,6 +15,7 @@ import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.os.Build
 import android.os.Bundle
+import android.os.ParcelFileDescriptor
 import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
@@ -211,6 +212,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             Log.i(TAG, "display $id released (service closing)")
         }
         entries.clear()
+        for (kind in captures.keys.toList()) stopCapture(kind)
     }
 
     // ------------------------------------------------------------------ avvio e chiusura delle app
@@ -246,6 +248,105 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     } catch (error: Throwable) {
         Log.w(TAG, "setAndroidAutoEnabled failed", error)
         "ERROR:${describe(error)}"
+    }
+
+    // ------------------------------------------------------------------ audio
+
+    private class Capture(val policy: Any, val audioManager: Any, val record: android.media.AudioRecord, val thread: Thread, val running: java.util.concurrent.atomic.AtomicBoolean)
+
+    private val captures = HashMap<Int, Capture>()
+    private val audioLooper by lazy { android.os.HandlerThread("carweb-audio-policy").apply { start() }.looper }
+
+    /**
+     * Politica audio come quella di Android Auto: regole sull'uso dell'audio (musica, giochi, video; la voce del navigatore a
+     * parte) con instradamento «loopback» (non esce dall'altoparlante, torna come registrazione). Tutto per riflessione: sono
+     * API di sistema, non dell'SDK pubblico. Con Shizuku la shell ha MODIFY_AUDIO_ROUTING.
+     */
+    @Synchronized
+    override fun startAudioCapture(kind: Int, sampleRate: Int, channels: Int): ParcelFileDescriptor? {
+        if (sampleRate !in 8000..192000 || channels !in 1..2) return null
+        stopCapture(kind)
+        return try {
+            val context = systemContext()
+            val format = android.media.AudioFormat.Builder()
+                .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                .setSampleRate(sampleRate)
+                .setChannelMask(if (channels == 2) android.media.AudioFormat.CHANNEL_OUT_STEREO else android.media.AudioFormat.CHANNEL_OUT_MONO)
+                .build()
+            val usages = if (kind == 1) intArrayOf(android.media.AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+            else intArrayOf(android.media.AudioAttributes.USAGE_MEDIA, android.media.AudioAttributes.USAGE_GAME, android.media.AudioAttributes.USAGE_UNKNOWN)
+            val ruleBuilderClass = Class.forName("android.media.audiopolicy.AudioMixingRule\$Builder")
+            val ruleBuilder = ruleBuilderClass.getConstructor().newInstance()
+            val addRule = ruleBuilderClass.getMethod("addRule", android.media.AudioAttributes::class.java, Int::class.javaPrimitiveType)
+            for (usage in usages) {
+                addRule.invoke(ruleBuilder, android.media.AudioAttributes.Builder().setUsage(usage).build(), RULE_MATCH_ATTRIBUTE_USAGE)
+            }
+            val rule = ruleBuilderClass.getMethod("build").invoke(ruleBuilder)
+            val mixBuilderClass = Class.forName("android.media.audiopolicy.AudioMix\$Builder")
+            val mixBuilder = mixBuilderClass.getConstructor(Class.forName("android.media.audiopolicy.AudioMixingRule")).newInstance(rule)
+            mixBuilderClass.getMethod("setFormat", android.media.AudioFormat::class.java).invoke(mixBuilder, format)
+            mixBuilderClass.getMethod("setRouteFlags", Int::class.javaPrimitiveType).invoke(mixBuilder, ROUTE_FLAG_LOOP_BACK)
+            val mix = mixBuilderClass.getMethod("build").invoke(mixBuilder)
+            val policyBuilderClass = Class.forName("android.media.audiopolicy.AudioPolicy\$Builder")
+            val policyBuilder = policyBuilderClass.getConstructor(Context::class.java).newInstance(context)
+            policyBuilderClass.getMethod("setLooper", android.os.Looper::class.java).invoke(policyBuilder, audioLooper)
+            policyBuilderClass.getMethod("addMix", Class.forName("android.media.audiopolicy.AudioMix")).invoke(policyBuilder, mix)
+            val policy = policyBuilderClass.getMethod("build").invoke(policyBuilder)!!
+            val audioManager = context.getSystemService(android.media.AudioManager::class.java)
+            val policyClass = Class.forName("android.media.audiopolicy.AudioPolicy")
+            val registered = android.media.AudioManager::class.java.getMethod("registerAudioPolicy", policyClass).invoke(audioManager, policy) as Int
+            if (registered != 0) {
+                Log.w(TAG, "registerAudioPolicy refused: $registered")
+                return null
+            }
+            val record = policyClass.getMethod("createAudioRecordSink", Class.forName("android.media.audiopolicy.AudioMix"))
+                .invoke(policy, mix) as android.media.AudioRecord
+            val pipe = ParcelFileDescriptor.createPipe()
+            val out = ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])
+            val running = java.util.concurrent.atomic.AtomicBoolean(true)
+            val chunk = ByteArray(sampleRate * channels * 2 / 50) // 20 ms
+            val thread = Thread({
+                try {
+                    record.startRecording()
+                    while (running.get()) {
+                        val read = record.read(chunk, 0, chunk.size)
+                        if (read <= 0) continue
+                        out.write(chunk, 0, read)
+                    }
+                } catch (error: Throwable) {
+                    Log.i(TAG, "audio capture ended: ${error.javaClass.simpleName}")
+                } finally {
+                    running.set(false)
+                    runCatching { out.close() }
+                    runCatching { record.stop() }
+                }
+            }, "carweb-audio-capture")
+            captures[kind] = Capture(policy, audioManager, record, thread, running)
+            thread.start()
+            Log.i(TAG, "audio capture $kind started ${sampleRate}Hz x$channels")
+            pipe[0]
+        } catch (error: Throwable) {
+            Log.w(TAG, "startAudioCapture failed", error)
+            null
+        }
+    }
+
+    @Synchronized
+    override fun stopAudioCapture(kind: Int): String {
+        stopCapture(kind)
+        return "OK"
+    }
+
+    private fun stopCapture(kind: Int) {
+        val capture = captures.remove(kind) ?: return
+        capture.running.set(false)
+        runCatching {
+            android.media.AudioManager::class.java
+                .getMethod("unregisterAudioPolicy", Class.forName("android.media.audiopolicy.AudioPolicy"))
+                .invoke(capture.audioManager, capture.policy)
+        }
+        runCatching { capture.record.release() }
+        Log.i(TAG, "audio capture $kind stopped")
     }
 
     /** La schermata Home (il launcher del telefono) sul display: solo se è nato con le decorazioni di sistema. */
@@ -743,6 +844,10 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         private const val OWN_DISPLAY_GROUP = 1 shl 11
         private const val ALWAYS_UNLOCKED = 1 shl 12
         private const val SHOW_SYSTEM_DECORATIONS = 1 shl 9
+
+        // AudioMixingRule.RULE_MATCH_ATTRIBUTE_USAGE e AudioMix.ROUTE_FLAG_LOOP_BACK (API di sistema)
+        private const val RULE_MATCH_ATTRIBUTE_USAGE = 1
+        private const val ROUTE_FLAG_LOOP_BACK = 2
         private const val TOUCH_FEEDBACK_DISABLED = 1 shl 13
         private const val OWN_FOCUS = 1 shl 14
         private const val SECURE = 1 shl 2

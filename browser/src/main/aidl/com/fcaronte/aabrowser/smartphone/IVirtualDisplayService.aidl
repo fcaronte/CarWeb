@@ -4,6 +4,7 @@ package com.fcaronte.aabrowser.smartphone;
 
 import android.content.ComponentName;
 import android.view.MotionEvent;
+import android.os.ParcelFileDescriptor;
 import android.view.Surface;
 import com.fcaronte.aabrowser.smartphone.IWideTouchCallback;
 
@@ -73,6 +74,16 @@ interface IVirtualDisplayService {
 
     /** Disattiva (false) o riattiva (true) Android Auto per l'utente 0: `pm disable-user` / `pm enable`, mai disinstallarlo. */
     String setAndroidAutoEnabled(boolean enabled) = 19;
+
+    /**
+     * Cattura l'audio delle app con una politica audio di sistema (la shell ha MODIFY_AUDIO_ROUTING): [kind] 0 = musica e video,
+     * 1 = voce del navigatore. L'audio sparisce dall'altoparlante del telefono e arriva qui come PCM a 16 bit: il valore è
+     * l'estremo di lettura di un tubo (null se il sistema rifiuta), da cui l'app legge finché non lo chiude o chiama
+     * stopAudioCapture.
+     */
+    ParcelFileDescriptor startAudioCapture(int kind, int sampleRate, int channels) = 20;
+
+    String stopAudioCapture(int kind) = 21;
 
     String info() = 11;
 }

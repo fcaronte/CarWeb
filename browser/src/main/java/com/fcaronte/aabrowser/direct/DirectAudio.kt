@@ -1,0 +1,118 @@
+package com.fcaronte.aabrowser.direct
+
+import android.content.Context
+import android.os.ParcelFileDescriptor
+import com.fcaronte.aabrowser.smartphone.ShizukuAppBridge
+import com.fcaronte.aabrowser.smartphone.ShizukuManager
+import com.fcaronte.aabrowser.utils.AppLog
+import net.prototux.aare.aap.channels.AudioChannel
+import java.io.InputStream
+import kotlin.math.abs
+
+/**
+ * L'audio delle app verso l'autoradio (modalità diretta, tappa M4). Con Shizuku il servizio della shell registra una politica
+ * audio (vedi VirtualDisplayService.startAudioCapture): l'audio di tutte le app, non solo di CarWeb, esce dall'altoparlante del
+ * telefono e arriva come PCM; da qui parte sul canale audio del protocollo. La voce del navigatore (se l'autoradio ha il canale)
+ * viaggia a parte, come in Android Auto. Senza Shizuku non c'è audio: è un limite dichiarato, non un errore.
+ *
+ * Il canale dell'autoradio si apre solo mentre c'è suono e si chiude dopo qualche secondo di silenzio (come fa Android Auto per
+ * le indicazioni): un canale aperto senza suono può far tacere la radio dell'auto.
+ */
+internal class DirectAudio(private val context: Context) {
+    private class Feed(val kind: Int, val channel: AudioChannel, val rate: Int, val channels: Int) {
+        @Volatile
+        var running = true
+        var pipe: ParcelFileDescriptor? = null
+    }
+
+    private val feeds = HashMap<Int, Feed>()
+
+    /** Chiamato dal canale quando l'autoradio dice com'è fatto l'audio ([rate] Hz, [channels] canali, 16 bit). */
+    @Synchronized
+    fun start(kind: Int, channel: AudioChannel, rate: Int, channels: Int) {
+        if (ShizukuManager.status(context) != ShizukuManager.Status.READY) {
+            AppLog.i(TAG, "no audio: Shizuku is not ready")
+            return
+        }
+        stop(kind)
+        val feed = Feed(kind, channel, rate, channels)
+        feeds[kind] = feed
+        ShizukuAppBridge.startAudioCapture(context, kind, rate, channels) { pipe ->
+            if (pipe == null || !feed.running) {
+                AppLog.i(TAG, "no audio: the system refused the audio policy")
+                pipe?.close()
+                return@startAudioCapture
+            }
+            feed.pipe = pipe
+            Thread({ pump(feed, ParcelFileDescriptor.AutoCloseInputStream(pipe)) }, "carweb-direct-audio-$kind").start()
+        }
+    }
+
+    @Synchronized
+    fun stop(kind: Int) {
+        val feed = feeds.remove(kind) ?: return
+        feed.running = false
+        runCatching { feed.pipe?.close() }
+        ShizukuAppBridge.stopAudioCapture(context, kind)
+    }
+
+    @Synchronized
+    fun stopAll() {
+        for (kind in feeds.keys.toList()) stop(kind)
+    }
+
+    private fun pump(feed: Feed, input: InputStream) {
+        val chunk = feed.rate * feed.channels * 2 / 50 // 20 ms
+        val data = ByteArray(chunk)
+        val startedAt = System.nanoTime()
+        var open = false
+        var lastSound = 0L
+        try {
+            while (feed.running) {
+                var filled = 0
+                while (filled < chunk) {
+                    val read = input.read(data, filled, chunk - filled)
+                    if (read < 0) return
+                    filled += read
+                }
+                val now = System.nanoTime()
+                if (hasSound(data, chunk)) {
+                    lastSound = now
+                    if (!open) {
+                        feed.channel.startPlayback()
+                        open = true
+                    }
+                } else if (open && now - lastSound > SILENCE_NS) {
+                    feed.channel.stopPlayback()
+                    open = false
+                }
+                if (open) {
+                    val buffer = ByteArray(HEADROOM + chunk)
+                    System.arraycopy(data, 0, buffer, HEADROOM, chunk)
+                    feed.channel.sendPcm(buffer, HEADROOM, chunk, (now - startedAt) / 1000)
+                }
+            }
+        } catch (_: Exception) {
+        } finally {
+            if (open) runCatching { feed.channel.stopPlayback() }
+        }
+    }
+
+    /** Qualcosa sopra il rumore di fondo (campioni a 16 bit little-endian). */
+    private fun hasSound(data: ByteArray, length: Int): Boolean {
+        var i = 0
+        while (i + 1 < length) {
+            val sample = (data[i].toInt() and 0xFF) or (data[i + 1].toInt() shl 8)
+            if (abs(sample.toShort().toInt()) > SOUND_THRESHOLD) return true
+            i += 2
+        }
+        return false
+    }
+
+    companion object {
+        private const val TAG = "DirectAudio"
+        private const val HEADROOM = 10
+        private const val SOUND_THRESHOLD = 12
+        private const val SILENCE_NS = 3_000_000_000L
+    }
+}
