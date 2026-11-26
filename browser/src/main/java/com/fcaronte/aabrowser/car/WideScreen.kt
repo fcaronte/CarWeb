@@ -234,8 +234,9 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         /** Fascia in alto/in basso (frazione dell'altezza) oltre la quale l'app del telefono la lascia libera: i tasti dell'host non contano, una chiamata sì. */
         const val APP_HOST_BAND_MAX_HEIGHT = 0.3f
 
-        /** Un inset sinistro fino a questa frazione della larghezza è il tasto dell'host (a DPI bassi); più largo è un pannello vero. */
-        const val LEFT_BUTTON_MAX_WIDTH = 0.25f
+        /** Un inset sinistro tra queste frazioni della larghezza è il tasto dell'host (a DPI bassi); più largo è un pannello vero, più stretto un margine. */
+        const val LEFT_BUTTON_MAX_WIDTH = 0.15f
+        const val LEFT_BUTTON_MIN_WIDTH = 0.03f
 
         // Sidebar fissa alla dimensione 100% (AppSettings.wideSidebarSize)
         const val SIDEBAR_WIDTH_DP = 52
@@ -1828,8 +1829,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         val buttonOnLeft = !rtl && (
             // La fascia dei tasti (imparata o ricordata) sta a sinistra...
             buttonsReserveLeft() > buttonsReserveRight() ||
-                // ...oppure, senza fascia nota, un inset sinistro stretto è il tasto
-                (leftAreaM > 0 && leftAreaM >= rightAreaM && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH)
+                // ...oppure un inset sinistro stretto (3-15% della larghezza) è il tasto, qualunque cosa ci sia a destra: nel log di
+                // 26/11/2026 (1494x704, DPI estremi) l'inset era 68 px sia a tutto schermo sia accanto al player di Android Auto
+                // (514 px a destra): la regola «sinistra maggiore di destra» non scattava accanto al player e restava un bordo nero
+                (leftAreaM >= surfaceWidth * LEFT_BUTTON_MIN_WIDTH && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH)
             )
         // sidebarEdge = margine dove inizia la sidebar (sinistra per LTR, destra per RTL)
         // Quando buttonOnLeft=true, il sidebar inizia a 0 per coprire l'area del tasto
