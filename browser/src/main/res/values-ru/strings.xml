@@ -494,6 +494,8 @@
     <string name="apps_favorite_add">Добавить в избранное</string>
     <string name="apps_favorite_remove">Убрать из избранного</string>
     <string name="apps_hint_phone">Запустите Shizuku и разрешите CarWeb на телефоне.</string>
+    <string name="apps_shizuku_required">Приложения телефона на экране автомобиля работают только с Shizuku: он должен быть установлен и запущен.</string>
+    <string name="apps_shizuku_releases">Открыть релизы Shizuku Next</string>
     <string name="vapp_back">Назад</string>
     <string name="vapp_keyboard">Клавиатура</string>
     <string name="vapp_close">Закрыть приложение</string>

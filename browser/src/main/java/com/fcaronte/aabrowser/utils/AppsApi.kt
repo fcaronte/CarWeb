@@ -23,6 +23,9 @@ object AppsApi {
     private const val TAG = "AppsApi"
     private const val ICON_SIZE = 128
 
+    /** Dove si scarica Shizuku Next (indirizzo fisso, mai dato dalla pagina). */
+    const val SHIZUKU_RELEASES_URL = "https://github.com/rushiranpise/Shizuku-Next/releases"
+
     private val iconBytes = object : LruCache<String, ByteArray>(4 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ByteArray) = value.size
     }
@@ -42,6 +45,8 @@ object AppsApi {
             .put("favoriteAdd", app.getString(R.string.apps_favorite_add))
             .put("favoriteRemove", app.getString(R.string.apps_favorite_remove))
             .put("hint", app.getString(R.string.apps_hint_phone))
+            .put("required", app.getString(R.string.apps_shizuku_required))
+            .put("releases", app.getString(R.string.apps_shizuku_releases))
         val config = JSONObject().put("token", token).put("strings", strings)
         val html = app.assets.open("player/apps.html").bufferedReader().use { it.readText() }
             .replace("/*AAB_CONFIG*/", "window.AAB_APPS = $config;")
@@ -57,8 +62,29 @@ object AppsApi {
             // Il permesso si chiede da qui: la finestra di Shizuku compare sul telefono
             json(JSONObject().put("ok", ShizukuManager.requestPermission()))
         }
+        "/api/apps/shizuku-open" -> {
+            // Sul telefono si apre la pagina; in auto Android può rifiutare l'apertura dallo sfondo: per questo la pagina mostra anche il QR
+            val opened = openShizukuReleases(context)
+            json(JSONObject().put("ok", opened))
+        }
+        "/api/apps/shizuku-qr" -> QRCodeUtils.generateQRCode(SHIZUKU_RELEASES_URL, 512)?.let { bitmap ->
+            val out = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            response(out.toByteArray(), "image/png", mapOf("Cache-Control" to "no-store"))
+        }
         "/api/app/icon" -> icon(context, url.getQueryParameter("pkg"))
         else -> null
+    }
+
+    /** Apre le release di Shizuku Next nel browser del telefono. */
+    fun openShizukuReleases(context: Context): Boolean = try {
+        context.startActivity(
+            android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(SHIZUKU_RELEASES_URL))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        true
+    } catch (_: Exception) {
+        false
     }
 
     internal fun statusName(status: ShizukuManager.Status): String = when (status) {

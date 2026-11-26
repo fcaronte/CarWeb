@@ -356,11 +356,17 @@ private fun VirtualAppStatus(session: VirtualAppSession, onClose: () -> Unit) {
                     Button(onClick = { ShizukuManager.requestPermission() }) { Text(stringResource(R.string.apps_authorize)) }
                 }
                 Button(onClick = session::retry) { Text(stringResource(R.string.vapp_retry)) }
+                if (problem.kind == VirtualAppSession.Kind.SHIZUKU_MISSING || problem.kind == VirtualAppSession.Kind.SHIZUKU_STOPPED) {
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    OutlinedButton(onClick = { com.fcaronte.aabrowser.utils.AppsApi.openShizukuReleases(context) }) {
+                        Text(stringResource(R.string.apps_shizuku_releases), color = Color.White)
+                    }
+                }
                 OutlinedButton(onClick = onClose) { Text(stringResource(R.string.vapp_close), color = Color.White) }
             }
             if (problem.kind != VirtualAppSession.Kind.NO_APP && problem.kind != VirtualAppSession.Kind.FAILED) {
                 Text(
-                    text = stringResource(R.string.apps_hint_phone),
+                    text = stringResource(R.string.apps_shizuku_required) + " " + stringResource(R.string.apps_hint_phone),
                     color = Color(0xFFBDC1C6),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 12.dp)

@@ -492,6 +492,8 @@
     <string name="apps_favorite_add">Hozzáadás a kedvencekhez</string>
     <string name="apps_favorite_remove">Eltávolítás a kedvencek közül</string>
     <string name="apps_hint_phone">Indítsd el a Shizukut, és engedélyezd a CarWebet a telefonon.</string>
+    <string name="apps_shizuku_required">A telefon alkalmazásai az autó kijelzőjén csak a Shizukuval működnek, amelynek telepítve és elindítva kell lennie.</string>
+    <string name="apps_shizuku_releases">A Shizuku Next kiadásainak megnyitása</string>
     <string name="vapp_back">Vissza</string>
     <string name="vapp_keyboard">Billentyűzet</string>
     <string name="vapp_close">Alkalmazás bezárása</string>

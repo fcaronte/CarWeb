@@ -53,6 +53,9 @@
     const grid = byId('grid');
     const message = byId('message');
     const hint = byId('hint');
+    const hintText = byId('hintText');
+    const releases = byId('releases');
+    const releasesQr = byId('releasesQr');
     const shizuku = byId('shizuku');
     const shizukuText = byId('shizukuText');
     const authorize = byId('authorize');
@@ -142,7 +145,9 @@
         authorize.hidden = status !== 'permission';
         // Shizuku si accende e si autorizza dal telefono: in auto si dice dove
         hint.hidden = status === 'ready' || status === 'loading';
-        hint.textContent = strings.hint || '';
+        // Le app vanno solo con Shizuku: si dice, e si offre la pagina da cui scaricarlo (QR per chi è in auto)
+        hintText.textContent = [strings.required, strings.hint].filter(Boolean).join(' ');
+        releases.hidden = status !== 'missing' && status !== 'stopped';
     }
 
     function refreshStatus() {
@@ -175,6 +180,11 @@
         query = search.value;
         render();
     });
+    releases.addEventListener('click', () => {
+        fetch(api('/api/apps/shizuku-open')).catch(() => {});
+        releasesQr.src = api('/api/apps/shizuku-qr', { t: String(Date.now()) });
+        releasesQr.hidden = false;
+    });
     authorize.addEventListener('click', () => {
         fetch(api('/api/apps/authorize')).catch(() => {});
     });
@@ -182,6 +192,7 @@
     search.setAttribute('aria-label', strings.search || 'Search');
     search.placeholder = strings.search || '';
     authorize.textContent = strings.authorize || '';
+    releases.textContent = strings.releases || '';
     document.title = strings.title || document.title;
     showStatus();
     message.hidden = false;

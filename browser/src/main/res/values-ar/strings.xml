@@ -496,6 +496,8 @@
     <string name="apps_favorite_add">أضف إلى المفضلة</string>
     <string name="apps_favorite_remove">أزل من المفضلة</string>
     <string name="apps_hint_phone">شغّل Shizuku وامنح CarWeb الإذن من الهاتف.</string>
+    <string name="apps_shizuku_required">تعمل تطبيقات الهاتف على شاشة السيارة مع Shizuku فقط، ويجب تثبيته وتشغيله.</string>
+    <string name="apps_shizuku_releases">فتح إصدارات Shizuku Next</string>
     <string name="vapp_back">رجوع</string>
     <string name="vapp_keyboard">لوحة المفاتيح</string>
     <string name="vapp_close">أغلق التطبيق</string>

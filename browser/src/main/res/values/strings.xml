@@ -500,6 +500,8 @@
     <string name="apps_favorite_add">Add to favorites</string>
     <string name="apps_favorite_remove">Remove from favorites</string>
     <string name="apps_hint_phone">Start Shizuku and allow CarWeb on the phone.</string>
+    <string name="apps_shizuku_required">Phone apps on the car screen only work with Shizuku, which must be installed and running.</string>
+    <string name="apps_shizuku_releases">Open Shizuku Next releases</string>
     <string name="vapp_back">Back</string>
     <string name="vapp_keyboard">Keyboard</string>
     <string name="vapp_close">Close the app</string>

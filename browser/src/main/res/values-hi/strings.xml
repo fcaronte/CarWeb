@@ -492,6 +492,8 @@
     <string name="apps_favorite_add">पसंदीदा में जोड़ें</string>
     <string name="apps_favorite_remove">पसंदीदा से हटाएँ</string>
     <string name="apps_hint_phone">फ़ोन पर Shizuku शुरू करें और CarWeb को अनुमति दें।</string>
+    <string name="apps_shizuku_required">कार की स्क्रीन पर फ़ोन के ऐप्स केवल Shizuku के साथ चलते हैं, जिसे इंस्टॉल और चालू होना चाहिए।</string>
+    <string name="apps_shizuku_releases">Shizuku Next के रिलीज़ खोलें</string>
     <string name="vapp_back">वापस</string>
     <string name="vapp_keyboard">कीबोर्ड</string>
     <string name="vapp_close">ऐप बंद करें</string>

@@ -491,6 +491,8 @@
     <string name="apps_favorite_add">添加到收藏</string>
     <string name="apps_favorite_remove">从收藏中移除</string>
     <string name="apps_hint_phone">请在手机上启动 Shizuku 并授权 CarWeb。</string>
+    <string name="apps_shizuku_required">车载屏幕上的手机应用只能配合 Shizuku 使用，需要先安装并启动 Shizuku。</string>
+    <string name="apps_shizuku_releases">打开 Shizuku Next 发布页</string>
     <string name="vapp_back">返回</string>
     <string name="vapp_keyboard">键盘</string>
     <string name="vapp_close">关闭应用</string>
