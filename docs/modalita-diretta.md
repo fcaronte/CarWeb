@@ -9,7 +9,7 @@
 | M2 la Main nella proiezione, stato di guida dai sensori | scritto (`ComposeView` in una `Presentation`, `DirectOwner`), non provato |
 | M3 USB (AOA), certificati, menu | scritto: `DirectUsbActivity`, `UsbAccessoryTransport`, `DirectCertificate` (importa, scarica con controllo della CA di Google, rinnovo automatico opzionale, scadenza), menu nelle Impostazioni, disattiva/riattiva Android Auto con Shizuku (`DirectAndroidAuto`); il controllo del certificato ha i suoi test |
 | M4 audio con Shizuku | scritto (`DirectAudio`, `VirtualDisplayService.startAudioCapture`: politica audio per riflessione), non provato; tasti del volante inoltrati alla Main e al lettore; microfono dell'auto non usato |
-| M5 wireless | **non fatto**: in AARE sono circa 1.600 righe di codice Android (Bluetooth, associazione del dispositivo, rete Wi-Fi, ripristino del collegamento) piene di casi per auto diverse; portarle senza poterle provare darebbe codice che non si può giudicare. Il protocollo di avvio (`aap/.../wireless`) c'è già nel modulo |
+| M5 wireless | **portato da AARE, non provato** (`direct/wireless/`: `WirelessConnector` Bluetooth RFCOMM + avvio, `HeadUnitNetwork` rete Wi-Fi dell'autoradio, `HandshakeChoice`; `DirectBluetoothReceiver` parte quando si collega l'autoradio scelta; menu: scelta dell'autoradio accoppiata, compatibilità (automatica / integrata / adattatore), permessi, «Collega ora»). Non portato: l'associazione del dispositivo («companion device»), l'approvazione del Wi-Fi con Shizuku e il ripristino automatico dopo una caduta del collegamento (3 tentativi e basta) |
 | M6 pagine telefono e messaggi | **non fatto**, dopo che la modalità funziona in un'auto |
 
 ### Come provarla sul PC (M1-M2)
