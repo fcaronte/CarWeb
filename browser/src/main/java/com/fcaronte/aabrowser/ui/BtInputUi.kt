@@ -17,11 +17,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.dp
-import com.fcaronte.aabrowser.utils.BtInput
+import com.fcaronte.aabrowser.input.BtInput
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 /**
- * Il lato della Main del mouse e della tastiera Bluetooth del telefono ([com.fcaronte.aabrowser.utils.BtInputRouter]): dove
+ * Il lato della Main del mouse e della tastiera Bluetooth del telefono ([com.fcaronte.aabrowser.input.BtInputRouter]): dove
  * sta il puntatore da disegnare e i tasti rapidi che la schermata deve eseguire (indietro, avanti, schede, ricerca).
  */
 object BtCursor {

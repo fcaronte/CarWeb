@@ -5,7 +5,7 @@ import com.fcaronte.aabrowser.settings.SearchEngine
 import com.fcaronte.aabrowser.settings.TabBarAction
 import com.fcaronte.aabrowser.settings.ThemeMode
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
-import com.fcaronte.aabrowser.utils.BtInput
+import com.fcaronte.aabrowser.input.BtInput
 
 /**
  * Le impostazioni come dati: sezioni, schede e righe, ognuna con l'id del suo testo e la chiave del suo valore. Le legge

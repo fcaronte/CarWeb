@@ -1,9 +1,9 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.input
 
-import com.fcaronte.aabrowser.utils.PassengerKeyboard.Action
-import com.fcaronte.aabrowser.utils.PassengerKeyboard.Key
-import com.fcaronte.aabrowser.utils.PassengerKeyboard.Layout
-import com.fcaronte.aabrowser.utils.PassengerKeyboard.Page
+import com.fcaronte.aabrowser.input.PassengerKeyboard.Action
+import com.fcaronte.aabrowser.input.PassengerKeyboard.Key
+import com.fcaronte.aabrowser.input.PassengerKeyboard.Layout
+import com.fcaronte.aabrowser.input.PassengerKeyboard.Page
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

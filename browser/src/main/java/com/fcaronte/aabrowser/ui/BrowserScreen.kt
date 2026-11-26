@@ -81,12 +81,12 @@ import com.fcaronte.aabrowser.adblock.AdBlockJavascript
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.web.BrowserJavascript
-import com.fcaronte.aabrowser.utils.BtInputRouter
+import com.fcaronte.aabrowser.input.BtInputRouter
 import com.fcaronte.aabrowser.web.DaznManager
 import com.fcaronte.aabrowser.web.DesktopModeSites
 import com.fcaronte.aabrowser.web.DaznProxy
 import com.fcaronte.aabrowser.web.GoogleLoginManager
-import com.fcaronte.aabrowser.utils.InactivityTracker
+import com.fcaronte.aabrowser.input.InactivityTracker
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.web.JsDialogRequest
 import com.fcaronte.aabrowser.pages.LocalPlayer

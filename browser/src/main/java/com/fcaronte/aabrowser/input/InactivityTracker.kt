@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.input
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf

@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.input
 
 import android.os.Handler
 import android.os.Looper

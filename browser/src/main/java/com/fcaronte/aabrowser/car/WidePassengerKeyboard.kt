@@ -17,7 +17,7 @@ import android.widget.TextView
 import androidx.core.graphics.toColorInt
 import androidx.core.widget.TextViewCompat
 import com.fcaronte.aabrowser.R
-import com.fcaronte.aabrowser.utils.PassengerKeyboard
+import com.fcaronte.aabrowser.input.PassengerKeyboard
 
 /**
  * Tastiera passeggero della Wide, disegnata sulla superficie dell'auto al posto della tastiera a schermo intero di

@@ -10,7 +10,7 @@ import java.io.ByteArrayInputStream
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import com.fcaronte.aabrowser.utils.AppLocale
-import com.fcaronte.aabrowser.utils.WideTouchProbe
+import com.fcaronte.aabrowser.input.WideTouchProbe
 
 /**
  * Pagina di prova dei tocchi della Wide (`https://player.local/touchtest`, solo build debug) e la sua API sotto

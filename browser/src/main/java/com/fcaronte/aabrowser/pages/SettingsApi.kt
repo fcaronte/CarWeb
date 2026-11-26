@@ -50,7 +50,7 @@ import com.fcaronte.aabrowser.web.SslExceptions
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.utils.AppLocale
 import com.fcaronte.aabrowser.utils.AutoOpenFavorite
-import com.fcaronte.aabrowser.utils.BtInput
+import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.utils.CacheSize
 import com.fcaronte.aabrowser.utils.GitHubRepo
 import com.fcaronte.aabrowser.utils.QRCodeUtils

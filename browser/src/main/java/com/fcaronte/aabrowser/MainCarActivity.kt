@@ -27,8 +27,8 @@ import com.fcaronte.aabrowser.ui.MainScreen
 import com.fcaronte.aabrowser.ui.PageResumeCheck
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.web.BrowserJavascript
-import com.fcaronte.aabrowser.utils.BtInputRouter
-import com.fcaronte.aabrowser.utils.DrivingState
+import com.fcaronte.aabrowser.input.BtInputRouter
+import com.fcaronte.aabrowser.input.DrivingState
 import com.google.android.apps.auto.sdk.CarActivity
 import com.google.android.gms.car.CarSensorManager
 import com.google.android.gms.car.input.InputManager

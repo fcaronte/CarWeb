@@ -103,12 +103,12 @@ import com.fcaronte.aabrowser.adblock.AdBlockJavascript
 import com.fcaronte.aabrowser.utils.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.web.BrowserJavascript
-import com.fcaronte.aabrowser.utils.BtInput
-import com.fcaronte.aabrowser.utils.BtInputRouter
+import com.fcaronte.aabrowser.input.BtInput
+import com.fcaronte.aabrowser.input.BtInputRouter
 import com.fcaronte.aabrowser.web.DaznManager
 import com.fcaronte.aabrowser.web.DaznProxy
 import com.fcaronte.aabrowser.web.DesktopModeSites
-import com.fcaronte.aabrowser.utils.DrivingState
+import com.fcaronte.aabrowser.input.DrivingState
 import com.fcaronte.aabrowser.web.GoogleLoginManager
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.web.JsDialogRequest
@@ -123,7 +123,7 @@ import com.fcaronte.aabrowser.web.SslErrorPrompts
 import kotlinx.coroutines.flow.drop
 import com.fcaronte.aabrowser.utils.UpdateManager
 import com.fcaronte.aabrowser.web.UrlUtils
-import com.fcaronte.aabrowser.utils.WideTouchProbe
+import com.fcaronte.aabrowser.input.WideTouchProbe
 import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.web.VideoFit
 import com.fcaronte.aabrowser.voice.VoiceCommandRouter

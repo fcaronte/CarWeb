@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fcaronte.aabrowser.R
-import com.fcaronte.aabrowser.utils.PassengerKeyboard
+import com.fcaronte.aabrowser.input.PassengerKeyboard
 
 /**
  * Altezza delle righe di tasti: al massimo [share] dello spazio [available] (le righe sono sempre 5), ma mai tasti

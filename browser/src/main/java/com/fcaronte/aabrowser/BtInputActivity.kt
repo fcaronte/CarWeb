@@ -15,7 +15,7 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import com.fcaronte.aabrowser.utils.AppLocale
-import com.fcaronte.aabrowser.utils.BtInputRouter
+import com.fcaronte.aabrowser.input.BtInputRouter
 
 /**
  * La schermata del telefono per usare un mouse e una tastiera Bluetooth sullo schermo dell'auto (Impostazioni, solo dal

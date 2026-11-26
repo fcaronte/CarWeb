@@ -7,9 +7,9 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import androidx.compose.ui.geometry.Offset
-import com.fcaronte.aabrowser.utils.BtInput
-import com.fcaronte.aabrowser.utils.BtInputRouter
-import com.fcaronte.aabrowser.utils.DrivingState
+import com.fcaronte.aabrowser.input.BtInput
+import com.fcaronte.aabrowser.input.BtInputRouter
+import com.fcaronte.aabrowser.input.DrivingState
 
 /**
  * La Main in auto come destinazione del mouse e della tastiera Bluetooth del telefono ([BtInputRouter]). Il pulsante sinistro

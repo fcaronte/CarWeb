@@ -19,9 +19,9 @@ import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.model.FavoritesRepository
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.BtInput
+import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.utils.CarShareTarget
-import com.fcaronte.aabrowser.utils.DrivingState
+import com.fcaronte.aabrowser.input.DrivingState
 import com.fcaronte.aabrowser.web.SponsorBlock
 
 enum class ThemeMode {

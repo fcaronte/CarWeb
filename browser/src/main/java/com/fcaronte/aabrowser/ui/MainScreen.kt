@@ -77,9 +77,9 @@ import com.fcaronte.aabrowser.adblock.AdBlockHost
 import com.fcaronte.aabrowser.utils.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.utils.AutoOpenFavorite
-import com.fcaronte.aabrowser.utils.BtInput
+import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.web.DesktopModeSites
-import com.fcaronte.aabrowser.utils.DrivingState
+import com.fcaronte.aabrowser.input.DrivingState
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.player.MediaVoice
@@ -1092,7 +1092,7 @@ fun MainScreen(
                                 showMenu = isNavMenuOpen,
                                 onShowMenuChange = {
                                     isNavMenuOpen = it
-                                    com.fcaronte.aabrowser.utils.InactivityTracker.isMenuOpen = it
+                                    com.fcaronte.aabrowser.input.InactivityTracker.isMenuOpen = it
                                     onInteraction()
                                 },
                                 onInteraction = { onInteraction(fromPage = false) },
