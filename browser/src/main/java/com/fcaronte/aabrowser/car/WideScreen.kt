@@ -1850,9 +1850,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
         // Applica classi CSS per spostare brand e grid quando tasto a sinistra
         wv.evaluateJavascript(
-            "(function(){" +
-            "document.documentElement.classList.toggle('button-on-left', $buttonOnLeft);" +
-            "document.documentElement.classList.toggle('sidebar-visible', $fixed);" +
+            // Prima che la pagina abbia il suo elemento radice non c'è niente da fare (dava «Cannot read properties of null»)
+            "(function(){var r=document.documentElement;if(!r)return;" +
+            "r.classList.toggle('button-on-left', $buttonOnLeft);" +
+            "r.classList.toggle('sidebar-visible', $fixed);" +
             "})()".replace("\$buttonOnLeft", buttonOnLeft.toString())
                 .replace("\$fixed", fixed.toString()),
             null
