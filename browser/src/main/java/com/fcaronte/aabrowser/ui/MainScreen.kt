@@ -73,7 +73,7 @@ import com.fcaronte.aabrowser.settings.TabBarMode
 import com.fcaronte.aabrowser.settings.ThemeMode
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
-import com.fcaronte.aabrowser.utils.AdBlockHost
+import com.fcaronte.aabrowser.adblock.AdBlockHost
 import com.fcaronte.aabrowser.utils.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.utils.AutoOpenFavorite

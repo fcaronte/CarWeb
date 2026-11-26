@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.adblock
 
 import android.content.Context
 import android.net.Uri
@@ -19,6 +19,8 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.atomic.AtomicBoolean
+import com.fcaronte.aabrowser.utils.AppLog
+import com.fcaronte.aabrowser.utils.UrlUtils
 
 /**
  * La lista dei siti pubblicitari dell'AdBlock, oltre ai pochi domini scritti in AdBlockHost: si sceglie nelle

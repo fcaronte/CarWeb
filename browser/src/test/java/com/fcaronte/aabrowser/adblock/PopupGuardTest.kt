@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.adblock
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.adblock
 
 import android.content.Context
 import android.content.SharedPreferences

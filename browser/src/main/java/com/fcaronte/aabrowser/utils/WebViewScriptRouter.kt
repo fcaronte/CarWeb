@@ -11,6 +11,8 @@ import androidx.webkit.UserAgentMetadata
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.adblock.AdBlockHost
+import com.fcaronte.aabrowser.adblock.AdBlockJavascript
 
 object WebViewScriptRouter {
 

@@ -1,8 +1,9 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.adblock
 
 import android.os.SystemClock
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import java.net.URI
+import com.fcaronte.aabrowser.utils.AppLog
 
 /**
  * Pubblicità che si aprono a ogni tocco (pop-up e pop-under dei siti di streaming): uno script apre una finestra verso

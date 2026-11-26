@@ -42,6 +42,7 @@ import java.util.Date
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
+import com.fcaronte.aabrowser.adblock.AdBlockLists
 
 /**
  * Le impostazioni come pagina (https://player.local/settings, assets/player/settings.html): la stessa per la Main, che la

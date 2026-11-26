@@ -4,8 +4,8 @@ import android.content.Context
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.edit
-import com.fcaronte.aabrowser.utils.AdBlockHost
-import com.fcaronte.aabrowser.utils.AdBlockLists
+import com.fcaronte.aabrowser.adblock.AdBlockHost
+import com.fcaronte.aabrowser.adblock.AdBlockLists
 import com.fcaronte.aabrowser.utils.AppLog
 
 object AdBlockSettings {

@@ -24,7 +24,7 @@ import com.fcaronte.aabrowser.BtInputActivity
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
-import com.fcaronte.aabrowser.utils.AdBlockLists
+import com.fcaronte.aabrowser.adblock.AdBlockLists
 import com.fcaronte.aabrowser.utils.BackupRestoreUtils
 import com.fcaronte.aabrowser.utils.IptvSources
 import com.fcaronte.aabrowser.utils.PodcastApi

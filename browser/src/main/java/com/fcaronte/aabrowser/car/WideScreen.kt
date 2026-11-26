@@ -98,8 +98,8 @@ import com.fcaronte.aabrowser.settings.SidebarHost
 import com.fcaronte.aabrowser.smartphone.VirtualAppAudio
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
-import com.fcaronte.aabrowser.utils.AdBlockHost
-import com.fcaronte.aabrowser.utils.AdBlockJavascript
+import com.fcaronte.aabrowser.adblock.AdBlockHost
+import com.fcaronte.aabrowser.adblock.AdBlockJavascript
 import com.fcaronte.aabrowser.utils.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.utils.BrowserJavascript
@@ -114,7 +114,7 @@ import com.fcaronte.aabrowser.utils.IptvSources
 import com.fcaronte.aabrowser.utils.JsDialogRequest
 import com.fcaronte.aabrowser.utils.HomeApi
 import com.fcaronte.aabrowser.utils.LocalPlayer
-import com.fcaronte.aabrowser.utils.PopupGuard
+import com.fcaronte.aabrowser.adblock.PopupGuard
 import com.fcaronte.aabrowser.utils.QRCodeUtils
 import com.fcaronte.aabrowser.utils.SitePermission
 import com.fcaronte.aabrowser.utils.SitePermissionPrompts

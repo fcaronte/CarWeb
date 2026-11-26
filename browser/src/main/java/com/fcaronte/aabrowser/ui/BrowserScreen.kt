@@ -76,8 +76,8 @@ import com.fcaronte.aabrowser.model.TabManager
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.smartphone.VirtualAppAudio
-import com.fcaronte.aabrowser.utils.AdBlockHost
-import com.fcaronte.aabrowser.utils.AdBlockJavascript
+import com.fcaronte.aabrowser.adblock.AdBlockHost
+import com.fcaronte.aabrowser.adblock.AdBlockJavascript
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.utils.BrowserJavascript
@@ -94,7 +94,7 @@ import com.fcaronte.aabrowser.utils.PendingSitePermission
 import com.fcaronte.aabrowser.utils.SitePermission
 import com.fcaronte.aabrowser.utils.SitePermissionChoice
 import com.fcaronte.aabrowser.utils.PendingSslError
-import com.fcaronte.aabrowser.utils.PopupGuard
+import com.fcaronte.aabrowser.adblock.PopupGuard
 import com.fcaronte.aabrowser.utils.SitePermissionPrompts
 import com.fcaronte.aabrowser.utils.SitePermissions
 import com.fcaronte.aabrowser.utils.SponsorBlock
