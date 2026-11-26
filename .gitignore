@@ -35,3 +35,7 @@ secrets.xml
 thumbs.db
 ehthumbs.db
 Desktop.ini
+
+# Cartelle di build dei moduli
+/aap/build/
+/hiddenstubs/build/
