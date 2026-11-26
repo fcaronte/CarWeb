@@ -314,6 +314,7 @@ object LocalPlayer {
             .put("moveDown", context.getString(R.string.home_move_forward))
         val client = GitHubRepo.userAgent()
         val config = JSONObject().put("token", token).put("strings", strings).put("client", client)
+            .put("saved", MediaPages.saved(context, MediaPages.MEDIA))
             .put("zoom", videoZoomStrings(context))
         val html = context.assets.open("player/index.html").bufferedReader().use { it.readText() }
             .replace("/*AAB_CONFIG*/", "window.AAB_PLAYER = $config;")

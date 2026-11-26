@@ -6,4 +6,6 @@
     <exclude domain="sharedpref" path="ssl_exceptions.xml" />
     <!-- Liste TV: indirizzi e credenziali degli account Xtream -->
     <exclude domain="sharedpref" path="iptv_sources.xml" />
+    <!-- Misure del layout della Wide su questa auto: non valgono su un'altra -->
+    <exclude domain="sharedpref" path="wide_layout.xml" />
 </full-backup-content>

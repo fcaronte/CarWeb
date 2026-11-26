@@ -23,6 +23,8 @@
     const list = byId('tracks');
 
     const STATE_KEY = 'aabPlayerState';
+    // Lo stato (preferiti, ordine, punto d'ascolto, opzioni) sta anche nell'app, che lo mette nei backup (store.js)
+    const store = window.AABPageStore('media', STATE_KEY, config);
     const CROSSFADE_CHOICES = [0, 3, 6, 10];
     const EFFECT_CHOICES = ['off', 'bars', 'wave', 'circle'];
     const state = Object.assign(
@@ -59,7 +61,7 @@
 
     function readState() {
         try {
-            return JSON.parse(localStorage.getItem(STATE_KEY)) || {};
+            return store.read() || {};
         } catch (e) {
             return {};
         }
@@ -67,7 +69,7 @@
 
     function saveState() {
         try {
-            localStorage.setItem(STATE_KEY, JSON.stringify(state));
+            store.write(state);
         } catch (e) {}
     }
 

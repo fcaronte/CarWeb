@@ -5,8 +5,8 @@ import android.net.Uri
 import org.json.JSONObject
 
 /**
- * Quello che le pagine di TV, Radio e Podcast tengono per sé: preferiti, podcast seguiti, punto d'ascolto, ultima
- * lista. La pagina lo salva nel suo localStorage, che sta tra i dati della WebView, fuori da ogni backup: qui ne resta
+ * Quello che le pagine di Media, TV, Radio e Podcast tengono per sé: preferiti (anche dei brani, con il loro ordine e l'ordine
+ * dell'elenco), podcast seguiti, punto d'ascolto, ultima lista. La pagina lo salva nel suo localStorage, che sta tra i dati della WebView, fuori da ogni backup: qui ne resta
  * una copia (assets/player/store.js), che va nel backup di Google e nel file delle Impostazioni e che la pagina
  * riprende all'apertura (config.saved). Niente indirizzi né password: quelli restano nelle liste (IptvSources).
  */
@@ -15,7 +15,8 @@ internal object MediaPages {
     const val TV = "tv"
     const val RADIO = "radio"
     const val PODCAST = "podcast"
-    private val KEYS = setOf(TV, RADIO, PODCAST)
+    const val MEDIA = "media"
+    private val KEYS = setOf(TV, RADIO, PODCAST, MEDIA)
     private const val MAX_CHARS = 512 * 1024
 
     /** Lo stato salvato di una pagina, o null. */

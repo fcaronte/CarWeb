@@ -5,10 +5,12 @@
         <exclude domain="root" path="app_webview/" />
         <exclude domain="sharedpref" path="ssl_exceptions.xml" />
         <exclude domain="sharedpref" path="iptv_sources.xml" />
+        <exclude domain="sharedpref" path="wide_layout.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="root" path="app_webview/" />
         <exclude domain="sharedpref" path="ssl_exceptions.xml" />
         <exclude domain="sharedpref" path="iptv_sources.xml" />
+        <exclude domain="sharedpref" path="wide_layout.xml" />
     </device-transfer>
 </data-extraction-rules>
