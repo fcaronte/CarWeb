@@ -421,6 +421,12 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // Fascia riservata ai tasti dell'host su ciascun lato, imparata per ogni disposizione (stable area)
     private data class ButtonsReserve(val left: Int, val right: Int)
     private val learnedReserves = HashMap<Rect, ButtonsReserve>()
+
+    // La fascia dei tasti dell'host come frazione della larghezza, imparata in una disposizione qualsiasi (la prima in cui i tasti si
+    // nascondono) e ricordata anche fra un avvio e l'altro: una disposizione mai vista (la Wide accanto al player di Android Auto)
+    // non ha una fascia sua e senza questo la pagina lasciava un bordo nero dove sta il tasto (utente, 26/11/2026)
+    private var bandFractionLeft = -1f
+    private var bandFractionRight = -1f
     private var lastUrl: String? = null
 
     // Versione nuova trovata all'apertura: l'avviso della home (la home la legge da UpdateManager.lastInfo)
@@ -1537,15 +1543,41 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         val v = visibleArea ?: return
         val st = stableArea ?: return
         if (v.top < st.top) {
-            learnedReserves[Rect(st)] = ButtonsReserve(
+            val reserve = ButtonsReserve(
                 left = (st.left - v.left).coerceAtLeast(0),
                 right = (v.right - st.right).coerceAtLeast(0)
             )
+            learnedReserves[Rect(st)] = reserve
+            rememberBand(reserve)
         }
     }
 
     private fun buttonsReserve(): ButtonsReserve =
-        stableArea?.let { learnedReserves[it] } ?: ButtonsReserve(0, 0)
+        stableArea?.let { learnedReserves[it] } ?: fallbackReserve()
+
+    private fun bandPrefs() = carContext.getSharedPreferences("wide_layout", Context.MODE_PRIVATE)
+
+    // Solo fasce credibili (una vera fascia dei tasti, non un pannello): al massimo BUTTON_BAND_MAX_WIDTH della larghezza
+    private fun rememberBand(reserve: ButtonsReserve) {
+        if (surfaceWidth <= 0) return
+        val l = reserve.left.toFloat() / surfaceWidth
+        val r = reserve.right.toFloat() / surfaceWidth
+        if (l > BUTTON_BAND_MAX_WIDTH || r > BUTTON_BAND_MAX_WIDTH || (l <= 0f && r <= 0f)) return
+        if (l == bandFractionLeft && r == bandFractionRight) return
+        bandFractionLeft = l
+        bandFractionRight = r
+        bandPrefs().edit().putFloat("band_left", l).putFloat("band_right", r).apply()
+    }
+
+    /** Disposizione mai vista: la fascia imparata altrove, in proporzione alla larghezza. Niente di imparato = nessuna fascia. */
+    private fun fallbackReserve(): ButtonsReserve {
+        if (bandFractionLeft < 0f) {
+            val prefs = bandPrefs()
+            bandFractionLeft = prefs.getFloat("band_left", 0f)
+            bandFractionRight = prefs.getFloat("band_right", 0f)
+        }
+        return ButtonsReserve((bandFractionLeft * surfaceWidth).toInt(), (bandFractionRight * surfaceWidth).toInt())
+    }
 
     private fun buttonsReserveRight(): Int = buttonsReserve().right
 
@@ -1793,10 +1825,18 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // Il tasto, se appare a sinistra, SOVRAPPONE sidebar e WebView (z-order), non le sposta.
         // Solo una fascia stretta è il tasto: un pannello vero dell'host (impostazioni di Android Auto, player, menu) è più largo
         // della fascia dei tasti e la Wide va accanto a lui, senza i trucchi del tasto (sidebar a 0, pagina e app sotto il pannello)
-        val buttonOnLeft = !rtl && leftAreaM > 0 && leftAreaM >= rightAreaM && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH
+        val buttonOnLeft = !rtl && (
+            // La fascia dei tasti (imparata o ricordata) sta a sinistra...
+            buttonsReserveLeft() > buttonsReserveRight() ||
+                // ...oppure, senza fascia nota, un inset sinistro stretto è il tasto
+                (leftAreaM > 0 && leftAreaM >= rightAreaM && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH)
+            )
         // sidebarEdge = margine dove inizia la sidebar (sinistra per LTR, destra per RTL)
         // Quando buttonOnLeft=true, il sidebar inizia a 0 per coprire l'area del tasto
-        val sidebarEdge = if (buttonOnLeft && !rtl) 0 else if (rtl) rightAreaM else leftAreaM
+        // Con il tasto a sinistra e senza un pannello vero a fianco (solo la fascia stretta) tutto parte da 0: il tasto sta sopra
+        // la UI. Con un pannello (la Wide accanto al player di Android Auto) si parte dal suo bordo
+        val leftBase = if (buttonOnLeft && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH) 0 else leftAreaM
+        val sidebarEdge = if (rtl) rightAreaM else leftBase
 
         Log.d(
             TAG,
@@ -1835,10 +1875,6 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                 // Guida a destra (RTL): sidebar a destra, WebView a sinistra
                 lp.leftMargin = leftAreaM
                 lp.rightMargin = sidebarEdge + sidebarWidthPx
-            } else if (buttonOnLeft) {
-                // Guida a sinistra con tasto a sinistra (DPI bassi): sidebar a 0, WebView a destra
-                lp.leftMargin = sidebarWidthPx
-                lp.rightMargin = rightAreaM
             } else {
                 // Guida a sinistra (LTR) normale: sidebar a sinistra, WebView a destra
                 lp.leftMargin = sidebarEdge + sidebarWidthPx
@@ -1847,8 +1883,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         } else {
             // Sidebar nascosta: se tasto a sinistra per DPI bassi, WebView parte da 0 per evitare bordo nero
             // Non aggiungere sidebarWidthPx perché il sidebar è nascosto
-            val sidebarEdgeHidden = if (buttonOnLeft && !rtl) 0 else sidebarEdge
-            lp.leftMargin = sidebarEdgeHidden
+            lp.leftMargin = if (rtl) leftAreaM else leftBase
             lp.rightMargin = rightAreaM
         }
         lp.topMargin = 0
@@ -1863,7 +1898,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         val rawMargins = visibleArea?.takeUnless { it.isEmpty }?.let { fullscreenMargins(it) } ?: IntArray(4)
         val bigBandV = surfaceHeight * APP_HOST_BAND_MAX_HEIGHT
         val appMargins = intArrayOf(
-            if (buttonOnLeft && !rtl) 0 else leftAreaM,
+            if (rtl) leftAreaM else leftBase,
             if (rawMargins[1] > bigBandV) rawMargins[1] else 0,
             rightAreaM,
             if (rawMargins[3] > bigBandV) rawMargins[3] else 0,
