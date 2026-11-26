@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -112,6 +113,8 @@ fun NavigationOverlay(
     onEnableDock: () -> Unit = {},
     // Con il dock acceso: ultimo tasto del dock, torna al menu rotondo
     onDisableDock: (() -> Unit)? = null,
+    // Due pagine affiancate: la pagina aperta resta e a fianco si apre la home per il secondo sito (di nuovo = si chiude)
+    onPairPages: () -> Unit = {},
 ) {
     var showQRCode by remember { mutableStateOf(false) }
     var showSearchDialog by remember { mutableStateOf(false) }
@@ -137,8 +140,7 @@ fun NavigationOverlay(
             SidebarAction.SHARE -> showQRCode = true
             SidebarAction.SETTINGS -> onOpenSettings()
             SidebarAction.EXIT -> onExit()
-            // Solo della Wide
-            SidebarAction.PAIR -> Unit
+            SidebarAction.PAIR -> onPairPages()
         }
     }
 
@@ -275,6 +277,7 @@ fun NavigationOverlay(
                             MenuItem(Icons.Default.Star, R.string.add_to_favorites) { onInteraction(); onAddToFavorites(); onShowMenuChange(false) },
                             MenuItem(Icons.Default.Mic, R.string.voice_command_button) { onInteraction(); onVoiceCommand(); onShowMenuChange(false) },
                             MenuItem(Icons.Default.Share, R.string.share_button) { onInteraction(); showQRCode = true; onShowMenuChange(false) },
+                            MenuItem(Icons.Default.VerticalSplit, R.string.pair_button) { onInteraction(); onPairPages(); onShowMenuChange(false) },
                             MenuItem(Icons.Default.Settings, R.string.settings_button) { onInteraction(); onOpenSettings(); onShowMenuChange(false) },
                             MenuItem(Icons.AutoMirrored.Filled.ExitToApp, R.string.exit_button) {
                                 onInteraction()

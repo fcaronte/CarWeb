@@ -84,6 +84,7 @@ fun MainDock(
                 val enabled = when (action) {
                     SidebarAction.ADBLOCK -> adBlockOff != null
                     SidebarAction.FAVORITE, SidebarAction.SHARE -> webPage
+                    SidebarAction.PAIR -> webPage || !currentUrl.startsWith("app://")
                     else -> true
                 }
                 IconButton(

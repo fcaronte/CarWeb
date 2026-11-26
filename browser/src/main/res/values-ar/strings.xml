@@ -521,8 +521,8 @@
     <string name="vapp_split_desc">يعرض تطبيق الهاتف المفتوح في لوحة ضيقة عمودية بجانب المتصفح. أول زر في شريط التطبيق يفعل الشيء نفسه.</string>
     <string name="vapp_split_on">المتصفح بجانب التطبيق</string>
     <string name="vapp_split_off">التطبيق بملء الشاشة</string>
-    <string name="virtual_split_fraction">عرض التطبيق في الشاشة المقسمة: %1$d%%</string>
-    <string name="virtual_split_side">جانب لوحة التطبيق</string>
+    <string name="virtual_split_fraction">عرض اللوحة الجانبية (التطبيق أو الصفحة الثانية): %1$d%%</string>
+    <string name="virtual_split_side">جانب اللوحة الجانبية</string>
     <string name="virtual_split_side_left">يسار</string>
     <string name="virtual_split_side_right">يمين</string>
     <string name="vapp_starting">جارٍ فتح التطبيق…</string>

@@ -1104,6 +1104,19 @@ fun MainScreen(
                                     appBarTabId?.let { id -> hiddenAppBars = if (isDockOpen) hiddenAppBars - id else hiddenAppBars + id }
                                 },
                                 appBarVisible = appBarTabId?.let { it !in hiddenAppBars },
+                                onPairPages = {
+                                    val active = TabManager.activeTab
+                                    if (active != null && TabManager.isSideBySide(active.id)) {
+                                        TabManager.clearSideBySide()
+                                    } else if (active != null && !VirtualApps.isAppUrl(active.url)) {
+                                        // La pagina aperta resta e a fianco si apre una scheda nuova sulla home, da cui scegliere il secondo sito
+                                        TabManager.addTab(url = homeUrlRes, setActive = false)
+                                        val second = TabManager.tabs.lastIndex
+                                        TabManager.toggleSideBySide(second)
+                                        TabManager.switchTab(second)
+                                    }
+                                    onInteraction()
+                                },
                                 onDisableDock = { AppSettings.setMainDock(context, false) },
                                 onEnableDock = {
                                     AppSettings.setMainDock(context, true)

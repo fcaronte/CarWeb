@@ -517,8 +517,8 @@
     <string name="vapp_split_desc">A megnyitott telefonalkalmazást keskeny, álló panelen mutatja a böngésző mellett. Az alkalmazássáv első gombja ugyanezt teszi.</string>
     <string name="vapp_split_on">Böngésző az alkalmazás mellett</string>
     <string name="vapp_split_off">Alkalmazás teljes képernyőn</string>
-    <string name="virtual_split_fraction">Az alkalmazás szélessége osztott nézetben: %1$d%%</string>
-    <string name="virtual_split_side">Az alkalmazáspanel oldala</string>
+    <string name="virtual_split_fraction">Az oldalpanel szélessége (alkalmazás vagy második oldal): %1$d%%</string>
+    <string name="virtual_split_side">Az oldalpanel oldala</string>
     <string name="virtual_split_side_left">Bal</string>
     <string name="virtual_split_side_right">Jobb</string>
     <string name="vapp_starting">Alkalmazás megnyitása…</string>

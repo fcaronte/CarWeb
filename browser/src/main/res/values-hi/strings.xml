@@ -517,8 +517,8 @@
     <string name="vapp_split_desc">खुले फ़ोन ऐप को ब्राउज़र के बगल में एक संकरे वर्टिकल पैनल में दिखाता है। ऐप बार का पहला बटन भी यही करता है।</string>
     <string name="vapp_split_on">ऐप के बगल में ब्राउज़र</string>
     <string name="vapp_split_off">ऐप फ़ुलस्क्रीन</string>
-    <string name="virtual_split_fraction">स्प्लिट व्यू में ऐप की चौड़ाई: %1$d%%</string>
-    <string name="virtual_split_side">ऐप पैनल की ओर</string>
+    <string name="virtual_split_fraction">साइड पैनल की चौड़ाई (ऐप या दूसरा पेज): %1$d%%</string>
+    <string name="virtual_split_side">साइड पैनल की ओर</string>
     <string name="virtual_split_side_left">बाएँ</string>
     <string name="virtual_split_side_right">दाएँ</string>
     <string name="vapp_starting">ऐप खुल रहा है…</string>

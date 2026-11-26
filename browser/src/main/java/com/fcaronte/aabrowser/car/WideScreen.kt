@@ -1735,28 +1735,22 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         val first = pageA ?: return
         val second = pageB ?: return
         val region = (surfaceWidth - baseLeft - baseRight).coerceAtLeast(0)
-        val half = region / 2
-        val boundary = baseLeft + half
-        fun params(view: WebView, left: Int, right: Int) {
+        // Come nella Main: la seconda pagina prende il posto che avrebbe l'app (percentuale e lato delle Impostazioni, 35% di serie)
+        val panels = VirtualSplit.panels(region, AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value)
+        fun params(view: WebView, left: Int, width: Int) {
             val lp = (view.layoutParams as? FrameLayout.LayoutParams)
                 ?: FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT
             lp.height = ViewGroup.LayoutParams.MATCH_PARENT
-            lp.leftMargin = left
-            lp.rightMargin = right
+            lp.leftMargin = baseLeft + left
+            lp.rightMargin = surfaceWidth - (baseLeft + left + width)
             lp.topMargin = 0
             lp.bottomMargin = 0
             view.layoutParams = lp
             view.requestLayout()
         }
-        // In RTL la prima pagina sta a destra, accanto alla sidebar
-        if (isRtl) {
-            params(first, boundary, baseRight)
-            params(second, baseLeft, surfaceWidth - boundary)
-        } else {
-            params(first, baseLeft, surfaceWidth - boundary)
-            params(second, boundary, baseRight)
-        }
+        params(first, panels.browserStart, panels.browserWidth)
+        params(second, panels.appStart, panels.appWidth)
     }
 
     private fun applyPageFlags(force: Boolean = false) {

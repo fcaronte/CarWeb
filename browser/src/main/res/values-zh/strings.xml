@@ -516,8 +516,8 @@
     <string name="vapp_split_desc">在浏览器旁边的窄竖屏面板中显示已打开的手机应用。应用栏的第一个按钮同样可以切换。</string>
     <string name="vapp_split_on">浏览器在应用旁边</string>
     <string name="vapp_split_off">应用全屏</string>
-    <string name="virtual_split_fraction">分屏时应用的宽度：%1$d%%</string>
-    <string name="virtual_split_side">应用面板位置</string>
+    <string name="virtual_split_fraction">侧边面板宽度（应用或第二个页面）：%1$d%%</string>
+    <string name="virtual_split_side">侧边面板位置</string>
     <string name="virtual_split_side_left">左</string>
     <string name="virtual_split_side_right">右</string>
     <string name="vapp_starting">正在打开应用…</string>

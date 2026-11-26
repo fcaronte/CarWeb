@@ -77,19 +77,16 @@ class SidebarActionTest {
         // La Wide ha una pagina sola: niente schede
         assertFalse(SidebarAction.TABS in SidebarAction.forHost(all, SidebarHost.WIDE))
         assertTrue(SidebarAction.TABS in SidebarAction.forHost(all, SidebarHost.MAIN))
-        // Le due pagine affiancate sono solo della Wide
-        assertTrue(SidebarAction.PAIR in SidebarAction.forHost(all, SidebarHost.WIDE))
-        assertFalse(SidebarAction.PAIR in SidebarAction.forHost(all, SidebarHost.MAIN))
-        // Il resto c'è in tutte e due
+        // Il resto c'è in tutte e due (anche le due pagine affiancate)
         assertEquals(all - SidebarAction.TABS, SidebarAction.forHost(all, SidebarHost.WIDE))
-        assertEquals(all - SidebarAction.PAIR, SidebarAction.forHost(all, SidebarHost.MAIN))
+        assertEquals(all, SidebarAction.forHost(all, SidebarHost.MAIN))
     }
 
     @Test
     fun hiddenButtonsAreTheOnesYouCouldTurnOnInThatApp() {
         val shown = SidebarAction.DEFAULT
         assertEquals(
-            listOf(SidebarAction.TABS, SidebarAction.SHARE, SidebarAction.EXIT),
+            listOf(SidebarAction.TABS, SidebarAction.SHARE, SidebarAction.PAIR, SidebarAction.EXIT),
             SidebarAction.hidden(shown, SidebarHost.MAIN)
         )
         // Nella Wide le schede non si propongono nemmeno
