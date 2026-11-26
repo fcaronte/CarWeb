@@ -7,10 +7,13 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.hardware.usb.UsbAccessory
+import android.hardware.usb.UsbManager
 import android.net.LocalServerSocket
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.content.IntentCompat
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.utils.AppLog
@@ -30,22 +33,55 @@ class DirectModeService : Service() {
     private var server: LocalServerSocket? = null
     private var acceptThread: Thread? = null
     private var current: DirectSession? = null
-    private val identity: PhoneIdentity by lazy {
-        // Un certificato nostro, come il «telefono» da scrivania di AARE: va bene per le autoradio di prova. Quello di Google
-        // per le auto vere arriva con il menu dei certificati (tappa M3)
+    private val selfSigned: PhoneIdentity by lazy {
+        // Un certificato nostro, come il «telefono» da scrivania di AARE: va bene per le autoradio di prova
         SelfSignedCertificate.generate("CarWeb").let { PhoneIdentity(it.certificate, it.keyPair.private) }
     }
+
+    /** Quello salvato (importato o scaricato), se c'è e non è scaduto; altrimenti uno nostro. */
+    private fun identity(): PhoneIdentity = DirectCertificate.identity(this) ?: selfSigned
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!AppSettings.directMode.value || !AppSettings.directDevServer.value) {
+        val accessory = intent?.let { IntentCompat.getParcelableExtra(it, UsbManager.EXTRA_ACCESSORY, UsbAccessory::class.java) }
+        if (!AppSettings.directMode.value || (accessory == null && !AppSettings.directDevServer.value)) {
             stopSelf()
             return START_NOT_STICKY
         }
         startInForeground()
-        startServer()
+        if (accessory != null) startUsb(accessory)
+        if (AppSettings.directDevServer.value) startServer()
         return START_STICKY
+    }
+
+    /** Un'autoradio con il cavo: la connessione nuova prende il posto di quella vecchia. */
+    @Synchronized
+    private fun startUsb(accessory: UsbAccessory) {
+        val manager = getSystemService(Context.USB_SERVICE) as UsbManager
+        if (!UsbAccessoryTransport.isAndroidAuto(accessory)) {
+            AppLog.i(TAG, "usb accessory ignored: not an Android Auto head unit")
+            return
+        }
+        val transport = try {
+            UsbAccessoryTransport(manager, accessory)
+        } catch (error: Exception) {
+            AppLog.w(TAG, "usb accessory not opened: ${error.javaClass.simpleName} ${error.message}")
+            return
+        }
+        AppLog.i(TAG, "head unit connected over USB")
+        begin(transport)
+    }
+
+    @Synchronized
+    private fun begin(transport: net.prototux.aare.aap.Transport) {
+        current?.stop()
+        DirectSession(this, transport, identity()) { ended ->
+            if (current === ended) current = null
+        }.also {
+            current = it
+            it.start()
+        }
     }
 
     override fun onDestroy() {
@@ -90,15 +126,9 @@ class DirectModeService : Service() {
                 } catch (_: Exception) {
                     break
                 }
-                AppLog.i(TAG, "head unit connected")
+                AppLog.i(TAG, "head unit connected (development server)")
                 // Una connessione alla volta: quella nuova prende il posto della vecchia
-                current?.stop()
-                DirectSession(this, LocalSocketTransport(client), identity) { ended ->
-                    if (current === ended) current = null
-                }.also {
-                    current = it
-                    it.start()
-                }
+                begin(LocalSocketTransport(client))
             }
         }, "carweb-direct-accept").also { it.start() }
     }
@@ -117,6 +147,17 @@ class DirectModeService : Service() {
         private const val CHANNEL = "direct_mode"
         private const val NOTIFICATION_ID = 7310
         const val SOCKET_NAME = "carweb_hu"
+
+        /** Chiamata da [DirectUsbActivity]: l'autoradio ha portato il telefono in modalità accessorio. */
+        fun startUsb(context: Context, accessory: UsbAccessory) {
+            val app = context.applicationContext
+            if (!AppSettings.directMode.value) return
+            try {
+                app.startForegroundService(Intent(app, DirectModeService::class.java).putExtra(UsbManager.EXTRA_ACCESSORY, accessory))
+            } catch (error: Exception) {
+                AppLog.w(TAG, "cannot start for usb: ${error.javaClass.simpleName}")
+            }
+        }
 
         /** Avvia o ferma il servizio secondo le impostazioni (all'avvio dell'app e a ogni cambio). */
         fun apply(context: Context) {

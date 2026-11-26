@@ -6,11 +6,15 @@
         <exclude domain="sharedpref" path="ssl_exceptions.xml" />
         <exclude domain="sharedpref" path="iptv_sources.xml" />
         <exclude domain="sharedpref" path="wide_layout.xml" />
+        <!-- Certificato e chiave della modalità diretta: mai in un backup -->
+        <exclude domain="file" path="direct/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="root" path="app_webview/" />
         <exclude domain="sharedpref" path="ssl_exceptions.xml" />
         <exclude domain="sharedpref" path="iptv_sources.xml" />
         <exclude domain="sharedpref" path="wide_layout.xml" />
+        <!-- Certificato e chiave della modalità diretta: mai in un backup -->
+        <exclude domain="file" path="direct/" />
     </device-transfer>
 </data-extraction-rules>

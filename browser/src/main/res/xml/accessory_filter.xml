@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Quello che le autoradio mandano quando portano il telefono in modalità accessorio (AOA). Solo per modello: alcune mandano un
+         altro produttore. Stessa lista di UsbAccessoryTransport.MODELS (da AARE). -->
+    <usb-accessory model="Android Auto" />
+    <usb-accessory model="Android Open Automotive Protocol" />
+</resources>
