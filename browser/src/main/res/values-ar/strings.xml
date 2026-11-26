@@ -503,6 +503,7 @@
     <string name="vapp_close">أغلق التطبيق</string>
     <string name="vapp_sidebar_show">إظهار الشريط</string>
     <string name="vapp_sidebar_hide">إخفاء الشريط</string>
+    <string name="dock_turn_off">إيقاف الشريط الجانبي (العودة إلى القائمة الدائرية)</string>
     <string name="vapp_phone_asleep">دخل الهاتف في وضع السكون. المس شاشة السيارة لإيقاظه.</string>
     <string name="vapp_black_notice">يبقى هذا التطبيق أسود. تخفي تطبيقات البنوك والفيديو المحمي نافذتها عن الشاشات الأخرى، ولا يسمح الهاتف بعرضها على السيارة.</string>
     <string name="vapp_scale_label">حجم التطبيقات على شاشة السيارة</string>

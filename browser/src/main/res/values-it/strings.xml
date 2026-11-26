@@ -458,6 +458,7 @@
     <string name="vapp_close">Chiudi l\'app</string>
     <string name="vapp_sidebar_show">Mostra la barra</string>
     <string name="vapp_sidebar_hide">Nascondi la barra</string>
+    <string name="dock_turn_off">Spegni la sidebar (torna al menu rotondo)</string>
     <string name="vapp_phone_asleep">Il telefono è andato in standby. Tocca lo schermo dell\'auto per riattivarlo.</string>
     <string name="vapp_black_notice">Questa app resta nera. Le app delle banche e i video protetti nascondono la finestra agli altri schermi e il telefono non permette di mostrarli sull\'auto.</string>
     <string name="vapp_scale_label">Dimensione delle app sullo schermo dell\'auto</string>

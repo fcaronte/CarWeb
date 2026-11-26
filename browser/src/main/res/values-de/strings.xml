@@ -499,6 +499,7 @@
     <string name="vapp_close">App schließen</string>
     <string name="vapp_sidebar_show">Leiste einblenden</string>
     <string name="vapp_sidebar_hide">Leiste ausblenden</string>
+    <string name="dock_turn_off">Seitenleiste ausschalten (zurück zum runden Menü)</string>
     <string name="vapp_phone_asleep">Das Telefon ist in den Ruhezustand gegangen. Tippe auf den Autobildschirm, um es aufzuwecken.</string>
     <string name="vapp_black_notice">Diese App bleibt schwarz. Banking-Apps und geschützte Videos verbergen ihr Fenster vor anderen Bildschirmen, und das Telefon lässt sie nicht im Auto anzeigen.</string>
     <string name="vapp_scale_label">Größe der Apps auf dem Autobildschirm</string>

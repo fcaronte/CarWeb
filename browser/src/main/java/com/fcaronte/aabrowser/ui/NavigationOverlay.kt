@@ -110,6 +110,8 @@ fun NavigationOverlay(
     onToggleAppBar: () -> Unit = {},
     // Fuori dalle app del telefono il tasto al centro del primo anello accende il dock della Main
     onEnableDock: () -> Unit = {},
+    // Con il dock acceso: ultimo tasto del dock, torna al menu rotondo
+    onDisableDock: (() -> Unit)? = null,
 ) {
     var showQRCode by remember { mutableStateOf(false) }
     var showSearchDialog by remember { mutableStateOf(false) }
@@ -228,6 +230,7 @@ fun NavigationOverlay(
                 adBlockOff = adBlockOff,
                 desktopModeOn = desktopModeOn,
                 onAction = performDockAction,
+                onTurnOff = onDisableDock,
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .padding(top = dockTop)

@@ -1104,6 +1104,7 @@ fun MainScreen(
                                     appBarTabId?.let { id -> hiddenAppBars = if (isDockOpen) hiddenAppBars - id else hiddenAppBars + id }
                                 },
                                 appBarVisible = appBarTabId?.let { it !in hiddenAppBars },
+                                onDisableDock = { AppSettings.setMainDock(context, false) },
                                 onEnableDock = {
                                     AppSettings.setMainDock(context, true)
                                     isDockOpen = true

@@ -500,6 +500,7 @@
     <string name="vapp_close">Cerrar la app</string>
     <string name="vapp_sidebar_show">Mostrar la barra</string>
     <string name="vapp_sidebar_hide">Ocultar la barra</string>
+    <string name="dock_turn_off">Desactivar la barra lateral (volver al menú redondo)</string>
     <string name="vapp_phone_asleep">El teléfono se ha suspendido. Toca la pantalla del coche para reactivarlo.</string>
     <string name="vapp_black_notice">Esta app se queda en negro. Las apps bancarias y los vídeos protegidos ocultan su ventana a otras pantallas y el teléfono no permite mostrarlos en el coche.</string>
     <string name="vapp_scale_label">Tamaño de las apps en la pantalla del coche</string>

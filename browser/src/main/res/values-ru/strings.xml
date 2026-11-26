@@ -501,6 +501,7 @@
     <string name="vapp_close">Закрыть приложение</string>
     <string name="vapp_sidebar_show">Показать панель</string>
     <string name="vapp_sidebar_hide">Скрыть панель</string>
+    <string name="dock_turn_off">Выключить боковую панель (вернуться к круглому меню)</string>
     <string name="vapp_phone_asleep">Телефон перешёл в спящий режим. Коснитесь экрана автомобиля, чтобы разбудить его.</string>
     <string name="vapp_black_notice">Это приложение остаётся чёрным. Банковские приложения и защищённое видео скрывают своё окно от других экранов, и телефон не позволяет показывать их в машине.</string>
     <string name="vapp_scale_label">Размер приложений на экране автомобиля</string>

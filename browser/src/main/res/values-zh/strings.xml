@@ -498,6 +498,7 @@
     <string name="vapp_close">关闭应用</string>
     <string name="vapp_sidebar_show">显示侧栏</string>
     <string name="vapp_sidebar_hide">隐藏侧栏</string>
+    <string name="dock_turn_off">关闭侧边栏（返回圆形菜单）</string>
     <string name="vapp_phone_asleep">手机已进入休眠。点按车机屏幕即可唤醒。</string>
     <string name="vapp_black_notice">此应用一直是黑屏。银行应用和受保护的视频会向其他屏幕隐藏自己的窗口，手机不允许在车上显示它们。</string>
     <string name="vapp_scale_label">车机屏幕上的应用大小</string>

@@ -507,6 +507,7 @@
     <string name="vapp_close">Close the app</string>
     <string name="vapp_sidebar_show">Show the bar</string>
     <string name="vapp_sidebar_hide">Hide the bar</string>
+    <string name="dock_turn_off">Turn off the sidebar (back to the round menu)</string>
     <string name="vapp_phone_asleep">The phone went to sleep. Tap the car screen to wake it.</string>
     <string name="vapp_black_notice">This app stays black. Banking apps and protected video hide their window from other screens, and the phone does not let them show on the car.</string>
     <string name="vapp_scale_label">Size of the apps on the car screen</string>

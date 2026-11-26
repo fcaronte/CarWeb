@@ -499,6 +499,7 @@
     <string name="vapp_close">Alkalmazás bezárása</string>
     <string name="vapp_sidebar_show">Sáv megjelenítése</string>
     <string name="vapp_sidebar_hide">Sáv elrejtése</string>
+    <string name="dock_turn_off">Oldalsáv kikapcsolása (vissza a kerek menühöz)</string>
     <string name="vapp_phone_asleep">A telefon alvó módba lépett. Érintse meg az autó képernyőjét az ébresztéshez.</string>
     <string name="vapp_black_notice">Ez az alkalmazás fekete marad. A banki alkalmazások és a védett videók elrejtik az ablakukat a többi képernyő elől, és a telefon nem engedi megjeleníteni őket az autóban.</string>
     <string name="vapp_scale_label">Az alkalmazások mérete az autó képernyőjén</string>

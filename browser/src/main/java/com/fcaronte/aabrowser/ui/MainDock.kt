@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Layers
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.SidebarAction
 import com.fcaronte.aabrowser.utils.LocalPlayer
 import com.fcaronte.aabrowser.utils.UrlUtils
@@ -58,6 +60,8 @@ fun MainDock(
     desktopModeOn: Boolean?,
     onAction: (SidebarAction) -> Unit,
     modifier: Modifier = Modifier,
+    // Ultimo tasto: spegne il dock e torna al menu rotondo (null = non c'è)
+    onTurnOff: (() -> Unit)? = null,
 ) {
     val webPage = UrlUtils.isWebUrl(currentUrl) && !LocalPlayer.isPlayerUrl(currentUrl)
     Box(
@@ -93,6 +97,19 @@ fun MainDock(
                     Icon(
                         imageVector = action.dockIcon(adBlockOff, desktopModeOn),
                         contentDescription = stringResource(action.labelRes),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+            if (onTurnOff != null) {
+                IconButton(
+                    onClick = onTurnOff,
+                    modifier = Modifier.size(44.dp),
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.MenuOpen,
+                        contentDescription = stringResource(R.string.dock_turn_off),
                         modifier = Modifier.size(24.dp)
                     )
                 }

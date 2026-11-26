@@ -499,6 +499,7 @@
     <string name="vapp_close">ऐप बंद करें</string>
     <string name="vapp_sidebar_show">पट्टी दिखाएँ</string>
     <string name="vapp_sidebar_hide">पट्टी छिपाएँ</string>
+    <string name="dock_turn_off">साइडबार बंद करें (गोल मेनू पर वापस)</string>
     <string name="vapp_phone_asleep">फ़ोन स्लीप मोड में चला गया है। उसे जगाने के लिए कार की स्क्रीन को छुएँ।</string>
     <string name="vapp_black_notice">यह ऐप काला ही रहता है। बैंक ऐप और सुरक्षित वीडियो अपनी विंडो दूसरी स्क्रीन से छिपा लेते हैं और फ़ोन उन्हें कार पर दिखाने नहीं देता।</string>
     <string name="vapp_scale_label">कार की स्क्रीन पर ऐप का आकार</string>

@@ -500,6 +500,7 @@
     <string name="vapp_close">Fermer l\'appli</string>
     <string name="vapp_sidebar_show">Afficher la barre</string>
     <string name="vapp_sidebar_hide">Masquer la barre</string>
+    <string name="dock_turn_off">Désactiver la barre latérale (retour au menu rond)</string>
     <string name="vapp_phone_asleep">Le téléphone s\'est mis en veille. Touchez l\'écran de la voiture pour le réveiller.</string>
     <string name="vapp_black_notice">Cette appli reste noire. Les applis bancaires et les vidéos protégées cachent leur fenêtre aux autres écrans, et le téléphone ne permet pas de les afficher dans la voiture.</string>
     <string name="vapp_scale_label">Taille des applis sur l\'écran de la voiture</string>
