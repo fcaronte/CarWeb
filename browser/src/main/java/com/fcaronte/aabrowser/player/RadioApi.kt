@@ -19,7 +19,7 @@ import java.nio.charset.CodingErrorAction
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.update.GitHubRepo
 

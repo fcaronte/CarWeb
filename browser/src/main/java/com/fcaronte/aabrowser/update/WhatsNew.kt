@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import com.fcaronte.aabrowser.BuildConfig
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 
 /**
  * Le novità di una versione, mostrate la prima volta che si apre l'app dopo un aggiornamento: sul telefono in un riquadro,

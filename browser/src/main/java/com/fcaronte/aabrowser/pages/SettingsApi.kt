@@ -48,10 +48,10 @@ import com.fcaronte.aabrowser.web.SitePermissions
 import com.fcaronte.aabrowser.web.SponsorBlock
 import com.fcaronte.aabrowser.web.SslExceptions
 import com.fcaronte.aabrowser.player.IptvSources
-import com.fcaronte.aabrowser.utils.AppLocale
-import com.fcaronte.aabrowser.utils.AutoOpenFavorite
+import com.fcaronte.aabrowser.settings.AppLocale
+import com.fcaronte.aabrowser.settings.AutoOpenFavorite
 import com.fcaronte.aabrowser.input.BtInput
-import com.fcaronte.aabrowser.utils.CacheSize
+import com.fcaronte.aabrowser.settings.CacheSize
 import com.fcaronte.aabrowser.update.GitHubRepo
 import com.fcaronte.aabrowser.utils.QRCodeUtils
 import com.fcaronte.aabrowser.update.UpdateManager

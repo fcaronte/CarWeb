@@ -14,7 +14,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.input.BtInputRouter
 
 /**

@@ -15,7 +15,7 @@ import java.util.Collections
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import com.fcaronte.aabrowser.adblock.AdBlockLists
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.update.GitHubRepo
 

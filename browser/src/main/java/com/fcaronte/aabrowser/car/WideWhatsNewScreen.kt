@@ -7,7 +7,7 @@ import androidx.car.app.model.Action
 import androidx.car.app.model.LongMessageTemplate
 import androidx.car.app.model.Template
 import com.fcaronte.aabrowser.R
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.update.WhatsNew
 
 /**

@@ -20,7 +20,7 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.util.Locale
 import java.util.UUID
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.update.UpdateManager
 

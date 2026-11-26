@@ -42,7 +42,7 @@ import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.player.PodcastApi
 import com.fcaronte.aabrowser.player.RadioApi
 import com.fcaronte.aabrowser.player.SharedMedia
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.update.GitHubRepo
 

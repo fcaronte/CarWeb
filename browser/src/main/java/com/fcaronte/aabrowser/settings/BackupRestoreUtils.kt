@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.settings
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -7,6 +7,7 @@ import org.json.JSONObject
 import java.io.InputStream
 import java.io.OutputStream
 import com.fcaronte.aabrowser.player.MediaPages
+import com.fcaronte.aabrowser.utils.AppLog
 
 /**
  * File di backup delle Impostazioni, nel posto scelto dall'utente: lo si rilegge anche dopo una reinstallazione o su

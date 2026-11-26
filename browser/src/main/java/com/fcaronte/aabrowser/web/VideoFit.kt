@@ -3,7 +3,7 @@ package com.fcaronte.aabrowser.web
 import android.content.Context
 import com.fcaronte.aabrowser.R
 import org.json.JSONObject
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 
 /**
  * Adatta / Riempi / Allunga per i video dei siti a schermo intero: lo script (assets/scripts/video-fit.js, all'inizio

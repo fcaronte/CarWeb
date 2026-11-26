@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.settings
 
 import android.app.LocaleManager
 import android.content.Context

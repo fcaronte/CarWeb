@@ -10,7 +10,7 @@ import androidx.car.app.connection.CarConnection
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.Observer
 import com.fcaronte.aabrowser.settings.AppSettings
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.utils.CarShareTarget
 import com.fcaronte.aabrowser.web.SharedLink

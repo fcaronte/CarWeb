@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.settings
 
 import android.content.Context
 import com.fcaronte.aabrowser.model.FavoriteSite

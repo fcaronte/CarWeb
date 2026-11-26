@@ -100,7 +100,7 @@ import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
 import com.fcaronte.aabrowser.adblock.AdBlockHost
 import com.fcaronte.aabrowser.adblock.AdBlockJavascript
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.web.BrowserJavascript
 import com.fcaronte.aabrowser.input.BtInput

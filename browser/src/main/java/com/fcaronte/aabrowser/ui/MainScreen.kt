@@ -74,9 +74,9 @@ import com.fcaronte.aabrowser.settings.ThemeMode
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
 import com.fcaronte.aabrowser.adblock.AdBlockHost
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.AutoOpenFavorite
+import com.fcaronte.aabrowser.settings.AutoOpenFavorite
 import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.web.DesktopModeSites
 import com.fcaronte.aabrowser.input.DrivingState

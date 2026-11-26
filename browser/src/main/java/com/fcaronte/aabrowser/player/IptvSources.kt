@@ -11,7 +11,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.Locale
 import java.util.UUID
-import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 
 /**
