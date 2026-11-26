@@ -108,6 +108,8 @@ fun NavigationOverlay(
     // del primo anello; con il dock acceso il tasto rotondo apre e chiude dock e barra dell'app insieme (lo decide la Main)
     appBarVisible: Boolean? = null,
     onToggleAppBar: () -> Unit = {},
+    // Fuori dalle app del telefono il tasto al centro del primo anello accende il dock della Main
+    onEnableDock: () -> Unit = {},
 ) {
     var showQRCode by remember { mutableStateOf(false) }
     var showSearchDialog by remember { mutableStateOf(false) }
@@ -275,16 +277,20 @@ fun NavigationOverlay(
                                 onExit()
                             },
                         ).toMutableList().also { items ->
-                            // Con un'app del telefono davanti: mostra o nasconde la sua barra, al centro del primo anello (tra AdBlock e desktop)
-                            appBarVisible?.let { visible ->
-                                items.add(
-                                    1,
-                                    MenuItem(
-                                        if (visible) Icons.AutoMirrored.Filled.MenuOpen else Icons.Default.Menu,
-                                        if (visible) R.string.vapp_sidebar_hide else R.string.vapp_sidebar_show
-                                    ) { onInteraction(); onToggleAppBar(); onShowMenuChange(false) }
-                                )
-                            }
+                            // Al centro del primo anello (tra AdBlock e desktop), sempre in vista: con un'app del telefono davanti mostra e
+                            // nasconde la sua barra; fuori dalle app accende il dock della Main, e da lì il tasto rotondo apre e chiude il dock
+                            val visible = appBarVisible ?: false
+                            items.add(
+                                1,
+                                MenuItem(
+                                    if (visible) Icons.AutoMirrored.Filled.MenuOpen else Icons.Default.Menu,
+                                    if (visible) R.string.vapp_sidebar_hide else R.string.vapp_sidebar_show
+                                ) {
+                                    onInteraction()
+                                    if (appBarVisible != null) onToggleAppBar() else onEnableDock()
+                                    onShowMenuChange(false)
+                                }
+                            )
                         }
                     }
 
@@ -292,7 +298,7 @@ fun NavigationOverlay(
                     val innerRadius = 85.dp
                     val middleRadius = 145.dp
                     val outerRadius = 205.dp
-                    val innerCount = if (appBarVisible != null) 3 else 2
+                    val innerCount = 3
                     val middleCount = 5
 
                     // Con il dock acceso non c'è il menu a ventaglio: i suoi tasti stanno nel dock
