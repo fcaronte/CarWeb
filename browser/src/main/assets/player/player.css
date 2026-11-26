@@ -376,7 +376,8 @@ body.video-mode .stage {
     font-weight: 600;
 }
 
-.lyrics-button[hidden] {
+.lyrics-button[hidden],
+.icon-button[hidden] {
     display: none;
 }
 

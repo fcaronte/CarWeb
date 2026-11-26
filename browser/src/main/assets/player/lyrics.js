@@ -44,7 +44,13 @@
         let syncEnabled = false;
         let lookupVersion = 0;
 
-        button.textContent = text('lyricsButton', 'Lyrics');
+        // Nella barra in alto è un'icona: il testo è solo il nome per i lettori di schermo
+        if (button.dataset && button.dataset.icon) {
+            button.setAttribute('aria-label', text('lyricsButton', 'Lyrics'));
+            button.title = text('lyricsButton', 'Lyrics');
+        } else {
+            button.textContent = text('lyricsButton', 'Lyrics');
+        }
         closeButton.setAttribute('aria-label', text('lyricsClose', 'Close'));
         searchInput.placeholder = text('lyricsSearchHint', 'Search artist or title');
         searchButton.textContent = text('lyricsSearch', 'Search');
