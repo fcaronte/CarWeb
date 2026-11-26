@@ -16,15 +16,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Keyboard
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -40,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,6 +84,8 @@ fun VirtualAppTab(
     // Schermo diviso: la scheda sta in un pannello stretto e il primo tasto della barra lo spegne (o lo accende)
     split: Boolean = false,
     onToggleSplit: () -> Unit = {},
+    // La barra si mostra e si nasconde dal tasto rotondo (menu a ventaglio) o dal dock della Main, non da un tasto suo
+    sidebarVisible: Boolean = true,
 ) {
     val context = LocalContext.current
     val session = remember(tabId) { VirtualAppSession(context, packageName, inCar) }
@@ -157,7 +155,6 @@ fun VirtualAppTab(
         }
     }
 
-    var sidebarVisible by rememberSaveable(tabId) { mutableStateOf(true) }
     val noField = stringResource(R.string.vapp_keyboard_no_field)
     val oldAndroid = stringResource(R.string.vapp_keyboard_old)
     val keyboardError = stringResource(R.string.vapp_keyboard_error, "")
@@ -259,22 +256,6 @@ fun VirtualAppTab(
                     )
                 }
             }
-        }
-
-        // In alto a destra: mostra o nasconde la barra. Senza non si potrebbe tornare indietro dall'app a schermo intero
-        IconButton(
-            onClick = { sidebarVisible = !sidebarVisible },
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(8.dp)
-                .size(44.dp)
-                .background(Color(0x99000000), CircleShape)
-        ) {
-            Icon(
-                imageVector = if (sidebarVisible) Icons.AutoMirrored.Filled.MenuOpen else Icons.Default.Menu,
-                contentDescription = stringResource(if (sidebarVisible) R.string.vapp_sidebar_hide else R.string.vapp_sidebar_show),
-                tint = Color.White
-            )
         }
     }
 }

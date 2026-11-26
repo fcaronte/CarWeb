@@ -160,6 +160,8 @@ fun MainScreen(
     // Il dock (la sidebar della Wide) nella Main, se acceso nelle Impostazioni: il tasto rotondo lo apre e lo chiude
     val mainDock by AppSettings.mainDock
     var isDockOpen by remember { mutableStateOf(true) }
+    // Schede di app del telefono con la barra nascosta (la si mostra e nasconde dal tasto rotondo o dal dock)
+    var hiddenAppBars by remember { mutableStateOf(emptySet<String>()) }
 
     LaunchedEffect(persistentNav) {
         if (persistentNav) {
@@ -741,6 +743,8 @@ fun MainScreen(
                     else TabManager.tabs.firstOrNull { it.id == lastAppTabId && VirtualApps.isAppUrl(it.url) }?.id
                 } else null
                 val splitActive = splitAppId != null
+                // L'app di cui il tasto rotondo (o il dock) mostra e nasconde la barra: quella accanto al browser, o quella attiva
+                val appBarTabId = splitAppId ?: if (activeIsApp) activeTab?.id else null
                 // Il browser accanto all'app: la scheda web scelta, o con l'app scelta l'ultima scheda web usata
                 val companionId = if (pairMode) pairPartnerId else if (!splitActive) null else if (!activeIsApp) activeTab?.id else {
                     (TabManager.tabs.firstOrNull { it.id == lastWebTabId && !VirtualApps.isAppUrl(it.url) }
@@ -834,6 +838,7 @@ fun MainScreen(
                                         onClose = { closeTabById(tab.id) },
                                         onShowFeedback = { if (isTabActive || isSplitApp) feedbackMessage = it },
                                         split = splitActive && isSplitApp,
+                                        sidebarVisible = tab.id !in hiddenAppBars,
                                         onToggleSplit = { AppSettings.setVirtualSplitEnabled(context, !splitOn) }
                                     )
                                 } else BrowserScreen(
@@ -1094,6 +1099,10 @@ fun MainScreen(
                                 dockMode = mainDock,
                                 dockOpen = isDockOpen,
                                 onDockToggle = { isDockOpen = !isDockOpen },
+                                appBarVisible = appBarTabId?.let { it !in hiddenAppBars },
+                                onToggleAppBar = {
+                                    appBarTabId?.let { id -> hiddenAppBars = if (id in hiddenAppBars) hiddenAppBars - id else hiddenAppBars + id }
+                                },
                                 onExit = {
                                     try {
                                         val activity = context as? Activity

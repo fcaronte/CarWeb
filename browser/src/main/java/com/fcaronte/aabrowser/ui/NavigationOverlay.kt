@@ -104,6 +104,9 @@ fun NavigationOverlay(
     onDockToggle: () -> Unit = {},
     // Una tastiera Bluetooth (Ctrl+L): ogni numero nuovo apre la ricerca
     searchRequest: Int = 0,
+    // Con un'app del telefono davanti: la sua barra è in vista (null = nessuna app) e come mostrarla o nasconderla
+    appBarVisible: Boolean? = null,
+    onToggleAppBar: () -> Unit = {},
 ) {
     var showQRCode by remember { mutableStateOf(false) }
     var showSearchDialog by remember { mutableStateOf(false) }
@@ -222,6 +225,8 @@ fun NavigationOverlay(
                 adBlockOff = adBlockOff,
                 desktopModeOn = desktopModeOn,
                 onAction = performDockAction,
+                appBarVisible = appBarVisible,
+                onToggleAppBar = { onInteraction(); onToggleAppBar() },
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .padding(top = dockTop)
@@ -236,7 +241,7 @@ fun NavigationOverlay(
                     .padding(16.dp)
             ) {
                 Box {
-                    val menuItems = remember(currentUrl, adBlockOff, desktopModeOn) {
+                    val menuItems = remember(currentUrl, adBlockOff, desktopModeOn, appBarVisible) {
                         listOf(
                             // Inner Ring (2 items: AdBlock, Desktop Mode)
                             MenuItem(
@@ -270,6 +275,14 @@ fun NavigationOverlay(
                                 onShowMenuChange(false)
                                 onExit()
                             },
+                        ) + listOfNotNull(
+                            // Con un'app del telefono davanti: mostra o nasconde la sua barra
+                            appBarVisible?.let { visible ->
+                                MenuItem(
+                                    if (visible) Icons.AutoMirrored.Filled.MenuOpen else Icons.Default.Menu,
+                                    if (visible) R.string.vapp_sidebar_hide else R.string.vapp_sidebar_show
+                                ) { onInteraction(); onToggleAppBar(); onShowMenuChange(false) }
+                            }
                         )
                     }
 

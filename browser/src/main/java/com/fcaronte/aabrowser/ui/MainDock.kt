@@ -14,9 +14,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RemoveModerator
@@ -37,6 +39,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.SidebarAction
 import com.fcaronte.aabrowser.utils.LocalPlayer
 import com.fcaronte.aabrowser.utils.UrlUtils
@@ -58,6 +61,9 @@ fun MainDock(
     desktopModeOn: Boolean?,
     onAction: (SidebarAction) -> Unit,
     modifier: Modifier = Modifier,
+    // Con un'app del telefono davanti: la sua barra è in vista (null = nessuna app) e come mostrarla o nasconderla
+    appBarVisible: Boolean? = null,
+    onToggleAppBar: () -> Unit = {},
 ) {
     val webPage = UrlUtils.isWebUrl(currentUrl) && !LocalPlayer.isPlayerUrl(currentUrl)
     Box(
@@ -93,6 +99,20 @@ fun MainDock(
                     Icon(
                         imageVector = action.dockIcon(adBlockOff, desktopModeOn),
                         contentDescription = stringResource(action.labelRes),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+            // Con un'app del telefono davanti: mostra o nasconde la sua barra (senza il tasto flottante di prima)
+            if (appBarVisible != null) {
+                IconButton(
+                    onClick = onToggleAppBar,
+                    modifier = Modifier.size(44.dp),
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White)
+                ) {
+                    Icon(
+                        imageVector = if (appBarVisible) Icons.AutoMirrored.Filled.MenuOpen else Icons.Default.Menu,
+                        contentDescription = stringResource(if (appBarVisible) R.string.vapp_sidebar_hide else R.string.vapp_sidebar_show),
                         modifier = Modifier.size(24.dp)
                     )
                 }
