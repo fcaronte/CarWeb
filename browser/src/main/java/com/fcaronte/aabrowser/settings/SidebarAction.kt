@@ -51,7 +51,7 @@ enum class SidebarAction(
         val ALL: List<SidebarAction> = entries.toList()
 
         /** Quelli mostrati di serie, nell'ordine di serie: gli altri si accendono nelle Impostazioni. */
-        val DEFAULT: List<SidebarAction> = listOf(HOME, BACK, FORWARD, RELOAD, SEARCH, ADBLOCK, DESKTOP, VOICE, FAVORITE, SETTINGS)
+        val DEFAULT: List<SidebarAction> = listOf(HOME, BACK, FORWARD, RELOAD, SEARCH, ADBLOCK, DESKTOP, VOICE, FAVORITE, PAIR, SETTINGS)
 
         /**
          * Dalla preferenza salvata ("home,back,reload"): null (mai scelta) = [DEFAULT]. Un tasto sconosciuto (di una versione

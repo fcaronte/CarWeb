@@ -259,6 +259,12 @@ object AppSettings {
         _wideReopenLastPage.value = prefs.getBoolean("reopen_last_page", false)
         _wideSidebarSize.value = prefs.getInt("wide_sidebar_size", 100).takeIf { it in wideSidebarSizes } ?: 100
         _sidebarActions.value = SidebarAction.parse(prefs.getString("sidebar_actions", null))
+        // Il tasto «Pagine affiancate» è nuovo: chi aveva già scelto i suoi tasti lo ritrova una volta in fondo (poi lo toglie se non lo vuole)
+        if (prefs.getString("sidebar_actions", null) != null && !prefs.getBoolean("sidebar_pair_added", false)) {
+            _sidebarActions.value = SidebarAction.with(_sidebarActions.value, SidebarAction.PAIR)
+            saveString(context, "sidebar_actions", SidebarAction.serialize(_sidebarActions.value))
+            saveBoolean(context, "sidebar_pair_added", true)
+        }
         _mainDock.value = prefs.getBoolean("main_dock", false)
         _fabLocation.value = FABLocation.valueOf(
             prefs.getString("fab_location", FABLocation.BOTTOM_RIGHT.name)

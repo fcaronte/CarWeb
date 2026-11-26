@@ -13,7 +13,7 @@ class SidebarActionTest {
         assertEquals(
             listOf(
                 SidebarAction.HOME, SidebarAction.BACK, SidebarAction.FORWARD, SidebarAction.RELOAD, SidebarAction.SEARCH,
-                SidebarAction.ADBLOCK, SidebarAction.DESKTOP, SidebarAction.VOICE, SidebarAction.FAVORITE, SidebarAction.SETTINGS
+                SidebarAction.ADBLOCK, SidebarAction.DESKTOP, SidebarAction.VOICE, SidebarAction.FAVORITE, SidebarAction.PAIR, SidebarAction.SETTINGS
             ),
             SidebarAction.DEFAULT
         )
@@ -86,12 +86,12 @@ class SidebarActionTest {
     fun hiddenButtonsAreTheOnesYouCouldTurnOnInThatApp() {
         val shown = SidebarAction.DEFAULT
         assertEquals(
-            listOf(SidebarAction.TABS, SidebarAction.SHARE, SidebarAction.PAIR, SidebarAction.EXIT),
+            listOf(SidebarAction.TABS, SidebarAction.SHARE, SidebarAction.EXIT),
             SidebarAction.hidden(shown, SidebarHost.MAIN)
         )
         // Nella Wide le schede non si propongono nemmeno
         assertEquals(
-            listOf(SidebarAction.SHARE, SidebarAction.PAIR, SidebarAction.EXIT),
+            listOf(SidebarAction.SHARE, SidebarAction.EXIT),
             SidebarAction.hidden(shown, SidebarHost.WIDE)
         )
     }
