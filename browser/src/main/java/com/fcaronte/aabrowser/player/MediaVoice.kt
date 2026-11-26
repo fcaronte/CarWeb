@@ -8,8 +8,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import com.fcaronte.aabrowser.R
 import org.json.JSONObject
 import java.util.Locale
-import com.fcaronte.aabrowser.utils.VoiceCommandRouter
-import com.fcaronte.aabrowser.utils.VoiceCommands
+import com.fcaronte.aabrowser.voice.VoiceCommandRouter
+import com.fcaronte.aabrowser.voice.VoiceCommands
 
 /**
  * Porta i comandi vocali alle pagine di CarWeb Media (Media, TV, Radio, Podcast). La richiesta resta qui, una alla volta: la

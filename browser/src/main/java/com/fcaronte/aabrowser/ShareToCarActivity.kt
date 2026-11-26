@@ -16,7 +16,7 @@ import com.fcaronte.aabrowser.utils.CarShareTarget
 import com.fcaronte.aabrowser.web.SharedLink
 import com.fcaronte.aabrowser.player.SharedMedia
 import com.fcaronte.aabrowser.web.UrlUtils
-import com.fcaronte.aabrowser.utils.VoiceCommandRouter
+import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 
 /**
  * "Condividi su CarWeb", la voce nel menu Condividi del telefono (CarShareTarget). Il link, la foto, il video o il file

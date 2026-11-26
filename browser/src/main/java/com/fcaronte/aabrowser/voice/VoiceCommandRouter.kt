@@ -1,8 +1,9 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.voice
 
 import android.os.SystemClock
 import com.fcaronte.aabrowser.mediaservice.MediaFocusManager
 import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.utils.AppLog
 
 /**
  * Smista i comandi vocali che non arrivano dal tasto microfono di una schermata: "Ok Google, metti … su AABrowser"

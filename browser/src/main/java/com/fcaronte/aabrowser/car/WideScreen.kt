@@ -126,8 +126,8 @@ import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.utils.WideTouchProbe
 import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.web.VideoFit
-import com.fcaronte.aabrowser.utils.VoiceCommandRouter
-import com.fcaronte.aabrowser.utils.VoiceCommands
+import com.fcaronte.aabrowser.voice.VoiceCommandRouter
+import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
 import com.fcaronte.aabrowser.utils.WhatsNew
 import kotlinx.coroutines.flow.first

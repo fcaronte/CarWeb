@@ -35,8 +35,8 @@ import androidx.media.MediaBrowserServiceCompat
 import com.fcaronte.aabrowser.CarService
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.VoiceCommandRouter
-import com.fcaronte.aabrowser.utils.VoiceCommands
+import com.fcaronte.aabrowser.voice.VoiceCommandRouter
+import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.utils.fetchWeather
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

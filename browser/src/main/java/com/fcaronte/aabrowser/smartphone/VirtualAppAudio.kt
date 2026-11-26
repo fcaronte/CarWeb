@@ -9,7 +9,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import com.fcaronte.aabrowser.mediaservice.CarMediaService
-import com.fcaronte.aabrowser.utils.VoiceCommands
+import com.fcaronte.aabrowser.voice.VoiceCommands
 
 /**
  * L'audio tra il browser e le app del telefono sullo schermo virtuale. Un'app che comincia a suonare prende il focus al browser da

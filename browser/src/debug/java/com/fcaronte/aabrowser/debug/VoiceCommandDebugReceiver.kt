@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.Intent
 import com.fcaronte.aabrowser.mediaservice.CarMediaService
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.VoiceCommandRouter
-import com.fcaronte.aabrowser.utils.VoiceCommands
+import com.fcaronte.aabrowser.voice.VoiceCommandRouter
+import com.fcaronte.aabrowser.voice.VoiceCommands
 
 /**
  * Solo nelle build di debug: prova dei comandi vocali senza parlare. Lo può chiamare solo la shell (permesso DUMP):

@@ -1,10 +1,10 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.voice
 
 import com.fcaronte.aabrowser.model.FavoriteSite
-import com.fcaronte.aabrowser.utils.VoiceCommands.Command
-import com.fcaronte.aabrowser.utils.VoiceCommands.LoadKind
-import com.fcaronte.aabrowser.utils.VoiceCommands.MediaSection
-import com.fcaronte.aabrowser.utils.VoiceCommands.Plan
+import com.fcaronte.aabrowser.voice.VoiceCommands.Command
+import com.fcaronte.aabrowser.voice.VoiceCommands.LoadKind
+import com.fcaronte.aabrowser.voice.VoiceCommands.MediaSection
+import com.fcaronte.aabrowser.voice.VoiceCommands.Plan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

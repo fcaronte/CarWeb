@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.voice
 
 import com.fcaronte.aabrowser.model.FavoriteSite
 import java.net.URI

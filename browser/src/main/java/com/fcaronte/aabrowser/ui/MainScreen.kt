@@ -84,8 +84,8 @@ import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.web.UrlUtils
-import com.fcaronte.aabrowser.utils.VoiceCommandRouter
-import com.fcaronte.aabrowser.utils.VoiceCommands
+import com.fcaronte.aabrowser.voice.VoiceCommandRouter
+import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
