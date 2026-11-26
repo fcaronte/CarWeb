@@ -231,6 +231,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // o altro che l'host mette sopra. Misure del 10/11/2026: 96 px in alto e 104 px a destra su 1447x694
         const val BUTTON_BAND_MAX_WIDTH = 0.15f
         const val BUTTON_BAND_MAX_HEIGHT = 0.2f
+        /** Fascia in alto/in basso (frazione dell'altezza) oltre la quale l'app del telefono la lascia libera: i tasti dell'host non contano, una chiamata sì. */
+        const val APP_HOST_BAND_MAX_HEIGHT = 0.3f
 
         // Sidebar fissa alla dimensione 100% (AppSettings.wideSidebarSize)
         const val SIDEBAR_WIDTH_DP = 52
@@ -1770,33 +1772,34 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         lp.bottomMargin = 0
         wv.layoutParams = lp
         wv.requestLayout()
-        // L'app del telefono va anche sotto i tasti di Android Auto, con il solo tasto in alto a destra e con tutti (utente,
-        // 14/11/2026), come il video a schermo interno: stessi margini (fullscreenMargins). Restano fuori il menu fisso della
-        // Wide, i pannelli dell'host (split) e quello che Android Auto toglie in più del solito (una chiamata)
-        val appMargins = visibleArea?.takeUnless { it.isEmpty }?.let { fullscreenMargins(it) } ?: IntArray(4)
-        // Quando buttonOnLeft=true, il sidebar parte da 0, quindi il margine sinistro effettivo è 0 + sidebarWidthPx
-        val effectiveSidebarLeft = if (fixed && buttonOnLeft && !rtl) sidebarWidthPx else if (fixed) sidebarEdge + sidebarWidthPx else if (buttonOnLeft && !rtl) 0 else sidebarEdge
-        if (fixed && !buttonOnLeft) {
+        // L'app del telefono usa tutto lo schermo: il tasto obbligatorio di Android Auto le sta sopra e non le toglie spazio, a
+        // qualunque DPI e da qualunque lato (utente, 25/11/2026: bordi a sinistra e in alto che comparivano a certi DPI). Restano
+        // fuori solo i pannelli veri dell'host (inset senza la fascia dei tasti), il dock della Wide e le fasce molto più larghe
+        // di quella dei tasti (una chiamata in corso), come per il video a schermo intero
+        val rawMargins = visibleArea?.takeUnless { it.isEmpty }?.let { fullscreenMargins(it) } ?: IntArray(4)
+        val bigBandV = surfaceHeight * APP_HOST_BAND_MAX_HEIGHT
+        val appMargins = intArrayOf(
+            if (buttonOnLeft && !rtl) 0 else leftAreaM,
+            if (rawMargins[1] > bigBandV) rawMargins[1] else 0,
+            rightAreaM,
+            if (rawMargins[3] > bigBandV) rawMargins[3] else 0,
+        )
+        if (fixed) {
             if (rtl) appMargins[2] = maxOf(appMargins[2], lp.rightMargin)
             else appMargins[0] = maxOf(appMargins[0], lp.leftMargin)
         }
-        // Per split view: regionLeft deve considerare buttonOnLeft=true (sidebar a 0)
-        val splitRegionLeft = if (buttonOnLeft && !rtl) 0 else appMargins[0]
-        // Schermo diviso (VirtualSplit): la regione dell'app (sotto i tasti di Android Auto, senza la sidebar) si divide in due, 65/35
-        // di serie: l'app ha il suo pannello e la pagina l'altro, visibile e toccabile. Il confine è lo stesso per tutti e due
+        // Schermo diviso (VirtualSplit): la regione dell'app (senza la sidebar) si divide in due, 65/35 di serie: l'app ha il suo
+        // pannello e la pagina l'altro, visibile e toccabile. Il confine è lo stesso per tutti e due
         if (virtualApp.isSplit) {
-            // In split view il browser panel usa TUTTA la surface (0 to surfaceWidth), non l'area visibile
-            // che ha l'inset di sistema (es. 11px). Il browser deve partire da 0.
-            val regionLeft = 0
-            val regionWidth = surfaceWidth
+            val regionLeft = appMargins[0]
+            val regionWidth = (surfaceWidth - appMargins[0] - appMargins[2]).coerceAtLeast(0)
             // Mai un pannello troppo stretto per il dito: la barra dell'app più 240 dp dell'auto (VirtualSplit.MIN_DISPLAY_DP)
             val minAppPanel = (VirtualSplit.MIN_DISPLAY_DP * surfaceDensity / 160f).toInt() + (if (dockVisible) sidebarWidthPx() else 0)
             val panels = VirtualSplit.panels(
                 regionWidth, AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value, minAppPanel
             )
-            // Browser SEMPRE da 0 in split view
-            lp.leftMargin = 0
-            lp.rightMargin = surfaceWidth - panels.browserWidth
+            lp.leftMargin = maxOf(lp.leftMargin, regionLeft + panels.browserStart)
+            lp.rightMargin = maxOf(lp.rightMargin, surfaceWidth - (regionLeft + panels.browserStart + panels.browserWidth))
             wv.layoutParams = lp
             wv.requestLayout()
             appMargins[0] = regionLeft + panels.appStart
