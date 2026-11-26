@@ -1,10 +1,10 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.pages
 
-import com.fcaronte.aabrowser.utils.SettingsSchema.Actions
-import com.fcaronte.aabrowser.utils.SettingsSchema.Choice
-import com.fcaronte.aabrowser.utils.SettingsSchema.Group
-import com.fcaronte.aabrowser.utils.SettingsSchema.Stepper
-import com.fcaronte.aabrowser.utils.SettingsSchema.Switch
+import com.fcaronte.aabrowser.pages.SettingsSchema.Actions
+import com.fcaronte.aabrowser.pages.SettingsSchema.Choice
+import com.fcaronte.aabrowser.pages.SettingsSchema.Group
+import com.fcaronte.aabrowser.pages.SettingsSchema.Stepper
+import com.fcaronte.aabrowser.pages.SettingsSchema.Switch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

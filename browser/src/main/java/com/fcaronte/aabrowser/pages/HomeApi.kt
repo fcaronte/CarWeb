@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.pages
 
 import android.content.Context
 import android.net.Uri
@@ -20,6 +20,9 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.util.Locale
 import java.util.UUID
+import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.utils.AppLog
+import com.fcaronte.aabrowser.utils.UpdateManager
 
 /**
  * La home della Wide come pagina dell'app (assets/home), servita a https://home.local/ dalla WebView della Wide come le pagine

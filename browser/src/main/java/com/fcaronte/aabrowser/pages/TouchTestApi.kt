@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.pages
 
 import android.content.Context
 import android.net.Uri
@@ -9,6 +9,8 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.utils.WideTouchProbe
 
 /**
  * Pagina di prova dei tocchi della Wide (`https://player.local/touchtest`, solo build debug) e la sua API sotto

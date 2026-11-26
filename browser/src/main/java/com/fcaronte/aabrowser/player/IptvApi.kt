@@ -8,7 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.LocalPlayer
+import com.fcaronte.aabrowser.pages.LocalPlayer
 
 /**
  * TV di CarWeb Media (https://player.local/tv): la pagina e le sue richieste di dati (gruppi, canali, avvio di un

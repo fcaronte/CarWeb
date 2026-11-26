@@ -6,7 +6,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableIntStateOf
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.smartphone.VirtualApps
-import com.fcaronte.aabrowser.utils.LocalPlayer
+import com.fcaronte.aabrowser.pages.LocalPlayer
 import java.util.UUID
 
 class FavoritesRepository(private val context: Context) {

@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.pages
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -13,6 +13,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.utils.QRCodeUtils
 
 /**
  * "Altre App" (https://player.local/apps): elenco delle app del telefono, stato di Shizuku, stelle dei preferiti e icone

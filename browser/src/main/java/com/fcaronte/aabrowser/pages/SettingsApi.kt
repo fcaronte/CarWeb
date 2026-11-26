@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.pages
 
 import android.Manifest
 import android.content.Context
@@ -21,17 +21,17 @@ import com.fcaronte.aabrowser.settings.TabBarAction
 import com.fcaronte.aabrowser.settings.TabBarMode
 import com.fcaronte.aabrowser.settings.ThemeMode
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
-import com.fcaronte.aabrowser.utils.SettingsSchema.Actions
-import com.fcaronte.aabrowser.utils.SettingsSchema.Buttons
-import com.fcaronte.aabrowser.utils.SettingsSchema.Checks
-import com.fcaronte.aabrowser.utils.SettingsSchema.Choice
-import com.fcaronte.aabrowser.utils.SettingsSchema.Cond
-import com.fcaronte.aabrowser.utils.SettingsSchema.Group
-import com.fcaronte.aabrowser.utils.SettingsSchema.Heading
-import com.fcaronte.aabrowser.utils.SettingsSchema.Items
-import com.fcaronte.aabrowser.utils.SettingsSchema.Row
-import com.fcaronte.aabrowser.utils.SettingsSchema.Stepper
-import com.fcaronte.aabrowser.utils.SettingsSchema.Switch
+import com.fcaronte.aabrowser.pages.SettingsSchema.Actions
+import com.fcaronte.aabrowser.pages.SettingsSchema.Buttons
+import com.fcaronte.aabrowser.pages.SettingsSchema.Checks
+import com.fcaronte.aabrowser.pages.SettingsSchema.Choice
+import com.fcaronte.aabrowser.pages.SettingsSchema.Cond
+import com.fcaronte.aabrowser.pages.SettingsSchema.Group
+import com.fcaronte.aabrowser.pages.SettingsSchema.Heading
+import com.fcaronte.aabrowser.pages.SettingsSchema.Items
+import com.fcaronte.aabrowser.pages.SettingsSchema.Row
+import com.fcaronte.aabrowser.pages.SettingsSchema.Stepper
+import com.fcaronte.aabrowser.pages.SettingsSchema.Switch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
@@ -48,6 +48,14 @@ import com.fcaronte.aabrowser.web.SitePermissions
 import com.fcaronte.aabrowser.web.SponsorBlock
 import com.fcaronte.aabrowser.web.SslExceptions
 import com.fcaronte.aabrowser.player.IptvSources
+import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.utils.AutoOpenFavorite
+import com.fcaronte.aabrowser.utils.BtInput
+import com.fcaronte.aabrowser.utils.CacheSize
+import com.fcaronte.aabrowser.utils.GitHubRepo
+import com.fcaronte.aabrowser.utils.QRCodeUtils
+import com.fcaronte.aabrowser.utils.UpdateManager
+import com.fcaronte.aabrowser.utils.WhatsNew
 
 /**
  * Le impostazioni come pagina (https://player.local/settings, assets/player/settings.html): la stessa per la Main, che la

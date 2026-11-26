@@ -17,6 +17,7 @@ import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.fcaronte.aabrowser.pages.AppsApi
 
 /**
  * Lato app della sonda dei tocchi della Wide (solo per la build debug: la apre la pagina `https://player.local/touchtest`).

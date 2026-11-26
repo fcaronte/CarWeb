@@ -18,7 +18,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.smartphone.VirtualApps
-import com.fcaronte.aabrowser.utils.LocalPlayer
+import com.fcaronte.aabrowser.pages.LocalPlayer
 import kotlinx.coroutines.delay
 
 private const val ICON_RETRY_DELAY_MS = 2000L

@@ -1,4 +1,4 @@
-package com.fcaronte.aabrowser.utils
+package com.fcaronte.aabrowser.pages
 
 import com.fcaronte.aabrowser.settings.AppSettings
 import android.content.ContentResolver
@@ -42,6 +42,9 @@ import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.player.PodcastApi
 import com.fcaronte.aabrowser.player.RadioApi
 import com.fcaronte.aabrowser.player.SharedMedia
+import com.fcaronte.aabrowser.utils.AppLocale
+import com.fcaronte.aabrowser.utils.AppLog
+import com.fcaronte.aabrowser.utils.GitHubRepo
 
 /**
  * Lettore multimediale locale dell'app (pagina in assets/player), uguale nella Main e nella Wide.

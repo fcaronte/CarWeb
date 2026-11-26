@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.fcaronte.aabrowser.smartphone.VirtualApps
-import com.fcaronte.aabrowser.utils.LocalPlayer
+import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.utils.VoiceCommands
 import java.net.URI
 import java.util.UUID

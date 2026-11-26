@@ -13,7 +13,7 @@ import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.player.LastFileSelection
-import com.fcaronte.aabrowser.utils.LocalPlayer
+import com.fcaronte.aabrowser.pages.LocalPlayer
 
 /** Permessi che i siti chiedono e che si concedono sito per sito (Main e Wide). */
 enum class SitePermission(val key: String, val titleRes: Int, val messageRes: Int) {

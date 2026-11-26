@@ -28,7 +28,7 @@ import com.fcaronte.aabrowser.adblock.AdBlockLists
 import com.fcaronte.aabrowser.utils.BackupRestoreUtils
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.player.PodcastApi
-import com.fcaronte.aabrowser.utils.SettingsApi
+import com.fcaronte.aabrowser.pages.SettingsApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

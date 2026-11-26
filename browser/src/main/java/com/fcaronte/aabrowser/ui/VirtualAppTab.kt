@@ -358,7 +358,7 @@ private fun VirtualAppStatus(session: VirtualAppSession, onClose: () -> Unit) {
                 Button(onClick = session::retry) { Text(stringResource(R.string.vapp_retry)) }
                 if (problem.kind == VirtualAppSession.Kind.SHIZUKU_MISSING || problem.kind == VirtualAppSession.Kind.SHIZUKU_STOPPED) {
                     val context = androidx.compose.ui.platform.LocalContext.current
-                    OutlinedButton(onClick = { com.fcaronte.aabrowser.utils.AppsApi.openShizukuReleases(context) }) {
+                    OutlinedButton(onClick = { com.fcaronte.aabrowser.pages.AppsApi.openShizukuReleases(context) }) {
                         Text(stringResource(R.string.apps_shizuku_releases), color = Color.White)
                     }
                 }

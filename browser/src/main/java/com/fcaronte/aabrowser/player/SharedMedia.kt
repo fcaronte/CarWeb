@@ -7,7 +7,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import java.util.UUID
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.utils.LocalPlayer
+import com.fcaronte.aabrowser.pages.LocalPlayer
 
 /**
  * La foto, il video o il file audio condivisi dal telefono ("Condividi su CarWeb"): l'ultimo condiviso, aperto in una

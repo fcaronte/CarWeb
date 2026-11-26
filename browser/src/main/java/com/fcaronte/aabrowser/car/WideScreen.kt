@@ -112,8 +112,8 @@ import com.fcaronte.aabrowser.utils.DrivingState
 import com.fcaronte.aabrowser.web.GoogleLoginManager
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.web.JsDialogRequest
-import com.fcaronte.aabrowser.utils.HomeApi
-import com.fcaronte.aabrowser.utils.LocalPlayer
+import com.fcaronte.aabrowser.pages.HomeApi
+import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.adblock.PopupGuard
 import com.fcaronte.aabrowser.utils.QRCodeUtils
 import com.fcaronte.aabrowser.web.SitePermission
