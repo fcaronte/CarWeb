@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 }
 include ':browser'
 include ':hiddenstubs'
+include ':aap'
