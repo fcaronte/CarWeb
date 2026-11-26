@@ -104,7 +104,8 @@ fun NavigationOverlay(
     onDockToggle: () -> Unit = {},
     // Una tastiera Bluetooth (Ctrl+L): ogni numero nuovo apre la ricerca
     searchRequest: Int = 0,
-    // Con un'app del telefono davanti: la sua barra è in vista (null = nessuna app) e come mostrarla o nasconderla
+    // Con un'app del telefono davanti: la sua barra è in vista (null = nessuna app). Nel menu a ventaglio il tasto sta al centro
+    // del primo anello; con il dock acceso il tasto rotondo apre e chiude dock e barra dell'app insieme (lo decide la Main)
     appBarVisible: Boolean? = null,
     onToggleAppBar: () -> Unit = {},
 ) {
@@ -225,8 +226,6 @@ fun NavigationOverlay(
                 adBlockOff = adBlockOff,
                 desktopModeOn = desktopModeOn,
                 onAction = performDockAction,
-                appBarVisible = appBarVisible,
-                onToggleAppBar = { onInteraction(); onToggleAppBar() },
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .padding(top = dockTop)
@@ -275,22 +274,25 @@ fun NavigationOverlay(
                                 onShowMenuChange(false)
                                 onExit()
                             },
-                        ) + listOfNotNull(
-                            // Con un'app del telefono davanti: mostra o nasconde la sua barra
+                        ).toMutableList().also { items ->
+                            // Con un'app del telefono davanti: mostra o nasconde la sua barra, al centro del primo anello (tra AdBlock e desktop)
                             appBarVisible?.let { visible ->
-                                MenuItem(
-                                    if (visible) Icons.AutoMirrored.Filled.MenuOpen else Icons.Default.Menu,
-                                    if (visible) R.string.vapp_sidebar_hide else R.string.vapp_sidebar_show
-                                ) { onInteraction(); onToggleAppBar(); onShowMenuChange(false) }
+                                items.add(
+                                    1,
+                                    MenuItem(
+                                        if (visible) Icons.AutoMirrored.Filled.MenuOpen else Icons.Default.Menu,
+                                        if (visible) R.string.vapp_sidebar_hide else R.string.vapp_sidebar_show
+                                    ) { onInteraction(); onToggleAppBar(); onShowMenuChange(false) }
+                                )
                             }
-                        )
+                        }
                     }
 
                     val sweepAngle = 90f
                     val innerRadius = 85.dp
                     val middleRadius = 145.dp
                     val outerRadius = 205.dp
-                    val innerCount = 2
+                    val innerCount = if (appBarVisible != null) 3 else 2
                     val middleCount = 5
 
                     // Con il dock acceso non c'è il menu a ventaglio: i suoi tasti stanno nel dock

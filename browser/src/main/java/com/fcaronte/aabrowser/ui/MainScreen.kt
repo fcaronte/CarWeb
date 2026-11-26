@@ -1098,7 +1098,11 @@ fun MainScreen(
                                 onInteraction = { onInteraction(fromPage = false) },
                                 dockMode = mainDock,
                                 dockOpen = isDockOpen,
-                                onDockToggle = { isDockOpen = !isDockOpen },
+                                onDockToggle = {
+                                    // Con un'app del telefono davanti il tasto rotondo mostra e nasconde insieme il dock e la barra dell'app
+                                    isDockOpen = !isDockOpen
+                                    appBarTabId?.let { id -> hiddenAppBars = if (isDockOpen) hiddenAppBars - id else hiddenAppBars + id }
+                                },
                                 appBarVisible = appBarTabId?.let { it !in hiddenAppBars },
                                 onToggleAppBar = {
                                     appBarTabId?.let { id -> hiddenAppBars = if (id in hiddenAppBars) hiddenAppBars - id else hiddenAppBars + id }
