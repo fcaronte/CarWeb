@@ -794,3 +794,110 @@ body.is-playing .control.main .icon-stop {
         max-height: calc(100vh - 230px);
     }
 }
+
+/* --- Media: barra in alto e comandi un po' più bassi (schermi piccoli) --- */
+
+.media-page .bar {
+    padding-block: 6px;
+}
+
+.media-page .icon-button {
+    width: 42px;
+    height: 42px;
+}
+
+.media-page .icon-button svg {
+    width: 24px;
+    height: 24px;
+}
+
+.media-page .control {
+    width: 50px;
+    height: 50px;
+}
+
+.media-page .control svg {
+    width: 28px;
+    height: 28px;
+}
+
+.media-page .control.main {
+    width: 62px;
+    height: 62px;
+}
+
+.media-page .control.main svg {
+    width: 36px;
+    height: 36px;
+}
+
+.media-page .now {
+    gap: 8px;
+    padding-block: 8px;
+}
+
+/* --- Elenco: ricerca, preferiti, ordine --- */
+
+.list-head .search-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.list-head .search-row .search {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+
+.favorites-toggle,
+#sortButton {
+    background: var(--panel);
+}
+
+.favorites-toggle.active {
+    background: var(--soft);
+    color: var(--accent);
+}
+
+.icon-button[hidden] {
+    display: none;
+}
+
+.list li {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+}
+
+.track-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.track-button {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+}
+
+.track-button:active {
+    background: var(--pressed);
+}
+
+.track-button.on {
+    color: var(--accent);
+}
+
+.track-button:disabled {
+    opacity: 0.3;
+}

@@ -331,6 +331,13 @@
     <string name="player_effect_circle">Kreis</string>
     <string name="player_search">Dateien suchen</string>
     <string name="player_no_results">Keine Dateien gefunden</string>
+    <string name="player_sort">Liste sortieren</string>
+    <string name="player_sort_folder">Ordner und Name</string>
+    <string name="player_sort_title">Titel</string>
+    <string name="player_sort_artist">Interpret</string>
+    <string name="player_sort_added">Hinzugefügt am</string>
+    <string name="player_no_favorites">Noch keine Favoriten: Tippe auf ☆ bei einem Titel.</string>
+    <string name="player_reading_artists">Interpreten werden gelesen…</string>
     <string name="video_fit">Anpassen</string>
     <string name="video_fill">Füllen</string>
     <string name="video_stretch">Strecken</string>

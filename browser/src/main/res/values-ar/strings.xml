@@ -335,6 +335,13 @@
     <string name="player_effect_circle">دائرة</string>
     <string name="player_search">البحث في الملفات</string>
     <string name="player_no_results">لم يتم العثور على ملفات</string>
+    <string name="player_sort">ترتيب القائمة</string>
+    <string name="player_sort_folder">المجلد والاسم</string>
+    <string name="player_sort_title">العنوان</string>
+    <string name="player_sort_artist">الفنان</string>
+    <string name="player_sort_added">تاريخ الإضافة</string>
+    <string name="player_no_favorites">لا توجد مفضلات بعد: اضغط ☆ على مقطع لإضافته.</string>
+    <string name="player_reading_artists">جارٍ قراءة الفنانين…</string>
     <string name="video_fit">ملاءمة</string>
     <string name="video_fill">ملء</string>
     <string name="video_stretch">تمديد</string>

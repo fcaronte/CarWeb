@@ -332,6 +332,13 @@
     <string name="player_effect_circle">Cercle</string>
     <string name="player_search">Rechercher des fichiers</string>
     <string name="player_no_results">Aucun fichier trouvé</string>
+    <string name="player_sort">Trier la liste</string>
+    <string name="player_sort_folder">Dossier et nom</string>
+    <string name="player_sort_title">Titre</string>
+    <string name="player_sort_artist">Artiste</string>
+    <string name="player_sort_added">Date d\'ajout</string>
+    <string name="player_no_favorites">Aucun favori : touchez ☆ sur un titre pour l\'ajouter.</string>
+    <string name="player_reading_artists">Lecture des artistes…</string>
     <string name="video_fit">Ajuster</string>
     <string name="video_fill">Remplir</string>
     <string name="video_stretch">Étirer</string>

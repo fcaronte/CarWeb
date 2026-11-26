@@ -288,6 +288,18 @@ object LocalPlayer {
             .put("lyricsSearch", context.getString(R.string.lyrics_search))
             .put("search", context.getString(R.string.player_search))
             .put("noResults", context.getString(R.string.player_no_results))
+            .put("sort", context.getString(R.string.player_sort))
+            .put("sortFolder", context.getString(R.string.player_sort_folder))
+            .put("sortTitle", context.getString(R.string.player_sort_title))
+            .put("sortArtist", context.getString(R.string.player_sort_artist))
+            .put("sortAdded", context.getString(R.string.player_sort_added))
+            .put("favorites", context.getString(R.string.tv_favorites))
+            .put("noFavorites", context.getString(R.string.player_no_favorites))
+            .put("readingArtists", context.getString(R.string.player_reading_artists))
+            .put("favoriteAdd", context.getString(R.string.apps_favorite_add))
+            .put("favoriteRemove", context.getString(R.string.apps_favorite_remove))
+            .put("moveUp", context.getString(R.string.home_move_back))
+            .put("moveDown", context.getString(R.string.home_move_forward))
         val client = GitHubRepo.userAgent()
         val config = JSONObject().put("token", token).put("strings", strings).put("client", client)
             .put("zoom", videoZoomStrings(context))
@@ -399,6 +411,7 @@ object LocalPlayer {
             DocumentsContract.Document.COLUMN_DOCUMENT_ID,
             DocumentsContract.Document.COLUMN_DISPLAY_NAME,
             DocumentsContract.Document.COLUMN_MIME_TYPE,
+            DocumentsContract.Document.COLUMN_LAST_MODIFIED,
         )
         while (folders.isNotEmpty() && tracks.size < MAX_TRACKS) {
             val (folderId, folderPath) = folders.removeFirst()
@@ -420,6 +433,8 @@ object LocalPlayer {
                             .put("name", name.substringBeforeLast('.'))
                             .put("folder", folderPath)
                             .put("kind", kind)
+                            // Data dell'ultima modifica del file: serve per ordinare per data di aggiunta (0 se il provider non la dà)
+                            .put("added", if (cursor.isNull(3)) 0L else cursor.getLong(3))
                     )
                 }
             }

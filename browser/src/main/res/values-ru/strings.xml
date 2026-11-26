@@ -333,6 +333,13 @@
     <string name="player_effect_circle">Круг</string>
     <string name="player_search">Поиск файлов</string>
     <string name="player_no_results">Файлы не найдены</string>
+    <string name="player_sort">Сортировка списка</string>
+    <string name="player_sort_folder">Папка и название</string>
+    <string name="player_sort_title">Название</string>
+    <string name="player_sort_artist">Исполнитель</string>
+    <string name="player_sort_added">Дата добавления</string>
+    <string name="player_no_favorites">Избранного пока нет: нажмите ☆ у трека, чтобы добавить его.</string>
+    <string name="player_reading_artists">Чтение исполнителей…</string>
     <string name="video_fit">Вписать</string>
     <string name="video_fill">Заполнить</string>
     <string name="video_stretch">Растянуть</string>

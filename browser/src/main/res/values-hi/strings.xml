@@ -331,6 +331,13 @@
     <string name="player_effect_circle">वृत्त</string>
     <string name="player_search">फ़ाइलें खोजें</string>
     <string name="player_no_results">कोई फ़ाइल नहीं मिली</string>
+    <string name="player_sort">सूची क्रमबद्ध करें</string>
+    <string name="player_sort_folder">फ़ोल्डर और नाम</string>
+    <string name="player_sort_title">शीर्षक</string>
+    <string name="player_sort_artist">कलाकार</string>
+    <string name="player_sort_added">जोड़ने की तारीख़</string>
+    <string name="player_no_favorites">अभी कोई पसंदीदा नहीं: जोड़ने के लिए किसी ट्रैक पर ☆ दबाएँ।</string>
+    <string name="player_reading_artists">कलाकार पढ़े जा रहे हैं…</string>
     <string name="video_fit">फ़िट</string>
     <string name="video_fill">भरें</string>
     <string name="video_stretch">खींचें</string>

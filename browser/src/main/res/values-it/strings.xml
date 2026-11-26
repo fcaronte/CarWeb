@@ -290,6 +290,13 @@
     <string name="player_effect_circle">Cerchio</string>
     <string name="player_search">Cerca nei file</string>
     <string name="player_no_results">Nessun file trovato</string>
+    <string name="player_sort">Ordina l\'elenco</string>
+    <string name="player_sort_folder">Cartella e nome</string>
+    <string name="player_sort_title">Titolo</string>
+    <string name="player_sort_artist">Autore</string>
+    <string name="player_sort_added">Data di aggiunta</string>
+    <string name="player_no_favorites">Nessun preferito: tocca ☆ su un brano per aggiungerlo.</string>
+    <string name="player_reading_artists">Leggo gli autori…</string>
     <string name="video_fit">Adatta</string>
     <string name="video_fill">Riempi</string>
     <string name="video_stretch">Allunga</string>

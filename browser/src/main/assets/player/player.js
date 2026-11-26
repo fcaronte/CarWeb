@@ -26,7 +26,7 @@
     const CROSSFADE_CHOICES = [0, 3, 6, 10];
     const EFFECT_CHOICES = ['off', 'bars', 'wave', 'circle'];
     const state = Object.assign(
-        { shuffle: false, repeat: 'all', lastId: null, lastTime: 0, crossfade: 0, effect: 'off' },
+        { shuffle: false, repeat: 'all', lastId: null, lastTime: 0, crossfade: 0, effect: 'off', sort: 'folder', favorites: [] },
         readState());
     const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
@@ -40,6 +40,17 @@
     let lyricsController = null;
     let queueSubset = null;     // indici della coda quando è il risultato di una ricerca, altrimenti tutti
     let filterIds = null;       // ricerca nell'elenco: i file trovati
+    let viewFav = false;        // elenco dei preferiti (nell'ordine scelto a mano) invece di tutti i file
+    let queueIsFav = false;     // la coda in riproduzione è quella dei preferiti
+    const ARTISTS_KEY = 'aabArtists';
+    const SORTS = ['folder', 'name', 'artist', 'added'];
+    let artists = (() => {
+        try {
+            return JSON.parse(localStorage.getItem(ARTISTS_KEY)) || {};
+        } catch (e) {
+            return {};
+        }
+    })();
     let pendingSeek = 0;
     let isSeeking = false;
     let lastStateSave = 0;
@@ -103,6 +114,10 @@
             audio: all.filter((track) => kindOf(track) === 'audio'),
             video: all.filter((track) => kindOf(track) === 'video')
         };
+        queueIsFav = false;
+        sortLists();
+        // Per autore servono i tag: quelli non ancora letti si leggono dopo e l'elenco si riordina
+        if (state.sort === 'artist') setTimeout(() => resort(), 0);
 
         // Si riparte dalla coda dell'ultimo file (all'avvio anche dalla sua scheda); se non c'è più, da una non vuota
         const previous = all.find((track) => track.id === previousId) || null;
@@ -188,26 +203,146 @@
         highlight();
     }
 
+    // --- Ordine dell'elenco ---
+
+    function sortLists() {
+        const by = SORTS.indexOf(state.sort) >= 0 ? state.sort : 'folder';
+        const byName = (a, b) => collator.compare(a.name, b.name);
+        const compare = {
+            folder: (a, b) => collator.compare(a.folder, b.folder) || byName(a, b),
+            name: byName,
+            // Senza autore (video o tag mancanti) in fondo
+            artist: (a, b) => {
+                const x = artists[a.id];
+                const y = artists[b.id];
+                if (!x !== !y) return x ? -1 : 1;
+                return (x && y ? collator.compare(x, y) : 0) || byName(a, b);
+            },
+            // Prima i più recenti
+            added: (a, b) => (b.added || 0) - (a.added || 0) || byName(a, b)
+        }[by];
+        lists.audio.sort(compare);
+        lists.video.sort(compare);
+    }
+
+    // Autori dei brani audio dai tag (come li legge l'app), tre alla volta, ricordati nel localStorage
+    async function fetchArtists() {
+        const missing = lists.audio.filter((track) => !(track.id in artists));
+        if (!missing.length) return;
+        showMessage(text('readingArtists', 'Reading the artists…'));
+        let cursor = 0;
+        const worker = async () => {
+            while (cursor < missing.length) {
+                const track = missing[cursor++];
+                try {
+                    const response = await fetch(withToken('/api/tags/' + track.id), { cache: 'no-store' });
+                    const tags = response.ok ? await response.json() : {};
+                    artists[track.id] = tags.artist || '';
+                } catch (e) {
+                    artists[track.id] = '';
+                }
+            }
+        };
+        await Promise.all([worker(), worker(), worker()]);
+        try {
+            localStorage.setItem(ARTISTS_KEY, JSON.stringify(artists));
+        } catch (e) {}
+        showMessage('');
+    }
+
+    // Riordina senza interrompere: la coda segue lo stesso brano e la stessa ricerca
+    async function resort() {
+        if (state.sort === 'artist') await fetchArtists();
+        const subsetIds = queueSubset ? new Set(queueSubset.map((i) => (lists[queueKind][i] || {}).id)) : null;
+        sortLists();
+        if (subsetIds && !queueIsFav) queueSubset = indicesIn(queueKind, subsetIds);
+        if (current && !queueIsFav && lists[queueKind].indexOf(current) >= 0) buildOrder(lists[queueKind].indexOf(current));
+        renderList();
+        highlight();
+    }
+
+    // --- Preferiti ---
+
+    const isFav = (id) => state.favorites.indexOf(id) >= 0;
+
+    // Indici dei preferiti di una scheda, nell'ordine scelto a mano
+    function favoriteIndices(kind) {
+        return state.favorites.map((id) => lists[kind].findIndex((track) => track.id === id)).filter((i) => i >= 0);
+    }
+
+    function toggleFavorite(id) {
+        const at = state.favorites.indexOf(id);
+        if (at >= 0) state.favorites.splice(at, 1);
+        else state.favorites.push(id);
+        saveState();
+        renderList();
+        highlight();
+    }
+
+    function moveFavorite(id, delta) {
+        // Si muove fra i preferiti visibili (quelli della scheda), saltando gli altri
+        const visible = favoriteIndices(viewKind).map((i) => lists[viewKind][i].id);
+        const at = visible.indexOf(id);
+        const target = visible[at + delta];
+        if (at < 0 || !target) return;
+        const a = state.favorites.indexOf(id);
+        const b = state.favorites.indexOf(target);
+        state.favorites[a] = target;
+        state.favorites[b] = id;
+        saveState();
+        // Se è la coda in ascolto, il brano dopo segue il nuovo ordine
+        if (queueIsFav && queueKind === viewKind && current) {
+            queueSubset = favoriteIndices(queueKind);
+            buildOrder(lists[queueKind].indexOf(current));
+        }
+        renderList();
+        highlight();
+    }
+
     function renderList() {
         list.textContent = '';
         const fragment = document.createDocumentFragment();
-        lists[viewKind].forEach((track, index) => {
-            if (filterIds && !filterIds.has(track.id)) return;
+        const shown = (viewFav ? favoriteIndices(viewKind) : lists[viewKind].map((_, index) => index))
+            .filter((index) => !filterIds || filterIds.has(lists[viewKind][index].id));
+        const iconButton = (action, label, glyph, on, disabled) => {
+            const button = document.createElement('button');
+            button.className = 'track-button' + (on ? ' on' : '');
+            button.dataset.action = action;
+            button.setAttribute('aria-label', label);
+            button.textContent = glyph;
+            button.disabled = !!disabled;
+            return button;
+        };
+        shown.forEach((index, row) => {
+            const track = lists[viewKind][index];
             const item = document.createElement('li');
             item.dataset.index = String(index);
+            const box = document.createElement('div');
+            box.className = 'track-text';
             const name = document.createElement('div');
             name.className = 'track-name';
             name.textContent = track.name;
-            item.appendChild(name);
+            box.appendChild(name);
             if (track.folder) {
                 const folder = document.createElement('div');
                 folder.className = 'track-folder';
                 folder.textContent = track.folder;
-                item.appendChild(folder);
+                box.appendChild(folder);
             }
+            item.appendChild(box);
+            if (viewFav) {
+                item.appendChild(iconButton('up', text('moveUp', 'Move up'), '▲', false, row === 0));
+                item.appendChild(iconButton('down', text('moveDown', 'Move down'), '▼', false, row === shown.length - 1));
+            }
+            const fav = isFav(track.id);
+            item.appendChild(iconButton('fav', text(fav ? 'favoriteRemove' : 'favoriteAdd', 'Favorite'), fav ? '★' : '☆', fav));
             fragment.appendChild(item);
         });
         list.appendChild(fragment);
+        byId('favoritesToggle').classList.toggle('active', viewFav);
+        byId('favoritesToggle').setAttribute('aria-pressed', String(viewFav));
+        byId('sortButton').hidden = viewFav;
+        if (viewFav) showMessage(shown.length ? '' : text('noFavorites', 'No favorites yet'));
     }
 
     function highlight() {
@@ -722,16 +857,61 @@
         const item = event.target.closest('li');
         if (!item) return;
         const index = Number(item.dataset.index);
-        if (viewKind !== queueKind || filterIds || queueSubset) {
-            // File dell'altra scheda o di una ricerca: la coda diventa quell'elenco (la precedente si ferma qui)
+        const action = event.target.closest('[data-action]');
+        if (action) {
+            const id = lists[viewKind][index].id;
+            if (action.dataset.action === 'fav') toggleFavorite(id);
+            else moveFavorite(id, action.dataset.action === 'up' ? -1 : 1);
+            return;
+        }
+        if (viewKind !== queueKind || filterIds || queueSubset || viewFav || queueIsFav) {
+            // File dell'altra scheda, di una ricerca o dei preferiti: la coda diventa quell'elenco (la precedente si ferma qui)
             queueKind = viewKind;
-            queueSubset = filterIds ? indicesIn(viewKind, filterIds) : null;
+            queueIsFav = viewFav;
+            const subset = viewFav ? favoriteIndices(viewKind) : null;
+            queueSubset = filterIds ? (subset || lists[viewKind].map((_, i) => i)).filter((i) => filterIds.has(lists[viewKind][i].id)) : subset;
             buildOrder(index);
         } else {
             const inOrder = order.indexOf(index);
             position = inOrder >= 0 ? inOrder : 0;
         }
         select(index, 0, true);
+    });
+
+    byId('favoritesToggle').addEventListener('click', () => {
+        viewFav = !viewFav;
+        if (!viewFav) showMessage('');
+        renderList();
+        byId('listPanel').scrollTop = 0;
+        highlight();
+    });
+
+    // Ordine dell'elenco: una scelta fra quattro, ricordata
+    const sortSheet = byId('sortSheet');
+    function renderSort() {
+        byId('sortTitle').textContent = text('sort', 'Sort the list');
+        const names = { folder: 'sortFolder', name: 'sortTitle', artist: 'sortArtist', added: 'sortAdded' };
+        const box = byId('sortChoices');
+        box.textContent = '';
+        SORTS.forEach((value) => {
+            const button = document.createElement('button');
+            button.className = 'choice' + (value === state.sort ? ' active' : '');
+            button.textContent = text(names[value], value);
+            button.addEventListener('click', () => {
+                state.sort = value;
+                saveState();
+                sortSheet.hidden = true;
+                resort();
+            });
+            box.appendChild(button);
+        });
+    }
+    byId('sortButton').addEventListener('click', () => {
+        renderSort();
+        sortSheet.hidden = false;
+    });
+    sortSheet.addEventListener('click', (event) => {
+        if (event.target === sortSheet) sortSheet.hidden = true;
     });
 
     byId('tabAudio').addEventListener('click', () => showKind('audio'));
@@ -798,6 +978,8 @@
         const kind = kindOf(best);
         queueKind = kind;
         viewKind = kind;
+        queueIsFav = false;
+        viewFav = false;
         queueSubset = indicesIn(kind, new Set(matches.map((match) => match.id)));
         buildOrder(matches[0].m >= 1000 ? lists[kind].indexOf(best) : queueSubset[0]);
         renderTabs();

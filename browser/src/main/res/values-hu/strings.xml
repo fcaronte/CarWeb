@@ -331,6 +331,13 @@
     <string name="player_effect_circle">Kör</string>
     <string name="player_search">Fájlok keresése</string>
     <string name="player_no_results">Nincs találat</string>
+    <string name="player_sort">Lista rendezése</string>
+    <string name="player_sort_folder">Mappa és név</string>
+    <string name="player_sort_title">Cím</string>
+    <string name="player_sort_artist">Előadó</string>
+    <string name="player_sort_added">Hozzáadás dátuma</string>
+    <string name="player_no_favorites">Még nincs kedvenc: koppints a ☆ jelre egy számnál.</string>
+    <string name="player_reading_artists">Az előadók beolvasása…</string>
     <string name="video_fit">Igazítás</string>
     <string name="video_fill">Kitöltés</string>
     <string name="video_stretch">Nyújtás</string>

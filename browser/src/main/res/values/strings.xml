@@ -335,6 +335,13 @@
     <string name="player_effect_circle">Circle</string>
     <string name="player_search">Search files</string>
     <string name="player_no_results">No files found</string>
+    <string name="player_sort">Sort the list</string>
+    <string name="player_sort_folder">Folder and name</string>
+    <string name="player_sort_title">Title</string>
+    <string name="player_sort_artist">Artist</string>
+    <string name="player_sort_added">Date added</string>
+    <string name="player_no_favorites">No favorites yet: tap ☆ on a track to add it.</string>
+    <string name="player_reading_artists">Reading the artists…</string>
     <string name="video_fit">Fit</string>
     <string name="video_fill">Fill</string>
     <string name="video_stretch">Stretch</string>
