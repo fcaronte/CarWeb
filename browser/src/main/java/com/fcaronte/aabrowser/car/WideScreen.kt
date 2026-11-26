@@ -1808,6 +1808,11 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             splitAppX = intArrayOf(regionLeft + panels.appStart, regionLeft + panels.appStart + panels.appWidth)
             splitTopY = appMargins[1]
         }
+        // Tasto dell'host a sinistra e barra dell'app sul suo bordo (non lontana, come in split con l'app a destra): i tasti scendono
+        // come quelli del dock, che si abbassano di un'icona più 24 px
+        val barUnderHostButton = buttonOnLeft && !rtl && appMargins[0] < surfaceWidth * BUTTON_BAND_MAX_WIDTH
+        val barIcon = minOf((SIDEBAR_ICON_DP * sidebarSizeScale() * surfaceScale()).toInt(), sidebarWidthPx)
+        virtualApp.setTopOffset(if (barUnderHostButton) barIcon + 24 else 0)
         virtualApp.layout(
             leftPx = appMargins[0],
             topPx = appMargins[1],

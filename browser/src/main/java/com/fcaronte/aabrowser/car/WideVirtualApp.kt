@@ -307,6 +307,15 @@ class WideVirtualApp(
         applyDock()
     }
 
+    /**
+     * Il tasto obbligatorio di Android Auto è a sinistra (DPI bassi) e la barra gli sta sotto: i tasti si abbassano come quelli
+     * del dock della Wide, per non finirgli sotto. [topPx] = 0 quando non serve.
+     */
+    fun setTopOffset(topPx: Int) {
+        val bar = sidebar ?: return
+        if (bar.paddingTop != topPx) bar.setPadding(bar.paddingLeft, topPx, bar.paddingRight, bar.paddingBottom)
+    }
+
     /** Il primo tasto della barra: schermo diviso con la pagina, o l'app a schermo intero. Il display cambia misura. */
     private fun toggleSplit() {
         AppSettings.setVirtualSplitEnabled(carContext, !AppSettings.virtualSplitEnabled.value)
