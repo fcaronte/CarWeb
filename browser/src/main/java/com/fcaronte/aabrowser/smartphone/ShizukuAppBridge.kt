@@ -25,7 +25,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 5
+    private const val SERVICE_VERSION = 6
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -43,9 +43,11 @@ object ShizukuAppBridge {
 
     fun createDisplay(
         context: Context, surface: Surface?, width: Int, height: Int, dpi: Int, keyboardOnDisplay: Boolean, secure: Boolean,
+        decorations: Boolean = false,
         onResult: (displayId: Int, message: String) -> Unit
     ) {
         run(context.applicationContext, onFailure = { main.post { onResult(-1, it) } }) { service ->
+            if (decorations) service.setNextDisplayHome(true)
             val reply = service.createDisplay(surface, width, height, dpi, keyboardOnDisplay, secure)
             // "OK:<id>;<dettagli>": i dettagli (flag, orientamento, tastiera) vanno nel registro, che si condivide dall'app
             val id = if (reply.startsWith("OK:")) reply.removePrefix("OK:").substringBefore(';').toIntOrNull() ?: -1 else -1
@@ -79,6 +81,15 @@ object ShizukuAppBridge {
         run(context.applicationContext, onFailure = { message -> onResult?.let { main.post { it(false, message) } } }) { service ->
             val reply = service.launch(displayId, component)
             Log.i(TAG, "launch display=$displayId -> ${reply.take(160)}")
+            onResult?.let { callback -> main.post { callback(reply.startsWith("OK"), reply.removePrefix("ERROR:")) } }
+        }
+    }
+
+    /** La schermata Home (il launcher) sul display, che deve essere nato con le decorazioni di sistema. */
+    fun launchHome(context: Context, displayId: Int, onResult: ((Boolean, String) -> Unit)? = null) {
+        run(context.applicationContext, onFailure = { message -> onResult?.let { main.post { it(false, message) } } }) { service ->
+            val reply = service.launchHome(displayId)
+            Log.i(TAG, "launchHome display=$displayId -> ${reply.take(160)}")
             onResult?.let { callback -> main.post { callback(reply.startsWith("OK"), reply.removePrefix("ERROR:")) } }
         }
     }

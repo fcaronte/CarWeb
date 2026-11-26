@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.Button
@@ -191,6 +192,7 @@ fun VirtualAppTab(
             split = split,
             onToggleSplit = onToggleSplit,
             onBack = { session.key(android.view.KeyEvent.KEYCODE_BACK) },
+            onHome = { session.openHome() },
             onApps = onOpenApps,
             onKeyboard = toggleKeyboard,
             onClose = onClose
@@ -277,6 +279,7 @@ private fun VirtualAppSidebar(
     split: Boolean,
     onToggleSplit: () -> Unit,
     onBack: () -> Unit,
+    onHome: () -> Unit,
     onApps: () -> Unit,
     onKeyboard: () -> Unit,
     onClose: () -> Unit
@@ -300,6 +303,8 @@ private fun VirtualAppSidebar(
             tint = if (split) Color(0xFF8AB4F8) else Color.White
         )
         SidebarButton(Icons.AutoMirrored.Filled.ArrowBack, R.string.vapp_back, onBack)
+        // La schermata Home del telefono sul display: da lì si aprono le app che si vogliono (se il telefono lo permette)
+        SidebarButton(Icons.Default.Home, R.string.home_button, onHome)
         SidebarButton(Icons.Default.Apps, R.string.apps_title, onApps)
         SidebarButton(Icons.Default.Keyboard, R.string.vapp_keyboard, onKeyboard)
         SidebarButton(Icons.Default.Close, R.string.vapp_close, onClose)

@@ -91,10 +91,21 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
 
     // ------------------------------------------------------------------ display
 
+    // Il prossimo display nasce con le decorazioni di sistema (la Home del telefono): lo chiede l'app prima di createDisplay
+    private var nextDecorations = false
+
+    @Synchronized
+    override fun setNextDisplayHome(on: Boolean): String {
+        nextDecorations = on
+        return "OK"
+    }
+
     @Synchronized
     override fun createDisplay(
         surface: Surface?, width: Int, height: Int, dpi: Int, keyboardOnDisplay: Boolean, secure: Boolean
     ): String {
+        val decorations = nextDecorations
+        nextDecorations = false
         if (width !in 1..MAX_SIDE || height !in 1..MAX_SIDE || dpi !in 60..1000) return "ERROR:invalid display size"
         return try {
             val sdk = Build.VERSION.SDK_INT
@@ -112,7 +123,9 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             for (extra in secureOptions) {
                 for (set in sets) {
                     if (set < 0) continue
-                    val flags = set or extra
+                    // Con le decorazioni (Home) il flag è parte dell'insieme: se il sistema lo rifiuta non si ripiega, un display senza
+                    // decorazioni manderebbe la Home sul telefono
+                    val flags = set or extra or (if (decorations) SHOW_SYSTEM_DECORATIONS else 0)
                     try {
                         val virtualDisplay = displayManager().createVirtualDisplay(
                             "CarWebApps", width, height, dpi, surface?.takeIf { it.isValid }, flags
@@ -132,7 +145,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
                             extra != 0 -> "granted"
                             else -> "refused(${failure?.let { refusal(it) } ?: "unknown"})"
                         }
-                        val details = "flags=0x${flags.toString(16)} secure=$secureNote orientation=[$orientation] keyboard=$keyboard"
+                        val details = "flags=0x${flags.toString(16)} decorations=${if (decorations) "on" else "off"} secure=$secureNote orientation=[$orientation] keyboard=$keyboard"
                         Log.i(TAG, "display $id ${width}x$height@$dpi $details")
                         // L'app mette i dettagli nel suo registro (questo processo non è nel registro che si condivide)
                         return "OK:$id;$details"
@@ -215,6 +228,21 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             .addCategory(Intent.CATEGORY_LAUNCHER)
             .setComponent(component)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        return startOn(displayId, intent, component.flattenToShortString())
+    }
+
+    /** La schermata Home (il launcher del telefono) sul display: solo se è nato con le decorazioni di sistema. */
+    @Synchronized
+    override fun launchHome(displayId: Int): String {
+        val entry = entries[displayId] ?: return "ERROR:display $displayId is not open"
+        if (entry.flags and SHOW_SYSTEM_DECORATIONS == 0) return "ERROR:display without system decorations"
+        val intent = Intent(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_HOME)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        return startOn(displayId, intent, "home")
+    }
+
+    private fun startOn(displayId: Int, intent: Intent, what: String): String {
         val options: Bundle = ActivityOptions.makeBasic().apply { if (displayId > 0) launchDisplayId = displayId }.toBundle()
         return try {
             val service = activityTaskService()
@@ -233,7 +261,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
                 }
                 // 0 avviata; 1, 2 e 3 portata davanti o consegnata all'istanza in cima
                 val result = method.invoke(service, *args) as Int
-                return if (result >= 0) "OK" else "ERROR:start ${component.flattenToShortString()}: $result"
+                return if (result >= 0) "OK" else "ERROR:start $what: $result"
             }
             "ERROR:no usable startActivity on ${service.javaClass.name}"
         } catch (error: Throwable) {
@@ -696,6 +724,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         private const val TRUSTED = 1 shl 10
         private const val OWN_DISPLAY_GROUP = 1 shl 11
         private const val ALWAYS_UNLOCKED = 1 shl 12
+        private const val SHOW_SYSTEM_DECORATIONS = 1 shl 9
         private const val TOUCH_FEEDBACK_DISABLED = 1 shl 13
         private const val OWN_FOCUS = 1 shl 14
         private const val SECURE = 1 shl 2

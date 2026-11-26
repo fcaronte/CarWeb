@@ -64,6 +64,11 @@ class VirtualAppSession(
     private var height = 0
     private var dpi = 0
     private var recreations = 0
+    private var baseDpi = 0
+
+    // Dopo il tasto Home della barra: il display ha le decorazioni di sistema e ci gira la schermata Home del telefono, da cui
+    // si aprono le app che si vogliono (prova: dipende dal produttore del telefono)
+    private var homeMode = false
     private var inUse = false
 
     // Il display divide il gruppo del telefono (se dorme, il display si ferma): finché non lo si sa, si suppone di sì
@@ -111,6 +116,7 @@ class VirtualAppSession(
         this.surface = surface
         this.width = width
         this.height = height
+        this.baseDpi = dpi
         // La dimensione scelta dall'utente per le app sullo schermo virtuale (Impostazioni): la densità sale o scende
         val scale = AppSettings.virtualAppScale.value
         val scaled = (dpi * scale / 100).coerceIn(60, 1000)
@@ -147,7 +153,7 @@ class VirtualAppSession(
             appContext, surface, width, height, this.dpi,
             // Sempre un display protetto, se il sistema lo concede (poi senza, in silenzio): così le app con finestre
             // protette si vedono quando il telefono lo permette, senza chiedere niente all'utente
-            keyboardOnDisplay = inCar, secure = true
+            keyboardOnDisplay = inCar, secure = true, decorations = homeMode
         ) { id, message ->
             creating = false
             if (closed) {
@@ -172,7 +178,7 @@ class VirtualAppSession(
                     updateInUse()
                 }
             }
-            launchApp()
+            if (homeMode) launchHome() else launchApp()
         }
     }
 
@@ -186,7 +192,32 @@ class VirtualAppSession(
 
     /** L'app torna davanti (scheda scelta di nuovo): come toccarne l'icona nel launcher, la riapre se si era chiusa. */
     fun bringToFront() {
-        if (!closed && displayId > 0) launchApp()
+        if (!closed && displayId > 0) if (homeMode) launchHome() else launchApp()
+    }
+
+    /**
+     * La schermata Home del telefono sul display (tasto Home della barra), per aprirne le app dal suo launcher. Serve un display con
+     * le decorazioni di sistema: se l'app era aperta su un altro, il display si ricrea.
+     */
+    fun openHome() {
+        if (closed) return
+        if (homeMode && displayId > 0) {
+            launchHome()
+            return
+        }
+        homeMode = true
+        val id = displayId
+        if (id > 0) {
+            ShizukuAppBridge.closeApp(appContext, id)
+            ShizukuAppBridge.releaseDisplay(appContext, id)
+        }
+        displayId = -1
+        creating = false
+        phase = Phase.IDLE
+        recreations = 0
+        stateListener?.invoke()
+        val current = surface
+        if (current != null) attach(current, width, height, baseDpi)
     }
 
     /** Dopo che l'utente ha acceso Shizuku o dato il permesso: riprova con l'ultima superficie. */
@@ -279,6 +310,22 @@ class VirtualAppSession(
                 updateInUse()
                 stateListener?.invoke()
                 startBlackWatch()
+            } else {
+                fail(Problem(Kind.FAILED, message))
+            }
+        }
+    }
+
+    private fun launchHome() {
+        val id = displayId
+        ShizukuAppBridge.launchHome(appContext, id) { ok, message ->
+            if (closed || displayId != id) return@launchHome
+            if (ok) {
+                phase = Phase.RUNNING
+                problem = null
+                recreations = 0
+                updateInUse()
+                stateListener?.invoke()
             } else {
                 fail(Problem(Kind.FAILED, message))
             }

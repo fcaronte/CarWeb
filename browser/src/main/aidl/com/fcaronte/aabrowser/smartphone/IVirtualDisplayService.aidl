@@ -65,5 +65,11 @@ interface IVirtualDisplayService {
     String touchMonitorInfo() = 15;
 
     // Riga di diagnosi: versione di Android, uid, display aperti.
+    /** Il prossimo display si crea con le decorazioni di sistema (serve alla schermata Home: senza, Android la porta sul telefono). */
+    String setNextDisplayHome(boolean on) = 17;
+
+    /** Avvia la schermata Home (il launcher) sul display, che deve avere le decorazioni di sistema. */
+    String launchHome(int displayId) = 18;
+
     String info() = 11;
 }
