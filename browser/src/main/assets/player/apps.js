@@ -182,7 +182,7 @@
     });
     releases.addEventListener('click', () => {
         fetch(api('/api/apps/shizuku-open')).catch(() => {});
-        releasesQr.src = api('/api/apps/shizuku-qr', { t: String(Date.now()) });
+        releasesQr.src = api('/api/apps/shizuku-qr', { r: String(Date.now()) });
         releasesQr.hidden = false;
     });
     authorize.addEventListener('click', () => {
