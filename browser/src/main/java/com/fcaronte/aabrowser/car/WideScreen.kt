@@ -234,6 +234,9 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         /** Fascia in alto/in basso (frazione dell'altezza) oltre la quale l'app del telefono la lascia libera: i tasti dell'host non contano, una chiamata sì. */
         const val APP_HOST_BAND_MAX_HEIGHT = 0.3f
 
+        /** Un inset sinistro fino a questa frazione della larghezza è il tasto dell'host (a DPI bassi); più largo è un pannello vero. */
+        const val LEFT_BUTTON_MAX_WIDTH = 0.25f
+
         // Sidebar fissa alla dimensione 100% (AppSettings.wideSidebarSize)
         const val SIDEBAR_WIDTH_DP = 52
         const val SIDEBAR_ICON_DP = 42
@@ -1790,7 +1793,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // Il tasto, se appare a sinistra, SOVRAPPONE sidebar e WebView (z-order), non le sposta.
         // Solo una fascia stretta è il tasto: un pannello vero dell'host (impostazioni di Android Auto, player, menu) è più largo
         // della fascia dei tasti e la Wide va accanto a lui, senza i trucchi del tasto (sidebar a 0, pagina e app sotto il pannello)
-        val buttonOnLeft = leftAreaM > rightAreaM && leftAreaM <= surfaceWidth * BUTTON_BAND_MAX_WIDTH && !rtl
+        val buttonOnLeft = !rtl && leftAreaM > 0 && leftAreaM >= rightAreaM && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH
         // sidebarEdge = margine dove inizia la sidebar (sinistra per LTR, destra per RTL)
         // Quando buttonOnLeft=true, il sidebar inizia a 0 per coprire l'area del tasto
         val sidebarEdge = if (buttonOnLeft && !rtl) 0 else if (rtl) rightAreaM else leftAreaM
