@@ -94,6 +94,7 @@ object BrowserJavascript {
         (function(q, play){
           // Lo stato si legge da fuori (window.__aabSpotify, sul registro dell'app): le console.log della pagina non arrivano nel log
           function st(m){ window.__aabSpotify = m; }
+          window.__aabSpotifyNoTrack = false; window.__aabSpotifyRows = '';
           function inputs(){
             var list=document.querySelectorAll('input'), out=[];
             for(var i=0;i<list.length && i<4;i++){
@@ -160,10 +161,29 @@ object BrowserJavascript {
                   if(h>=need) found.push({e:e, top:r.top, height:r.height});
                 }
                 if(found.length){
-                  found.sort(function(a,b){ return a.top-b.top || a.height-b.height; });
-                  var firstTop=found[0].top;
-                  var row=found.filter(function(f){ return Math.abs(f.top-firstTop)<12; }).sort(function(a,b){ return a.height-b.height; })[0];
-                  card=row.e;
+                  // Ogni risultato è una riga (si sale dal testo trovato finché resta una riga, non più alta di 150): il tipo sta in un
+                  // altro elemento della riga («Brano • Artista», «Album • Artista»). Un brano al tocco parte; un album apre la sua lista
+                  var rows=[];
+                  found.forEach(function(f){
+                    var row=f.e;
+                    while(row.parentElement && row.parentElement.getBoundingClientRect().height<=150 && !(inp && row.parentElement.contains(inp))) row=row.parentElement;
+                    for(var q2=0;q2<rows.length;q2++){ if(rows[q2].row===row){ if(f.height<rows[q2].inner.getBoundingClientRect().height) rows[q2].inner=f.e; return; } }
+                    rows.push({row:row, inner:f.e, top:row.getBoundingClientRect().top});
+                  });
+                  rows.sort(function(a,b){ return a.top-b.top; });
+                  var trackRe=/(^| )(brano|song|track|cancion|titre|titel|musica|faixa|dal|zeneszam)( |$)/;
+                  var otherRe=/(^| )(album|artista|artist|artiste|kunstler|playlist|podcast|episodio|episode|profilo|profile|genere|genre)( |$)/;
+                  var typed=rows.map(function(r){
+                    var rt=norm(r.row.innerText);
+                    r.type = trackRe.test(rt) && !/(^| )album( |$)/.test(rt) ? 'track' : (otherRe.test(rt) ? 'other' : 'unknown');
+                    return r;
+                  });
+                  var pick=null;
+                  for(var q3=0;q3<typed.length && !pick;q3++){ if(typed[q3].type==='track') pick=typed[q3]; }
+                  if(!pick && typed.every(function(r){ return r.type==='unknown'; })) pick=typed[0];
+                  window.__aabSpotifyRows = typed.slice(0,4).map(function(r){ return r.type; }).join(',');
+                  if(pick) card=pick.inner;
+                  else if(typed.length){ stable=99; card=typed[0].inner; window.__aabSpotifyNoTrack=true; }
                 }
               }
               if(card){
@@ -175,7 +195,8 @@ object BrowserJavascript {
                   var hits=words.filter(function(w){ return text.indexOf(w)>=0; }).length;
                   var btn=card.querySelector('button[data-testid="play-button"], button[aria-label^="Play"], button[aria-label^="Riproduci"], button[aria-label*="Play "]');
                   var info='result testid='+card.getAttribute('data-testid')+' words='+words.length+' hits='+hits+' need='+need+' button='+(btn?'yes':'no');
-                  if(hits>=need && window.__aabSpotifyPlayedFor!==query){
+                  if(window.__aabSpotifyNoTrack){ st(info+' rows='+window.__aabSpotifyRows+' -> only albums/artists, not clicked'); }
+                  else if(hits>=need && window.__aabSpotifyPlayedFor!==query){
                     window.__aabSpotifyPlayedFor = query;
                     // Come un tocco sulla canzone (l'utente: toccandola parte): la riga cliccabile sopra il titolo, non il titolo
                     var target = null, cur = card;
@@ -185,7 +206,7 @@ object BrowserJavascript {
                       cur = cur.parentElement;
                     }
                     if(btn){ btn.click(); st(info+' -> clicked the play button'); }
-                    else if(target){ target.click(); st(info+' -> clicked the row ('+(target.getAttribute('data-testid')||target.tagName)+')'); }
+                    else if(target){ target.click(); st(info+' rows='+(window.__aabSpotifyRows||'-')+' -> clicked the row ('+(target.getAttribute('data-testid')||target.tagName)+')'); }
                     else { st(info+' -> no clickable row found'); }
                   } else { st(info+(hits>=need ? ' -> already played' : ' -> not precise enough')); }
                 }

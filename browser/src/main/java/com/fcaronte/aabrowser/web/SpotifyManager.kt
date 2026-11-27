@@ -335,8 +335,10 @@ object SpotifyManager {
                 const media = document.querySelector('audio, video');
 
                 // Rilevamento dello stato di riproduzione (Play / Pausa)
-                const pauseBtn = document.querySelector('[data-testid="control-button-pause"], button[aria-label*="paus" i], button[aria-label*="pause" i]');
-                const playBtn = document.querySelector('[data-testid="control-button-play"], button[aria-label*="riproduci" i], button[aria-label*="play" i], button[aria-label*="reproducir" i], button[aria-label*="reproduzir" i], button[aria-label*="lire" i], button[aria-label*="abspielen" i]');
+                // Solo i tasti della barra del player (con la barra compatta, un «play» di una scheda della pagina faceva sempre «in pausa»)
+                const btnScope = nowPlaying || document;
+                const pauseBtn = btnScope.querySelector('[data-testid="control-button-pause"], button[aria-label*="paus" i], button[aria-label*="pause" i]');
+                const playBtn = btnScope.querySelector('[data-testid="control-button-play"], button[aria-label*="riproduci" i], button[aria-label*="play" i], button[aria-label*="reproducir" i], button[aria-label*="reproduzir" i], button[aria-label*="lire" i], button[aria-label*="abspielen" i]');
 
                 let isPlaying = false;
                 if (pauseBtn && !playBtn) {
@@ -358,6 +360,12 @@ object SpotifyManager {
                         isPlaying = true;
                     }
                 }
+
+                // Lo stato dichiarato dal sito stesso (navigator.mediaSession.playbackState): vale più di quello dedotto dai tasti, e c'è
+                // anche con la barra compatta, dove il tasto play/pausa non ha nome
+                const declaredState = (navigator.mediaSession && navigator.mediaSession.playbackState) || '';
+                if (declaredState === 'playing') isPlaying = true;
+                else if (declaredState === 'paused') isPlaying = false;
 
                 if (cover && cover.includes("00004851")) {
                     cover = cover.replace("0000b273", "0000b273");
