@@ -136,7 +136,12 @@ object BrowserJavascript {
             var last='', stable=0, n=0;
             var p=setInterval(function(){
               n++;
+              // Layout per computer: il riquadro del risultato principale o la prima riga; layout per telefono: la riga del primo link a una canzone
               var card=document.querySelector('[data-testid="top-result-card"]') || document.querySelector('[data-testid="tracklist-row"]');
+              if(!card){
+                var link=document.querySelector('a[href*="/track/"]');
+                if(link) card=link.closest('[role="row"], [role="listitem"], li, [data-testid]') || link.parentElement;
+              }
               if(card){
                 var text=norm(card.innerText);
                 stable = (text===last) ? stable+1 : 0;

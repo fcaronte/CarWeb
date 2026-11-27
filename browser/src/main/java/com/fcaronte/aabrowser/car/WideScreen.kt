@@ -190,6 +190,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
         // La sidebar non scende mai sotto questo margine dal bordo alto e basso dello schermo
         const val SIDEBAR_MIN_EDGE_PX = 8
+        const val REAL_BOTTOM_PANEL_FRACTION = 0.05f
 
         // Il tasto in alto a destra dell'host sta sopra la pagina solo se questa arriva fino a meno di tanti pixel dal bordo
         const val HOST_BUTTON_ZONE_PX = 140
@@ -1487,7 +1488,12 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
      * il menu e il bordo. I tasti stanno al centro dello schermo, mai dentro le fasce dell'host; su schermi bassi si stringono, mai fuori.
      */
     private fun layoutSidebar(sb: LinearLayout, width: Int, edgeInset: Int, rtl: Boolean, buttonOnLeft: Boolean = false) {
-        sb.layoutParams = FrameLayout.LayoutParams(edgeInset + width, ViewGroup.LayoutParams.MATCH_PARENT).apply {
+        // Con un pannello in basso (layout verticale) la sidebar sta sopra di lui, dentro l'altezza che resta
+        val panel = bottomPanelPx()
+        val availableHeight = surfaceHeight - panel
+        sb.layoutParams = FrameLayout.LayoutParams(
+            edgeInset + width, if (panel > 0) availableHeight else ViewGroup.LayoutParams.MATCH_PARENT
+        ).apply {
             gravity = Gravity.TOP or (if (rtl) Gravity.END else Gravity.START)
         }
         if (rtl) sb.setPadding(0, 0, edgeInset, 0) else sb.setPadding(edgeInset, 0, 0, 0)
@@ -1497,8 +1503,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // di quella in basso: nei log 96 px contro 13) non conta, la sidebar sta sul bordo sinistro e non c'è niente da evitare
         // (utente, 15/11/2026, nello schermo diviso: «non devi considerarlo»). Il margine è quello in basso, uguale sopra
         val bottom = stableArea?.bottom ?: surfaceHeight
-        val edge = (surfaceHeight - bottom).coerceAtLeast(SIDEBAR_MIN_EDGE_PX)
-        val height = (surfaceHeight - 2 * edge).coerceAtLeast(1)
+        val edge = if (panel > 0) SIDEBAR_MIN_EDGE_PX else (surfaceHeight - bottom).coerceAtLeast(SIDEBAR_MIN_EDGE_PX)
+        val height = (availableHeight - 2 * edge).coerceAtLeast(1)
         val count = sb.childCount
         if (count == 0) return
         var icon = minOf((SIDEBAR_ICON_DP * scale).toInt(), width)
@@ -1508,7 +1514,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             icon = minOf(icon, (height - (count - 1) * gap) / count).coerceAtLeast(1)
         }
         val total = count * icon + (count - 1) * gap
-        val firstTop = ((surfaceHeight - total) / 2).coerceAtLeast(0)
+        val firstTop = ((availableHeight - total) / 2).coerceAtLeast(0)
         // Quando il tasto obbligatorio è a sinistra (DPI bassi), abbassiamo i bottoni per evitare sovrapposizione
         val buttonOffset = if (buttonOnLeft && !rtl) (icon + 24) else 0
         val adjustedFirstTop = (firstTop + buttonOffset).coerceAtLeast(0)
@@ -1805,6 +1811,18 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         )
     }
 
+    /**
+     * Quanto sta sotto, preso dall'host: nel layout verticale di Android Auto (schermo alto) i pulsanti del meteo e della musica
+     * e il resto occupano la parte bassa, e la Wide, a schermo normale, ne ha solo una parte (visibile fino a 587 px su 1207,
+     * nel log). Prima la pagina restava alta quanto tutta la superficie e finiva tagliata sotto. Una fascia bassa piccola (i 13 px
+     * di margine del layout orizzontale) non conta: solo un pannello vero, oltre il 5% dell'altezza.
+     */
+    private fun bottomPanelPx(): Int {
+        val bottom = (stableArea ?: visibleArea)?.takeUnless { it.isEmpty }?.bottom ?: return 0
+        val inset = (surfaceHeight - bottom).coerceAtLeast(0)
+        return if (inset > surfaceHeight * REAL_BOTTOM_PANEL_FRACTION) inset else 0
+    }
+
     private fun layoutVisibleArea() {
         val wv = webView ?: return
         val sb = sidebarContainerReference ?: return
@@ -1891,7 +1909,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             lp.rightMargin = rightAreaM
         }
         lp.topMargin = 0
-        lp.bottomMargin = 0
+        // La parte bassa che l'host usa per altro (layout verticale di Android Auto): la pagina finisce dove inizia
+        lp.bottomMargin = bottomPanelPx()
         wv.layoutParams = lp
         wv.requestLayout()
         if (pairMode) layoutPair(lp.leftMargin, lp.rightMargin)
@@ -3583,7 +3602,6 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     webView?.settings?.mediaPlaybackRequiresUserGesture = false
                 }
                 if (plan.playFirst) VoiceCommandRouter.requestPlayFirstResult(VoiceCommandRouter.Target.WIDE)
-                if (plan.spotifyPlay && !DesktopModeSites.isEnabledForUrl(plan.url, null)) DesktopModeSites.setOverride(carContext, "open.spotify.com", true, baseline = false)
                 if (VoiceCommands.needsSearchFill(plan.url)) VoiceCommandRouter.requestSearchFill(VoiceCommandRouter.Target.WIDE, plan.label, plan.spotifyPlay)
                 hideCustomView()
                 loadUrl(plan.url)

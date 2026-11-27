@@ -41,6 +41,18 @@ object DesktopModeSites {
                 overrides.addAll(clean)
             }
             if (clean.size != saved.size) it.edit { putStringSet(KEY_OVERRIDES, HashSet(clean)) }
+            // Una versione di prova di «metti … su Spotify» salvava Spotify come desktop: lì le canzoni non partono. Si toglie una volta
+            if (!it.getBoolean("spotify_voice_desktop_cleared", false)) {
+                val withoutSpotify = clean.filterNot { entry -> entryHost(entry) == "spotify.com" }.toSet()
+                synchronized(overrides) {
+                    overrides.clear()
+                    overrides.addAll(withoutSpotify)
+                }
+                it.edit {
+                    putStringSet(KEY_OVERRIDES, HashSet(withoutSpotify))
+                    putBoolean("spotify_voice_desktop_cleared", true)
+                }
+            }
         }
     }
 
