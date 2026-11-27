@@ -3450,6 +3450,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
         }
+        voiceLastPartial = null
         isVoiceListening = true
         if (AppSettings.directMode.value) com.fcaronte.aabrowser.direct.DirectMic.start(intent)
         showVoiceCard(voiceHintText())
@@ -3475,6 +3476,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         } catch (_: Exception) {}
     }
 
+    private var voiceLastPartial: String? = null
+
     private val voiceListener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {}
         override fun onBeginningOfSpeech() {}
@@ -3486,6 +3489,15 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             // Annullato da noi (secondo tocco sul microfono, Wide chiusa): niente avvisi
             Log.i("WideVoice", "recognizer error $error")
             if (!isVoiceListening) return
+            voiceLastPartial?.takeIf { it.isNotBlank() && (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) }?.let { text ->
+                // Finale vuoto ma il testo si è visto scrivere: vale quello
+                voiceLastPartial = null
+                isVoiceListening = false
+                com.fcaronte.aabrowser.direct.DirectMic.stop()
+                hideVoiceCard()
+                runVoiceCommand(VoiceCommands.parse(listOf(text)))
+                return
+            }
             if (com.fcaronte.aabrowser.direct.DirectMic.shouldFallBack(error)) {
                 // L'audio dell'auto non ha funzionato: si riprova con il microfono del telefono
                 isVoiceListening = false
@@ -3508,8 +3520,9 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             isVoiceListening = false
         com.fcaronte.aabrowser.direct.DirectMic.stop()
             hideVoiceCard()
-            val texts = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+            var texts = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
                 .filter { it.isNotBlank() }
+            if (texts.isEmpty() && !voiceLastPartial.isNullOrBlank()) texts = listOf(voiceLastPartial!!)
             if (texts.isEmpty()) {
                 showVoiceToast(strings.getString(R.string.voice_command_not_heard))
             } else {
@@ -3521,6 +3534,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull { it.isNotBlank() }
                 ?.let {
+                    voiceLastPartial = it
                     voiceDetailReference?.text = it
                     CarMediaService.showVoiceListening(true, it)
                 }

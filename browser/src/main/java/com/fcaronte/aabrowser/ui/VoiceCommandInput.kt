@@ -39,6 +39,10 @@ class VoiceCommandInput internal constructor(
 
     private var recognizer: SpeechRecognizer? = null
 
+    // L'ultimo testo capito mentre si parlava: se alla fine il riconoscimento chiude senza risultato (con l'audio dell'auto
+    // succede dopo la chiusura del flusso) si usa quello
+    private var lastPartial: String? = null
+
     // In auto anche il player di Android Auto mostra "In ascolto…" e il testo capito. Da qui e non dalla
     // composizione: con la Main dietro (tasto 🎤 del player, doppio tocco su ⏮) l'interfaccia è ferma
     private fun setListening(listening: Boolean, text: String? = null) {
@@ -69,6 +73,7 @@ class VoiceCommandInput internal constructor(
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
         }
+        lastPartial = null
         setListening(true)
         if (com.fcaronte.aabrowser.settings.AppSettings.directMode.value) com.fcaronte.aabrowser.direct.DirectMic.start(intent)
         try {
@@ -110,6 +115,14 @@ class VoiceCommandInput internal constructor(
             // Annullato da noi (secondo tocco, schermata chiusa): niente avvisi
             android.util.Log.i(TAG, "recognizer error $error")
             if (!isListening) return
+            // Finale vuoto ma il testo si è visto scrivere: vale quello (nessun passaggio al microfono del telefono)
+            lastPartial?.takeIf { it.isNotBlank() && (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) }?.let { text ->
+                android.util.Log.i(TAG, "recognizer error $error: using the last partial text")
+                lastPartial = null
+                setListening(false)
+                onResult(listOf(text))
+                return
+            }
             // Con l'audio dell'auto il riconoscimento è fallito: si riprova subito con il microfono del telefono
             if (com.fcaronte.aabrowser.direct.DirectMic.shouldFallBack(error)) {
                 isListening = false
@@ -123,8 +136,12 @@ class VoiceCommandInput internal constructor(
         override fun onResults(results: Bundle?) {
             if (!isListening) return
             setListening(false)
-            val texts = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+            var texts = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
                 .filter { it.isNotBlank() }
+            if (texts.isEmpty() && !lastPartial.isNullOrBlank()) {
+                android.util.Log.i(TAG, "empty result: using the last partial text")
+                texts = listOf(lastPartial!!)
+            }
             android.util.Log.i(TAG, "recognizer result: ${texts.size} phrases")
             if (texts.isEmpty()) onError(SpeechRecognizer.ERROR_NO_MATCH) else onResult(texts)
         }
@@ -132,7 +149,7 @@ class VoiceCommandInput internal constructor(
         override fun onPartialResults(partialResults: Bundle?) {
             partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 ?.firstOrNull { it.isNotBlank() }
-                ?.let { setListening(true, it) }
+                ?.let { lastPartial = it; setListening(true, it) }
         }
 
         override fun onEvent(eventType: Int, params: Bundle?) {}
