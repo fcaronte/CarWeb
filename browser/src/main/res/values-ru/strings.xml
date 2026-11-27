@@ -714,4 +714,14 @@
     <string name="vapp_tabbar_show">Показать панель вкладок</string>
     <string name="home_clock_label">Часы и погода на главной</string>
     <string name="home_clock_desc">Показывает время, дату и погоду на главной CarWeb и CarWebWide. В прямом режиме они всегда видны.</string>
+    <string name="phone_test_title">Проверка без настоящих звонков и сообщений</string>
+    <string name="phone_test_intro">Поддельные сообщения и звонки, только чтобы увидеть карточки на экране автомобиля. Ничего не отправляется и не вызывается.</string>
+    <string name="phone_test_message">Поддельное сообщение</string>
+    <string name="phone_test_voice">Поддельное голосовое</string>
+    <string name="phone_test_ringing">Поддельный входящий звонок</string>
+    <string name="phone_test_call">Поддельный текущий звонок</string>
+    <string name="phone_test_end">Завершить поддельный звонок</string>
+    <string name="phone_test_confirm">Поддельное голосовое подтверждение</string>
+    <string name="phone_test_text">Привет, увидимся сегодня вечером?</string>
+    <string name="phone_test_voice_text">Голосовое сообщение</string>
 </resources>

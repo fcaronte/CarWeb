@@ -713,4 +713,14 @@
     <string name="vapp_tabbar_show">Afficher la barre des onglets</string>
     <string name="home_clock_label">Horloge et météo sur l\'accueil</string>
     <string name="home_clock_desc">Affiche l\'heure, la date et la météo sur l\'accueil de CarWeb et CarWebWide. En mode direct, toujours affichés.</string>
+    <string name="phone_test_title">Test sans appels ni messages réels</string>
+    <string name="phone_test_intro">Messages et appels factices, seulement pour voir les cartes sur l\'écran de la voiture. Rien n\'est envoyé ni appelé.</string>
+    <string name="phone_test_message">Message factice</string>
+    <string name="phone_test_voice">Vocal factice</string>
+    <string name="phone_test_ringing">Appel entrant factice</string>
+    <string name="phone_test_call">Appel en cours factice</string>
+    <string name="phone_test_end">Fin de l\'appel factice</string>
+    <string name="phone_test_confirm">Confirmation vocale factice</string>
+    <string name="phone_test_text">Salut, on se voit ce soir ?</string>
+    <string name="phone_test_voice_text">Message vocal</string>
 </resources>

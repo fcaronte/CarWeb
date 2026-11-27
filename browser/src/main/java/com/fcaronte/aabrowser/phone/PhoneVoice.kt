@@ -29,6 +29,12 @@ object PhoneVoice {
         callback(yes)
     }
 
+    /** Una domanda finta per provare la scheda con Sì e No (Impostazioni > Prova): un tocco la chiude. */
+    fun testDialog(question: String) {
+        pendingAnswer = { }
+        dialog.value = Dialog(question, listening = true)
+    }
+
     /** La domanda si vede subito (mentre la voce la dice), prima ancora di ascoltare. */
     private fun ask(question: String) {
         dialog.value = Dialog(question, listening = false)

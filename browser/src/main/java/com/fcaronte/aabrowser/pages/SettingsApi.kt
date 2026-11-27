@@ -398,6 +398,31 @@ object SettingsApi {
             } catch (error: Exception) {
                 Outcome(notice = app.getString(R.string.direct_cert_failed, error.message ?: error.javaClass.simpleName))
             }
+            // Prova senza messaggi o chiamate vere: finti, solo per vedere le schede sull'auto e la pagina Messaggi
+            "phone_test_message" -> {
+                com.fcaronte.aabrowser.phone.MessageStore.injectTest("Mario Rossi", app.getString(R.string.phone_test_text))
+                OK
+            }
+            "phone_test_voice" -> {
+                com.fcaronte.aabrowser.phone.MessageStore.injectTest("Mario Rossi", "\u200e\uD83C\uDFA4 " + app.getString(R.string.phone_test_voice_text) + " (0:12)")
+                OK
+            }
+            "phone_test_ringing" -> {
+                com.fcaronte.aabrowser.phone.PhoneCalls.simulate(com.fcaronte.aabrowser.phone.PhoneCalls.State.RINGING, "+390212345678", "Mario Rossi")
+                OK
+            }
+            "phone_test_call" -> {
+                com.fcaronte.aabrowser.phone.PhoneCalls.simulate(com.fcaronte.aabrowser.phone.PhoneCalls.State.OFFHOOK, "+390212345678", "Mario Rossi")
+                OK
+            }
+            "phone_test_end" -> {
+                com.fcaronte.aabrowser.phone.PhoneCalls.simulate(com.fcaronte.aabrowser.phone.PhoneCalls.State.IDLE, "", "")
+                OK
+            }
+            "phone_test_confirm" -> {
+                com.fcaronte.aabrowser.phone.PhoneVoice.testDialog(app.getString(R.string.phone_say_calling, "Mario Rossi"))
+                OK
+            }
             "direct_cert_delete" -> {
                 DirectCertificate.delete(context)
                 OK

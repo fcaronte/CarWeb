@@ -712,4 +712,14 @@
     <string name="vapp_tabbar_show">Lapsáv megjelenítése</string>
     <string name="home_clock_label">Óra és időjárás a kezdőlapon</string>
     <string name="home_clock_desc">Megjeleníti az időt, dátumot és időjárást a CarWeb és a CarWebWide kezdőlapján. Közvetlen módban mindig látszik.</string>
+    <string name="phone_test_title">Próba valódi hívások és üzenetek nélkül</string>
+    <string name="phone_test_intro">Hamis üzenetek és hívások, csak hogy lásd a kártyákat az autó képernyőjén. Nem küld és nem hív semmit.</string>
+    <string name="phone_test_message">Hamis üzenet</string>
+    <string name="phone_test_voice">Hamis hangüzenet</string>
+    <string name="phone_test_ringing">Hamis bejövő hívás</string>
+    <string name="phone_test_call">Hamis folyamatban lévő hívás</string>
+    <string name="phone_test_end">A hamis hívás vége</string>
+    <string name="phone_test_confirm">Hamis hangos megerősítés</string>
+    <string name="phone_test_text">Szia, találkozunk ma este?</string>
+    <string name="phone_test_voice_text">Hangüzenet</string>
 </resources>

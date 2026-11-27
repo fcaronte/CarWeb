@@ -722,4 +722,14 @@
     <string name="vapp_tabbar_show">Show the tab bar</string>
     <string name="home_clock_label">Clock and weather on the home</string>
     <string name="home_clock_desc">Shows time, date and weather on the home of CarWeb and CarWebWide. In direct mode they are always shown.</string>
+    <string name="phone_test_title">Test without real calls or messages</string>
+    <string name="phone_test_intro">Fake messages and calls, only to see the cards on the car screen. Nothing is sent or called.</string>
+    <string name="phone_test_message">Fake message</string>
+    <string name="phone_test_voice">Fake voice message</string>
+    <string name="phone_test_ringing">Fake incoming call</string>
+    <string name="phone_test_call">Fake call in progress</string>
+    <string name="phone_test_end">End the fake call</string>
+    <string name="phone_test_confirm">Fake voice confirmation</string>
+    <string name="phone_test_text">Hi, are we meeting tonight?</string>
+    <string name="phone_test_voice_text">Voice message</string>
 </resources>

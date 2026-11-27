@@ -91,6 +91,14 @@ object PhoneCalls {
         publish()
     }
 
+    /** Una chiamata finta (Impostazioni > Prova): [callState] è IDLE, RINGING o OFFHOOK; solo la scheda sull'auto, niente chiamata vera. */
+    fun simulate(callState: State, number: String, name: String) {
+        state = callState
+        this.number = if (callState == State.IDLE) "" else number
+        offhookSince = if (callState == State.OFFHOOK) android.os.SystemClock.elapsedRealtime() else 0L
+        live.value = Status(callState, this.number, if (callState == State.IDLE) "" else name)
+    }
+
     private fun publish() {
         val app = appContext
         val n = number

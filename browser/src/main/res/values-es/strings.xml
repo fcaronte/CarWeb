@@ -713,4 +713,14 @@
     <string name="vapp_tabbar_show">Mostrar la barra de pestañas</string>
     <string name="home_clock_label">Reloj y tiempo en el inicio</string>
     <string name="home_clock_desc">Muestra hora, fecha y tiempo en el inicio de CarWeb y CarWebWide. En modo directo se muestran siempre.</string>
+    <string name="phone_test_title">Prueba sin llamadas ni mensajes reales</string>
+    <string name="phone_test_intro">Mensajes y llamadas falsos, solo para ver las tarjetas en la pantalla del coche. No se envía ni se llama a nadie.</string>
+    <string name="phone_test_message">Mensaje falso</string>
+    <string name="phone_test_voice">Audio falso</string>
+    <string name="phone_test_ringing">Llamada entrante falsa</string>
+    <string name="phone_test_call">Llamada en curso falsa</string>
+    <string name="phone_test_end">Fin de la llamada falsa</string>
+    <string name="phone_test_confirm">Confirmación por voz falsa</string>
+    <string name="phone_test_text">Hola, ¿nos vemos esta noche?</string>
+    <string name="phone_test_voice_text">Mensaje de voz</string>
 </resources>

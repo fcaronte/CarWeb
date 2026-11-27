@@ -712,4 +712,14 @@
     <string name="vapp_tabbar_show">Tab-Leiste einblenden</string>
     <string name="home_clock_label">Uhr und Wetter auf der Startseite</string>
     <string name="home_clock_desc">Zeigt Uhrzeit, Datum und Wetter auf der Startseite von CarWeb und CarWebWide. Im direkten Modus immer sichtbar.</string>
+    <string name="phone_test_title">Test ohne echte Anrufe oder Nachrichten</string>
+    <string name="phone_test_intro">Falsche Nachrichten und Anrufe, nur um die Karten auf dem Autobildschirm zu sehen. Es wird nichts gesendet oder angerufen.</string>
+    <string name="phone_test_message">Falsche Nachricht</string>
+    <string name="phone_test_voice">Falsche Sprachnachricht</string>
+    <string name="phone_test_ringing">Falscher eingehender Anruf</string>
+    <string name="phone_test_call">Falscher laufender Anruf</string>
+    <string name="phone_test_end">Falschen Anruf beenden</string>
+    <string name="phone_test_confirm">Falsche Sprachbestätigung</string>
+    <string name="phone_test_text">Hallo, sehen wir uns heute Abend?</string>
+    <string name="phone_test_voice_text">Sprachnachricht</string>
 </resources>

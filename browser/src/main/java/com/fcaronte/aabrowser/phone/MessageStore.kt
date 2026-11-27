@@ -78,6 +78,19 @@ object MessageStore {
 
     val banner = androidx.compose.runtime.mutableStateOf<Banner?>(null)
 
+    /** Un messaggio finto per provare la pagina, il riquadro e la lettura senza un messaggio vero (Impostazioni > Prova). */
+    fun injectTest(title: String, text: String, app: String = "com.whatsapp") {
+        val now = System.currentTimeMillis()
+        val conversation = Conversation(
+            id = "test", key = "test", app = app, appLabel = "WhatsApp", title = title,
+            messages = listOf(Msg(title, text, now, fromMe = false)), time = now, reply = null, markRead = null,
+        )
+        synchronized(this) { conversations["test"] = conversation }
+        listeners.toList().forEach { it() }
+        val hide = com.fcaronte.aabrowser.settings.AppSettings.phoneHideText.value
+        banner.value = Banner(title, if (hide) "" else text, conversation.id, now)
+    }
+
     @Synchronized
     fun addListener(listener: () -> Unit) {
         listeners.add(listener)

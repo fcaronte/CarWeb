@@ -712,4 +712,14 @@
     <string name="vapp_tabbar_show">टैब बार दिखाएँ</string>
     <string name="home_clock_label">होम पर घड़ी और मौसम</string>
     <string name="home_clock_desc">CarWeb और CarWebWide के होम पर समय, तारीख और मौसम दिखाता है। डायरेक्ट मोड में ये हमेशा दिखते हैं।</string>
+    <string name="phone_test_title">असली कॉल या संदेश के बिना जाँच</string>
+    <string name="phone_test_intro">नकली संदेश और कॉल, केवल कार की स्क्रीन पर कार्ड देखने के लिए। कुछ भेजा या कॉल नहीं किया जाता।</string>
+    <string name="phone_test_message">नकली संदेश</string>
+    <string name="phone_test_voice">नकली वॉइस संदेश</string>
+    <string name="phone_test_ringing">नकली आने वाली कॉल</string>
+    <string name="phone_test_call">नकली चालू कॉल</string>
+    <string name="phone_test_end">नकली कॉल समाप्त करें</string>
+    <string name="phone_test_confirm">नकली आवाज़ पुष्टि</string>
+    <string name="phone_test_text">नमस्ते, आज रात मिलें?</string>
+    <string name="phone_test_voice_text">वॉइस संदेश</string>
 </resources>

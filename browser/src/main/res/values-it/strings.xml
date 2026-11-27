@@ -671,4 +671,14 @@
     <string name="vapp_tabbar_show">Mostra la barra delle schede</string>
     <string name="home_clock_label">Orologio e meteo nella home</string>
     <string name="home_clock_desc">Mostra ora, data e meteo nella home di CarWeb e CarWebWide. In modalità diretta ci sono sempre.</string>
+    <string name="phone_test_title">Prova senza chiamate né messaggi veri</string>
+    <string name="phone_test_intro">Messaggi e chiamate finti, solo per vedere le schede sullo schermo dell\'auto. Non si invia né si chiama niente.</string>
+    <string name="phone_test_message">Messaggio finto</string>
+    <string name="phone_test_voice">Vocale finto</string>
+    <string name="phone_test_ringing">Chiamata in arrivo finta</string>
+    <string name="phone_test_call">Chiamata in corso finta</string>
+    <string name="phone_test_end">Fine della chiamata finta</string>
+    <string name="phone_test_confirm">Conferma vocale finta</string>
+    <string name="phone_test_text">Ciao, ci vediamo stasera?</string>
+    <string name="phone_test_voice_text">Messaggio vocale</string>
 </resources>

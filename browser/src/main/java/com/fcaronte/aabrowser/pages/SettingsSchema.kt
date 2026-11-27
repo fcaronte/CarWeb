@@ -429,6 +429,27 @@ internal object SettingsSchema {
                     Switch("direct_test_page", R.string.direct_test_label, R.string.direct_test_desc, showIf = listOf(on("direct_mode"))),
                 )
             ),
+            // Prova senza messaggi e chiamate vere: finti, per vedere le schede sull'auto (sullo schermo dell'auto o nel DHU)
+            Card(
+                listOf(
+                    Heading(R.string.phone_test_title, R.string.phone_test_intro),
+                    Buttons(
+                        buttons = listOf(
+                            Btn(R.string.phone_test_message, act = "phone_test_message", outline = true),
+                            Btn(R.string.phone_test_voice, act = "phone_test_voice", outline = true),
+                        )
+                    ),
+                    Buttons(
+                        buttons = listOf(
+                            Btn(R.string.phone_test_ringing, act = "phone_test_ringing", outline = true),
+                            Btn(R.string.phone_test_call, act = "phone_test_call", outline = true),
+                            Btn(R.string.phone_test_end, act = "phone_test_end", outline = true),
+                        )
+                    ),
+                    Buttons(buttons = listOf(Btn(R.string.phone_test_confirm, act = "phone_test_confirm", outline = true))),
+                ),
+                showIf = listOf(on("direct_mode"))
+            ),
             // Il certificato che il telefono presenta all'autoradio (le auto di serie vogliono quello di Android Auto)
             Card(
                 listOf(

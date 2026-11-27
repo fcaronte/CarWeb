@@ -716,4 +716,14 @@
     <string name="vapp_tabbar_show">إظهار شريط التبويبات</string>
     <string name="home_clock_label">الساعة والطقس في الصفحة الرئيسية</string>
     <string name="home_clock_desc">يعرض الوقت والتاريخ والطقس في الصفحة الرئيسية لـ CarWeb وCarWebWide. في الوضع المباشر تظهر دائمًا.</string>
+    <string name="phone_test_title">تجربة دون مكالمات أو رسائل حقيقية</string>
+    <string name="phone_test_intro">رسائل ومكالمات وهمية فقط لرؤية البطاقات على شاشة السيارة. لا يُرسل أو يُتصل بأي شيء.</string>
+    <string name="phone_test_message">رسالة وهمية</string>
+    <string name="phone_test_voice">رسالة صوتية وهمية</string>
+    <string name="phone_test_ringing">مكالمة واردة وهمية</string>
+    <string name="phone_test_call">مكالمة جارية وهمية</string>
+    <string name="phone_test_end">إنهاء المكالمة الوهمية</string>
+    <string name="phone_test_confirm">تأكيد صوتي وهمي</string>
+    <string name="phone_test_text">مرحبًا، هل نلتقي الليلة؟</string>
+    <string name="phone_test_voice_text">رسالة صوتية</string>
 </resources>
