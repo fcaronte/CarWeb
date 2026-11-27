@@ -117,6 +117,12 @@ object BrowserJavascript {
                 el.dispatchEvent(new Event('change',{bubbles:true}));
               }
               st('field filled');
+              // Invio dopo un attimo: nel layout per telefono la ricerca può partire solo con l'invio
+              setTimeout(function(){
+                ['keydown','keypress','keyup'].forEach(function(type){
+                  el.dispatchEvent(new KeyboardEvent(type,{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true,cancelable:true}));
+                });
+              }, 1200);
               if(play) playTop(q);
             } else if(tries>40){ clearInterval(t); st('field NOT found: '+inputs()); }
             else if(tries%8===0){ st('waiting for the field, try '+tries+': '+inputs()); }
@@ -147,8 +153,8 @@ object BrowserJavascript {
                 }
               } else if(n%10===0){
                 var ids=[], all=document.querySelectorAll('[data-testid]');
-                for(var i=0;i<all.length && ids.length<12;i++){ var v=all[i].getAttribute('data-testid'); if(ids.indexOf(v)<0) ids.push(v); }
-                st('field filled; waiting for a result card, try '+n+': testids='+ids.join(','));
+                for(var i=0;i<all.length && ids.length<40;i++){ var v=all[i].getAttribute('data-testid'); if(ids.indexOf(v)<0) ids.push(v); }
+                st('field filled; waiting for a result card, try '+n+' links='+document.querySelectorAll('a[href*="/track/"]').length+' desktop='+(!document.querySelector('[data-testid="bottom-tab-navigation"]'))+': testids='+ids.join(','));
               }
               if(n>40){ clearInterval(p); if(!window.__aabSpotify || window.__aabSpotify.indexOf('->')<0) st('no result card found: '+window.__aabSpotify); }
             },500);

@@ -3583,6 +3583,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     webView?.settings?.mediaPlaybackRequiresUserGesture = false
                 }
                 if (plan.playFirst) VoiceCommandRouter.requestPlayFirstResult(VoiceCommandRouter.Target.WIDE)
+                if (plan.spotifyPlay && !DesktopModeSites.isEnabledForUrl(plan.url, null)) DesktopModeSites.setOverride(carContext, "open.spotify.com", true, baseline = false)
                 if (VoiceCommands.needsSearchFill(plan.url)) VoiceCommandRouter.requestSearchFill(VoiceCommandRouter.Target.WIDE, plan.label, plan.spotifyPlay)
                 hideCustomView()
                 loadUrl(plan.url)

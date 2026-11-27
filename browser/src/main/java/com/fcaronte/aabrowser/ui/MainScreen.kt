@@ -433,6 +433,8 @@ fun MainScreen(
                     else -> TabManager.addTab(url = plan.url, title = plan.label, setActive = true)
                 }
                 if (plan.playFirst) VoiceCommandRouter.requestPlayFirstResult(VoiceCommandRouter.Target.MAIN)
+                // Il lettore di Spotify (e i suoi tasti di riproduzione) è nella versione per computer: la scelta per il sito passa a desktop
+                if (plan.spotifyPlay && !DesktopModeSites.isEnabledForUrl(plan.url, null)) DesktopModeSites.setOverride(context, "open.spotify.com", true, baseline = false)
                 if (VoiceCommands.needsSearchFill(plan.url)) VoiceCommandRouter.requestSearchFill(VoiceCommandRouter.Target.MAIN, plan.label, plan.spotifyPlay)
                 if (plan.autoplay) VoiceCommandRouter.requestAutoplay(VoiceCommandRouter.Target.MAIN)
                 currentScreen = Screen.Browser
