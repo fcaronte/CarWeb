@@ -20,6 +20,8 @@ import net.prototux.aare.aap.ServiceChannel
 import net.prototux.aare.aap.SessionOptions
 import net.prototux.aare.aap.Transport
 import aap_protobuf.service.control.message.AudioFocusRequestTypeOuterClass.AudioFocusRequestType
+import aap_protobuf.service.control.message.AudioFocusNotificationOuterClass.AudioFocusNotification
+import aap_protobuf.service.control.message.AudioFocusStateTypeOuterClass.AudioFocusStateType
 import aap_protobuf.service.media.shared.message.AudioConfigurationOuterClass.AudioConfiguration
 import net.prototux.aare.aap.channels.AudioChannel
 import net.prototux.aare.aap.channels.InputChannel
@@ -45,7 +47,18 @@ internal class DirectSession(
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val projection = DirectProjection(context)
-    private val audio = DirectAudio(context)
+    // Il focus audio dell'autoradio si chiede quando c'è suono e si rilascia col silenzio, come fa Android Auto: chiederlo
+    // all'avvio, senza suono, lasciava la radio dell'auto (e dopo la sessione vocale del microfono tornava la radio)
+    @Volatile private var soundOn = false
+    private var focusRetries = 0
+    private var focusWindowStart = 0L
+    private val audio: DirectAudio = DirectAudio(context) { on ->
+        soundOn = on
+        android.util.Log.i(TAG, "audio focus ${if (on) "GAIN" else "RELEASE"} requested")
+        session.requestAudioFocus(
+            if (on) AudioFocusRequestType.AUDIO_FOCUS_GAIN else AudioFocusRequestType.AUDIO_FOCUS_RELEASE
+        )
+    }
     private var encoder: DirectVideo? = null
     private var video: VideoChannel? = null
     private var inputChannel: InputChannel? = null
@@ -99,7 +112,21 @@ internal class DirectSession(
             override fun onRunning(session: AapSession) {
                 AppLog.i(TAG, "running with head unit ${session.headUnitVersion}")
                 video?.requestProjectedFocus()
-                session.requestAudioFocus(AudioFocusRequestType.AUDIO_FOCUS_GAIN)
+            }
+
+            override fun onAudioFocus(session: AapSession, notification: AudioFocusNotification) {
+                val state = notification.focusState
+                android.util.Log.i(TAG, "head unit audio focus: $state sound=$soundOn")
+                val lost = state == AudioFocusStateType.AUDIO_FOCUS_STATE_LOSS ||
+                    state == AudioFocusStateType.AUDIO_FOCUS_STATE_LOSS_TRANSIENT
+                if (lost && soundOn) {
+                    // Se ce lo toglie (es. la sessione vocale dell'autoradio) mentre suoniamo, lo richiediamo; al massimo 5 volte in 30 s
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (now - focusWindowStart > 30_000) { focusWindowStart = now; focusRetries = 0 }
+                    if (focusRetries++ < 5) main.postDelayed({
+                        if (soundOn && !closed) session.requestAudioFocus(AudioFocusRequestType.AUDIO_FOCUS_GAIN)
+                    }, 500)
+                }
             }
 
             override fun onClosed(session: AapSession, reason: String, error: Throwable?) {

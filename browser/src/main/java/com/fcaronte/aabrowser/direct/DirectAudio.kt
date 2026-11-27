@@ -18,7 +18,7 @@ import kotlin.math.abs
  * Il canale dell'autoradio si apre solo mentre c'è suono e si chiude dopo qualche secondo di silenzio (come fa Android Auto per
  * le indicazioni): un canale aperto senza suono può far tacere la radio dell'auto.
  */
-internal class DirectAudio(private val context: Context) {
+internal class DirectAudio(private val context: Context, private val onSound: (Boolean) -> Unit = {}) {
     private class Feed(val kind: Int, val channel: AudioChannel, val rate: Int, val channels: Int) {
         @Volatile
         var running = true
@@ -81,12 +81,14 @@ internal class DirectAudio(private val context: Context) {
                 if (hasSound(data, chunk)) {
                     lastSound = now
                     if (!open) {
+                        onSound(true)
                         feed.channel.startPlayback()
                         open = true
                         Log.i(TAG, "sound on stream ${feed.kind}: channel opened")
                     }
                 } else if (open && now - lastSound > SILENCE_NS) {
                     feed.channel.stopPlayback()
+                    onSound(false)
                     open = false
                     Log.i(TAG, "silence on stream ${feed.kind}: channel closed")
                 }
@@ -98,7 +100,7 @@ internal class DirectAudio(private val context: Context) {
             }
         } catch (_: Exception) {
         } finally {
-            if (open) runCatching { feed.channel.stopPlayback() }
+            if (open) runCatching { feed.channel.stopPlayback(); onSound(false) }
         }
     }
 
