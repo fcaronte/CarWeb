@@ -733,3 +733,26 @@ svg {
     font-size: 13px;
     color: var(--muted);
 }
+
+/* Titolo con il sottotitolo sotto, sulla stessa linea della data e del meteo (orologio della home) */
+.top {
+    align-items: flex-start;
+}
+
+.brand-col {
+    min-width: 0;
+}
+
+.brand-col .brand {
+    min-height: 36px;
+    align-items: flex-end;
+}
+
+.brand-col .subtitle {
+    margin: 0;
+    line-height: 18px;
+}
+
+.top .actions {
+    align-self: center;
+}

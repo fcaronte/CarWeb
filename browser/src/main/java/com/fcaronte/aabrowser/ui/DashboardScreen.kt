@@ -201,9 +201,11 @@ fun DashboardScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    // Dall'alto: la riga piccola (sottotitolo, data, meteo) sta sulla stessa linea in tutti e tre i blocchi
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    Row(verticalAlignment = Alignment.Bottom) {
+                    Column {
+                    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.height(36.dp)) {
                         Text(
                             text = stringResource(R.string.app_name),
                             color = MaterialTheme.colorScheme.onBackground,
@@ -218,6 +220,13 @@ fun DashboardScreen(
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.padding(bottom = 2.dp) // Piccolo offset per allineare meglio le baseline
                         )
+                    }
+                    Text(
+                        text = stringResource(R.string.dashboard_subtitle),
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                        fontSize = 14.sp,
+                        lineHeight = 18.sp,
+                    )
                     }
 
                     // Modalità diretta: ora, data e meteo grandi nella home (non c'è la barra di Android Auto)
@@ -262,11 +271,6 @@ fun DashboardScreen(
                         }
                     }
                 }
-                Text(
-                    text = stringResource(R.string.dashboard_subtitle),
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-                    fontSize = 13.sp,
-                )
             }
 
             // Griglia dei preferiti
