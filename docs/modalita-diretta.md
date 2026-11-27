@@ -114,3 +114,9 @@ dal codice di AARE (`app/.../car/`, `transport/`) si prende l'idea, e il codice 
 `DirectMic` apre il canale microfono dell'autoradio e ne manda il PCM al riconoscimento vocale come `EXTRA_AUDIO_SOURCE` (Android 13+). Usato dalla dettatura dei messaggi e dai comandi vocali (Main e Wide) solo con la modalità diretta accesa; altrimenti microfono del telefono. Da provare in auto: se non si sente nulla, il riconoscitore di Google potrebbe ignorare l'extra.
 
 Tasto microfono del volante (27/11/2026, scritto, non provato): `DirectSession.onKey` manda `KEYCODE_VOICE_ASSIST` e `KEYCODE_SEARCH` a `VoiceCommandRouter.startListening()` (ascolta con il microfono dell'auto). Il codice vero dell'autoradio non si sa: le righe `head unit key <n> down|up` nel registro (primi 60 tasti) lo dicono.
+
+## Prove in auto del 27/11/2026 (Ford SYNC 3.2, Opel, Skoda)
+- Funziona: collegamento USB e wireless, video, tocchi, tasto microfono del volante (`KEYCODE_SEARCH` 84), microfono dell'auto (con amplificazione e fine frase decisa dall'app), audio delle app all'autoradio.
+- Audio: la politica audio con Shizuku fallisce (`Cannot create AudioRecord`, telefono Samsung); funziona la cattura da `REMOTE_SUBMIX` (come scrcpy, app finta della shell). Il focus audio dell'autoradio si chiede quando c'è suono e si rilascia col silenzio. La voce del navigatore resta nello stesso flusso della musica.
+- Telefono che dorme: ferma la Main sull'autoradio. In modalità diretta il telefono si tiene sveglio come per le app sull'auto (`VirtualScreenPower`, schermata di attesa nera).
+- Margini: le autoradio possono coprire fasce (barre dei tasti): `DirectSession.insetsOf` le legge da `ui_config` e dai margini del video e la Main si impagina dentro. Non provato sulle auto che le dichiarano.

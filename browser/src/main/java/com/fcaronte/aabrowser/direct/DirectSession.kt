@@ -12,6 +12,7 @@ import aap_protobuf.service.media.sink.message.VideoCodecResolutionTypeOuterClas
 import aap_protobuf.service.media.sink.message.VideoConfigurationOuterClass.VideoConfiguration
 import aap_protobuf.service.sensorsource.message.SensorBatchOuterClass.SensorBatch
 import com.fcaronte.aabrowser.input.DrivingState
+import com.fcaronte.aabrowser.smartphone.VirtualScreenPower
 import com.fcaronte.aabrowser.utils.AppLog
 import net.prototux.aare.aap.AapSession
 import net.prototux.aare.aap.PhoneDescription
@@ -211,6 +212,9 @@ internal class DirectSession(
         width = w
         height = h
         val dpi = config.density.takeIf { it > 0 } ?: 160
+        // Il telefono che dorme ferma la Main sull'autoradio (il display virtuale sta nel suo gruppo di display): lo si tiene
+        // sveglio, con la schermata di attesa nera, finché la sessione c'è (come per le app del telefono sull'auto)
+        VirtualScreenPower.setInUse(context, this, true)
         applyInsets(insetsOf(if (config.hasUiConfig()) config.uiConfig else null, config.widthMargin, config.heightMargin))
         val channel = video ?: return
         val newEncoder = DirectVideo(
@@ -244,6 +248,7 @@ internal class DirectSession(
         val event = report.touchEvent
         main.post {
             if (closed || !projection.isShown) return@post
+            VirtualScreenPower.touchOnCar()
             val panel = inputChannel?.touchScreen
             val mapper = touch ?: DirectTouch(
                 panel?.width?.takeIf { it > 0 } ?: width, panel?.height?.takeIf { it > 0 } ?: height, width, height
@@ -280,6 +285,7 @@ internal class DirectSession(
         if (closed) return
         closed = true
         main.post {
+            VirtualScreenPower.setInUse(context, this, false)
             audio.stopAll()
             encoder?.stop()
             encoder = null
