@@ -12,10 +12,15 @@ body.phone-page {
     flex: 1;
 }
 
+.phone-page .bar {
+    padding-block: 4px;
+}
+
 .phone-tab {
     flex: 1;
-    min-height: 44px;
-    border-radius: 22px;
+    min-height: 34px;
+    font-size: 15px;
+    border-radius: 17px;
     background: var(--panel);
     color: var(--muted);
     font-weight: 600;
@@ -444,4 +449,10 @@ li.entry .conv-top {
 
 .voice-bar[hidden] {
     display: none;
+}
+
+/* Barra più bassa anche nell'intestazione della conversazione */
+.phone-page .icon-button {
+    width: 40px;
+    height: 40px;
 }
