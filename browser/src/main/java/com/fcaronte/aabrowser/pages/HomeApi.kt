@@ -133,6 +133,7 @@ object HomeApi {
         val result = if (data == null) JSONObject().put("ok", false) else JSONObject().put("ok", true)
             .put("temp", Math.round(data.temperature).toInt()).put("text", data.description)
             .put("code", data.weatherCode).put("day", data.isDay)
+            .put("icon", com.fcaronte.aabrowser.utils.ImageVectorSvg.pathData(data.icon))
         if (data != null) { weatherCache = result; weatherAt = now }
         return result
     }

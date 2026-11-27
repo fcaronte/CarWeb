@@ -771,3 +771,10 @@ svg {
 .top.measuring .brand-col {
     flex-shrink: 0;
 }
+
+.weather-svg {
+    width: 30px;
+    height: 30px;
+    fill: currentColor;
+    vertical-align: -5px;
+}

@@ -539,7 +539,16 @@
             const w = await (await fetch('/api/home/weather?' + new URLSearchParams({ t: config.token }))).json();
             byId('weather').hidden = !w.ok;
             if (w.ok) {
-                byId('weatherIcon').textContent = weatherIcon(w.code, w.day);
+                // La stessa icona della Main (Material), non un'emoji
+                const icon = byId('weatherIcon');
+                icon.replaceChildren();
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.setAttribute('class', 'weather-svg');
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', w.icon || '');
+                svg.appendChild(path);
+                icon.appendChild(svg);
                 byId('weatherTemp').textContent = w.temp + '°';
                 byId('weatherText').textContent = w.text;
                 fitHeader();
