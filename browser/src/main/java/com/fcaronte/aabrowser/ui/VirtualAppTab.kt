@@ -93,6 +93,14 @@ fun VirtualAppTab(
     val session = remember(tabId) { VirtualAppSession(context, packageName, inCar) }
     // Prima di ogni attach (cambio di misure compreso): nel pannello la densità si limita (VirtualAppSession.attach)
     SideEffect { session.splitMode = split }
+    // La barra delle schede nascosta a mano vale solo mentre si usa quest'app: uscendo dall'app (altra scheda, home, app chiusa)
+    // la barra torna
+    androidx.compose.runtime.LaunchedEffect(isActive) {
+        if (!isActive) TabBarToggle.hidden.value = false
+    }
+    DisposableEffect(tabId) {
+        onDispose { TabBarToggle.hidden.value = false }
+    }
     DisposableEffect(session) {
         VirtualApps.register(tabId, session)
         onDispose {
