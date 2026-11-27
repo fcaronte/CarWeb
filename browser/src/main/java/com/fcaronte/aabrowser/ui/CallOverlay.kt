@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -72,17 +74,18 @@ fun CallOverlay(context: Context, modifier: Modifier = Modifier) {
         Column(
             modifier = Modifier
                 .widthIn(max = 640.dp)
-                .background(Color(0xE6202124), RoundedCornerShape(20.dp))
+                .shadow(8.dp, RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
                 context.getString(if (ringing) R.string.phone_calls_incoming else R.string.phone_calls_in_progress),
-                color = Color(0xFFBDC1C6), fontSize = 16.sp
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp
             )
             Text(
                 status.name.ifBlank { status.number }.ifBlank { "…" },
-                color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 1
+                color = MaterialTheme.colorScheme.onSurface, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 1
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 if (ringing) {
@@ -115,14 +118,15 @@ fun VoiceDialogOverlay(context: Context, modifier: Modifier = Modifier) {
         Column(
             modifier = Modifier
                 .widthIn(max = 640.dp)
-                .background(Color(0xF2202124), RoundedCornerShape(20.dp))
+                .shadow(8.dp, RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
                 .padding(horizontal = 20.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(dialog.question, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 4)
+            Text(dialog.question, color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 4)
             Text(
                 if (dialog.listening) context.getString(R.string.phone_dialog_listening) else "…",
-                color = Color(0xFF8AB4F8), fontSize = 16.sp
+                color = MaterialTheme.colorScheme.primary, fontSize = 16.sp
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
@@ -154,7 +158,8 @@ fun MessageBannerOverlay(context: Context, onOpen: () -> Unit, onRead: (String) 
         Row(
             modifier = Modifier
                 .widthIn(max = 640.dp)
-                .background(Color(0xF2202124), RoundedCornerShape(20.dp))
+                .shadow(8.dp, RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
                 .clickable {
                     com.fcaronte.aabrowser.phone.MessageStore.banner.value = null
                     onOpen()
@@ -164,8 +169,8 @@ fun MessageBannerOverlay(context: Context, onOpen: () -> Unit, onRead: (String) 
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(banner.title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                if (banner.text.isNotBlank()) Text(banner.text, color = Color(0xFFBDC1C6), fontSize = 16.sp, maxLines = 2)
+                Text(banner.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                if (banner.text.isNotBlank()) Text(banner.text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp, maxLines = 2)
             }
             Button(
                 onClick = {
@@ -197,8 +202,9 @@ fun ClockOverlay(position: String, modifier: Modifier = Modifier) {
     }
     Box(modifier = modifier.fillMaxSize().padding(8.dp), contentAlignment = alignment) {
         Text(
-            time.value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.background(Color(0x99000000), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp)
+            time.value, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f), RoundedCornerShape(12.dp))
+                .padding(horizontal = 10.dp, vertical = 4.dp)
         )
     }
 }
