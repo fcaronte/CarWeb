@@ -252,7 +252,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
 
     // ------------------------------------------------------------------ audio
 
-    private class Capture(val policy: Any, val audioManager: Any, val record: android.media.AudioRecord, val thread: Thread, val running: java.util.concurrent.atomic.AtomicBoolean)
+    private class Capture(val policy: Any?, val audioManager: Any?, val record: android.media.AudioRecord, val thread: Thread, val running: java.util.concurrent.atomic.AtomicBoolean)
 
     private val captures = HashMap<Int, Capture>()
     private val audioLooper by lazy { android.os.HandlerThread("carweb-audio-policy").apply { start() }.looper }
@@ -271,6 +271,8 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         // MODIFY_AUDIO_ROUTING): createAudioRecordSink rispondeva null. Con l'identità della shell il controllo passa.
         val identity = android.os.Binder.clearCallingIdentity()
         fillShellAppInfo()
+        var registeredPolicy: Any? = null
+        var registeredManager: Any? = null
         return try {
             val context = systemContext()
             val format = android.media.AudioFormat.Builder()
@@ -300,7 +302,10 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             val audioManager = context.getSystemService(android.media.AudioManager::class.java)
             val policyClass = Class.forName("android.media.audiopolicy.AudioPolicy")
             val registered = android.media.AudioManager::class.java.getMethod("registerAudioPolicy", policyClass).invoke(audioManager, policy) as Int
+            registeredPolicy = policy
+            registeredManager = audioManager
             if (registered != 0) {
+                registeredPolicy = null
                 Log.w(TAG, "registerAudioPolicy refused: $registered")
                 lastAudioError = "registerAudioPolicy returned $registered"
                 return null
@@ -336,7 +341,11 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             val chain = generateSequence<Throwable>(error) { it.cause ?: (it as? java.lang.reflect.InvocationTargetException)?.targetException }
                 .take(4).joinToString(" <- ") { "${it.javaClass.simpleName}: ${it.message}" }
             lastAudioError = "$chain; appinfo=$appInfoFilled".take(500)
-            null
+            // Una politica registrata e mai letta instrada l'audio delle app nel vuoto (e lo rallenta): si toglie sempre
+            unregisterPolicy(registeredManager, registeredPolicy)
+            // Seconda strada, come scrcpy: l'audio di tutto il sistema da REMOTE_SUBMIX, senza politica. Una sola lettura:
+            // la voce del navigatore (kind 1) resta nel mix della musica
+            if (kind == 0) startSubmixCapture(sampleRate, channels) else null
         } finally {
             android.os.Binder.restoreCallingIdentity(identity)
         }
@@ -344,6 +353,55 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
 
     @Volatile
     private var lastAudioError = ""
+
+    @SuppressLint("NewApi", "MissingPermission")
+    private fun startSubmixCapture(sampleRate: Int, channels: Int): ParcelFileDescriptor? = try {
+        val fake = object : android.content.ContextWrapper(systemContext()) {
+            override fun getPackageName() = "com.android.shell"
+            override fun getOpPackageName() = "com.android.shell"
+            override fun getAttributionSource(): android.content.AttributionSource =
+                android.content.AttributionSource.Builder(android.os.Process.myUid()).setPackageName("com.android.shell").build()
+        }
+        val format = android.media.AudioFormat.Builder()
+            .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+            .setSampleRate(sampleRate)
+            .setChannelMask(if (channels == 2) android.media.AudioFormat.CHANNEL_IN_STEREO else android.media.AudioFormat.CHANNEL_IN_MONO)
+            .build()
+        val chunk = ByteArray(sampleRate * channels * 2 / 50)
+        val record = android.media.AudioRecord.Builder()
+            .setContext(fake)
+            .setAudioSource(8) // REMOTE_SUBMIX
+            .setAudioFormat(format)
+            .setBufferSizeInBytes(chunk.size * 10)
+            .build()
+        val pipe = ParcelFileDescriptor.createPipe()
+        val out = ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])
+        val running = java.util.concurrent.atomic.AtomicBoolean(true)
+        val thread = Thread({
+            try {
+                record.startRecording()
+                while (running.get()) {
+                    val read = record.read(chunk, 0, chunk.size)
+                    if (read <= 0) continue
+                    out.write(chunk, 0, read)
+                }
+            } catch (error: Throwable) {
+                Log.i(TAG, "submix capture ended: ${error.javaClass.simpleName}")
+            } finally {
+                running.set(false)
+                runCatching { out.close() }
+                runCatching { record.stop() }
+            }
+        }, "carweb-submix-capture")
+        captures[0] = Capture(null, null, record, thread, running)
+        thread.start()
+        Log.i(TAG, "submix capture started ${sampleRate}Hz x$channels")
+        lastAudioError += " | submix capture started"
+        pipe[0]
+    } catch (error: Throwable) {
+        lastAudioError += " | submix: ${error.javaClass.simpleName}: ${error.message}".take(200)
+        null
+    }
 
     @Volatile
     private var appInfoFilled = "no"
@@ -404,14 +462,19 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         return "OK"
     }
 
-    private fun stopCapture(kind: Int) {
-        val capture = captures.remove(kind) ?: return
-        capture.running.set(false)
+    private fun unregisterPolicy(audioManager: Any?, policy: Any?) {
+        if (audioManager == null || policy == null) return
         runCatching {
             android.media.AudioManager::class.java
                 .getMethod("unregisterAudioPolicy", Class.forName("android.media.audiopolicy.AudioPolicy"))
-                .invoke(capture.audioManager, capture.policy)
+                .invoke(audioManager, policy)
         }
+    }
+
+    private fun stopCapture(kind: Int) {
+        val capture = captures.remove(kind) ?: return
+        capture.running.set(false)
+        unregisterPolicy(capture.audioManager, capture.policy)
         runCatching { capture.record.release() }
         Log.i(TAG, "audio capture $kind stopped")
     }

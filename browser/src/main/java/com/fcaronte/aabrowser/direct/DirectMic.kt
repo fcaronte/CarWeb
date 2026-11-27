@@ -45,26 +45,20 @@ object DirectMic {
     internal fun onData(data: ByteArray, offset: Int, length: Int) {
         val out = sink ?: return
         bytesIn += length
-        try {
-            out.write(data, offset, length)
-        } catch (_: Exception) {
-            stop()
-            return
-        }
         val now = SystemClock.elapsedRealtime()
+        // La voce si riconosce sul segnale com'è arrivato; l'amplificazione viene dopo, altrimenti anche il rumore sembrerebbe voce
         var sum = 0.0
         var n = 0
         var i = offset
         while (i + 1 < offset + length) {
-            val v = (data[i].toInt() and 0xff) or (data[i + 1].toInt() shl 8)
-            val sample = v.toShort().toInt()
+            val sample = ((data[i].toInt() and 0xff) or (data[i + 1].toInt() shl 8)).toShort().toInt()
             sum += sample.toDouble() * sample
             n++
             i += 2
         }
         val rms = if (n > 0) Math.sqrt(sum / n) else 0.0
         if (rms > peakRms) peakRms = rms
-        // Rumore di fondo: il più basso dei primi 0,6 s; la voce è quello che sta sopra (microfoni di auto diversi, livelli diversi)
+        // Rumore di fondo: il più basso dei primi 0,6 s; la voce è quello che sta sopra
         if (now - startedAt < NOISE_MS) {
             if (noiseRms < 0.0 || rms < noiseRms) noiseRms = rms
         }
@@ -73,11 +67,18 @@ object DirectMic {
             speechSeen = true
             lastLoudAt = now
         }
+        amplify(data, offset, length)
+        try {
+            out.write(data, offset, length)
+        } catch (_: Exception) {
+            stop()
+            return
+        }
         val silentFor = now - lastLoudAt
         val end = (speechSeen && silentFor > END_SILENCE_MS) ||
             (!speechSeen && now - startedAt > NO_SPEECH_MS) || now - startedAt > MAX_LISTEN_MS
         if (end) {
-            Log.i(TAG, "end of speech (heard=$speechSeen, noise=${noiseRms.toInt()}, peak=${peakRms.toInt()})")
+            Log.i(TAG, "end of speech (heard=$speechSeen, noise=${noiseRms.toInt()}, peak=${peakRms.toInt()}, gain=${"%.1f".format(gain)})")
             closeSink()
             main.post { stop() }
         }
@@ -86,6 +87,37 @@ object DirectMic {
     @Volatile private var peakRms = 0.0
     @Volatile private var noiseRms = -1.0
     private const val MIN_LOUD_RMS = 200.0
+    @Volatile private var gain = 1.0
+    @Volatile private var recentPeak = 0.0
+
+    /**
+     * I microfoni delle auto danno un segnale basso (picchi di poche centinaia su 32767) e il riconoscimento non capisce: si
+     * porta il picco recente verso un livello normale, al massimo 20 volte.
+     */
+    private fun amplify(data: ByteArray, offset: Int, length: Int) {
+        var peak = 0
+        var i = offset
+        while (i + 1 < offset + length) {
+            val sample = ((data[i].toInt() and 0xff) or (data[i + 1].toInt() shl 8)).toShort().toInt()
+            if (kotlin.math.abs(sample) > peak) peak = kotlin.math.abs(sample)
+            i += 2
+        }
+        recentPeak = maxOf(peak.toDouble(), recentPeak * 0.995)
+        val wanted = if (recentPeak > 30) (TARGET_PEAK / recentPeak).coerceIn(1.0, MAX_GAIN) else 1.0
+        gain += (wanted - gain) * 0.2
+        if (gain <= 1.01) return
+        i = offset
+        while (i + 1 < offset + length) {
+            val sample = ((data[i].toInt() and 0xff) or (data[i + 1].toInt() shl 8)).toShort().toInt()
+            val boosted = (sample * gain).toInt().coerceIn(-32768, 32767)
+            data[i] = (boosted and 0xff).toByte()
+            data[i + 1] = (boosted shr 8).toByte()
+            i += 2
+        }
+    }
+
+    private const val TARGET_PEAK = 9000.0
+    private const val MAX_GAIN = 20.0
     private const val NOISE_MS = 600L
     private const val END_SILENCE_MS = 1200L
     private const val NO_SPEECH_MS = 7000L
@@ -126,6 +158,8 @@ object DirectMic {
             bytesIn = 0L
             peakRms = 0.0
             noiseRms = -1.0
+            gain = 1.0
+            recentPeak = 0.0
             speechSeen = false
             lastLoudAt = startedAt
             closeTask?.let { main.removeCallbacks(it) }
