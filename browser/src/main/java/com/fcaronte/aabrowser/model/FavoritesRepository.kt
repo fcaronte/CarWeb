@@ -253,9 +253,15 @@ class FavoritesRepository(private val context: Context) {
          * Il preferito "Altre App" con la funzione spenta: resta salvato (si ritrova acceso) ma non si mostra, né in
          * dashboard né nella home della Wide. Solo la vista: le modifiche lavorano sulla lista intera.
          */
-        fun isHidden(site: FavoriteSite): Boolean =
-            !com.fcaronte.aabrowser.settings.AppSettings.virtualAppsEnabled.value &&
-                normalizeUrl(site.url) == normalizeUrl("${LocalPlayer.BASE_URL}apps")
+        fun isHidden(site: FavoriteSite): Boolean {
+            val address = normalizeUrl(site.url)
+            if (!com.fcaronte.aabrowser.settings.AppSettings.virtualAppsEnabled.value &&
+                address == normalizeUrl("${LocalPlayer.BASE_URL}apps")
+            ) return true
+            // Telefono e Messaggi: solo con la modalità diretta (senza Android Auto); le tessere restano salvate, si nascondono
+            return !com.fcaronte.aabrowser.settings.AppSettings.directMode.value &&
+                (address == normalizeUrl("${LocalPlayer.BASE_URL}phone") || address == normalizeUrl("${LocalPlayer.BASE_URL}messages"))
+        }
 
         /** Una pagina di CarWeb stessa (Media, TV, Radio, Podcast, Altre App, Impostazioni) o un'app del telefono: non è un sito. */
         fun isOwnPage(url: String): Boolean = LocalPlayer.isPlayerUrl(url) || VirtualApps.isAppUrl(url)

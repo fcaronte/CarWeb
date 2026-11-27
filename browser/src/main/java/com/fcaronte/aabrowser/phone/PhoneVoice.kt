@@ -48,6 +48,8 @@ object PhoneVoice {
     fun run(context: Context, action: PhoneAction, who: String, openPage: () -> Unit) {
         val app = context.applicationContext
         val strings = AppLocale.wrap(app)
+        // Telefono e messaggi servono solo senza Android Auto: con la modalità diretta spenta Android Auto fa da sé
+        if (!AppSettings.directMode.value) return
         when (action) {
             PhoneAction.ANSWER -> if (!PhoneCalls.answer(app)) say(app, strings.getString(R.string.phone_say_no_permission))
             PhoneAction.HANGUP -> if (!PhoneCalls.hangUp(app)) say(app, strings.getString(R.string.phone_say_no_permission))
@@ -186,7 +188,7 @@ object PhoneVoice {
         dialog.value = Dialog(question, listening = true)
         // Se non si capisce niente si riprova una volta (e la scheda resta con i tasti Sì e No), poi si annulla
         fun listen(attempt: Int) {
-            Dictation.start(app) { heard ->
+            Dictation.start(app, bias = (YES_WORDS + NO_WORDS).take(60)) { heard ->
                 if (done) return@start
                 if (heard == null && attempt < 1) listen(attempt + 1) else finish(heard != null && isYes(heard))
             }

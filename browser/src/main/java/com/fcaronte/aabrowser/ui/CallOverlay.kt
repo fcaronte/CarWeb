@@ -38,6 +38,36 @@ fun CallOverlay(context: Context, modifier: Modifier = Modifier) {
     val status = PhoneCalls.live.value
     if (status.state == PhoneCalls.State.IDLE) return
     val ringing = status.state == PhoneCalls.State.RINGING
+    if (!ringing) {
+        // Chiamata in corso: solo una piccola striscia (nome, durata, tasto per chiudere), poco invasiva
+        val seconds = androidx.compose.runtime.produceState(0L, status.state) {
+            while (true) {
+                val since = PhoneCalls.offhookSince
+                value = if (since == 0L) 0L else (android.os.SystemClock.elapsedRealtime() - since) / 1000
+                kotlinx.coroutines.delay(1000)
+            }
+        }
+        Box(modifier = modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.TopCenter) {
+            Row(
+                modifier = Modifier
+                    .background(Color(0xE62E7D32), RoundedCornerShape(24.dp))
+                    .padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    "%s  %d:%02d".format(status.name.ifBlank { status.number }.ifBlank { context.getString(R.string.phone_calls_in_progress) }, seconds.value / 60, seconds.value % 60),
+                    color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1
+                )
+                Button(
+                    onClick = { PhoneCalls.hangUp(context) },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    modifier = Modifier.heightIn(min = 44.dp)
+                ) { Text(context.getString(R.string.phone_calls_hangup), fontSize = 14.sp) }
+            }
+        }
+        return
+    }
     Box(modifier = modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier

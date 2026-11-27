@@ -1227,7 +1227,7 @@ fun MainScreen(
                 }
 
                 // La chiamata (in arrivo, in corso o appena fatta) sullo schermo dell'auto: senza, in auto non si vede niente
-                if (isAutomotive) {
+                if (isAutomotive && com.fcaronte.aabrowser.direct.DirectState.active.value) {
                     LaunchedEffect(Unit) { com.fcaronte.aabrowser.phone.PhoneCalls.start(context) }
                     CallOverlay(context = localizedContext, modifier = Modifier.zIndex(100f))
                     VoiceDialogOverlay(context = localizedContext, modifier = Modifier.zIndex(100f))
@@ -1243,7 +1243,7 @@ fun MainScreen(
                         onRead = { who -> com.fcaronte.aabrowser.phone.PhoneVoice.run(context, VoiceCommands.PhoneAction.READ_FROM, who) {} },
                         modifier = Modifier.zIndex(95f).align(Alignment.BottomCenter)
                     )
-                    if (AppSettings.directMode.value) ClockOverlay(AppSettings.directClock.value, Modifier.zIndex(94f))
+                    ClockOverlay(AppSettings.directClock.value, Modifier.zIndex(94f))
                 }
 
                 // Il puntatore del mouse Bluetooth del telefono (BtInputActivity), solo sullo schermo dell'auto

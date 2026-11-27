@@ -736,6 +736,7 @@
         const wrap = element('section', 'section');
         wrap.setAttribute('data-section', section.id);
         const cards = section.cards.map(cardNode).filter(Boolean);
+        if (!cards.length) return document.createComment('empty section'); // una sezione senza schede visibili sparisce
         if (section.plain) {
             const body = element('div', 'sec-body');
             cards.forEach((card) => body.appendChild(card));

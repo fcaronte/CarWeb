@@ -409,7 +409,9 @@ internal object SettingsSchema {
                     Switch("phone_voice_confirm", R.string.phone_voice_confirm_label, R.string.phone_voice_confirm_desc),
                     Switch("phone_auto_read", R.string.phone_auto_read_label, R.string.phone_auto_read_desc),
                     Switch("phone_hide_text", R.string.phone_hide_text_label, R.string.phone_hide_text_desc),
-                )
+                ),
+                // Telefono e messaggi servono solo senza Android Auto (modalità diretta)
+                showIf = listOf(on("direct_mode"))
             )
         )
     )

@@ -46,6 +46,10 @@ object PhoneCalls {
     val live = androidx.compose.runtime.mutableStateOf(Status(State.IDLE, "", ""))
     private var appContext: Context? = null
 
+    /** Da quando la chiamata è in corso (orologio del sistema, ms); 0 se non lo è. */
+    @Volatile var offhookSince = 0L
+        private set
+
     @Volatile
     private var number = ""
     private var registered = false
@@ -83,6 +87,7 @@ object PhoneCalls {
         }
         if (incoming.isNotEmpty()) number = incoming
         if (state == State.IDLE) number = ""
+        if (state == State.OFFHOOK) { if (offhookSince == 0L) offhookSince = android.os.SystemClock.elapsedRealtime() } else offhookSince = 0L
         publish()
     }
 

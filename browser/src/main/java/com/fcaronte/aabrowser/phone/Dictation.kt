@@ -40,7 +40,7 @@ object Dictation {
     fun state() = State(phase, text)
 
     /** [onFinished] (thread principale) riceve il testo detto, o null se non si è capito o manca il permesso. */
-    fun start(context: Context, onFinished: ((String?) -> Unit)? = null) {
+    fun start(context: Context, bias: List<String>? = null, onFinished: ((String?) -> Unit)? = null) {
         val app = context.applicationContext
         main.post {
             stopNow()
@@ -82,7 +82,7 @@ object Dictation {
                     if (text.isBlank() && com.fcaronte.aabrowser.direct.DirectMic.shouldFallBack(error)) {
                         // L'audio dell'auto non ha funzionato: si riprova con il microfono del telefono
                         stopNow()
-                        start(app, onFinished)
+                        start(app, bias, onFinished)
                         return
                     }
                     // Il testo parziale già detto resta: l'utente lo vede e decide
@@ -96,6 +96,10 @@ object Dictation {
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, app.packageName)
+            // Per le risposte brevi (sì, no, invia…) le parole attese aiutano il riconoscimento (Android 13+)
+            if (bias != null && android.os.Build.VERSION.SDK_INT >= 33) {
+                intent.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(bias))
+            }
             // Modalità diretta: si parla nel microfono dell'auto
             if (com.fcaronte.aabrowser.settings.AppSettings.directMode.value) com.fcaronte.aabrowser.direct.DirectMic.start(intent)
             created.startListening(intent)
