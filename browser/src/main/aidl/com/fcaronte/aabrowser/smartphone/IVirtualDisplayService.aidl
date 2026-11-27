@@ -91,5 +91,8 @@ interface IVirtualDisplayService {
      */
     ParcelFileDescriptor openVoiceNote(String appPackage, long sinceMs) = 22;
 
+    /** Perché l'ultima startAudioCapture è stata rifiutata (classe e messaggio dell'errore, o il codice della politica). */
+    String audioError() = 23;
+
     String info() = 11;
 }

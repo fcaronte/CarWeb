@@ -3485,8 +3485,14 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         override fun onError(error: Int) {
             // Annullato da noi (secondo tocco sul microfono, Wide chiusa): niente avvisi
             if (!isVoiceListening) return
+            if (com.fcaronte.aabrowser.direct.DirectMic.shouldFallBack(error)) {
+                // L'audio dell'auto non ha funzionato: si riprova con il microfono del telefono
+                isVoiceListening = false
+                toggleVoiceCommand()
+                return
+            }
             isVoiceListening = false
-        com.fcaronte.aabrowser.direct.DirectMic.stop()
+            com.fcaronte.aabrowser.direct.DirectMic.stop()
             hideVoiceCard()
             val message = when (error) {
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> R.string.voice_command_mic_permission

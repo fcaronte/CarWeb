@@ -44,6 +44,7 @@ object DirectMic {
 
     internal fun onData(data: ByteArray, offset: Int, length: Int) {
         val out = sink ?: return
+        bytesIn += length
         try {
             out.write(data, offset, length)
         } catch (_: Exception) {
@@ -80,6 +81,25 @@ object DirectMic {
     private const val NO_SPEECH_MS = 7000L
     private const val MAX_LISTEN_MS = 20000L
 
+    /** Il riconoscimento non ha funzionato con l'audio dell'auto: da qui in avanti si usa il microfono del telefono. */
+    @Volatile var carMicFailed = false
+        private set
+    @Volatile private var bytesIn = 0L
+
+    /**
+     * Chiamata quando il riconoscimento finisce con un errore ([error] è il codice di SpeechRecognizer). Se l'errore è
+     * arrivato presto o senza audio dall'auto, il microfono dell'auto non serve: si ripiega sul telefono. Vero = riprovare.
+     */
+    fun shouldFallBack(error: Int): Boolean {
+        if (carMicFailed || startedAt == 0L) return false
+        val elapsed = SystemClock.elapsedRealtime() - startedAt
+        Log.i(TAG, "recognizer error $error after $elapsed ms, $bytesIn bytes from the car")
+        if (elapsed > 4000 && bytesIn > 0) return false
+        carMicFailed = true
+        stop()
+        return true
+    }
+
     val available: Boolean get() = Build.VERSION.SDK_INT >= 33 && channel != null
 
     /**
@@ -88,11 +108,12 @@ object DirectMic {
      */
     fun start(intent: Intent): Boolean {
         val mic = channel ?: return false
-        if (Build.VERSION.SDK_INT < 33) return false
+        if (Build.VERSION.SDK_INT < 33 || carMicFailed) return false
         return try {
             // Niente chiusura del microfono prima di riaprirlo: l'autoradio (Ford SYNC 3) si bloccava con apri/chiudi ravvicinati
             closeSink()
             startedAt = SystemClock.elapsedRealtime()
+            bytesIn = 0L
             speechSeen = false
             lastLoudAt = startedAt
             closeTask?.let { main.removeCallbacks(it) }
@@ -143,7 +164,7 @@ object DirectMic {
             if (sink == null && micOpen) {
                 micOpen = false
                 runCatching { channel?.closeMic() }
-                Log.i(TAG, "car microphone closed")
+                Log.i(TAG, "car microphone closed ($bytesIn bytes received)")
             }
         }
         closeTask = task

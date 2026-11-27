@@ -78,6 +78,12 @@ object Dictation {
                 }
 
                 override fun onError(error: Int) {
+                    if (text.isBlank() && com.fcaronte.aabrowser.direct.DirectMic.shouldFallBack(error)) {
+                        // L'audio dell'auto non ha funzionato: si riprova con il microfono del telefono
+                        stopNow()
+                        start(app, onFinished)
+                        return
+                    }
                     // Il testo parziale già detto resta: l'utente lo vede e decide
                     phase = if (text.isNotBlank()) Phase.DONE else Phase.ERROR
                     finish(text.takeIf { it.isNotBlank() })

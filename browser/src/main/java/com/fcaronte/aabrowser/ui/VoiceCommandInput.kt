@@ -109,6 +109,12 @@ class VoiceCommandInput internal constructor(
         override fun onError(error: Int) {
             // Annullato da noi (secondo tocco, schermata chiusa): niente avvisi
             if (!isListening) return
+            // Con l'audio dell'auto il riconoscimento è fallito: si riprova subito con il microfono del telefono
+            if (com.fcaronte.aabrowser.direct.DirectMic.shouldFallBack(error)) {
+                isListening = false
+                start()
+                return
+            }
             setListening(false)
             onError(error)
         }

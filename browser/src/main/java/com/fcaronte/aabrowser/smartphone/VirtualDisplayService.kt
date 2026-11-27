@@ -265,6 +265,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     @Synchronized
     override fun startAudioCapture(kind: Int, sampleRate: Int, channels: Int): ParcelFileDescriptor? {
         if (sampleRate !in 8000..192000 || channels !in 1..2) return null
+        lastAudioError = ""
         stopCapture(kind)
         return try {
             val context = systemContext()
@@ -297,6 +298,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             val registered = android.media.AudioManager::class.java.getMethod("registerAudioPolicy", policyClass).invoke(audioManager, policy) as Int
             if (registered != 0) {
                 Log.w(TAG, "registerAudioPolicy refused: $registered")
+                lastAudioError = "registerAudioPolicy returned $registered"
                 return null
             }
             val record = policyClass.getMethod("createAudioRecordSink", Class.forName("android.media.audiopolicy.AudioMix"))
@@ -327,9 +329,16 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             pipe[0]
         } catch (error: Throwable) {
             Log.w(TAG, "startAudioCapture failed", error)
+            val cause = (error as? java.lang.reflect.InvocationTargetException)?.targetException ?: error
+            lastAudioError = "${cause.javaClass.simpleName}: ${cause.message}".take(300)
             null
         }
     }
+
+    @Volatile
+    private var lastAudioError = ""
+
+    override fun audioError(): String = lastAudioError
 
     override fun openVoiceNote(appPackage: String, sinceMs: Long): ParcelFileDescriptor? {
         if (appPackage != "com.whatsapp" && appPackage != "com.whatsapp.w4b") return null
