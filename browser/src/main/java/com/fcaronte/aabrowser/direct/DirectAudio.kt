@@ -69,6 +69,7 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
         val startedAt = System.nanoTime()
         var open = false
         var lastSound = 0L
+        val lane = DirectDelay.Lane()
         try {
             while (feed.running) {
                 var filled = 0
@@ -99,7 +100,7 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
                     System.arraycopy(data, 0, buffer, HEADROOM, chunk)
                     // Stessa base dei tempi del video (orologio monotono), così l'autoradio può sincronizzarli
                     val stamp = now / 1000
-                    if (delay > 0) DirectDelay.run(delay) { feed.channel.sendPcm(buffer, HEADROOM, chunk, stamp) }
+                    if (delay > 0 || lane.lastReleaseNs > now) DirectDelay.run(lane, delay) { feed.channel.sendPcm(buffer, HEADROOM, chunk, stamp) }
                     else feed.channel.sendPcm(buffer, HEADROOM, chunk, stamp)
                 }
             }

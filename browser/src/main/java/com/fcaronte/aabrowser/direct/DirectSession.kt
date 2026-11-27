@@ -53,6 +53,7 @@ internal class DirectSession(
     @Volatile private var soundOn = false
     private var focusRetries = 0
     private var focusWindowStart = 0L
+    private val videoLane = DirectDelay.Lane()
     private val audio: DirectAudio = DirectAudio(context) { on ->
         soundOn = on
         android.util.Log.i(TAG, "audio focus ${if (on) "GAIN" else "RELEASE"} requested")
@@ -226,7 +227,7 @@ internal class DirectSession(
                 System.arraycopy(data, 0, buffer, HEADROOM, data.size)
                 // Valori negativi dell'impostazione: l'immagine parte dopo il suono
                 val delay = (-com.fcaronte.aabrowser.settings.AppSettings.directAvOffsetMs.value).coerceAtLeast(0).toLong()
-                if (delay > 0) DirectDelay.run(delay) { channel.sendFrame(buffer, HEADROOM, data.size, pts, key) {} }
+                if (delay > 0 || videoLane.lastReleaseNs > System.nanoTime()) DirectDelay.run(videoLane, delay) { channel.sendFrame(buffer, HEADROOM, data.size, pts, key) {} }
                 else channel.sendFrame(buffer, HEADROOM, data.size, pts, key) {}
             },
         )
