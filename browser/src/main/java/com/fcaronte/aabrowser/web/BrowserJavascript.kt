@@ -98,6 +98,7 @@ object BrowserJavascript {
             var el=document.querySelector('input[data-testid="search-input"], input[type="search"], input[role="searchbox"], input[aria-label*="earch"], input[placeholder*="earch"]');
             if(el){
               clearInterval(t);
+              console.log('AABSpotify: search field found after '+tries+' tries, play='+play);
               if(el.value!==q){
                 var setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
                 setter.call(el,q);
@@ -105,7 +106,7 @@ object BrowserJavascript {
                 el.dispatchEvent(new Event('change',{bubbles:true}));
               }
               if(play) playTop(q);
-            } else if(tries>40){ clearInterval(t); }
+            } else if(tries>40){ clearInterval(t); console.log('AABSpotify: search field NOT found'); }
           },250);
           // Il primo risultato parte solo se somiglia abbastanza a quello chiesto (almeno il 60% delle parole): altrimenti
           // restano i risultati da scegliere. Si aspetta che il risultato si stabilizzi (la ricerca cambia mentre si scrive)
@@ -124,14 +125,15 @@ object BrowserJavascript {
                 if(stable>=2){
                   clearInterval(p);
                   var hits=words.filter(function(w){ return text.indexOf(w)>=0; }).length;
+                  var btn=card.querySelector('button[data-testid="play-button"], button[aria-label^="Play"], button[aria-label^="Riproduci"], button[aria-label*="Play "]');
+                  console.log('AABSpotify: result found testid='+card.getAttribute('data-testid')+' words='+words.length+' hits='+hits+' need='+need+' button='+(btn?'yes':'no'));
                   if(hits>=need){
-                    var btn=card.querySelector('button[data-testid="play-button"], button[aria-label^="Play"], button[aria-label^="Riproduci"], button[aria-label*="Play "]');
-                    if(btn){ btn.click(); }
-                    else { card.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true,view:window})); }
-                  }
+                    if(btn){ btn.click(); console.log('AABSpotify: clicked the play button'); }
+                    else { card.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true,view:window})); console.log('AABSpotify: double click on the row'); }
+                  } else { console.log('AABSpotify: the first result is not precise enough'); }
                 }
-              }
-              if(n>40) clearInterval(p);
+              } else if(n===1 || n===20){ console.log('AABSpotify: waiting for a result card (try '+n+')'); }
+              if(n>40){ clearInterval(p); console.log('AABSpotify: no result card found'); }
             },500);
           }
         })(${JSONObject.quote(query)}, ${if (play) "true" else "false"});

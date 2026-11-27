@@ -214,6 +214,7 @@ object VoiceCommandRouter {
     private val searchFills = HashMap<Target, Triple<String, Long, Boolean>>()
 
     fun requestSearchFill(target: Target, query: String, play: Boolean = false) {
+        android.util.Log.i(TAG, "Spotify search requested on $target (play=$play)")
         searchFills[target] = Triple(query, SystemClock.uptimeMillis(), play)
     }
 
@@ -225,6 +226,7 @@ object VoiceCommandRouter {
             return null
         }
         searchFills.remove(target)
+        android.util.Log.i(TAG, "Spotify page loaded on $target: filling the search field")
         return query to play
     }
 
