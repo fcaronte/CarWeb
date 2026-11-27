@@ -16,7 +16,7 @@
     <shortcut
         android:shortcutId="direct_connect"
         android:enabled="true"
-        android:icon="@drawable/ic_shortcut_bt"
+        android:icon="@drawable/ic_shortcut_connect"
         android:shortcutShortLabel="@string/direct_connect_shortcut"
         android:shortcutLongLabel="@string/direct_connect_shortcut_long">
         <intent
