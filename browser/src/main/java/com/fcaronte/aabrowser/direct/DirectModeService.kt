@@ -103,6 +103,8 @@ class DirectModeService : Service() {
                 }
             } finally {
                 wirelessRunning = false
+                // Tre tentativi falliti e nessuna sessione: niente da tenere acceso
+                if (current == null && !AppSettings.directDevServer.value) stopSelf()
             }
         }, "carweb-direct-wireless").start()
     }
@@ -130,6 +132,9 @@ class DirectModeService : Service() {
         current?.stop()
         DirectSession(this, transport, identity()) { ended ->
             if (current === ended) current = null
+            // Finita la sessione, il servizio e la sua notifica non servono più: si riavvia da sé al prossimo collegamento
+            // (cavo, Bluetooth, tasto rapido). Non con la prova da PC o un collegamento wireless ancora in corso
+            if (current == null && !wirelessRunning && !AppSettings.directDevServer.value) stopSelf()
         }.also {
             current = it
             it.start()
