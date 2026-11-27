@@ -710,4 +710,6 @@
     <string name="direct_clock_bottom_center">Középen lent</string>
     <string name="vapp_tabbar_hide">Lapsáv elrejtése</string>
     <string name="vapp_tabbar_show">Lapsáv megjelenítése</string>
+    <string name="home_clock_label">Óra és időjárás a kezdőlapon</string>
+    <string name="home_clock_desc">Megjeleníti az időt, dátumot és időjárást a CarWeb és a CarWebWide kezdőlapján. Közvetlen módban mindig látszik.</string>
 </resources>

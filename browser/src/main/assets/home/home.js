@@ -316,6 +316,7 @@
             }
             if (!response.ok) return;
             snap = await response.json();
+            if (typeof updateClock === 'function') updateClock();
             // Con il modulo aperto non si ridisegna sotto le dita
             if (!form) render();
         } catch (_) {
@@ -522,6 +523,36 @@
         render();
     });
 
+    // Orologio, data e meteo: solo se l'app lo dice (opzione, sempre in modalità diretta)
+    const WEATHER_ICONS = [[0, '☀️'], [2, '⛅'], [3, '☁️'], [48, '🌫️'], [57, '🌦️'], [67, '🌧️'], [77, '❄️'], [82, '🌧️'], [86, '❄️'], [99, '⛈️']];
+    const weatherIcon = (code, day) => (code === 0 && !day ? '🌙' : (WEATHER_ICONS.find((w) => code <= w[0]) || [0, '☁️'])[1]);
+    let weatherTimer = 0;
+    function tickClock() {
+        const now = new Date();
+        const lang = document.documentElement.lang || undefined;
+        byId('clockTime').textContent = now.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+        const date = now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });
+        byId('clockDate').textContent = date.charAt(0).toUpperCase() + date.slice(1);
+    }
+    async function loadWeather() {
+        try {
+            const w = await (await fetch('/api/home/weather?' + new URLSearchParams({ t: config.token }))).json();
+            byId('weather').hidden = !w.ok;
+            if (w.ok) {
+                byId('weatherIcon').textContent = weatherIcon(w.code, w.day);
+                byId('weatherTemp').textContent = w.temp + '°';
+                byId('weatherText').textContent = w.text;
+            }
+        } catch (e) {}
+    }
+    function updateClock() {
+        const show = !!snap.clock;
+        byId('clock').hidden = !show;
+        if (!show) { byId('weather').hidden = true; clearInterval(weatherTimer); weatherTimer = 0; return; }
+        tickClock();
+        if (!weatherTimer) { loadWeather(); weatherTimer = setInterval(loadWeather, 15 * 60 * 1000); setInterval(tickClock, 15000); }
+    }
+
     document.documentElement.dir = config.rtl ? 'rtl' : 'ltr';
     // Lo sfondo sfumato solo con il tema scuro, come nella Main
     document.body.classList.toggle(
@@ -532,4 +563,5 @@
     // Chiamata dalla Wide quando i preferiti cambiano altrove (Impostazioni, la stella)
     root.aabRefresh = load;
     render();
+    updateClock();
 })(typeof window !== 'undefined' ? window : globalThis);

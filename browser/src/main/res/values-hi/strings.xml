@@ -710,4 +710,6 @@
     <string name="direct_clock_bottom_center">नीचे बीच में</string>
     <string name="vapp_tabbar_hide">टैब बार छिपाएँ</string>
     <string name="vapp_tabbar_show">टैब बार दिखाएँ</string>
+    <string name="home_clock_label">होम पर घड़ी और मौसम</string>
+    <string name="home_clock_desc">CarWeb और CarWebWide के होम पर समय, तारीख और मौसम दिखाता है। डायरेक्ट मोड में ये हमेशा दिखते हैं।</string>
 </resources>

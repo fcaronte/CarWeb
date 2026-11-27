@@ -711,4 +711,6 @@
     <string name="direct_clock_bottom_center">Em baixo ao centro</string>
     <string name="vapp_tabbar_hide">Ocultar a barra de separadores</string>
     <string name="vapp_tabbar_show">Mostrar a barra de separadores</string>
+    <string name="home_clock_label">Relógio e meteorologia no início</string>
+    <string name="home_clock_desc">Mostra hora, data e meteorologia no início do CarWeb e do CarWebWide. No modo direto aparecem sempre.</string>
 </resources>

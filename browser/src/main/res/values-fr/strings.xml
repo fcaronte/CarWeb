@@ -711,4 +711,6 @@
     <string name="direct_clock_bottom_center">En bas au centre</string>
     <string name="vapp_tabbar_hide">Masquer la barre des onglets</string>
     <string name="vapp_tabbar_show">Afficher la barre des onglets</string>
+    <string name="home_clock_label">Horloge et météo sur l\'accueil</string>
+    <string name="home_clock_desc">Affiche l\'heure, la date et la météo sur l\'accueil de CarWeb et CarWebWide. En mode direct, toujours affichés.</string>
 </resources>

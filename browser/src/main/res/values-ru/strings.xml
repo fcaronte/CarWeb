@@ -712,4 +712,6 @@
     <string name="direct_clock_bottom_center">Внизу по центру</string>
     <string name="vapp_tabbar_hide">Скрыть панель вкладок</string>
     <string name="vapp_tabbar_show">Показать панель вкладок</string>
+    <string name="home_clock_label">Часы и погода на главной</string>
+    <string name="home_clock_desc">Показывает время, дату и погоду на главной CarWeb и CarWebWide. В прямом режиме они всегда видны.</string>
 </resources>

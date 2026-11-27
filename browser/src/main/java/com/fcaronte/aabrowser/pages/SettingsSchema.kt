@@ -170,6 +170,7 @@ internal object SettingsSchema {
                     ),
                 )
             ),
+            Card(listOf(Switch("home_clock", R.string.home_clock_label, R.string.home_clock_desc))),
             Card(listOf(Switch("dashboard_three_columns", R.string.dashboard_columns_label, R.string.dashboard_columns_desc))),
             Card(listOf(Switch("open_dashboard_on_new_tab", R.string.open_dashboard_on_new_tab_label, R.string.open_dashboard_on_new_tab_desc))),
             Card(

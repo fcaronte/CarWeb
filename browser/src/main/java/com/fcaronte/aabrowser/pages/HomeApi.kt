@@ -54,6 +54,7 @@ object HomeApi {
                 path == "/home.css" -> asset(context, "home/home.css", "text/css")
                 url.getQueryParameter("t") != token -> status(403, "Forbidden")
                 path == "/api/home/get" -> json(snapshot(context))
+                path == "/api/home/weather" -> json(weather(context))
                 path == "/api/home/fav" -> json(editFavorites(context, url))
                 else -> status(404, "Not Found")
             }
@@ -121,6 +122,21 @@ object HomeApi {
     // Dati: preferiti, app del telefono, avviso di aggiornamento
     // ------------------------------------------------------------------
 
+    // Il meteo per l'orologio della home (stesso dato della Main, dalla stessa funzione); in memoria 15 minuti
+    @Volatile private var weatherAt = 0L
+    @Volatile private var weatherCache: JSONObject? = null
+
+    private fun weather(context: Context): JSONObject {
+        val now = System.currentTimeMillis()
+        weatherCache?.takeIf { now - weatherAt < 15 * 60_000L }?.let { return it }
+        val data = kotlinx.coroutines.runBlocking { com.fcaronte.aabrowser.utils.fetchWeather(context) }
+        val result = if (data == null) JSONObject().put("ok", false) else JSONObject().put("ok", true)
+            .put("temp", Math.round(data.temperature).toInt()).put("text", data.description)
+            .put("code", data.weatherCode).put("day", data.isDay)
+        if (data != null) { weatherCache = result; weatherAt = now }
+        return result
+    }
+
     internal fun snapshot(context: Context): JSONObject {
         val app = AppLocale.wrap(context)
         val list = FavoritesRepository(context).loadFavorites()
@@ -149,6 +165,7 @@ object HomeApi {
         val resume = AppSettings.wideLastUrl.value.takeIf { it.isNotBlank() && !it.startsWith(HomePage.BASE_URL) }
         return JSONObject()
             .put("version", version)
+            .put("clock", AppSettings.homeClock.value || com.fcaronte.aabrowser.direct.DirectState.active.value)
             .put("favorites", favorites)
             .put("apps", apps)
             .put("update", update?.let { app.getString(R.string.update_available, it.latestVersion) } ?: JSONObject.NULL)

@@ -710,4 +710,6 @@
     <string name="direct_clock_bottom_center">Unten mittig</string>
     <string name="vapp_tabbar_hide">Tab-Leiste ausblenden</string>
     <string name="vapp_tabbar_show">Tab-Leiste einblenden</string>
+    <string name="home_clock_label">Uhr und Wetter auf der Startseite</string>
+    <string name="home_clock_desc">Zeigt Uhrzeit, Datum und Wetter auf der Startseite von CarWeb und CarWebWide. Im direkten Modus immer sichtbar.</string>
 </resources>

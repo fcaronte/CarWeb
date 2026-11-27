@@ -711,4 +711,6 @@
     <string name="direct_clock_bottom_center">Abajo al centro</string>
     <string name="vapp_tabbar_hide">Ocultar la barra de pestañas</string>
     <string name="vapp_tabbar_show">Mostrar la barra de pestañas</string>
+    <string name="home_clock_label">Reloj y tiempo en el inicio</string>
+    <string name="home_clock_desc">Muestra hora, fecha y tiempo en el inicio de CarWeb y CarWebWide. En modo directo se muestran siempre.</string>
 </resources>

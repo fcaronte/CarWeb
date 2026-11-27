@@ -709,3 +709,27 @@ svg {
 [dir="rtl"].button-on-left .subtitle {
     transform: none;
 }
+
+/* Orologio, data e meteo nella home (Android Auto e modalità diretta) */
+.clock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    line-height: 1.1;
+    color: var(--text);
+}
+
+.clock[hidden] {
+    display: none;
+}
+
+.clock-time {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.clock-date {
+    font-size: 13px;
+    color: var(--muted);
+}

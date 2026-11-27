@@ -720,4 +720,6 @@
     <string name="direct_clock_bottom_center">Bottom center</string>
     <string name="vapp_tabbar_hide">Hide the tab bar</string>
     <string name="vapp_tabbar_show">Show the tab bar</string>
+    <string name="home_clock_label">Clock and weather on the home</string>
+    <string name="home_clock_desc">Shows time, date and weather on the home of CarWeb and CarWebWide. In direct mode they are always shown.</string>
 </resources>

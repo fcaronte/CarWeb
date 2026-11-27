@@ -193,6 +193,8 @@ object AppSettings {
     val directKeepAwake: State<Boolean> = _directKeepAwake
     private val _directCarMic = mutableStateOf(true)
     val directCarMic: State<Boolean> = _directCarMic
+    private val _homeClock = mutableStateOf(false)
+    val homeClock: State<Boolean> = _homeClock
     private val _directClock = mutableStateOf("top_end")
     val directClock: State<String> = _directClock
     private val _directAvOffsetMs = mutableIntStateOf(0)
@@ -342,6 +344,7 @@ object AppSettings {
         _directCertAuto.value = prefs.getBoolean("direct_cert_auto", false)
         _directKeepAwake.value = prefs.getBoolean("direct_keep_awake", false)
         _directCarMic.value = prefs.getBoolean("direct_car_mic", true)
+        _homeClock.value = prefs.getBoolean("home_clock", false)
         _directClock.value = prefs.getString("direct_clock", "top_end") ?: "top_end"
         _directAvOffsetMs.intValue = prefs.getInt("direct_av_offset", 0).coerceIn(-400, 600)
         _directWirelessDevice.value = prefs.getString("direct_wireless_device", "") ?: ""
@@ -536,6 +539,11 @@ object AppSettings {
     fun setDirectClock(context: Context, value: String) {
         _directClock.value = value
         saveString(context, "direct_clock", value)
+    }
+
+    fun setHomeClock(context: Context, enabled: Boolean) {
+        _homeClock.value = enabled
+        saveBoolean(context, "home_clock", enabled)
     }
 
     fun setDirectCarMic(context: Context, enabled: Boolean) {

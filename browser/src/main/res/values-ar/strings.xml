@@ -714,4 +714,6 @@
     <string name="direct_clock_bottom_center">أسفل الوسط</string>
     <string name="vapp_tabbar_hide">إخفاء شريط التبويبات</string>
     <string name="vapp_tabbar_show">إظهار شريط التبويبات</string>
+    <string name="home_clock_label">الساعة والطقس في الصفحة الرئيسية</string>
+    <string name="home_clock_desc">يعرض الوقت والتاريخ والطقس في الصفحة الرئيسية لـ CarWeb وCarWebWide. في الوضع المباشر تظهر دائمًا.</string>
 </resources>

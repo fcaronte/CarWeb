@@ -273,6 +273,7 @@ object SettingsApi {
         pick("direct_clock", { AppSettings.directClock.value }) { c, v ->
             if (v in listOf("off", "top_end", "top_start", "top_center", "bottom_center", "bottom_start", "bottom_end")) { AppSettings.setDirectClock(c, v); true } else false
         }
+        flag("home_clock", { AppSettings.homeClock.value }) { c, v -> AppSettings.setHomeClock(c, v); com.fcaronte.aabrowser.model.FavoritesRepository.notifyExternalChange() }
         flag("direct_car_mic", { AppSettings.directCarMic.value }) { c, v -> AppSettings.setDirectCarMic(c, v) }
         flag("direct_keep_awake", { AppSettings.directKeepAwake.value }) { c, v -> AppSettings.setDirectKeepAwake(c, v) }
         flag("phone_voice_confirm", { AppSettings.phoneVoiceConfirm.value }) { c, v -> AppSettings.setPhoneVoiceConfirm(c, v) }
