@@ -263,6 +263,7 @@
     byId('tabCalls').addEventListener('click', () => showTab('calls'));
 
     let callState = 'idle';
+    let permissionNotice = false; // l'avviso dei permessi si toglie da solo appena ci sono
     async function refreshCall() {
         try {
             const data = await getJson('/api/phone/callstate');
@@ -275,7 +276,8 @@
                 byId('answerButton').hidden = data.state !== 'ringing';
                 byId('hangupButton').textContent = data.state === 'ringing' ? (S.calls_decline || 'Decline') : (S.calls_hangup || 'Hang up');
             }
-            if (data.missing && data.missing.length && tab === 'calls') showNotice(callsNotice, S.calls_no_permission);
+            if (data.missing && data.missing.length && tab === 'calls') { permissionNotice = true; showNotice(callsNotice, S.calls_no_permission); }
+            else if (permissionNotice) { permissionNotice = false; showNotice(callsNotice, ''); }
         } catch (e) {}
     }
     byId('answerButton').addEventListener('click', () => getJson('/api/phone/answer').then(refreshCall).catch(() => {}));

@@ -108,10 +108,22 @@ object PhoneCalls {
     fun call(context: Context, target: String): Boolean {
         val clean = target.filter { it.isDigit() || it in "+*#" }
         if (clean.isEmpty() || clean.length > 32 || !granted(context, Manifest.permission.CALL_PHONE)) return false
+        val uri = Uri.fromParts("tel", clean, null)
+        // Prima TelecomManager: dallo schermo dell'auto (modalità diretta) l'app non è davanti e un'attività di chiamata avviata dallo
+        // sfondo, o da un contesto di un altro schermo, non parte; il servizio di telefonia la fa partire da sé
+        try {
+            context.getSystemService(TelecomManager::class.java)?.let {
+                it.placeCall(uri, android.os.Bundle())
+                return true
+            }
+        } catch (error: Exception) {
+            android.util.Log.i("PhoneCalls", "placeCall failed: ${error.javaClass.simpleName}")
+        }
         return try {
-            context.startActivity(Intent(Intent.ACTION_CALL, Uri.fromParts("tel", clean, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            context.startActivity(Intent(Intent.ACTION_CALL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             true
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            android.util.Log.i("PhoneCalls", "call activity failed: ${error.javaClass.simpleName}")
             false
         }
     }
