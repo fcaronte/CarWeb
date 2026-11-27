@@ -110,6 +110,9 @@ class WideVirtualApp(
     /** Schermo diviso con l'app davanti: la pagina resta visibile accanto, la vista è il pannello dell'app. */
     val isSplit: Boolean get() = isShown && AppSettings.virtualSplitEnabled.value
 
+    /** Schermo alto: i pannelli stanno uno sopra l'altro e quello dell'app è largo e basso (display orizzontale, a tutto il pannello). */
+    var stacked = false
+
     /** A chi vanno i gesti senza posizione (scorrimento, fling, pizzico, Indietro): all'app, o nello schermo diviso al pannello toccato per ultimo. */
     fun receivesGestures(): Boolean = isShown && (!isSplit || focusOnApp)
 
@@ -347,7 +350,7 @@ class WideVirtualApp(
         val available = ((layer?.width ?: 0) - offset).coerceAtLeast(0)
         val height = layer?.height ?: 0
         val split = AppSettings.virtualSplitEnabled.value
-        val width = if (split && available > 0 && height > 0) VirtualSplit.displayWidth(available, height) else ViewGroup.LayoutParams.MATCH_PARENT
+        val width = if (split && !stacked && available > 0 && height > 0) VirtualSplit.displayWidth(available, height) else ViewGroup.LayoutParams.MATCH_PARENT
         // Il display sta attaccato alla barra: l'eventuale banda nera resta sul bordo dello schermo e non in mezzo (utente, foto dello
         // schermo diviso, 15/11/2026). In RTL resta al centro come prima
         val rtl = callbacks.isRtl()

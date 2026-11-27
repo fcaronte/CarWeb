@@ -308,6 +308,11 @@ internal object SettingsSchema {
                         "virtual_split_fraction", VirtualSplit.MIN_PERCENT, VirtualSplit.MAX_PERCENT, VirtualSplit.STEP_PERCENT,
                         format = R.string.virtual_split_fraction
                     ),
+                    // Schermo verticale (Android Auto con il layout alto): i due pannelli uno sopra l'altro, 50/50 di serie
+                    Stepper(
+                        "virtual_split_fraction_stacked", VirtualSplit.STACKED_MIN_PERCENT, VirtualSplit.STACKED_MAX_PERCENT, VirtualSplit.STEP_PERCENT,
+                        format = R.string.virtual_split_fraction_stacked
+                    ),
                     Choice(
                         "virtual_split_side", R.string.virtual_split_side,
                         options = listOf(

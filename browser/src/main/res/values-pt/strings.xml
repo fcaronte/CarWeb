@@ -728,4 +728,5 @@
         <item quantity="other">Mensagem de voz de %d segundos</item>
     </plurals>
     <string name="phone_say_voice_plain">Mensagem de voz</string>
+    <string name="virtual_split_fraction_stacked">Segundo painel com o ecrã vertical: %1$d%%</string>
 </resources>

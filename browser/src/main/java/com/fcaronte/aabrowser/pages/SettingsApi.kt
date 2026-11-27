@@ -295,6 +295,10 @@ object SettingsApi {
             "virtual_split_fraction", VirtualSplit.MIN_PERCENT..VirtualSplit.MAX_PERCENT, VirtualSplit.STEP_PERCENT,
             { AppSettings.virtualSplitFraction.value }
         ) { c, n -> AppSettings.setVirtualSplitFraction(c, n) }
+        number(
+            "virtual_split_fraction_stacked", VirtualSplit.STACKED_MIN_PERCENT..VirtualSplit.STACKED_MAX_PERCENT, VirtualSplit.STEP_PERCENT,
+            { AppSettings.virtualSplitFractionStacked.value }
+        ) { c, n -> AppSettings.setVirtualSplitFractionStacked(c, n) }
         pick("virtual_split_side", { AppSettings.virtualSplitSide.value.name }) { c, v ->
             VirtualSplit.Side.entries.firstOrNull { it.name == v }?.also { AppSettings.setVirtualSplitSide(c, it) } != null
         }

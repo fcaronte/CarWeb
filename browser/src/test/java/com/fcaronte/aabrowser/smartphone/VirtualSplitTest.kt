@@ -132,4 +132,13 @@ class VirtualSplitTest {
     fun theDensityNeverGoesBelowTheFloorOfTheDisplay() {
         assertEquals(60, VirtualSplit.density(400, 100))
     }
+
+    @Test fun stackedPanelsAreHalfAndHalfByDefault() {
+        val p = VirtualSplit.stackedPanels(1000, VirtualSplit.STACKED_DEFAULT_PERCENT, VirtualSplit.Side.RIGHT)
+        assertEquals(0, p.browserStart); assertEquals(500, p.browserWidth)
+        assertEquals(500, p.appStart); assertEquals(500, p.appWidth)
+        val top = VirtualSplit.stackedPanels(1000, 40, VirtualSplit.Side.LEFT)
+        assertEquals(0, top.appStart); assertEquals(400, top.appWidth); assertEquals(400, top.browserStart); assertEquals(600, top.browserWidth)
+        assertEquals(750, VirtualSplit.stackedPanels(1000, 99, VirtualSplit.Side.RIGHT).appWidth)
+    }
 }

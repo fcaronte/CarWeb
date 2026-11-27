@@ -224,6 +224,8 @@ object AppSettings {
     val virtualSplitEnabled: State<Boolean> = _virtualSplitEnabled
     private val _virtualSplitFraction = mutableIntStateOf(VirtualSplit.DEFAULT_PERCENT)
     val virtualSplitFraction: State<Int> = _virtualSplitFraction
+    private val _virtualSplitFractionStacked = mutableIntStateOf(VirtualSplit.STACKED_DEFAULT_PERCENT)
+    val virtualSplitFractionStacked: State<Int> = _virtualSplitFractionStacked
     private val _virtualSplitSide = mutableStateOf(VirtualSplit.Side.RIGHT)
     val virtualSplitSide: State<VirtualSplit.Side> = _virtualSplitSide
 
@@ -356,6 +358,7 @@ object AppSettings {
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
         _virtualSplitEnabled.value = prefs.getBoolean("virtual_split_enabled", false)
         _virtualSplitFraction.intValue = VirtualSplit.clampPercent(prefs.getInt("virtual_split_fraction", VirtualSplit.DEFAULT_PERCENT))
+        _virtualSplitFractionStacked.intValue = VirtualSplit.clampStackedPercent(prefs.getInt("virtual_split_fraction_stacked", VirtualSplit.STACKED_DEFAULT_PERCENT))
         _virtualSplitSide.value = VirtualSplit.Side.parse(prefs.getString("virtual_split_side", null))
         _btPointerSpeed.intValue = BtInput.clampSpeed(prefs.getInt("bt_pointer_speed", BtInput.DEFAULT_SPEED))
         _weatherWidgetEnabled.value = prefs.getBoolean("weather_widget_enabled", false)
@@ -584,6 +587,12 @@ object AppSettings {
     fun setVirtualSplitEnabled(context: Context, enabled: Boolean) {
         _virtualSplitEnabled.value = enabled
         saveBoolean(context, "virtual_split_enabled", enabled)
+    }
+
+    fun setVirtualSplitFractionStacked(context: Context, percent: Int) {
+        val value = VirtualSplit.clampStackedPercent(percent)
+        _virtualSplitFractionStacked.intValue = value
+        saveInt(context, "virtual_split_fraction_stacked", value)
     }
 
     fun setVirtualSplitFraction(context: Context, percent: Int) {

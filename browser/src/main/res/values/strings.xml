@@ -737,4 +737,5 @@
         <item quantity="other">Voice message of %d seconds</item>
     </plurals>
     <string name="phone_say_voice_plain">Voice message</string>
+    <string name="virtual_split_fraction_stacked">Second panel when the screen is tall: %1$d%%</string>
 </resources>

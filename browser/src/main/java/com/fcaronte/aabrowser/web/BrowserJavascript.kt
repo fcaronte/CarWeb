@@ -117,12 +117,6 @@ object BrowserJavascript {
                 el.dispatchEvent(new Event('change',{bubbles:true}));
               }
               st('field filled');
-              // Invio dopo un attimo: nel layout per telefono la ricerca può partire solo con l'invio
-              setTimeout(function(){
-                ['keydown','keypress','keyup'].forEach(function(type){
-                  el.dispatchEvent(new KeyboardEvent(type,{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true,cancelable:true}));
-                });
-              }, 1200);
               if(play) playTop(q);
             } else if(tries>40){ clearInterval(t); st('field NOT found: '+inputs()); }
             else if(tries%8===0){ st('waiting for the field, try '+tries+': '+inputs()); }
@@ -151,10 +145,8 @@ object BrowserJavascript {
                   var hits=words.filter(function(w){ return text.indexOf(w)>=0; }).length;
                   var btn=card.querySelector('button[data-testid="play-button"], button[aria-label^="Play"], button[aria-label^="Riproduci"], button[aria-label*="Play "]');
                   var info='result testid='+card.getAttribute('data-testid')+' words='+words.length+' hits='+hits+' need='+need+' button='+(btn?'yes':'no');
-                  if(hits>=need){
-                    if(btn){ btn.click(); st(info+' -> clicked the play button'); }
-                    else { card.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true,view:window})); st(info+' -> double click on the row'); }
-                  } else { st(info+' -> not precise enough'); }
+                  // Il play automatico è spento: su Spotify web nel WebView le canzoni non partono da qui (DRM). Resta l'analisi per il registro
+                  st(info+(hits>=need ? ' -> precise enough (no automatic play)' : ' -> not precise enough'));
                 }
               } else if(n%10===0){
                 var ids=[], all=document.querySelectorAll('[data-testid]');

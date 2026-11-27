@@ -726,4 +726,5 @@
         <item quantity="other">%d 秒的语音消息</item>
     </plurals>
     <string name="phone_say_voice_plain">语音消息</string>
+    <string name="virtual_split_fraction_stacked">竖屏时第二个面板：%1$d%%</string>
 </resources>

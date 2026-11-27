@@ -727,4 +727,5 @@
         <item quantity="other">%d másodperces hangüzenet</item>
     </plurals>
     <string name="phone_say_voice_plain">Hangüzenet</string>
+    <string name="virtual_split_fraction_stacked">Második panel álló képernyőn: %1$d%%</string>
 </resources>

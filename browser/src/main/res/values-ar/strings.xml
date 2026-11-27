@@ -735,4 +735,5 @@
         <item quantity="other">رسالة صوتية مدتها %d ثانية</item>
     </plurals>
     <string name="phone_say_voice_plain">رسالة صوتية</string>
+    <string name="virtual_split_fraction_stacked">اللوحة الثانية مع الشاشة العمودية: %1$d%%</string>
 </resources>

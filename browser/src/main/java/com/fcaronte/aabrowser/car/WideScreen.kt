@@ -330,6 +330,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     private var focusMarkReference: View? = null
     private var splitBrowserX = IntArray(2)
     private var splitAppX = IntArray(2)
+    private var splitBrowserY = IntArray(2)
+    private var splitAppY = IntArray(2)
     private var splitTopY = 0
     private var splitTapsLogged = 0
 
@@ -1362,6 +1364,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         if (virtualApp.isSplit) {
             margins[0] = maxOf(margins[0], splitBrowserX[0])
             margins[2] = maxOf(margins[2], surfaceWidth - splitBrowserX[1])
+            if (splitStacked()) {
+                margins[1] = maxOf(margins[1], splitBrowserY[0])
+                margins[3] = maxOf(margins[3], surfaceHeight - splitBrowserY[1])
+            }
         }
         lp.leftMargin = margins[0]
         lp.topMargin = margins[1]
@@ -1766,28 +1772,53 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         Log.d(TAG, "pair: focus on ${if (page === pageA) "first" else "second"}")
     }
 
-    /** La pagina sotto il punto [x] nello schermo a due pagine, o null (sidebar, fuori). */
-    private fun pagePanelAt(x: Float): WebView? {
+    /**
+     * Schermo alto (Android Auto con il layout verticale): i due pannelli dello schermo diviso stanno uno sopra l'altro, non
+     * affiancati (utente, 27/11/2026). Dipende dalla superficie, come l'host sceglie il layout.
+     */
+    private fun splitStacked(): Boolean = surfaceHeight > surfaceWidth
+
+    /** La pagina sotto il punto ([x], [y]) nello schermo a due pagine, o null (sidebar, fuori). */
+    private fun pagePanelAt(x: Float, y: Float): WebView? {
         if (!pairMode) return null
-        return listOfNotNull(pageA, pageB).firstOrNull { it.visibility == View.VISIBLE && x >= it.left && x < it.right }
+        return listOfNotNull(pageA, pageB).firstOrNull {
+            it.visibility == View.VISIBLE && x >= it.left && x < it.right && y >= it.top && y < it.bottom
+        }
     }
 
-    /** Le due pagine si dividono la regione libera ([baseLeft], [baseRight]: i margini che avrebbe una pagina sola). */
-    private fun layoutPair(baseLeft: Int, baseRight: Int) {
+    /** Le due pagine si dividono la regione libera ([baseLeft], [baseRight], [baseTop], [baseBottom]: i margini che avrebbe una pagina sola). */
+    private fun layoutPair(baseLeft: Int, baseRight: Int, baseTop: Int = 0, baseBottom: Int = 0) {
         val first = pageA ?: return
         val second = pageB ?: return
-        val region = (surfaceWidth - baseLeft - baseRight).coerceAtLeast(0)
-        // Come nella Main: la seconda pagina prende il posto che avrebbe l'app (percentuale e lato delle Impostazioni, 35% di serie)
-        val panels = VirtualSplit.panels(region, AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value)
-        fun params(view: WebView, left: Int, width: Int) {
+        val stacked = splitStacked()
+        // Schermo largo: affiancate (la seconda come l'app, percentuale e lato delle Impostazioni). Schermo alto: una sopra l'altra, 50/50
+        val panels = if (stacked) {
+            VirtualSplit.stackedPanels(
+                (surfaceHeight - baseTop - baseBottom).coerceAtLeast(0),
+                AppSettings.virtualSplitFractionStacked.value, AppSettings.virtualSplitSide.value
+            )
+        } else {
+            VirtualSplit.panels(
+                (surfaceWidth - baseLeft - baseRight).coerceAtLeast(0),
+                AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value
+            )
+        }
+        fun params(view: WebView, start: Int, length: Int) {
             val lp = (view.layoutParams as? FrameLayout.LayoutParams)
                 ?: FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT
             lp.height = ViewGroup.LayoutParams.MATCH_PARENT
-            lp.leftMargin = baseLeft + left
-            lp.rightMargin = surfaceWidth - (baseLeft + left + width)
-            lp.topMargin = 0
-            lp.bottomMargin = 0
+            if (stacked) {
+                lp.leftMargin = baseLeft
+                lp.rightMargin = baseRight
+                lp.topMargin = baseTop + start
+                lp.bottomMargin = surfaceHeight - (baseTop + start + length)
+            } else {
+                lp.leftMargin = baseLeft + start
+                lp.rightMargin = surfaceWidth - (baseLeft + start + length)
+                lp.topMargin = baseTop
+                lp.bottomMargin = baseBottom
+            }
             view.layoutParams = lp
             view.requestLayout()
         }
@@ -1913,7 +1944,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         lp.bottomMargin = bottomPanelPx()
         wv.layoutParams = lp
         wv.requestLayout()
-        if (pairMode) layoutPair(lp.leftMargin, lp.rightMargin)
+        if (pairMode) layoutPair(lp.leftMargin, lp.rightMargin, lp.topMargin, lp.bottomMargin)
         // L'app del telefono usa tutto lo schermo: il tasto obbligatorio di Android Auto le sta sopra e non le toglie spazio, a
         // qualunque DPI e da qualunque lato (utente, 25/11/2026: bordi a sinistra e in alto che comparivano a certi DPI). Restano
         // fuori solo i pannelli veri dell'host (inset senza la fascia dei tasti), il dock della Wide e le fasce molto più larghe
@@ -1932,23 +1963,46 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         }
         // Schermo diviso (VirtualSplit): la regione dell'app (senza la sidebar) si divide in due, 65/35 di serie: l'app ha il suo
         // pannello e la pagina l'altro, visibile e toccabile. Il confine è lo stesso per tutti e due
+        virtualApp.stacked = splitStacked()
         if (virtualApp.isSplit) {
-            val regionLeft = appMargins[0]
-            val regionWidth = (surfaceWidth - appMargins[0] - appMargins[2]).coerceAtLeast(0)
-            // Mai un pannello troppo stretto per il dito: la barra dell'app più 240 dp dell'auto (VirtualSplit.MIN_DISPLAY_DP)
-            val minAppPanel = (VirtualSplit.MIN_DISPLAY_DP * surfaceDensity / 160f).toInt() + (if (dockVisible) sidebarWidthPx() else 0)
-            val panels = VirtualSplit.panels(
-                regionWidth, AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value, minAppPanel
-            )
-            lp.leftMargin = maxOf(lp.leftMargin, regionLeft + panels.browserStart)
-            lp.rightMargin = maxOf(lp.rightMargin, surfaceWidth - (regionLeft + panels.browserStart + panels.browserWidth))
-            wv.layoutParams = lp
-            wv.requestLayout()
-            appMargins[0] = regionLeft + panels.appStart
-            appMargins[2] = surfaceWidth - (regionLeft + panels.appStart + panels.appWidth)
-            splitBrowserX = intArrayOf(regionLeft + panels.browserStart, regionLeft + panels.browserStart + panels.browserWidth)
-            splitAppX = intArrayOf(regionLeft + panels.appStart, regionLeft + panels.appStart + panels.appWidth)
-            splitTopY = appMargins[1]
+            if (splitStacked()) {
+                // Schermo alto: il browser sopra e l'app sotto (o al contrario, dal lato scelto), 50/50 di serie, a tutta larghezza
+                val regionTop = appMargins[1]
+                val regionHeight = (surfaceHeight - appMargins[1] - appMargins[3]).coerceAtLeast(0)
+                val panels = VirtualSplit.stackedPanels(
+                    regionHeight, AppSettings.virtualSplitFractionStacked.value, AppSettings.virtualSplitSide.value
+                )
+                lp.topMargin = maxOf(lp.topMargin, regionTop + panels.browserStart)
+                lp.bottomMargin = maxOf(lp.bottomMargin, surfaceHeight - (regionTop + panels.browserStart + panels.browserWidth))
+                wv.layoutParams = lp
+                wv.requestLayout()
+                appMargins[1] = regionTop + panels.appStart
+                appMargins[3] = surfaceHeight - (regionTop + panels.appStart + panels.appWidth)
+                splitBrowserY = intArrayOf(regionTop + panels.browserStart, regionTop + panels.browserStart + panels.browserWidth)
+                splitAppY = intArrayOf(regionTop + panels.appStart, regionTop + panels.appStart + panels.appWidth)
+                splitBrowserX = intArrayOf(appMargins[0], surfaceWidth - appMargins[2])
+                splitAppX = splitBrowserX
+                splitTopY = appMargins[1]
+            } else {
+                val regionLeft = appMargins[0]
+                val regionWidth = (surfaceWidth - appMargins[0] - appMargins[2]).coerceAtLeast(0)
+                // Mai un pannello troppo stretto per il dito: la barra dell'app più 240 dp dell'auto (VirtualSplit.MIN_DISPLAY_DP)
+                val minAppPanel = (VirtualSplit.MIN_DISPLAY_DP * surfaceDensity / 160f).toInt() + (if (dockVisible) sidebarWidthPx() else 0)
+                val panels = VirtualSplit.panels(
+                    regionWidth, AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value, minAppPanel
+                )
+                lp.leftMargin = maxOf(lp.leftMargin, regionLeft + panels.browserStart)
+                lp.rightMargin = maxOf(lp.rightMargin, surfaceWidth - (regionLeft + panels.browserStart + panels.browserWidth))
+                wv.layoutParams = lp
+                wv.requestLayout()
+                appMargins[0] = regionLeft + panels.appStart
+                appMargins[2] = surfaceWidth - (regionLeft + panels.appStart + panels.appWidth)
+                splitBrowserX = intArrayOf(regionLeft + panels.browserStart, regionLeft + panels.browserStart + panels.browserWidth)
+                splitAppX = intArrayOf(regionLeft + panels.appStart, regionLeft + panels.appStart + panels.appWidth)
+                splitBrowserY = intArrayOf(0, surfaceHeight)
+                splitAppY = splitBrowserY
+                splitTopY = appMargins[1]
+            }
         }
         // Tasto dell'host a sinistra e barra dell'app sul suo bordo (non lontana, come in split con l'app a destra): i tasti scendono
         // come quelli del dock, che si abbassano di un'icona più 24 px
@@ -2129,7 +2183,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         }
 
         // Due pagine affiancate: il tocco rende attiva la pagina sotto il dito (poi scorrimenti, Indietro e dock sono suoi)
-        pagePanelAt(x)?.let { focusPage(it) }
+        pagePanelAt(x, y)?.let { focusPage(it) }
 
         lastTapAt = SystemClock.uptimeMillis()
         webView?.evaluateJavascript("window.__lastTouchX = $x; window.__lastTouchY = $y;", null)
@@ -2260,7 +2314,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             virtualApp.onScale(focusX, focusY, scaleFactor)
             return
         }
-        pagePanelAt(focusX)?.let { focusPage(it) }
+        pagePanelAt(focusX, focusY)?.let { focusPage(it) }
         // Niente zoom sulla home o zoom improvviso (doppio tap to zoom dell'host Android Auto)
         if (isInputPopupVisible || customView != null || isHome() || isPageCovered()) return
 

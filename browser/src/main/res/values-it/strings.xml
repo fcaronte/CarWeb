@@ -686,4 +686,5 @@
         <item quantity="other">Messaggio vocale di %d secondi</item>
     </plurals>
     <string name="phone_say_voice_plain">Messaggio vocale</string>
+    <string name="virtual_split_fraction_stacked">Secondo pannello con lo schermo verticale: %1$d%%</string>
 </resources>

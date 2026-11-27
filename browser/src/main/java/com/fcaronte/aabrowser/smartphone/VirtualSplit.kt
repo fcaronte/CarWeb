@@ -29,6 +29,24 @@ object VirtualSplit {
     private const val PORTRAIT_RATIO = 9f / 16f
     private const val MIN_DPI = 60
 
+    // Schermo verticale (Android Auto con il layout alto): i due pannelli stanno uno sopra l'altro, 50/50 di serie, tra il 25% e il 75%
+    const val STACKED_MIN_PERCENT = 25
+    const val STACKED_MAX_PERCENT = 75
+    const val STACKED_DEFAULT_PERCENT = 50
+
+    fun clampStackedPercent(percent: Int): Int = percent.coerceIn(STACKED_MIN_PERCENT, STACKED_MAX_PERCENT)
+
+    /**
+     * I due pannelli di una regione alta [total] pixel, uno sopra l'altro: all'app [percent]%. Con [Side.RIGHT] l'app sta sotto, con
+     * [Side.LEFT] sopra (il lato delle Impostazioni, riletto per lo schermo alto). Le misure di [Panels] sono altezze.
+     */
+    fun stackedPanels(total: Int, percent: Int, side: Side): Panels {
+        val height = total.coerceAtLeast(0)
+        val app = (height.toLong() * clampStackedPercent(percent) / 100).toInt()
+        val browser = height - app
+        return if (side == Side.RIGHT) Panels(0, browser, browser, app) else Panels(app, browser, 0, app)
+    }
+
     /** Il lato del pannello dell'app: assoluto sullo schermo (destra o sinistra), non segue la lingua. */
     enum class Side {
         LEFT, RIGHT;

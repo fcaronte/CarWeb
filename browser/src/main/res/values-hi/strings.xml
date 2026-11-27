@@ -727,4 +727,5 @@
         <item quantity="other">%d सेकंड का वॉइस संदेश</item>
     </plurals>
     <string name="phone_say_voice_plain">वॉइस संदेश</string>
+    <string name="virtual_split_fraction_stacked">खड़ी स्क्रीन पर दूसरा पैनल: %1$d%%</string>
 </resources>

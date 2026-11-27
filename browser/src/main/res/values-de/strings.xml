@@ -727,4 +727,5 @@
         <item quantity="other">Sprachnachricht von %d Sekunden</item>
     </plurals>
     <string name="phone_say_voice_plain">Sprachnachricht</string>
+    <string name="virtual_split_fraction_stacked">Zweites Fenster bei hochkantem Bildschirm: %1$d%%</string>
 </resources>

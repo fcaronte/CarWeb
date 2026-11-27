@@ -231,7 +231,7 @@ object VoiceCommandRouter {
         }
         if (!VoiceCommands.needsSearchFill(url)) return null
         fill.attempts++
-        if (fill.attempts >= 3) searchFills.remove(target)
+        if (fill.attempts >= 2) searchFills.remove(target)
         android.util.Log.i(TAG, "Spotify page loaded on $target (attempt ${fill.attempts}): filling the search field")
         return fill.query to fill.play
     }

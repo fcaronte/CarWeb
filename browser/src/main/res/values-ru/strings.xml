@@ -731,4 +731,5 @@
         <item quantity="other">Голосовое сообщение, %d секунд</item>
     </plurals>
     <string name="phone_say_voice_plain">Голосовое сообщение</string>
+    <string name="virtual_split_fraction_stacked">Вторая панель на вертикальном экране: %1$d%%</string>
 </resources>
