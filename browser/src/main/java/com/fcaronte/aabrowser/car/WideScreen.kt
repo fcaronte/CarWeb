@@ -3235,6 +3235,13 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                                         // Ricerca su Spotify: il testo si scrive nel campo (la pagina non lo prende dall'indirizzo)
                                         VoiceCommandRouter.consumeSearchFill(VoiceCommandRouter.Target.WIDE, url)?.let { (query, play) ->
                                             it.evaluateJavascript(BrowserJavascript.getFillSearchScript(query, play), null)
+                                            for (delay in longArrayOf(4000, 12000, 25000)) {
+                                                it.postDelayed({
+                                                    it.evaluateJavascript(BrowserJavascript.SPOTIFY_STATE_SCRIPT) { state ->
+                                                        Log.i("SpotifyFill", "after ${delay / 1000} s: $state")
+                                                    }
+                                                }, delay)
+                                            }
                                         }
                                         // Ricerca del comando vocale "metti …": parte il primo risultato
                                         if (VoiceCommandRouter.consumePlayFirstResult(VoiceCommandRouter.Target.WIDE, url)) {

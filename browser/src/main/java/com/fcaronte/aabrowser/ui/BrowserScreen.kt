@@ -1557,6 +1557,13 @@ fun BrowserScreen(
                                         if (currentIsTabActive) {
                                             VoiceCommandRouter.consumeSearchFill(VoiceCommandRouter.Target.MAIN, url)?.let { (query, play) ->
                                                 webView.evaluateJavascript(BrowserJavascript.getFillSearchScript(query, play), null)
+                                                for (delay in longArrayOf(4000, 12000, 25000)) {
+                                                    webView.postDelayed({
+                                                        webView.evaluateJavascript(BrowserJavascript.SPOTIFY_STATE_SCRIPT) { state ->
+                                                            android.util.Log.i("SpotifyFill", "after ${delay / 1000} s: $state")
+                                                        }
+                                                    }, delay)
+                                                }
                                             }
                                         }
                                         // Ricerca del comando vocale "metti …": parte il primo risultato

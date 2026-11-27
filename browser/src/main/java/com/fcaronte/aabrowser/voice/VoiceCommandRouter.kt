@@ -211,23 +211,29 @@ object VoiceCommandRouter {
     }
 
     // Siti che non prendono la ricerca dall'indirizzo (Spotify): il testo si scrive nel campo a pagina caricata
-    private val searchFills = HashMap<Target, Triple<String, Long, Boolean>>()
+    private class SearchFill(val query: String, val at: Long, val play: Boolean) { var attempts = 0 }
+    private val searchFills = HashMap<Target, SearchFill>()
 
     fun requestSearchFill(target: Target, query: String, play: Boolean = false) {
         android.util.Log.i(TAG, "Spotify search requested on $target (play=$play)")
-        searchFills[target] = Triple(query, SystemClock.uptimeMillis(), play)
+        searchFills[target] = SearchFill(query, SystemClock.uptimeMillis(), play)
     }
 
-    /** Pagina finita su [target]: il testo da scrivere nel campo di ricerca, una volta sola; null se non serve. */
+    /**
+     * Pagina finita su [target]: il testo da scrivere nel campo di ricerca; null se non serve. Fino a 3 volte: il sito può ricaricarsi
+     * (reindirizzamenti) e uccidere lo script della volta prima.
+     */
     fun consumeSearchFill(target: Target, url: String?): Pair<String, Boolean>? {
-        val (query, at, play) = searchFills[target] ?: return null
-        if (SystemClock.uptimeMillis() - at > PLAY_FIRST_MS || !VoiceCommands.needsSearchFill(url)) {
-            if (SystemClock.uptimeMillis() - at > PLAY_FIRST_MS) searchFills.remove(target)
+        val fill = searchFills[target] ?: return null
+        if (SystemClock.uptimeMillis() - fill.at > PLAY_FIRST_MS) {
+            searchFills.remove(target)
             return null
         }
-        searchFills.remove(target)
-        android.util.Log.i(TAG, "Spotify page loaded on $target: filling the search field")
-        return query to play
+        if (!VoiceCommands.needsSearchFill(url)) return null
+        fill.attempts++
+        if (fill.attempts >= 3) searchFills.remove(target)
+        android.util.Log.i(TAG, "Spotify page loaded on $target (attempt ${fill.attempts}): filling the search field")
+        return fill.query to fill.play
     }
 
     /** Il prossimo video di YouTube che si apre su [target] parte da solo (link condiviso dal telefono). */
