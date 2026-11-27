@@ -235,10 +235,10 @@ fun HomeClock(modifier: Modifier = Modifier) {
     val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(now.value)
     val date = java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault()).format(now.value)
         .replaceFirstChar { it.titlecase() }
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(modifier = modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(time, color = MaterialTheme.colorScheme.onBackground, fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp)
-            Text(date, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 14.sp, maxLines = 1)
+            Text(date, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1)
         }
         weather.value?.let { w ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -246,11 +246,11 @@ fun HomeClock(modifier: Modifier = Modifier) {
                     androidx.compose.material3.Icon(
                         imageVector = w.icon, contentDescription = null,
                         tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(26.dp)
+                        modifier = Modifier.size(34.dp)
                     )
-                    Text("%.0f°".format(w.temperature), color = MaterialTheme.colorScheme.onBackground, fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp)
+                    Text("%.0f°".format(w.temperature), color = MaterialTheme.colorScheme.onBackground, fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp)
                 }
-                Text(w.description, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 13.sp, maxLines = 1)
+                Text(w.description, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1)
             }
         }
     }
