@@ -688,6 +688,9 @@
     <string name="direct_car_mic_label">使用车载麦克风进行语音</string>
     <string name="direct_car_mic_desc">语音命令和听写通过车载麦克风收音。关闭后使用手机麦克风（如果车载麦克风太弱、什么都听不懂）。</string>
     <string name="direct_av_offset_label">音画同步</string>
-    <string name="direct_av_offset_desc">声音早于画面时延迟声音（正值），画面晚于声音时延迟画面（负值）。步进 20 毫秒。</string>
+    <string name="direct_av_offset_desc">声音早于画面时延迟声音（正值），画面晚于声音时延迟画面（负值）。步进 10 毫秒。</string>
     <string name="direct_av_offset_value">%1$d 毫秒</string>
+    <string name="phone_favorites_title">收藏</string>
+    <string name="phone_favorite_add">添加到收藏</string>
+    <string name="phone_favorite_remove">从收藏中移除</string>
 </resources>

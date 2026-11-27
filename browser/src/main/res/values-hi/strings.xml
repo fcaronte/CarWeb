@@ -689,6 +689,9 @@
     <string name="direct_car_mic_label">आवाज़ के लिए कार का माइक्रोफ़ोन इस्तेमाल करें</string>
     <string name="direct_car_mic_desc">वॉइस कमांड और डिक्टेशन कार के माइक्रोफ़ोन से सुनते हैं। फ़ोन का माइक्रोफ़ोन इस्तेमाल करने के लिए बंद करें (अगर कार का माइक बहुत कमज़ोर है और कुछ समझ नहीं आता)।</string>
     <string name="direct_av_offset_label">ऑडियो और वीडियो सिंक</string>
-    <string name="direct_av_offset_desc">अगर आवाज़ तस्वीर से पहले आती है तो आवाज़ को (धनात्मक मान), या तस्वीर बाद में आती है तो तस्वीर को (ऋणात्मक मान) देर से भेजता है। 20 ms के चरणों में।</string>
+    <string name="direct_av_offset_desc">अगर आवाज़ तस्वीर से पहले आती है तो आवाज़ को (धनात्मक मान), या तस्वीर बाद में आती है तो तस्वीर को (ऋणात्मक मान) देर से भेजता है। 10 ms के चरणों में।</string>
     <string name="direct_av_offset_value">%1$d ms</string>
+    <string name="phone_favorites_title">पसंदीदा</string>
+    <string name="phone_favorite_add">पसंदीदा में जोड़ें</string>
+    <string name="phone_favorite_remove">पसंदीदा से हटाएँ</string>
 </resources>

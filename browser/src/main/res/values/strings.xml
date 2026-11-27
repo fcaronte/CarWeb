@@ -699,6 +699,9 @@
     <string name="direct_car_mic_label">Use the car microphone for voice</string>
     <string name="direct_car_mic_desc">Voice commands and dictation listen through the car microphone. Turn it off to use the phone microphone (if the car one is too weak and nothing is understood).</string>
     <string name="direct_av_offset_label">Audio and video sync</string>
-    <string name="direct_av_offset_desc">Delays the sound (positive values) if it comes before the picture, or the picture (negative values) if it comes after. Steps of 20 ms.</string>
+    <string name="direct_av_offset_desc">Delays the sound (positive values) if it comes before the picture, or the picture (negative values) if it comes after. Steps of 10 ms.</string>
     <string name="direct_av_offset_value">%1$d ms</string>
+    <string name="phone_favorites_title">Favorites</string>
+    <string name="phone_favorite_add">Add to favorites</string>
+    <string name="phone_favorite_remove">Remove from favorites</string>
 </resources>

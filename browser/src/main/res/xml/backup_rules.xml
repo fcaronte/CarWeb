@@ -4,6 +4,7 @@
 <full-backup-content>
     <exclude domain="root" path="app_webview/" />
     <exclude domain="sharedpref" path="ssl_exceptions.xml" />
+    <exclude domain="sharedpref" path="phone_favorites.xml" />
     <!-- Liste TV: indirizzi e credenziali degli account Xtream -->
     <exclude domain="sharedpref" path="iptv_sources.xml" />
     <!-- Misure del layout della Wide su questa auto: non valgono su un'altra -->

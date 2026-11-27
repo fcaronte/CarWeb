@@ -60,6 +60,9 @@ object PhoneApi {
             .put("calls_answer", app.getString(R.string.phone_calls_answer))
             .put("calls_in_progress", app.getString(R.string.phone_calls_in_progress))
             .put("calls_incoming", app.getString(R.string.phone_calls_incoming))
+            .put("fav_title", app.getString(R.string.phone_favorites_title))
+            .put("fav_add", app.getString(R.string.phone_favorite_add))
+            .put("fav_remove", app.getString(R.string.phone_favorite_remove))
         val config = JSONObject().put("token", token).put("strings", strings).put("initial", initial)
         val html = app.assets.open("player/phone.html").bufferedReader().use { it.readText() }
             .replace("/*AAB_CONFIG*/", "window.AAB_PHONE = $config;")
@@ -87,6 +90,16 @@ object PhoneApi {
         "/api/phone/answer" -> json(JSONObject().put("ok", PhoneCalls.answer(context)))
         "/api/phone/hangup" -> json(JSONObject().put("ok", PhoneCalls.hangUp(context)))
         "/api/phone/call" -> json(JSONObject().put("ok", PhoneCalls.call(context, url.getQueryParameter("number").orEmpty())))
+        "/api/phone/photo" -> photo(context, url.getQueryParameter("c"))
+        "/api/phone/favorites" -> json(JSONObject().put("favorites", favorites(context)))
+        "/api/phone/favorite" -> {
+            val on = url.getQueryParameter("on") == "1"
+            PhoneFavorites.toggle(
+                context, url.getQueryParameter("name").orEmpty(), url.getQueryParameter("number").orEmpty(),
+                url.getQueryParameter("c")?.toLongOrNull() ?: 0L, on
+            )
+            json(JSONObject().put("favorites", favorites(context)))
+        }
         "/api/phone/recents" -> json(JSONObject().put("recents", recents(context)))
         "/api/phone/contacts" -> json(JSONObject().put("contacts", contacts(context, url.getQueryParameter("q").orEmpty())))
         else -> null
@@ -178,12 +191,23 @@ object PhoneApi {
 
     private fun recents(context: Context) = JSONArray().apply {
         PhoneCalls.recents(context).forEach { e ->
-            put(JSONObject().put("name", e.name).put("number", e.number).put("time", e.time).put("type", e.type))
+            put(JSONObject().put("name", e.name).put("number", e.number).put("time", e.time).put("type", e.type).put("c", e.contactId))
         }
     }
 
     private fun contacts(context: Context, query: String) = JSONArray().apply {
-        PhoneCalls.contacts(context, query).forEach { c -> put(JSONObject().put("name", c.name).put("number", c.number)) }
+        PhoneCalls.contacts(context, query).forEach { c -> put(JSONObject().put("name", c.name).put("number", c.number).put("c", c.contactId)) }
+    }
+
+    private fun favorites(context: Context) = JSONArray().apply {
+        PhoneFavorites.list(context).forEach { f -> put(JSONObject().put("name", f.name).put("number", f.number).put("c", f.contactId)) }
+    }
+
+    // La foto di un contatto: un'immagine (la pagina ha il token nell'indirizzo); senza foto un 404 e la pagina mette l'iniziale
+    private fun photo(context: Context, id: String?): WebResourceResponse {
+        val bytes = id?.toLongOrNull()?.let { PhoneCalls.photo(context, it) } ?: return status(404, "Not Found")
+        val mime = if (bytes.size > 3 && bytes[0] == 0x89.toByte() && bytes[1] == 'P'.code.toByte()) "image/png" else "image/jpeg"
+        return WebResourceResponse(mime, null, 200, "OK", mapOf("Cache-Control" to "private, max-age=600"), ByteArrayInputStream(bytes))
     }
 
     private fun json(body: JSONObject): WebResourceResponse =

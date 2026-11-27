@@ -44,6 +44,7 @@
     byId('answerButton').textContent = S.calls_answer || 'Answer';
     callButton.textContent = S.calls_call || 'Call';
     callSearch.placeholder = S.calls_search || '';
+    byId('favTitle').textContent = S.fav_title || 'Favorites';
     byId('recentTitle').textContent = S.calls_recent || '';
     sendButton.textContent = S.send || 'Send';
     replyText.placeholder = S.typeHint || '';
@@ -256,7 +257,7 @@
         if (current) closeThread();
         listView.hidden = tab !== 'messages';
         callsView.hidden = tab !== 'calls';
-        if (tab === 'calls') refreshRecents();
+        if (tab === 'calls') { loadFavorites().then(refreshRecents); }
     }
     byId('tabMessages').addEventListener('click', () => showTab('messages'));
     byId('tabCalls').addEventListener('click', () => showTab('calls'));
@@ -280,8 +281,30 @@
     byId('answerButton').addEventListener('click', () => getJson('/api/phone/answer').then(refreshCall).catch(() => {}));
     byId('hangupButton').addEventListener('click', () => getJson('/api/phone/hangup').then(refreshCall).catch(() => {}));
 
-    function entryRow(title, subtitle, onTap, missed) {
+    // I contatti preferiti (stella): nome, numero e codice del contatto; si ricaricano a ogni cambio
+    let favorites = [];
+    const digitsOf = (number) => String(number || '').replace(/[^0-9+]/g, '');
+    const isFavorite = (number) => favorites.some((f) => digitsOf(f.number) === digitsOf(number));
+
+    // Foto del contatto, o un cerchio con l'iniziale
+    function avatar(name, contactId) {
+        const box = document.createElement('span');
+        box.className = 'avatar';
+        const initial = (String(name || '?').trim()[0] || '?').toUpperCase();
+        box.textContent = initial;
+        if (contactId > 0) {
+            const img = document.createElement('img');
+            img.alt = '';
+            img.addEventListener('load', () => { box.textContent = ''; box.append(img); });
+            img.src = api('/api/phone/photo', { c: contactId });
+        }
+        return box;
+    }
+
+    // [contact] = { name, number, c }: con il numero compare la stella
+    function entryRow(title, subtitle, onTap, missed, contact) {
         const li = document.createElement('li');
+        li.className = 'entry';
         const top = document.createElement('div');
         top.className = 'conv-top';
         const name = document.createElement('span');
@@ -291,9 +314,51 @@
         meta.className = 'conv-time' + (missed ? ' missed' : '');
         meta.textContent = subtitle;
         top.append(name, meta);
+        if (contact) li.append(avatar(contact.name || contact.number, contact.c));
         li.append(top);
+        if (contact && contact.number) {
+            const star = document.createElement('button');
+            star.className = 'star' + (isFavorite(contact.number) ? ' on' : '');
+            star.textContent = isFavorite(contact.number) ? '★' : '☆';
+            star.setAttribute('aria-label', isFavorite(contact.number) ? (S.fav_remove || '') : (S.fav_add || ''));
+            star.addEventListener('click', (event) => {
+                event.stopPropagation();
+                setFavorite(contact, !isFavorite(contact.number));
+            });
+            li.append(star);
+        }
         li.addEventListener('click', onTap);
         return li;
+    }
+
+    async function setFavorite(contact, on) {
+        const data = await getJson('/api/phone/favorite', {
+            on: on ? '1' : '0', name: contact.name || contact.number, number: contact.number, c: contact.c || 0
+        }).catch(() => null);
+        if (data) favorites = data.favorites;
+        renderFavorites();
+        refreshRecents();
+        if (callSearch.value.trim()) callSearch.dispatchEvent(new Event('input'));
+    }
+
+    function renderFavorites() {
+        byId('favTitle').hidden = !favorites.length;
+        byId('favGrid').replaceChildren(...favorites.map((f) => {
+            const tile = document.createElement('button');
+            tile.className = 'fav';
+            const label = document.createElement('span');
+            label.className = 'fav-name';
+            label.textContent = f.name;
+            tile.append(avatar(f.name, f.c), label);
+            tile.addEventListener('click', () => placeCall(f.number));
+            return tile;
+        }));
+    }
+
+    async function loadFavorites() {
+        const data = await getJson('/api/phone/favorites').catch(() => ({ favorites: [] }));
+        favorites = data.favorites;
+        renderFavorites();
     }
 
     async function placeCall(number) {
@@ -306,7 +371,7 @@
         try {
             const data = await getJson('/api/phone/recents');
             const rows = data.recents.map((r) => entryRow(r.name || r.number, timeText(r.time) + (r.type === 3 ? ' · ' + (S.calls_missed || '') : ''),
-                () => placeCall(r.number), r.type === 3));
+                () => placeCall(r.number), r.type === 3, { name: r.name, number: r.number, c: r.c }));
             byId('recents').replaceChildren(...rows);
             if (!rows.length) showNotice(callsNotice, S.calls_no_recent);
         } catch (e) {}
@@ -344,7 +409,7 @@
                 return;
             }
             const data = await getJson('/api/phone/contacts', { q: q }).catch(() => ({ contacts: [] }));
-            byId('contactResults').replaceChildren(...data.contacts.map((c) => entryRow(c.name, c.number, () => placeCall(c.number), false)));
+            byId('contactResults').replaceChildren(...data.contacts.map((c) => entryRow(c.name, c.number, () => placeCall(c.number), false, c)));
         }, 200);
     });
     callButton.addEventListener('click', () => {

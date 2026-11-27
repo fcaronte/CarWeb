@@ -689,6 +689,9 @@
     <string name="direct_car_mic_label">Az autó mikrofonjának használata hanghoz</string>
     <string name="direct_car_mic_desc">A hangparancsok és a diktálás az autó mikrofonján keresztül hallgatnak. Kapcsold ki a telefon mikrofonjához (ha az autóé túl gyenge, és semmit sem ért).</string>
     <string name="direct_av_offset_label">Hang és kép szinkronja</string>
-    <string name="direct_av_offset_desc">Késlelteti a hangot (pozitív értékek), ha a kép előtt érkezik, vagy a képet (negatív értékek), ha utána. 20 ms-os lépésekben.</string>
+    <string name="direct_av_offset_desc">Késlelteti a hangot (pozitív értékek), ha a kép előtt érkezik, vagy a képet (negatív értékek), ha utána. 10 ms-os lépésekben.</string>
     <string name="direct_av_offset_value">%1$d ms</string>
+    <string name="phone_favorites_title">Kedvencek</string>
+    <string name="phone_favorite_add">Hozzáadás a kedvencekhez</string>
+    <string name="phone_favorite_remove">Eltávolítás a kedvencek közül</string>
 </resources>

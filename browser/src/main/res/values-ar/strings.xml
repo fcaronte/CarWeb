@@ -693,6 +693,9 @@
     <string name="direct_car_mic_label">استخدام ميكروفون السيارة للصوت</string>
     <string name="direct_car_mic_desc">تستمع الأوامر الصوتية والإملاء عبر ميكروفون السيارة. أوقفه لاستخدام ميكروفون الهاتف (إذا كان ميكروفون السيارة ضعيفًا جدًا ولا يُفهم شيء).</string>
     <string name="direct_av_offset_label">مزامنة الصوت والصورة</string>
-    <string name="direct_av_offset_desc">يؤخّر الصوت (قيم موجبة) إذا سبق الصورة، أو الصورة (قيم سالبة) إذا تأخرت عنه. بخطوات 20 مللي ثانية.</string>
+    <string name="direct_av_offset_desc">يؤخّر الصوت (قيم موجبة) إذا سبق الصورة، أو الصورة (قيم سالبة) إذا تأخرت عنه. بخطوات 10 مللي ثانية.</string>
     <string name="direct_av_offset_value">%1$d م.ث</string>
+    <string name="phone_favorites_title">المفضلة</string>
+    <string name="phone_favorite_add">إضافة إلى المفضلة</string>
+    <string name="phone_favorite_remove">إزالة من المفضلة</string>
 </resources>

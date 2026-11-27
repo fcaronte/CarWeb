@@ -1606,7 +1606,10 @@ fun BrowserScreen(
                         } else {
                             setMobileUserAgent(it, context)
                         }
-                        val targetScale = if (needsDesktop) actualDesktopScale else actualDisplayScale
+                        // La scala dell'interfaccia (Impostazioni) vale anche per le pagine dell'app (Media, TV, Radio, Podcast,
+                        // Telefono, Messaggi, Altre App): sono WebView, la densità di Compose non le tocca. Non per i siti.
+                        val uiScaleNow = if (LocalPlayer.isPlayerUrl(it.url)) AppSettings.uiScale.value else 1.0f
+                        val targetScale = (if (needsDesktop) actualDesktopScale else actualDisplayScale) * uiScaleNow
                         it.setInitialScale(if (targetScale == 1.0f) 0 else (targetScale * 100).toInt())
 
                         it.setBackgroundColor(if (isAppDark) android.graphics.Color.BLACK else android.graphics.Color.WHITE)

@@ -690,6 +690,9 @@
     <string name="direct_car_mic_label">Usar o microfone do carro para a voz</string>
     <string name="direct_car_mic_desc">Os comandos de voz e o ditado ouvem pelo microfone do carro. Desligue para usar o do telemóvel (se o do carro for demasiado fraco e não perceber nada).</string>
     <string name="direct_av_offset_label">Sincronia de áudio e vídeo</string>
-    <string name="direct_av_offset_desc">Atrasa o som (valores positivos) se chega antes da imagem, ou a imagem (valores negativos) se chega depois. Em passos de 20 ms.</string>
+    <string name="direct_av_offset_desc">Atrasa o som (valores positivos) se chega antes da imagem, ou a imagem (valores negativos) se chega depois. Em passos de 10 ms.</string>
     <string name="direct_av_offset_value">%1$d ms</string>
+    <string name="phone_favorites_title">Favoritos</string>
+    <string name="phone_favorite_add">Adicionar aos favoritos</string>
+    <string name="phone_favorite_remove">Remover dos favoritos</string>
 </resources>

@@ -78,6 +78,10 @@ class FavoritesRepository(private val context: Context) {
             list.removeAll { normalizeUrl(it.url) in RETIRED_URLS }
             migrationNeeded = true
         }
+        if (knownVersion < PHONE_TILES_ORDERED_IN) {
+            // Una volta sola: Telefono e Messaggi con il nome attuale, subito prima di Altre App
+            if (orderPhoneTiles(list)) migrationNeeded = true
+        }
         val defaultsAdded = addNewDefaults(list, knownVersion)
         if (migrationNeeded || defaultsAdded || knownVersion < DEFAULTS_VERSION) {
             save(list, maxOf(knownVersion, DEFAULTS_VERSION))
@@ -104,6 +108,26 @@ class FavoritesRepository(private val context: Context) {
         return added
     }
 
+    /** Telefono e Messaggi (nome attuale) subito prima di Altre App, in quest'ordine. false se non cambia niente. */
+    private fun orderPhoneTiles(list: MutableList<FavoriteSite>): Boolean {
+        val defaults = getDefaultFavorites().associateBy { it.id }
+        fun find(id: String): Int {
+            val address = normalizeUrl(defaults[id]?.url ?: return -1)
+            return list.indexOfFirst { normalizeUrl(it.url) == address }
+        }
+        val apps = find("13")
+        if (apps < 0) return false
+        val before = list.toList()
+        val moved = listOf("15", "14").mapNotNull { id ->
+            val index = find(id)
+            if (index < 0) null else list[index].copy(name = defaults[id]!!.name)
+        }
+        for (id in listOf("15", "14")) find(id).takeIf { it >= 0 }?.let { list.removeAt(it) }
+        val insertAt = find("13").takeIf { it >= 0 } ?: return false
+        list.addAll(insertAt, moved)
+        return list != before
+    }
+
     /** Il primo preferito con l'indirizzo di un predefinito prende il nome del predefinito (gli altri doppioni no). */
     private fun refreshDefaultNames(list: MutableList<FavoriteSite>) {
         val defaults = getDefaultFavorites().associateBy { normalizeUrl(it.url) }
@@ -125,9 +149,9 @@ class FavoritesRepository(private val context: Context) {
             FavoriteSite("1", context.getString(R.string.favorite_default_name_1), context.getString(R.string.favorite_default_url_1), 0xFFE91E63),
             FavoriteSite("2", context.getString(R.string.favorite_default_name_2), context.getString(R.string.favorite_default_url_2), 0xFF00838F),
             FavoriteSite("12", context.getString(R.string.favorite_default_name_12), context.getString(R.string.favorite_default_url_12), 0xFF7B1FA2),
-            FavoriteSite("13", context.getString(R.string.favorite_default_name_13), context.getString(R.string.favorite_default_url_13), 0xFF3949AB),
-            FavoriteSite("14", context.getString(R.string.favorite_default_name_14), context.getString(R.string.favorite_default_url_14), 0xFF1E88E5),
             FavoriteSite("15", context.getString(R.string.favorite_default_name_15), context.getString(R.string.favorite_default_url_15), 0xFF34A853),
+            FavoriteSite("14", context.getString(R.string.favorite_default_name_14), context.getString(R.string.favorite_default_url_14), 0xFF1E88E5),
+            FavoriteSite("13", context.getString(R.string.favorite_default_name_13), context.getString(R.string.favorite_default_url_13), 0xFF3949AB),
             FavoriteSite("3", context.getString(R.string.favorite_default_name_3), context.getString(R.string.favorite_default_url_3), 0xFF4285F4),
             FavoriteSite("4", context.getString(R.string.favorite_default_name_4), context.getString(R.string.favorite_default_url_4), 0xFFFF0000),
             FavoriteSite("5", context.getString(R.string.favorite_default_name_5), context.getString(R.string.favorite_default_url_5), 0xFFFF0000),
@@ -193,7 +217,9 @@ class FavoritesRepository(private val context: Context) {
         // Il preferito DAZN è stato rimosso; chi lo aveva già mantiene la propria voce salvata.
         private const val KEY_DEFAULTS_VERSION = "DefaultsVersion"
         private const val FIRST_DEFAULTS_VERSION = 1 // predefiniti fino alla 2.2 (e liste salvate senza versione)
-        private const val DEFAULTS_VERSION = 11
+        private const val DEFAULTS_VERSION = 12
+        /** Dalla versione 12: Telefono e Messaggi sono prima di Altre App. */
+        private const val PHONE_TILES_ORDERED_IN = 12
         /** Dalla versione 9: nomi dei predefiniti rinfrescati e preferiti ritirati tolti, una volta, su ogni installazione. */
         private const val NAMES_REFRESHED_IN = 9
         /**

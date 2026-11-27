@@ -24,9 +24,9 @@ object PhoneCalls {
 
     class Status(val state: State, val number: String, val name: String)
 
-    class Entry(val name: String, val number: String, val time: Long, val type: Int)
+    class Entry(val name: String, val number: String, val time: Long, val type: Int, val contactId: Long = 0)
 
-    class Contact(val name: String, val number: String)
+    class Contact(val name: String, val number: String, val contactId: Long = 0)
 
     val permissions: Array<String> = arrayOf(
         Manifest.permission.READ_PHONE_STATE, Manifest.permission.ANSWER_PHONE_CALLS, Manifest.permission.CALL_PHONE,
@@ -124,11 +124,13 @@ object PhoneCalls {
         try {
             context.contentResolver.query(
                 CallLog.Calls.CONTENT_URI,
-                arrayOf(CallLog.Calls.CACHED_NAME, CallLog.Calls.NUMBER, CallLog.Calls.DATE, CallLog.Calls.TYPE),
+                arrayOf(CallLog.Calls.CACHED_NAME, CallLog.Calls.NUMBER, CallLog.Calls.DATE, CallLog.Calls.TYPE, CallLog.Calls.CACHED_LOOKUP_URI),
                 null, null, "${CallLog.Calls.DATE} DESC"
             )?.use { cursor ->
                 while (cursor.moveToNext() && result.size < limit) {
-                    result.add(Entry(cursor.getString(0).orEmpty(), cursor.getString(1).orEmpty(), cursor.getLong(2), cursor.getInt(3)))
+                    // L'ultimo pezzo dell'indirizzo di ricerca del contatto è il suo numero (per la foto)
+                    val id = cursor.getString(4)?.substringAfterLast('/')?.toLongOrNull() ?: 0L
+                    result.add(Entry(cursor.getString(0).orEmpty(), cursor.getString(1).orEmpty(), cursor.getLong(2), cursor.getInt(3), id))
                 }
             }
         } catch (_: Exception) {
@@ -152,12 +154,12 @@ object PhoneCalls {
         try {
             context.contentResolver.query(
                 ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+                arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.CONTACT_ID),
                 "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ?", arrayOf("%$query%"),
                 "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC"
             )?.use { cursor ->
                 while (cursor.moveToNext() && result.size < limit) {
-                    result.add(Contact(cursor.getString(0).orEmpty(), cursor.getString(1).orEmpty()))
+                    result.add(Contact(cursor.getString(0).orEmpty(), cursor.getString(1).orEmpty(), cursor.getLong(2)))
                 }
             }
         } catch (_: Exception) {
@@ -170,11 +172,11 @@ object PhoneCalls {
         try {
             context.contentResolver.query(
                 ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+                arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.CONTACT_ID),
                 null, null, "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} ASC"
             )?.use { cursor ->
                 while (cursor.moveToNext() && scored.size < MAX_SCANNED) {
-                    val contact = Contact(cursor.getString(0).orEmpty(), cursor.getString(1).orEmpty())
+                    val contact = Contact(cursor.getString(0).orEmpty(), cursor.getString(1).orEmpty(), cursor.getLong(2))
                     val score = smartScore(contact.name, contact.number, digits)
                     if (score > 0) scored.add(score to contact)
                 }
@@ -185,6 +187,17 @@ object PhoneCalls {
     }
 
     private const val MAX_SCANNED = 5000
+
+    /** La foto del contatto (miniatura, JPEG o PNG come l'ha salvata il telefono); null se non ce l'ha o manca il permesso. */
+    fun photo(context: Context, contactId: Long): ByteArray? {
+        if (contactId <= 0 || !granted(context, Manifest.permission.READ_CONTACTS)) return null
+        return try {
+            val uri = android.content.ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, contactId)
+            ContactsContract.Contacts.openContactPhotoInputStream(context.contentResolver, uri, false)?.use { it.readBytes() }
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     /** I tasti di un telefono: abc=2 def=3 ghi=4 jkl=5 mno=6 pqrs=7 tuv=8 wxyz=9. Le altre lettere e i segni non contano. */
     internal fun t9(text: String): String {

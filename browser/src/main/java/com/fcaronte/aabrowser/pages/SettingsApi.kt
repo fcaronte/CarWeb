@@ -269,7 +269,7 @@ object SettingsApi {
             if (v in listOf("auto", "builtin", "adapter")) { AppSettings.setDirectHandshake(c, v); true } else false
         }
         flag("direct_cert_auto", { AppSettings.directCertAuto.value }) { c, v -> AppSettings.setDirectCertAuto(c, v); if (v) DirectCertificate.autoRenewIfDue(c, force = true) }
-        number("direct_av_offset", -400..600, 20, { AppSettings.directAvOffsetMs.value }) { c, n -> AppSettings.setDirectAvOffsetMs(c, n) }
+        number("direct_av_offset", -400..600, 10, { AppSettings.directAvOffsetMs.value }) { c, n -> AppSettings.setDirectAvOffsetMs(c, n) }
         flag("direct_car_mic", { AppSettings.directCarMic.value }) { c, v -> AppSettings.setDirectCarMic(c, v) }
         flag("direct_keep_awake", { AppSettings.directKeepAwake.value }) { c, v -> AppSettings.setDirectKeepAwake(c, v) }
         flag("phone_voice_confirm", { AppSettings.phoneVoiceConfirm.value }) { c, v -> AppSettings.setPhoneVoiceConfirm(c, v) }

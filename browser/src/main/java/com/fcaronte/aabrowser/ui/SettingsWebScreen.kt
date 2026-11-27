@@ -174,6 +174,11 @@ fun SettingsWebScreen(
                     webView = this
                 }
             },
+            update = { view ->
+                // Scala dell'interfaccia: anche la pagina delle impostazioni è una WebView
+                val scale = com.fcaronte.aabrowser.settings.AppSettings.uiScale.value
+                view.setInitialScale(if (scale == 1.0f) 0 else (scale * 100).toInt())
+            },
             onRelease = { view ->
                 webView = null
                 view.destroy()

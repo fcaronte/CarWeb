@@ -690,6 +690,9 @@
     <string name="direct_car_mic_label">Utiliser le micro de la voiture pour la voix</string>
     <string name="direct_car_mic_desc">Les commandes vocales et la dictée écoutent par le micro de la voiture. Désactivez pour utiliser celui du téléphone (si celui de la voiture est trop faible et que rien n\'est compris).</string>
     <string name="direct_av_offset_label">Synchronisation audio et vidéo</string>
-    <string name="direct_av_offset_desc">Retarde le son (valeurs positives) s\'il arrive avant l\'image, ou l\'image (valeurs négatives) si elle arrive après. Par pas de 20 ms.</string>
+    <string name="direct_av_offset_desc">Retarde le son (valeurs positives) s\'il arrive avant l\'image, ou l\'image (valeurs négatives) si elle arrive après. Par pas de 10 ms.</string>
     <string name="direct_av_offset_value">%1$d ms</string>
+    <string name="phone_favorites_title">Favoris</string>
+    <string name="phone_favorite_add">Ajouter aux favoris</string>
+    <string name="phone_favorite_remove">Retirer des favoris</string>
 </resources>

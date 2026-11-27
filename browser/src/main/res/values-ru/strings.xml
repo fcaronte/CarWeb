@@ -691,6 +691,9 @@
     <string name="direct_car_mic_label">Использовать микрофон автомобиля для голоса</string>
     <string name="direct_car_mic_desc">Голосовые команды и диктовка слушают через микрофон автомобиля. Выключите, чтобы использовать микрофон телефона (если микрофон автомобиля слишком слабый и ничего не распознаётся).</string>
     <string name="direct_av_offset_label">Синхронизация звука и видео</string>
-    <string name="direct_av_offset_desc">Задерживает звук (положительные значения), если он опережает картинку, или картинку (отрицательные значения), если она отстаёт. Шаг 20 мс.</string>
+    <string name="direct_av_offset_desc">Задерживает звук (положительные значения), если он опережает картинку, или картинку (отрицательные значения), если она отстаёт. Шаг 10 мс.</string>
     <string name="direct_av_offset_value">%1$d мс</string>
+    <string name="phone_favorites_title">Избранное</string>
+    <string name="phone_favorite_add">Добавить в избранное</string>
+    <string name="phone_favorite_remove">Убрать из избранного</string>
 </resources>
