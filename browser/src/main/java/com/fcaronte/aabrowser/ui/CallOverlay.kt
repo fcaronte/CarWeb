@@ -218,7 +218,7 @@ fun ClockOverlay(position: String, modifier: Modifier = Modifier) {
  * dall'impostazione dell'orologio d'angolo, che vale per le altre pagine.
  */
 @Composable
-fun HomeClock(modifier: Modifier = Modifier) {
+fun HomeClock(modifier: Modifier = Modifier, showWeather: Boolean = true) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val now = androidx.compose.runtime.produceState(java.util.Date()) {
         while (true) {
@@ -240,7 +240,7 @@ fun HomeClock(modifier: Modifier = Modifier) {
             Text(time, color = MaterialTheme.colorScheme.onBackground, fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp)
             Text(date, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1)
         }
-        weather.value?.let { w ->
+        weather.value?.takeIf { showWeather }?.let { w ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     androidx.compose.material3.Icon(

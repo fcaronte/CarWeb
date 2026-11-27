@@ -226,11 +226,16 @@ fun DashboardScreen(
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                         fontSize = 14.sp,
                         lineHeight = 18.sp,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                     }
 
-                    // Modalità diretta: ora, data e meteo grandi nella home (non c'è la barra di Android Auto)
-                    if (com.fcaronte.aabrowser.direct.DirectState.active.value || com.fcaronte.aabrowser.settings.AppSettings.homeClock.value) HomeClock()
+                    // Ora, data e meteo grandi nella home (modalità diretta, o l'opzione): con poco spazio prima si toglie il meteo, poi tutto
+                    if (com.fcaronte.aabrowser.direct.DirectState.active.value || com.fcaronte.aabrowser.settings.AppSettings.homeClock.value) {
+                        val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+                        if (width >= 520) HomeClock(showWeather = width >= 720)
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Solo in auto: apre CarWebWide, anche se nascosta dal menu di Android Auto
                         if (onOpenWide != null) {

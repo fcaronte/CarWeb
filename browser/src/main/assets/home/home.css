@@ -756,3 +756,18 @@ svg {
 .top .actions {
     align-self: center;
 }
+
+/* Poco spazio (la Wide stretta accanto al player o alla barra): il sottotitolo sta su una riga e meteo e orologio si nascondono */
+.brand-col .subtitle {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.top .clock.squeezed {
+    display: none;
+}
+
+.top.measuring .brand-col {
+    flex-shrink: 0;
+}

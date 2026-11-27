@@ -542,14 +542,31 @@
                 byId('weatherIcon').textContent = weatherIcon(w.code, w.day);
                 byId('weatherTemp').textContent = w.temp + '°';
                 byId('weatherText').textContent = w.text;
+                fitHeader();
             }
         } catch (e) {}
     }
+    // Se l'intestazione non ci sta, prima si nasconde il meteo, poi l'orologio (il titolo e i tasti restano sempre)
+    function fitHeader() {
+        const top = document.querySelector('.top');
+        if (!top) return;
+        const clock = byId('clock'), weather = byId('weather');
+        clock.classList.remove('squeezed');
+        weather.classList.remove('squeezed');
+        top.classList.add('measuring');
+        const over = () => top.scrollWidth > top.clientWidth + 1;
+        if (over()) weather.classList.add('squeezed');
+        if (over()) clock.classList.add('squeezed');
+        top.classList.remove('measuring');
+    }
+    window.addEventListener('resize', fitHeader);
+
     function updateClock() {
         const show = !!snap.clock;
         byId('clock').hidden = !show;
         if (!show) { byId('weather').hidden = true; clearInterval(weatherTimer); weatherTimer = 0; return; }
         tickClock();
+        fitHeader();
         if (!weatherTimer) { loadWeather(); weatherTimer = setInterval(loadWeather, 15 * 60 * 1000); setInterval(tickClock, 15000); }
     }
 
