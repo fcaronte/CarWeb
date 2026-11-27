@@ -697,4 +697,15 @@
     <string name="phone_favorite_add">Добавить в избранное</string>
     <string name="phone_favorite_remove">Убрать из избранного</string>
     <string name="direct_notification_stop">Отключить</string>
+    <string name="direct_clock_label">Часы на экране автомобиля</string>
+    <string name="direct_clock_desc">В прямом режиме нет панели Android Auto: CarWeb может нарисовать небольшие часы.</string>
+    <string name="direct_clock_off">Выкл.</string>
+    <string name="direct_clock_top_end">Вверху справа</string>
+    <string name="direct_clock_top_start">Вверху слева</string>
+    <string name="direct_clock_bottom_start">Внизу слева</string>
+    <string name="direct_clock_bottom_end">Внизу справа</string>
+    <string name="phone_dialog_listening">Слушаю… скажите да или нет, или нажмите</string>
+    <string name="phone_dialog_yes">Да</string>
+    <string name="phone_dialog_no">Нет</string>
+    <string name="phone_banner_read">Прочитать</string>
 </resources>

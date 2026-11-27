@@ -438,6 +438,16 @@ internal object SettingsSchema {
                         ),
                     ),
                     Switch("direct_cert_auto", R.string.direct_cert_auto_label, R.string.direct_cert_auto_desc),
+                    Choice(
+                        "direct_clock", R.string.direct_clock_label, R.string.direct_clock_desc,
+                        options = listOf(
+                            Option("off", R.string.direct_clock_off),
+                            Option("top_end", R.string.direct_clock_top_end),
+                            Option("top_start", R.string.direct_clock_top_start),
+                            Option("bottom_start", R.string.direct_clock_bottom_start),
+                            Option("bottom_end", R.string.direct_clock_bottom_end),
+                        ),
+                    ),
                     Stepper("direct_av_offset", -400, 600, 10, label = R.string.direct_av_offset_label, desc = R.string.direct_av_offset_desc, format = R.string.direct_av_offset_value),
                     Switch("direct_car_mic", R.string.direct_car_mic_label, R.string.direct_car_mic_desc),
                     Switch("direct_keep_awake", R.string.direct_keep_awake_label, R.string.direct_keep_awake_desc),

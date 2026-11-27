@@ -1230,6 +1230,20 @@ fun MainScreen(
                 if (isAutomotive) {
                     LaunchedEffect(Unit) { com.fcaronte.aabrowser.phone.PhoneCalls.start(context) }
                     CallOverlay(context = localizedContext, modifier = Modifier.zIndex(100f))
+                    VoiceDialogOverlay(context = localizedContext, modifier = Modifier.zIndex(100f))
+                    MessageBannerOverlay(
+                        context = localizedContext,
+                        onOpen = {
+                            TabManager.openOrSwitchTo(
+                                url = LocalPlayer.BASE_URL + "messages",
+                                title = localizedContext.getString(R.string.phone_messages)
+                            )
+                            currentScreen = Screen.Browser
+                        },
+                        onRead = { who -> com.fcaronte.aabrowser.phone.PhoneVoice.run(context, VoiceCommands.PhoneAction.READ_FROM, who) {} },
+                        modifier = Modifier.zIndex(95f).align(Alignment.BottomCenter)
+                    )
+                    if (AppSettings.directMode.value) ClockOverlay(AppSettings.directClock.value, Modifier.zIndex(94f))
                 }
 
                 // Il puntatore del mouse Bluetooth del telefono (BtInputActivity), solo sullo schermo dell'auto

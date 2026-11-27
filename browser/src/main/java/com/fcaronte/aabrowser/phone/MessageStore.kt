@@ -21,10 +21,14 @@ object MessageStore {
         val isVoice: Boolean get() = !fromMe && isVoiceText(text)
     }
 
-    // WhatsApp mette segni invisibili (direzione del testo, U+200E…) prima del 🎤: si tolgono prima di guardare
+    // WhatsApp mette segni invisibili (direzione del testo, U+200E…) prima del 🎤: si tolgono prima di guardare. Un vocale ha il
+    // microfono (🎤 🎙 🎧) all'inizio, oppure, scritto a parole, «vocale / voice / …» seguito dalla durata (0:12)
     internal fun isVoiceText(text: String): Boolean {
         val clean = text.filter { it.isLetterOrDigit() || it.isSurrogate() || it in ".,:;()-+ " }.trimStart()
-        return clean.startsWith("\uD83C\uDFA4") || clean.startsWith("\uD83C\uDFA7")
+        if (clean.startsWith("\uD83C\uDFA4") || clean.startsWith("\uD83C\uDFA7") || clean.startsWith("\uD83C\uDF99")) return true
+        val duration = Regex("\\(\\d{1,2}:\\d{2}(:\\d{2})?\\)\\s*$").containsMatchIn(clean)
+        val words = Regex("(?i)(vocal|voice|vocale|audio|sprachnachricht|mensaje de voz|message vocal|mensagem de voz|голос|hangüzenet|رسالة صوتية|वॉइस|语音)")
+        return duration && words.containsMatchIn(clean) && !clean.startsWith("\uD83D")
     }
 
     class Conversation(
@@ -67,6 +71,11 @@ object MessageStore {
         conversations.remove(key)
     }
 
+    /** Un messaggio arrivato adesso, per il riquadro sullo schermo dell'auto (si toglie da solo dopo qualche secondo). */
+    class Banner(val title: String, val text: String, val id: String, val time: Long)
+
+    val banner = androidx.compose.runtime.mutableStateOf<Banner?>(null)
+
     @Synchronized
     fun addListener(listener: () -> Unit) {
         listeners.add(listener)
@@ -87,7 +96,19 @@ object MessageStore {
         }
         listeners.toList().forEach { it() }
         // Lettura a voce dei messaggi appena arrivati (opzione, spenta di serie): solo se la notifica ha un messaggio nuovo
-        if (isNew) PhoneVoice.autoRead(context, conversation)
+        if (isNew) {
+            PhoneVoice.autoRead(context, conversation)
+            val last = conversation.messages.last()
+            // Solo la forma del testo (mai il contenuto): serve a capire come WhatsApp scrive i vocali
+            android.util.Log.i(
+                "MessageStore",
+                "new message: len=${last.text.length} prefix=${last.text.take(3).map { if (it.isLetterOrDigit()) "x" else "U+%04X".format(it.code) }} voice=${last.isVoice}"
+            )
+            if (!last.fromMe) {
+                val hide = com.fcaronte.aabrowser.settings.AppSettings.phoneHideText.value
+                banner.value = Banner(conversation.title, if (hide) "" else last.text, conversation.id, System.currentTimeMillis())
+            }
+        }
     }
 
     private fun parse(context: Context, sbn: StatusBarNotification): Conversation? {

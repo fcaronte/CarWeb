@@ -705,4 +705,15 @@
     <string name="phone_favorite_add">Add to favorites</string>
     <string name="phone_favorite_remove">Remove from favorites</string>
     <string name="direct_notification_stop">Disconnect</string>
+    <string name="direct_clock_label">Clock on the car screen</string>
+    <string name="direct_clock_desc">Direct mode has no Android Auto bar, so CarWeb can draw a small clock.</string>
+    <string name="direct_clock_off">Off</string>
+    <string name="direct_clock_top_end">Top right</string>
+    <string name="direct_clock_top_start">Top left</string>
+    <string name="direct_clock_bottom_start">Bottom left</string>
+    <string name="direct_clock_bottom_end">Bottom right</string>
+    <string name="phone_dialog_listening">Listening… say yes or no, or tap</string>
+    <string name="phone_dialog_yes">Yes</string>
+    <string name="phone_dialog_no">No</string>
+    <string name="phone_banner_read">Read</string>
 </resources>

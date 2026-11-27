@@ -699,4 +699,15 @@
     <string name="phone_favorite_add">إضافة إلى المفضلة</string>
     <string name="phone_favorite_remove">إزالة من المفضلة</string>
     <string name="direct_notification_stop">قطع الاتصال</string>
+    <string name="direct_clock_label">ساعة على شاشة السيارة</string>
+    <string name="direct_clock_desc">الوضع المباشر لا يحتوي على شريط Android Auto: يمكن لـ CarWeb رسم ساعة صغيرة.</string>
+    <string name="direct_clock_off">إيقاف</string>
+    <string name="direct_clock_top_end">أعلى اليمين</string>
+    <string name="direct_clock_top_start">أعلى اليسار</string>
+    <string name="direct_clock_bottom_start">أسفل اليسار</string>
+    <string name="direct_clock_bottom_end">أسفل اليمين</string>
+    <string name="phone_dialog_listening">أستمع… قل نعم أو لا، أو المس</string>
+    <string name="phone_dialog_yes">نعم</string>
+    <string name="phone_dialog_no">لا</string>
+    <string name="phone_banner_read">اقرأ</string>
 </resources>

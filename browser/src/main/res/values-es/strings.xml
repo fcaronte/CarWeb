@@ -696,4 +696,15 @@
     <string name="phone_favorite_add">Añadir a favoritos</string>
     <string name="phone_favorite_remove">Quitar de favoritos</string>
     <string name="direct_notification_stop">Desconectar</string>
+    <string name="direct_clock_label">Reloj en la pantalla del coche</string>
+    <string name="direct_clock_desc">El modo directo no tiene la barra de Android Auto: CarWeb puede dibujar un pequeño reloj.</string>
+    <string name="direct_clock_off">Apagado</string>
+    <string name="direct_clock_top_end">Arriba a la derecha</string>
+    <string name="direct_clock_top_start">Arriba a la izquierda</string>
+    <string name="direct_clock_bottom_start">Abajo a la izquierda</string>
+    <string name="direct_clock_bottom_end">Abajo a la derecha</string>
+    <string name="phone_dialog_listening">Escuchando… di sí o no, o toca</string>
+    <string name="phone_dialog_yes">Sí</string>
+    <string name="phone_dialog_no">No</string>
+    <string name="phone_banner_read">Leer</string>
 </resources>

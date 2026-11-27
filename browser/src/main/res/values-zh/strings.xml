@@ -694,4 +694,15 @@
     <string name="phone_favorite_add">添加到收藏</string>
     <string name="phone_favorite_remove">从收藏中移除</string>
     <string name="direct_notification_stop">断开连接</string>
+    <string name="direct_clock_label">车机屏幕上的时钟</string>
+    <string name="direct_clock_desc">直连模式没有 Android Auto 状态栏：CarWeb 可以显示一个小时钟。</string>
+    <string name="direct_clock_off">关闭</string>
+    <string name="direct_clock_top_end">右上</string>
+    <string name="direct_clock_top_start">左上</string>
+    <string name="direct_clock_bottom_start">左下</string>
+    <string name="direct_clock_bottom_end">右下</string>
+    <string name="phone_dialog_listening">正在听… 说“是”或“否”，或点按</string>
+    <string name="phone_dialog_yes">是</string>
+    <string name="phone_dialog_no">否</string>
+    <string name="phone_banner_read">朗读</string>
 </resources>

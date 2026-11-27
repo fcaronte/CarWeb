@@ -695,4 +695,15 @@
     <string name="phone_favorite_add">पसंदीदा में जोड़ें</string>
     <string name="phone_favorite_remove">पसंदीदा से हटाएँ</string>
     <string name="direct_notification_stop">डिस्कनेक्ट करें</string>
+    <string name="direct_clock_label">कार की स्क्रीन पर घड़ी</string>
+    <string name="direct_clock_desc">डायरेक्ट मोड में Android Auto की पट्टी नहीं होती: CarWeb एक छोटी घड़ी दिखा सकता है।</string>
+    <string name="direct_clock_off">बंद</string>
+    <string name="direct_clock_top_end">ऊपर दाएँ</string>
+    <string name="direct_clock_top_start">ऊपर बाएँ</string>
+    <string name="direct_clock_bottom_start">नीचे बाएँ</string>
+    <string name="direct_clock_bottom_end">नीचे दाएँ</string>
+    <string name="phone_dialog_listening">सुन रहा हूँ… हाँ या नहीं कहें, या छुएँ</string>
+    <string name="phone_dialog_yes">हाँ</string>
+    <string name="phone_dialog_no">नहीं</string>
+    <string name="phone_banner_read">पढ़ें</string>
 </resources>

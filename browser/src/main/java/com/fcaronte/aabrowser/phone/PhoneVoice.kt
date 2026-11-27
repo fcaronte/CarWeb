@@ -14,6 +14,26 @@ import java.text.Normalizer
  * confermato. Il testo dei messaggi e i nomi non vanno nel registro. Dal thread principale.
  */
 object PhoneVoice {
+    /** La domanda di conferma sullo schermo dell'auto (scheda con Sì e No, anche a tocco). null = nessuna. */
+    class Dialog(val question: String, val listening: Boolean)
+
+    val dialog = androidx.compose.runtime.mutableStateOf<Dialog?>(null)
+    private var pendingAnswer: ((Boolean) -> Unit)? = null
+
+    /** Risposta a tocco (Sì o No) sulla scheda: ferma l'ascolto e vale come detta a voce. */
+    fun answerByTap(yes: Boolean) {
+        val callback = pendingAnswer ?: return
+        pendingAnswer = null
+        Dictation.cancel()
+        dialog.value = null
+        callback(yes)
+    }
+
+    /** La domanda si vede subito (mentre la voce la dice), prima ancora di ascoltare. */
+    private fun ask(question: String) {
+        dialog.value = Dialog(question, listening = false)
+    }
+
     /** La risposta dettata, in attesa di essere inviata (la pagina la mostra nel campo di risposta). */
     class Draft(val id: String, val title: String, val text: String)
 
@@ -55,7 +75,9 @@ object PhoneVoice {
             if (!PhoneCalls.call(app, number)) say(app, strings.getString(R.string.phone_say_no_permission))
             return
         }
-        say(app, strings.getString(R.string.phone_say_calling, name)) {
+        val question = strings.getString(R.string.phone_say_calling, name)
+        ask(question)
+        say(app, question) {
             confirm(app) { yes ->
                 if (yes) {
                     if (!PhoneCalls.call(app, number)) say(app, strings.getString(R.string.phone_say_no_permission))
@@ -124,7 +146,9 @@ object PhoneVoice {
                     say(app, strings.getString(R.string.phone_say_draft_ready))
                     return@start
                 }
-                say(app, strings.getString(R.string.phone_say_confirm, conversation.title, text)) {
+                val question = strings.getString(R.string.phone_say_confirm, conversation.title, text)
+                ask(question)
+                say(app, question) {
                     confirm(app) { yes ->
                         // Se nel frattempo è stata inviata o tolta dalla pagina, non si fa niente
                         if (draft !== current) return@confirm
@@ -148,7 +172,26 @@ object PhoneVoice {
 
     /** Ascolta una risposta breve: vero per «sì / invia», falso per «no / annulla» o se non si capisce. */
     private fun confirm(app: Context, onAnswer: (Boolean) -> Unit) {
-        Dictation.start(app) { heard -> onAnswer(heard != null && isYes(heard)) }
+        val question = dialog.value?.question ?: ""
+        var done = false
+        val finish: (Boolean) -> Unit = { yes ->
+            if (!done) {
+                done = true
+                pendingAnswer = null
+                dialog.value = null
+                onAnswer(yes)
+            }
+        }
+        pendingAnswer = { yes -> done = true; onAnswer(yes) }
+        dialog.value = Dialog(question, listening = true)
+        // Se non si capisce niente si riprova una volta (e la scheda resta con i tasti Sì e No), poi si annulla
+        fun listen(attempt: Int) {
+            Dictation.start(app) { heard ->
+                if (done) return@start
+                if (heard == null && attempt < 1) listen(attempt + 1) else finish(heard != null && isYes(heard))
+            }
+        }
+        listen(0)
     }
 
     private fun findConversation(who: String): MessageStore.Conversation? {

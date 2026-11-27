@@ -695,4 +695,15 @@
     <string name="phone_favorite_add">Hozzáadás a kedvencekhez</string>
     <string name="phone_favorite_remove">Eltávolítás a kedvencek közül</string>
     <string name="direct_notification_stop">Leválasztás</string>
+    <string name="direct_clock_label">Óra az autó képernyőjén</string>
+    <string name="direct_clock_desc">A közvetlen módban nincs Android Auto sáv: a CarWeb rajzolhat egy kis órát.</string>
+    <string name="direct_clock_off">Ki</string>
+    <string name="direct_clock_top_end">Jobbra fent</string>
+    <string name="direct_clock_top_start">Balra fent</string>
+    <string name="direct_clock_bottom_start">Balra lent</string>
+    <string name="direct_clock_bottom_end">Jobbra lent</string>
+    <string name="phone_dialog_listening">Hallgatom… mondd, hogy igen vagy nem, vagy koppints</string>
+    <string name="phone_dialog_yes">Igen</string>
+    <string name="phone_dialog_no">Nem</string>
+    <string name="phone_banner_read">Felolvas</string>
 </resources>

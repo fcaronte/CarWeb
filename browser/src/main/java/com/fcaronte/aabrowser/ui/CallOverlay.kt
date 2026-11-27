@@ -3,10 +3,13 @@ package com.fcaronte.aabrowser.ui
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -71,5 +74,101 @@ fun CallOverlay(context: Context, modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+}
+
+/** La domanda di conferma di un comando vocale (chiamare, inviare un messaggio): si vede, e si risponde anche con un tocco. */
+@Composable
+fun VoiceDialogOverlay(context: Context, modifier: Modifier = Modifier) {
+    val dialog = com.fcaronte.aabrowser.phone.PhoneVoice.dialog.value ?: return
+    Box(modifier = modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.TopCenter) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 640.dp)
+                .background(Color(0xF2202124), RoundedCornerShape(20.dp))
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(dialog.question, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 4)
+            Text(
+                if (dialog.listening) context.getString(R.string.phone_dialog_listening) else "…",
+                color = Color(0xFF8AB4F8), fontSize = 16.sp
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = { com.fcaronte.aabrowser.phone.PhoneVoice.answerByTap(true) },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32)),
+                    modifier = Modifier.heightIn(min = 56.dp).weight(1f)
+                ) { Text(context.getString(R.string.phone_dialog_yes), fontSize = 18.sp) }
+                Button(
+                    onClick = { com.fcaronte.aabrowser.phone.PhoneVoice.answerByTap(false) },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    modifier = Modifier.heightIn(min = 56.dp).weight(1f)
+                ) { Text(context.getString(R.string.phone_dialog_no), fontSize = 18.sp) }
+            }
+        }
+    }
+}
+
+/** Un messaggio appena arrivato: nome e testo (se non è nascosto) per qualche secondo; un tocco apre i messaggi, 🔊 lo legge. */
+@Composable
+fun MessageBannerOverlay(context: Context, onOpen: () -> Unit, onRead: (String) -> Unit, modifier: Modifier = Modifier) {
+    val banner = com.fcaronte.aabrowser.phone.MessageStore.banner.value ?: return
+    androidx.compose.runtime.LaunchedEffect(banner.time) {
+        kotlinx.coroutines.delay(9000)
+        if (com.fcaronte.aabrowser.phone.MessageStore.banner.value?.time == banner.time) {
+            com.fcaronte.aabrowser.phone.MessageStore.banner.value = null
+        }
+    }
+    Box(modifier = modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.BottomCenter) {
+        Row(
+            modifier = Modifier
+                .widthIn(max = 640.dp)
+                .background(Color(0xF2202124), RoundedCornerShape(20.dp))
+                .clickable {
+                    com.fcaronte.aabrowser.phone.MessageStore.banner.value = null
+                    onOpen()
+                }
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(banner.title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                if (banner.text.isNotBlank()) Text(banner.text, color = Color(0xFFBDC1C6), fontSize = 16.sp, maxLines = 2)
+            }
+            Button(
+                onClick = {
+                    com.fcaronte.aabrowser.phone.MessageStore.banner.value = null
+                    onRead(banner.title)
+                },
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) { Text(context.getString(R.string.phone_banner_read), fontSize = 16.sp) }
+        }
+    }
+}
+
+/** L'orologio: in modalità diretta non c'è la barra di Android Auto. Posizione dalle Impostazioni (o spento). */
+@Composable
+fun ClockOverlay(position: String, modifier: Modifier = Modifier) {
+    if (position == "off") return
+    val time = androidx.compose.runtime.produceState("") {
+        val format = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
+        while (true) {
+            value = format.format(java.util.Date())
+            kotlinx.coroutines.delay(15_000)
+        }
+    }
+    val alignment = when (position) {
+        "top_start" -> Alignment.TopStart
+        "bottom_start" -> Alignment.BottomStart
+        "bottom_end" -> Alignment.BottomEnd
+        else -> Alignment.TopEnd
+    }
+    Box(modifier = modifier.fillMaxSize().padding(8.dp), contentAlignment = alignment) {
+        Text(
+            time.value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.background(Color(0x99000000), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 4.dp)
+        )
     }
 }
