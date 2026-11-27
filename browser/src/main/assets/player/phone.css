@@ -292,3 +292,35 @@ body.phone-page {
 .key.erase {
     color: var(--muted);
 }
+
+/* --- Chiamate su schermo largo (autoradio): a sinistra il telefono, a destra contatti e recenti --- */
+
+@media (min-width: 720px) and (orientation: landscape) {
+    #callsView:not([hidden]) {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .calls-left {
+        flex: 0 0 46%;
+        min-width: 0;
+    }
+
+    .calls-right {
+        flex: 1;
+        min-width: 0;
+        max-height: calc(100vh - 150px);
+        overflow-y: auto;
+    }
+
+    .keypad {
+        gap: 6px;
+        padding-bottom: 6px;
+    }
+
+    .key {
+        min-height: 44px;
+        font-size: 20px;
+    }
+}

@@ -78,6 +78,8 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
                     filled += read
                 }
                 val now = System.nanoTime()
+                // Ritardo del suono rispetto all'immagine (impostazione): i pacchetti partono in ordine, spostati di [delay] ms
+                val delay = com.fcaronte.aabrowser.settings.AppSettings.directAvOffsetMs.value.coerceAtLeast(0).toLong()
                 if (hasSound(data, chunk)) {
                     lastSound = now
                     if (!open) {
@@ -95,7 +97,10 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
                 if (open) {
                     val buffer = ByteArray(HEADROOM + chunk)
                     System.arraycopy(data, 0, buffer, HEADROOM, chunk)
-                    feed.channel.sendPcm(buffer, HEADROOM, chunk, (now - startedAt) / 1000)
+                    // Stessa base dei tempi del video (orologio monotono), così l'autoradio può sincronizzarli
+                    val stamp = now / 1000
+                    if (delay > 0) DirectDelay.run(delay) { feed.channel.sendPcm(buffer, HEADROOM, chunk, stamp) }
+                    else feed.channel.sendPcm(buffer, HEADROOM, chunk, stamp)
                 }
             }
         } catch (_: Exception) {

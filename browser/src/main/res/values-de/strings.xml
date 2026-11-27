@@ -688,4 +688,7 @@
     <string name="direct_keep_awake_desc">Schaltet den Telefonbildschirm ein und hält ihn (schwarz) an, solange das Auto verbunden ist, mit Shizuku. Standardmäßig aus: Die Verbindung funktioniert normalerweise auch bei gesperrtem Telefon. Nur aktivieren, wenn der Autobildschirm einfriert, sobald das Telefon in den Ruhezustand geht.</string>
     <string name="direct_car_mic_label">Automikrofon für Sprache verwenden</string>
     <string name="direct_car_mic_desc">Sprachbefehle und Diktat hören über das Mikrofon des Autos zu. Ausschalten, um das Telefonmikrofon zu nutzen (wenn das des Autos zu schwach ist und nichts verstanden wird).</string>
+    <string name="direct_av_offset_label">Audio-Video-Synchronität</string>
+    <string name="direct_av_offset_desc">Verzögert den Ton (positive Werte), wenn er vor dem Bild kommt, oder das Bild (negative Werte), wenn es später kommt. In 20-ms-Schritten.</string>
+    <string name="direct_av_offset_value">%1$d ms</string>
 </resources>

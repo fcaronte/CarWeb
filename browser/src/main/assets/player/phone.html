@@ -59,16 +59,21 @@
 
 <!-- Chiamate: cerca un contatto o scrivi un numero, poi i recenti -->
 <section id="callsView" hidden>
-    <div class="composer">
-        <input id="callSearch" type="text" inputmode="tel" autocomplete="off">
-        <button class="text-button" id="callButton"></button>
+    <!-- Su schermi larghi (autoradio) due metà: a sinistra il telefono, a destra i contatti e i recenti -->
+    <div class="calls-left">
+        <div class="composer">
+            <input id="callSearch" type="text" inputmode="tel" autocomplete="off">
+            <button class="text-button" id="callButton"></button>
+        </div>
+        <div class="phone-notice" id="callsNotice" hidden></div>
+        <!-- Tastiera numerica: le cifre cercano anche i nomi con le lettere di quei tasti (626 = Mar…) -->
+        <div class="keypad" id="keypad"></div>
     </div>
-    <div class="phone-notice" id="callsNotice" hidden></div>
-    <!-- Tastiera numerica: le cifre cercano anche i nomi con le lettere di quei tasti (626 = Mar…) -->
-    <div class="keypad" id="keypad"></div>
-    <ul class="conversations" id="contactResults"></ul>
-    <div class="section-title" id="recentTitle"></div>
-    <ul class="conversations" id="recents"></ul>
+    <div class="calls-right">
+        <ul class="conversations" id="contactResults"></ul>
+        <div class="section-title" id="recentTitle"></div>
+        <ul class="conversations" id="recents"></ul>
+    </div>
 </section>
 
 <script src="/phone.js"></script>

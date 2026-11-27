@@ -689,4 +689,7 @@
     <string name="direct_keep_awake_desc">Allume l\'écran du téléphone et le garde allumé (écran noir) tant que la voiture est connectée, avec Shizuku. Désactivé par défaut : la connexion fonctionne normalement avec le téléphone verrouillé. À activer seulement si l\'écran de la voiture se fige quand le téléphone se met en veille.</string>
     <string name="direct_car_mic_label">Utiliser le micro de la voiture pour la voix</string>
     <string name="direct_car_mic_desc">Les commandes vocales et la dictée écoutent par le micro de la voiture. Désactivez pour utiliser celui du téléphone (si celui de la voiture est trop faible et que rien n\'est compris).</string>
+    <string name="direct_av_offset_label">Synchronisation audio et vidéo</string>
+    <string name="direct_av_offset_desc">Retarde le son (valeurs positives) s\'il arrive avant l\'image, ou l\'image (valeurs négatives) si elle arrive après. Par pas de 20 ms.</string>
+    <string name="direct_av_offset_value">%1$d ms</string>
 </resources>

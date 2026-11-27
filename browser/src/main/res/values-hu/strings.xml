@@ -688,4 +688,7 @@
     <string name="direct_keep_awake_desc">Bekapcsolja a telefon képernyőjét és bekapcsolva tartja (fekete képernyő), amíg az autó csatlakoztatva van, Shizukuval. Alapból kikapcsolva: a kapcsolat általában zárolt telefonnal is működik. Csak akkor kapcsold be, ha az autó képernyője lefagy, amikor a telefon alvó módba lép.</string>
     <string name="direct_car_mic_label">Az autó mikrofonjának használata hanghoz</string>
     <string name="direct_car_mic_desc">A hangparancsok és a diktálás az autó mikrofonján keresztül hallgatnak. Kapcsold ki a telefon mikrofonjához (ha az autóé túl gyenge, és semmit sem ért).</string>
+    <string name="direct_av_offset_label">Hang és kép szinkronja</string>
+    <string name="direct_av_offset_desc">Késlelteti a hangot (pozitív értékek), ha a kép előtt érkezik, vagy a képet (negatív értékek), ha utána. 20 ms-os lépésekben.</string>
+    <string name="direct_av_offset_value">%1$d ms</string>
 </resources>

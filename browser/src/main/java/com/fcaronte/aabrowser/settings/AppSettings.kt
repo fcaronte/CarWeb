@@ -193,6 +193,8 @@ object AppSettings {
     val directKeepAwake: State<Boolean> = _directKeepAwake
     private val _directCarMic = mutableStateOf(true)
     val directCarMic: State<Boolean> = _directCarMic
+    private val _directAvOffsetMs = mutableIntStateOf(0)
+    val directAvOffsetMs: State<Int> = _directAvOffsetMs
     private val _directTestPage = mutableStateOf(false)
     val directTestPage: State<Boolean> = _directTestPage
     private val _directDevServer = mutableStateOf(false)
@@ -338,6 +340,7 @@ object AppSettings {
         _directCertAuto.value = prefs.getBoolean("direct_cert_auto", false)
         _directKeepAwake.value = prefs.getBoolean("direct_keep_awake", false)
         _directCarMic.value = prefs.getBoolean("direct_car_mic", true)
+        _directAvOffsetMs.intValue = prefs.getInt("direct_av_offset", 0).coerceIn(-400, 600)
         _directWirelessDevice.value = prefs.getString("direct_wireless_device", "") ?: ""
         _phoneHideText.value = prefs.getBoolean("phone_hide_text", false)
         _phoneVoiceConfirm.value = prefs.getBoolean("phone_voice_confirm", true)
@@ -520,6 +523,11 @@ object AppSettings {
     fun setDirectHandshake(context: Context, value: String) {
         _directHandshake.value = value
         saveString(context, "direct_handshake", value)
+    }
+
+    fun setDirectAvOffsetMs(context: Context, value: Int) {
+        _directAvOffsetMs.intValue = value.coerceIn(-400, 600)
+        saveInt(context, "direct_av_offset", _directAvOffsetMs.intValue)
     }
 
     fun setDirectCarMic(context: Context, enabled: Boolean) {

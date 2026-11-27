@@ -224,7 +224,10 @@ internal class DirectSession(
                 // 10 byte liberi prima del fotogramma: li usa l'impacchettamento del protocollo
                 val buffer = ByteArray(HEADROOM + data.size)
                 System.arraycopy(data, 0, buffer, HEADROOM, data.size)
-                channel.sendFrame(buffer, HEADROOM, data.size, pts, key) {}
+                // Valori negativi dell'impostazione: l'immagine parte dopo il suono
+                val delay = (-com.fcaronte.aabrowser.settings.AppSettings.directAvOffsetMs.value).coerceAtLeast(0).toLong()
+                if (delay > 0) DirectDelay.run(delay) { channel.sendFrame(buffer, HEADROOM, data.size, pts, key) {} }
+                else channel.sendFrame(buffer, HEADROOM, data.size, pts, key) {}
             },
         )
         encoder?.stop()
