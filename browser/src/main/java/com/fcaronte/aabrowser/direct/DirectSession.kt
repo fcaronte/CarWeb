@@ -197,12 +197,12 @@ internal class DirectSession(
         // Solo il codice (un numero): serve a sapere quale tasto manda l'autoradio per il microfono
         if (keysLogged < 60) {
             keysLogged++
-            AppLog.i(TAG, "head unit key $code ${if (down) "down" else "up"}")
+            android.util.Log.i(TAG, "head unit key $code ${if (down) "down" else "up"}")
         }
         when (code) {
             // Tasto microfono del volante: l'assistente di CarWeb ascolta (microfono dell'auto), alla pressione
             android.view.KeyEvent.KEYCODE_VOICE_ASSIST, android.view.KeyEvent.KEYCODE_SEARCH ->
-                if (down && !com.fcaronte.aabrowser.voice.VoiceCommandRouter.startListening()) AppLog.i(TAG, "voice key: no screen to listen")
+                if (down && !com.fcaronte.aabrowser.voice.VoiceCommandRouter.startListening()) android.util.Log.i(TAG, "voice key: no screen to listen")
             android.view.KeyEvent.KEYCODE_MEDIA_PLAY, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE,
             android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, android.view.KeyEvent.KEYCODE_MEDIA_NEXT,
             android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, android.view.KeyEvent.KEYCODE_MEDIA_STOP ->

@@ -3,9 +3,12 @@ package com.fcaronte.aabrowser.direct
 
 import android.content.Intent
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Log
 import android.os.ParcelFileDescriptor
 import android.speech.RecognizerIntent
-import com.fcaronte.aabrowser.utils.AppLog
 import net.prototux.aare.aap.channels.MicrophoneChannel
 import java.io.FileOutputStream
 
@@ -28,7 +31,8 @@ object DirectMic {
     }
 
     internal fun detach() {
-        stop()
+        closeSink()
+        micOpen = false
         channel = null
     }
 
@@ -51,7 +55,10 @@ object DirectMic {
         val mic = channel ?: return false
         if (Build.VERSION.SDK_INT < 33) return false
         return try {
-            stop()
+            // Niente chiusura del microfono prima di riaprirlo: l'autoradio (Ford SYNC 3) si bloccava con apri/chiudi ravvicinati
+            closeSink()
+            closeTask?.let { main.removeCallbacks(it) }
+            closeTask = null
             val pipe = ParcelFileDescriptor.createPipe()
             sink = FileOutputStream(pipe[1].fileDescriptor)
             sinkFd = pipe[1]
@@ -59,22 +66,49 @@ object DirectMic {
             intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, channels)
             intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, android.media.AudioFormat.ENCODING_PCM_16BIT)
             intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, rate)
-            mic.openMic()
-            AppLog.i(TAG, "car microphone opened ($rate Hz, $channels ch)")
+            if (!micOpen) {
+                mic.openMic()
+                micOpen = true
+                openedAt = SystemClock.elapsedRealtime()
+            }
+            Log.i(TAG, "car microphone requested ($rate Hz, $channels ch)")
             true
         } catch (e: Exception) {
-            AppLog.e(TAG, "car microphone not available", e)
-            stop()
+            Log.w(TAG, "car microphone not available: ${e.javaClass.simpleName}")
+            closeSink()
             false
         }
     }
 
     @Volatile private var sinkFd: ParcelFileDescriptor? = null
 
-    fun stop() {
+    private val main = Handler(Looper.getMainLooper())
+    @Volatile private var micOpen = false
+    private var openedAt = 0L
+    private var closeTask: Runnable? = null
+    private const val MIN_OPEN_MS = 1500L
+
+    private fun closeSink() {
         sink = null
         runCatching { sinkFd?.close() }
         sinkFd = null
-        runCatching { channel?.closeMic() }
+    }
+
+    /** Smette di mandare audio e chiude il microfono dell'auto, mai prima di [MIN_OPEN_MS] dall'apertura. */
+    fun stop() {
+        closeSink()
+        if (!micOpen) return
+        closeTask?.let { main.removeCallbacks(it) }
+        val wait = (openedAt + MIN_OPEN_MS - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+        val task = Runnable {
+            closeTask = null
+            if (sink == null && micOpen) {
+                micOpen = false
+                runCatching { channel?.closeMic() }
+                Log.i(TAG, "car microphone closed")
+            }
+        }
+        closeTask = task
+        main.postDelayed(task, wait)
     }
 }
