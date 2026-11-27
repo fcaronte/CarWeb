@@ -722,4 +722,9 @@
     <string name="phone_test_confirm">नकली आवाज़ पुष्टि</string>
     <string name="phone_test_text">नमस्ते, आज रात मिलें?</string>
     <string name="phone_test_voice_text">वॉइस संदेश</string>
+    <plurals name="phone_say_voice_seconds">
+        <item quantity="one">%d सेकंड का वॉइस संदेश</item>
+        <item quantity="other">%d सेकंड का वॉइस संदेश</item>
+    </plurals>
+    <string name="phone_say_voice_plain">वॉइस संदेश</string>
 </resources>

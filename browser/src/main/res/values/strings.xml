@@ -732,4 +732,9 @@
     <string name="phone_test_confirm">Fake voice confirmation</string>
     <string name="phone_test_text">Hi, are we meeting tonight?</string>
     <string name="phone_test_voice_text">Voice message</string>
+    <plurals name="phone_say_voice_seconds">
+        <item quantity="one">Voice message of %d second</item>
+        <item quantity="other">Voice message of %d seconds</item>
+    </plurals>
+    <string name="phone_say_voice_plain">Voice message</string>
 </resources>

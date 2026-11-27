@@ -723,4 +723,9 @@
     <string name="phone_test_confirm">Confirmation vocale factice</string>
     <string name="phone_test_text">Salut, on se voit ce soir ?</string>
     <string name="phone_test_voice_text">Message vocal</string>
+    <plurals name="phone_say_voice_seconds">
+        <item quantity="one">Message vocal de %d seconde</item>
+        <item quantity="other">Message vocal de %d secondes</item>
+    </plurals>
+    <string name="phone_say_voice_plain">Message vocal</string>
 </resources>

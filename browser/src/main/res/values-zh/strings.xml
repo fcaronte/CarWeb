@@ -721,4 +721,9 @@
     <string name="phone_test_confirm">虚假语音确认</string>
     <string name="phone_test_text">你好，今晚见面吗？</string>
     <string name="phone_test_voice_text">语音消息</string>
+    <plurals name="phone_say_voice_seconds">
+        <item quantity="one">%d 秒的语音消息</item>
+        <item quantity="other">%d 秒的语音消息</item>
+    </plurals>
+    <string name="phone_say_voice_plain">语音消息</string>
 </resources>

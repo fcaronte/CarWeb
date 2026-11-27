@@ -724,4 +724,11 @@
     <string name="phone_test_confirm">Поддельное голосовое подтверждение</string>
     <string name="phone_test_text">Привет, увидимся сегодня вечером?</string>
     <string name="phone_test_voice_text">Голосовое сообщение</string>
+    <plurals name="phone_say_voice_seconds">
+        <item quantity="one">Голосовое сообщение, %d секунда</item>
+        <item quantity="few">Голосовое сообщение, %d секунд</item>
+        <item quantity="many">Голосовое сообщение, %d секунд</item>
+        <item quantity="other">Голосовое сообщение, %d секунд</item>
+    </plurals>
+    <string name="phone_say_voice_plain">Голосовое сообщение</string>
 </resources>

@@ -681,4 +681,9 @@
     <string name="phone_test_confirm">Conferma vocale finta</string>
     <string name="phone_test_text">Ciao, ci vediamo stasera?</string>
     <string name="phone_test_voice_text">Messaggio vocale</string>
+    <plurals name="phone_say_voice_seconds">
+        <item quantity="one">Messaggio vocale di %d secondo</item>
+        <item quantity="other">Messaggio vocale di %d secondi</item>
+    </plurals>
+    <string name="phone_say_voice_plain">Messaggio vocale</string>
 </resources>

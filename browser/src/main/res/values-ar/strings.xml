@@ -726,4 +726,13 @@
     <string name="phone_test_confirm">تأكيد صوتي وهمي</string>
     <string name="phone_test_text">مرحبًا، هل نلتقي الليلة؟</string>
     <string name="phone_test_voice_text">رسالة صوتية</string>
+    <plurals name="phone_say_voice_seconds">
+        <item quantity="zero">رسالة صوتية مدتها %d ثانية</item>
+        <item quantity="one">رسالة صوتية مدتها %d ثانية</item>
+        <item quantity="two">رسالة صوتية مدتها %d ثانية</item>
+        <item quantity="few">رسالة صوتية مدتها %d ثانية</item>
+        <item quantity="many">رسالة صوتية مدتها %d ثانية</item>
+        <item quantity="other">رسالة صوتية مدتها %d ثانية</item>
+    </plurals>
+    <string name="phone_say_voice_plain">رسالة صوتية</string>
 </resources>

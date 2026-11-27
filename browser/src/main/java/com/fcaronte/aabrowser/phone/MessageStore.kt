@@ -23,6 +23,22 @@ object MessageStore {
         val isVoice: Boolean get() = !fromMe && isVoiceText(text)
     }
 
+    /**
+     * Il testo di un messaggio come lo dice la voce: senza emoji (la sintesi leggeva «microfono») e un vocale come «messaggio
+     * vocale di 12 secondi».
+     */
+    fun spoken(context: Context, message: Msg): String {
+        val app = com.fcaronte.aabrowser.settings.AppLocale.wrap(context)
+        if (message.isVoice) {
+            val match = Regex("\\((\\d{1,2}):(\\d{2})\\)").find(message.text)
+            val seconds = match?.let { it.groupValues[1].toInt() * 60 + it.groupValues[2].toInt() }
+            return if (seconds != null && seconds > 0) {
+                app.resources.getQuantityString(com.fcaronte.aabrowser.R.plurals.phone_say_voice_seconds, seconds, seconds)
+            } else app.getString(com.fcaronte.aabrowser.R.string.phone_say_voice_plain)
+        }
+        return message.text.replace(Regex("[\\p{So}\\p{Cs}\\p{Cf}\\uFE0F]"), "").replace(Regex("\\s+"), " ").trim()
+    }
+
     // WhatsApp mette segni invisibili (direzione del testo, U+200E…) prima del 🎤: si tolgono prima di guardare. Un vocale ha il
     // microfono (🎤 🎙 🎧) all'inizio, oppure, scritto a parole, «vocale / voice / …» seguito dalla durata (0:12)
     internal fun isVoiceText(text: String): Boolean {

@@ -134,7 +134,8 @@ object PhoneApi {
         val c = id?.let(MessageStore::find) ?: return status(404, "Not Found")
         if (AppSettings.phoneHideText.value) return json(JSONObject().put("ok", false))
         val text = c.messages.takeLast(5).joinToString(". ") { m ->
-            if (m.sender.isNotBlank() && c.messages.map { it.sender }.distinct().size > 1) "${m.sender}: ${m.text}" else m.text
+            val said = MessageStore.spoken(context, m)
+            if (m.sender.isNotBlank() && c.messages.map { it.sender }.distinct().size > 1) "${m.sender}: $said" else said
         }
         MessageSpeaker.speak(context, if (c.title.isNotBlank()) "${c.title}. $text" else text)
         return json(JSONObject().put("ok", true))

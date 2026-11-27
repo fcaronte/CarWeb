@@ -723,4 +723,9 @@
     <string name="phone_test_confirm">Confirmación por voz falsa</string>
     <string name="phone_test_text">Hola, ¿nos vemos esta noche?</string>
     <string name="phone_test_voice_text">Mensaje de voz</string>
+    <plurals name="phone_say_voice_seconds">
+        <item quantity="one">Mensaje de voz de %d segundo</item>
+        <item quantity="other">Mensaje de voz de %d segundos</item>
+    </plurals>
+    <string name="phone_say_voice_plain">Mensaje de voz</string>
 </resources>

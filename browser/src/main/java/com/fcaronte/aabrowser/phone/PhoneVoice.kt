@@ -118,7 +118,7 @@ object PhoneVoice {
             return
         }
         val last = conversation.messages.last()
-        say(app, strings.getString(R.string.phone_say_message_from, conversation.title, last.text))
+        say(app, strings.getString(R.string.phone_say_message_from, conversation.title, MessageStore.spoken(app, last)))
     }
 
     /** Dal messaggio nuovo (opzione «leggi i messaggi appena arrivano», spenta di serie). */
@@ -126,7 +126,7 @@ object PhoneVoice {
         if (!AppSettings.phoneAutoRead.value || AppSettings.phoneHideText.value) return
         if (PhoneCalls.status(context).state != PhoneCalls.State.IDLE) return
         val strings = AppLocale.wrap(context)
-        say(context.applicationContext, strings.getString(R.string.phone_say_message_from, conversation.title, conversation.messages.last().text))
+        say(context.applicationContext, strings.getString(R.string.phone_say_message_from, conversation.title, MessageStore.spoken(context, conversation.messages.last())))
     }
 
     // ------------------------------------------------------------------ rispondere

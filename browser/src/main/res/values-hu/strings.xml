@@ -722,4 +722,9 @@
     <string name="phone_test_confirm">Hamis hangos megerősítés</string>
     <string name="phone_test_text">Szia, találkozunk ma este?</string>
     <string name="phone_test_voice_text">Hangüzenet</string>
+    <plurals name="phone_say_voice_seconds">
+        <item quantity="one">%d másodperces hangüzenet</item>
+        <item quantity="other">%d másodperces hangüzenet</item>
+    </plurals>
+    <string name="phone_say_voice_plain">Hangüzenet</string>
 </resources>

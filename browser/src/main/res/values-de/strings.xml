@@ -722,4 +722,9 @@
     <string name="phone_test_confirm">Falsche Sprachbestätigung</string>
     <string name="phone_test_text">Hallo, sehen wir uns heute Abend?</string>
     <string name="phone_test_voice_text">Sprachnachricht</string>
+    <plurals name="phone_say_voice_seconds">
+        <item quantity="one">Sprachnachricht von %d Sekunde</item>
+        <item quantity="other">Sprachnachricht von %d Sekunden</item>
+    </plurals>
+    <string name="phone_say_voice_plain">Sprachnachricht</string>
 </resources>
