@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -128,18 +129,10 @@ fun VoiceListeningPopup(
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    Icons.Default.Mic,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(48.dp)
-                )
+                // Il posto del microfono: lo disegna più sotto, fisso al centro dello schermo, indipendente dalla larghezza del riquadro
+                Spacer(Modifier.size(48.dp))
                 Spacer(Modifier.height(16.dp))
-                Text(
-                    text = stringResource(R.string.voice_listening),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                Spacer(Modifier.height(20.dp)) // il posto di «In ascolto…», disegnato fisso più sotto
                 if (text != null) {
                     Spacer(Modifier.height(12.dp))
                     Text(
@@ -151,5 +144,17 @@ fun VoiceListeningPopup(
                 }
             }
         }
+        Icon(
+            Icons.Default.Mic,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.align(Alignment.Center).size(48.dp)
+        )
+        Text(
+            text = stringResource(R.string.voice_listening),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.align(Alignment.Center).offset(y = 50.dp)
+        )
     }
 }

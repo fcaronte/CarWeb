@@ -205,8 +205,10 @@ object BrowserJavascript {
                       if(cur.matches && (cur.matches('[role="row"], [role="button"], [data-testid="tracklist-row"], li') || cs.cursor==='pointer')) target = cur;
                       cur = cur.parentElement;
                     }
-                    if(btn){ btn.click(); st(info+' -> clicked the play button'); }
-                    else if(target){ target.click(); st(info+' rows='+(window.__aabSpotifyRows||'-')+' -> clicked the row ('+(target.getAttribute('data-testid')||target.tagName)+')'); }
+                    // Un click da script non fa partire l'audio (serve un tocco vero): si dà all'app il punto, e il tocco lo fa lei
+                    function tapPoint(el){ var r=el.getBoundingClientRect(); el.scrollIntoView && r.top<0 && el.scrollIntoView({block:'center'}); r=el.getBoundingClientRect(); window.__aabSpotifyTap={x:r.left+Math.min(r.width/2,160), y:r.top+r.height/2}; }
+                    if(btn){ tapPoint(btn); st(info+' -> tap on the play button'); }
+                    else if(target){ tapPoint(target); st(info+' rows='+(window.__aabSpotifyRows||'-')+' -> tap on the row ('+(target.getAttribute('data-testid')||target.tagName)+')'); }
                     else { st(info+' -> no clickable row found'); }
                   } else { st(info+(hits>=need ? ' -> already played' : ' -> not precise enough')); }
                 }

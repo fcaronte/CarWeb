@@ -3309,6 +3309,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                                         // Ricerca su Spotify: il testo si scrive nel campo (la pagina non lo prende dall'indirizzo)
                                         VoiceCommandRouter.consumeSearchFill(VoiceCommandRouter.Target.WIDE, url)?.let { (query, play) ->
                                             it.evaluateJavascript(BrowserJavascript.getFillSearchScript(query, play), null)
+                                            com.fcaronte.aabrowser.web.SpotifyTap.watch(it, { synthetic -> Unit })
                                             for (delay in longArrayOf(4000, 12000, 25000)) {
                                                 it.postDelayed({
                                                     it.evaluateJavascript(BrowserJavascript.SPOTIFY_STATE_SCRIPT) { state ->

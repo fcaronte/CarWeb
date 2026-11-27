@@ -341,9 +341,25 @@ object SpotifyManager {
                 const pauseBtn = btnScope.querySelector('[data-testid="control-button-pause"], button[aria-label*="paus" i], button[aria-label*="pause" i]');
                 const playBtn = btnScope.querySelector('[data-testid="control-button-play"], button[aria-label*="riproduci" i], button[aria-label*="play" i], button[aria-label*="reproducir" i], button[aria-label*="reproduzir" i], button[aria-label*="lire" i], button[aria-label*="abspielen" i]');
 
+                // Barra compatta: il tasto play/pausa non ha nome, si riconosce dal disegno (pausa = due barre, cioè due sottotracciati; play = un triangolo)
+                let iconState = '';
+                if (!pauseBtn && !playBtn && nowPlaying) {
+                    const bs = Array.from(nowPlaying.querySelectorAll('button')).filter(b => !b.getAttribute('aria-label') && !b.getAttribute('data-testid') && b.querySelector('svg'));
+                    const ib = bs[bs.length - 1];
+                    if (ib) {
+                        const ds = Array.from(ib.querySelectorAll('path')).map(p => p.getAttribute('d') || '').join(' ');
+                        const rects = ib.querySelectorAll('rect').length;
+                        const parts = (ds.match(/z/gi) || []).length;
+                        iconState = (rects >= 2 || parts >= 2) ? 'icon-pause' : (ds || rects ? 'icon-play' : '');
+                        if (!window.__aabIconLogged) { window.__aabIconLogged = true; console.log('SpotifyDebug: bar icon d=' + ds.slice(0, 120) + ' rects=' + rects); }
+                    }
+                }
+
                 let isPlaying = false;
                 let stateSource = 'none';
-                if (pauseBtn && !playBtn) {
+                if (iconState) {
+                    isPlaying = iconState === 'icon-pause'; stateSource = iconState;
+                } else if (pauseBtn && !playBtn) {
                     isPlaying = true; stateSource = 'pause-button';
                 } else if (playBtn) {
                     isPlaying = false; stateSource = 'play-button';

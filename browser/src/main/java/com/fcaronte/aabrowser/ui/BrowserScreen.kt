@@ -1558,6 +1558,7 @@ fun BrowserScreen(
                                         if (currentIsTabActive) {
                                             VoiceCommandRouter.consumeSearchFill(VoiceCommandRouter.Target.MAIN, url)?.let { (query, play) ->
                                                 webView.evaluateJavascript(BrowserJavascript.getFillSearchScript(query, play), null)
+                                                com.fcaronte.aabrowser.web.SpotifyTap.watch(webView, { synthetic -> syntheticTap.set(synthetic) })
                                                 for (delay in longArrayOf(4000, 12000, 25000)) {
                                                     webView.postDelayed({
                                                         webView.evaluateJavascript(BrowserJavascript.SPOTIFY_STATE_SCRIPT) { state ->
