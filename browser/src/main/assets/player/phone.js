@@ -349,6 +349,8 @@
             const label = document.createElement('span');
             label.className = 'fav-name';
             label.textContent = f.name;
+            tile.title = f.name;
+            tile.setAttribute('aria-label', f.name);
             tile.append(avatar(f.name, f.c), label);
             tile.addEventListener('click', () => placeCall(f.number));
             return tile;

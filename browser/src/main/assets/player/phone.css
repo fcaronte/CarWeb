@@ -348,10 +348,13 @@ body.phone-page {
     object-fit: cover;
 }
 
-li.entry {
+.conversations li.entry {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 10px;
+    padding: 6px 8px 6px 12px;
+    min-height: 56px;
 }
 
 li.entry .conv-top {
@@ -378,37 +381,31 @@ li.entry .conv-top {
 
 .fav-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 6px;
     padding: 4px 12px 12px;
+    justify-items: center;
 }
 
-/* La foto a sinistra del nome: sta più contatti nello spazio */
+/* Solo la foto (il nome è nella descrizione): ne stanno di più */
 .fav {
     display: flex;
-    flex-direction: row;
     align-items: center;
-    gap: 8px;
-    padding: 6px 10px 6px 6px;
-    border-radius: 14px;
-    background: var(--panel);
+    justify-content: center;
+    padding: 4px;
+    border-radius: 50%;
+    background: transparent;
     color: var(--text);
-    text-align: left;
 }
 
 .fav .avatar {
-    width: 40px;
-    height: 40px;
-    font-size: 18px;
+    width: 56px;
+    height: 56px;
+    font-size: 24px;
 }
 
 .fav-name {
-    flex: 1;
-    min-width: 0;
-    font-size: 14px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    display: none;
 }
 
 /* Su schermo largo la metà destra arriva fino in fondo e scorre da sola */
