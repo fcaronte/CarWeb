@@ -564,4 +564,13 @@ class VoiceCommandsTest {
         // La Main non è aperta e la Wide è dietro: deve aprirla la Wide
         assertNull(target(mainOpen = false, mainInFront = false, wideInFront = false))
     }
+
+    @Test fun navigationRequestText() {
+        assertEquals("Milano", VoiceCommands.destinationFromNavigation("geo:0,0?q=Milano"))
+        assertEquals("cerca ricette su youtube", VoiceCommands.destinationFromNavigation("geo:0,0?q=cerca+ricette+su+youtube"))
+        assertEquals("Duomo", VoiceCommands.destinationFromNavigation("geo:45.46,9.19?q=45.46,9.19(Duomo)"))
+        assertEquals("Roma", VoiceCommands.destinationFromNavigation("google.navigation:q=Roma"))
+        assertEquals(null, VoiceCommands.destinationFromNavigation("geo:45.46,9.19"))
+        assertEquals(null, VoiceCommands.destinationFromNavigation("geo:0,0?q=45.46,9.19"))
+    }
 }

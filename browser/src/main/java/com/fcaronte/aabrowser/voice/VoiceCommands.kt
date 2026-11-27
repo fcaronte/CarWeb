@@ -1213,6 +1213,20 @@ object VoiceCommands {
      * Destinazione per il navigatore di Android Auto (Wide, CarContext.ACTION_NAVIGATE). Spazi come "+", nel
      * formato degli esempi della documentazione di startCarApp ("geo:0,0?q=123+Main+St").
      */
+    /**
+     * Il testo di una richiesta di navigazione che Android Auto passa alla Wide (CarContext.ACTION_NAVIGATE): `geo:0,0?q=Milano`,
+     * `geo:45.4,9.1?q=45.4,9.1(Duomo)` o `google.navigation:q=Milano`. null = solo coordinate, niente da cercare.
+     */
+    fun destinationFromNavigation(data: String?): String? {
+        val text = data?.trim().orEmpty()
+        val query = Regex("[?&:]q=([^&]*)").find(text)?.groupValues?.get(1) ?: return null
+        val decoded = try { java.net.URLDecoder.decode(query, "UTF-8") } catch (_: Exception) { return null }
+        // "45.4,9.1(Duomo)": vale il nome tra parentesi; solo coordinate, niente
+        val label = Regex("\\(([^)]+)\\)\\s*$").find(decoded)?.groupValues?.get(1)
+        val result = (label ?: decoded).trim()
+        return result.takeIf { it.isNotEmpty() && !Regex("[-+0-9., ]+").matches(it) }
+    }
+
     fun navigationGeoUri(destination: String) = "geo:0,0?q=${URLEncoder.encode(destination, "UTF-8")}"
 
     /** Pagina dei risultati di una ricerca di YouTube o YouTube Music (dove parte il primo risultato). */

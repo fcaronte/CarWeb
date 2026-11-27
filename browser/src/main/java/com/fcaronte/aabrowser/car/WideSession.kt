@@ -3,6 +3,8 @@ package com.fcaronte.aabrowser.car
 import android.content.Intent
 import android.util.Log
 import androidx.car.app.CarContext
+import com.fcaronte.aabrowser.voice.VoiceCommandRouter
+import com.fcaronte.aabrowser.voice.VoiceCommands
 import androidx.car.app.Screen
 import androidx.car.app.Session
 
@@ -30,7 +32,21 @@ class WideSession : Session() {
         }
         // "Portami a …" ridato alla Wide: è lei il navigatore attivo di Android Auto. La pagina di Maps è già aperta
         if (intent.action == CarContext.ACTION_NAVIGATE) {
-            Log.d(TAG, "Navigation request came back to the Wide: the Maps page stays")
+            if (VoiceCommandRouter.isOwnNavigation()) {
+                Log.d(TAG, "Navigation request came back to the Wide: the Maps page stays")
+            } else {
+                // Una richiesta di navigazione (Gemini, «portami a …») data alla Wide come navigatore: il testo vale come comando
+                // («cerca … su YouTube», «metti la radio»); se non è un comando è una destinazione e si aprono le indicazioni
+                val text = VoiceCommands.destinationFromNavigation(intent.dataString)
+                if (text != null) {
+                    val parsed = VoiceCommands.parse(text)
+                    val command = if (parsed is VoiceCommands.Command.Unmatched) VoiceCommands.Command.Navigate(text) else parsed
+                    Log.i(TAG, "Navigation request used as a voice command: ${command::class.simpleName}")
+                    VoiceCommandRouter.dispatch(command, VoiceCommandRouter.Target.WIDE)
+                } else {
+                    Log.i(TAG, "Navigation request without a destination text: ignored")
+                }
+            }
         }
     }
 

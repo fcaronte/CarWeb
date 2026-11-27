@@ -3620,6 +3620,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         loadUrl(VoiceCommands.mapsDirectionsUrl(destination))
         showVoiceToast(strings.getString(R.string.voice_command_navigate, destination))
         try {
+            VoiceCommandRouter.noteOwnNavigation()
             carContext.startCarApp(
                 Intent(CarContext.ACTION_NAVIGATE, Uri.parse(VoiceCommands.navigationGeoUri(destination)))
             )

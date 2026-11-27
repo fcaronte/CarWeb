@@ -129,6 +129,15 @@ object VoiceCommandRouter {
         return dispatch(command)
     }
 
+    // Quando la Wide ha dato lei una destinazione ad Android Auto: la richiesta che ne ritorna non va ripresa come nuova
+    @Volatile private var ownNavigationAt = 0L
+
+    fun noteOwnNavigation() {
+        ownNavigationAt = SystemClock.uptimeMillis()
+    }
+
+    fun isOwnNavigation(): Boolean = SystemClock.uptimeMillis() - ownNavigationAt < 8_000L
+
     /**
      * Doppio tocco su ⏮ al volante: il microfono dei comandi vocali sulla schermata più adatta (come per
      * l'Assistente), a prescindere da chi ha il player. false = nessuna schermata aperta.
