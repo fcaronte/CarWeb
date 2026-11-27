@@ -142,13 +142,21 @@ internal class DirectSession(
     private val videoListener = object : VideoChannel.Listener {
         override fun chooseConfiguration(configs: List<VideoConfiguration>, preferred: List<Int>): Int {
             configs.forEachIndexed { i, c ->
-                AppLog.i(TAG, "video config $i: ${c.codecResolution} ${c.frameRate} density=${c.density} margins=${c.widthMargin}x${c.heightMargin}")
+                android.util.Log.i(TAG, "video config $i: ${c.codecResolution} ${c.frameRate} density=${c.density} margins=${c.widthMargin}x${c.heightMargin} ui=${if (c.hasUiConfig()) c.uiConfig.toString().replace("\n", " ") else "none"}")
             }
             return preferred.firstOrNull() ?: 0
         }
 
         override fun onVideoStart(index: Int, config: VideoConfiguration) {
             main.post { startProjection(config) }
+        }
+
+        override fun onUiConfig(config: aap_protobuf.service.media.shared.message.UiConfigOuterClass.UiConfig, applied: () -> Unit) {
+            // L'autoradio cambia le fasce che copre mentre si va (es. barre che si mostrano o nascondono)
+            main.post {
+                applyInsets(insetsOf(config, 0, 0))
+                applied()
+            }
         }
 
         override fun onVideoFocus(projected: Boolean) {
@@ -168,12 +176,42 @@ internal class DirectSession(
         end()
     }
 
+    private fun insetsOf(
+        ui: aap_protobuf.service.media.shared.message.UiConfigOuterClass.UiConfig?, widthMargin: Int, heightMargin: Int
+    ): IntArray {
+        val edges = IntArray(4) // sinistra, sopra, destra, sotto
+        edges[0] = widthMargin / 2; edges[2] = widthMargin / 2; edges[1] = heightMargin / 2; edges[3] = heightMargin / 2
+        if (ui != null) {
+            for (box in listOf(
+                if (ui.hasMargins()) ui.margins else null,
+                if (ui.hasContentInsets()) ui.contentInsets else null,
+                if (ui.hasStableContentInsets()) ui.stableContentInsets else null,
+            )) {
+                if (box == null) continue
+                edges[0] = maxOf(edges[0], box.left); edges[1] = maxOf(edges[1], box.top)
+                edges[2] = maxOf(edges[2], box.right); edges[3] = maxOf(edges[3], box.bottom)
+            }
+        }
+        // Mai più del 40% per lato: un valore strano non deve far sparire l'app
+        val maxX = (if (width > 0) width else 800) * 2 / 5
+        val maxY = (if (height > 0) height else 480) * 2 / 5
+        edges[0] = edges[0].coerceAtMost(maxX); edges[2] = edges[2].coerceAtMost(maxX)
+        edges[1] = edges[1].coerceAtMost(maxY); edges[3] = edges[3].coerceAtMost(maxY)
+        return edges
+    }
+
+    private fun applyInsets(edges: IntArray) {
+        android.util.Log.i(TAG, "head unit covers: left=${edges[0]} top=${edges[1]} right=${edges[2]} bottom=${edges[3]} px")
+        projection.setInsets(edges[0], edges[1], edges[2], edges[3])
+    }
+
     private fun startProjection(config: VideoConfiguration) {
         if (closed) return
         val (w, h) = sizeOf(config.codecResolution)
         width = w
         height = h
         val dpi = config.density.takeIf { it > 0 } ?: 160
+        applyInsets(insetsOf(if (config.hasUiConfig()) config.uiConfig else null, config.widthMargin, config.heightMargin))
         val channel = video ?: return
         val newEncoder = DirectVideo(
             w, h, frameRateOf(config), bitRateFor(w, h),

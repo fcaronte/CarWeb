@@ -34,6 +34,16 @@ internal class DirectProjection(private val context: Context) {
 
     val isShown: Boolean get() = presentation != null
 
+    /** Il contenitore della Main: il suo margine tiene l'app fuori da quello che l'autoradio copre con i suoi tasti. */
+    private var root: FrameLayout? = null
+    private var insets = intArrayOf(0, 0, 0, 0) // sinistra, sopra, destra, sotto, in pixel del video
+
+    /** Le fasce dello schermo coperte dall'autoradio (barre dei suoi tasti): la Main si impagina dentro il resto. */
+    fun setInsets(left: Int, top: Int, right: Int, bottom: Int) {
+        insets = intArrayOf(left, top, right, bottom)
+        root?.post { root?.setPadding(left, top, right, bottom) }
+    }
+
     fun show(surface: Surface, width: Int, height: Int, dpi: Int) {
         release()
         val manager = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
@@ -69,7 +79,10 @@ internal class DirectProjection(private val context: Context) {
                         setViewTreeSavedStateRegistryOwner(host)
                         setContent { MainScreen(carInputManager = null, isAutomotive = true) }
                     }
-                    setContentView(compose)
+                    val container = FrameLayout(context).also { root = it }
+                    container.setPadding(insets[0], insets[1], insets[2], insets[3])
+                    container.addView(compose, FrameLayout.LayoutParams(-1, -1))
+                    setContentView(container)
                     host.start()
                 }
             }
@@ -98,6 +111,7 @@ internal class DirectProjection(private val context: Context) {
         } catch (_: Exception) {
         }
         presentation = null
+        root = null
         webView?.destroy()
         webView = null
         owner?.destroy()
