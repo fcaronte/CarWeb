@@ -214,7 +214,7 @@ internal class DirectSession(
         val dpi = config.density.takeIf { it > 0 } ?: 160
         // Il telefono che dorme ferma la Main sull'autoradio (il display virtuale sta nel suo gruppo di display): lo si tiene
         // sveglio, con la schermata di attesa nera, finché la sessione c'è (come per le app del telefono sull'auto)
-        VirtualScreenPower.setInUse(context, this, true)
+        if (com.fcaronte.aabrowser.settings.AppSettings.directKeepAwake.value) VirtualScreenPower.setInUse(context, this, true)
         applyInsets(insetsOf(if (config.hasUiConfig()) config.uiConfig else null, config.widthMargin, config.heightMargin))
         val channel = video ?: return
         val newEncoder = DirectVideo(

@@ -694,4 +694,6 @@
     <string name="phone_say_voice_failed">I can\'t play the voice message. It needs Shizuku to read the file</string>
     <string name="direct_connect_shortcut">Connect to car</string>
     <string name="direct_connect_shortcut_long">Connect CarWeb to the car now</string>
+    <string name="direct_keep_awake_label">Keep the phone awake while connected</string>
+    <string name="direct_keep_awake_desc">Turns the phone screen on and keeps it on (black screen) while the car is connected, with Shizuku. Off by default: the connection normally works with the phone locked. Turn it on only if the car screen freezes when the phone goes to sleep.</string>
 </resources>

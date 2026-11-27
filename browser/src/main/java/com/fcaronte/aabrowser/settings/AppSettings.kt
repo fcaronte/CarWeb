@@ -189,6 +189,8 @@ object AppSettings {
     val directHandshake: State<String> = _directHandshake
     private val _directCertAuto = mutableStateOf(false)
     val directCertAuto: State<Boolean> = _directCertAuto
+    private val _directKeepAwake = mutableStateOf(false)
+    val directKeepAwake: State<Boolean> = _directKeepAwake
     private val _directTestPage = mutableStateOf(false)
     val directTestPage: State<Boolean> = _directTestPage
     private val _directDevServer = mutableStateOf(false)
@@ -332,6 +334,7 @@ object AppSettings {
         _directDevServer.value = prefs.getBoolean("direct_dev_server", false)
         _directTestPage.value = prefs.getBoolean("direct_test_page", false)
         _directCertAuto.value = prefs.getBoolean("direct_cert_auto", false)
+        _directKeepAwake.value = prefs.getBoolean("direct_keep_awake", false)
         _directWirelessDevice.value = prefs.getString("direct_wireless_device", "") ?: ""
         _phoneHideText.value = prefs.getBoolean("phone_hide_text", false)
         _phoneVoiceConfirm.value = prefs.getBoolean("phone_voice_confirm", true)
@@ -514,6 +517,11 @@ object AppSettings {
     fun setDirectHandshake(context: Context, value: String) {
         _directHandshake.value = value
         saveString(context, "direct_handshake", value)
+    }
+
+    fun setDirectKeepAwake(context: Context, enabled: Boolean) {
+        _directKeepAwake.value = enabled
+        saveBoolean(context, "direct_keep_awake", enabled)
     }
 
     fun setDirectCertAuto(context: Context, enabled: Boolean) {

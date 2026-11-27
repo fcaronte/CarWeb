@@ -686,4 +686,6 @@
     <string name="phone_say_voice_failed">Не удаётся воспроизвести голосовое сообщение. Для чтения файла нужен Shizuku</string>
     <string name="direct_connect_shortcut">Подключить авто</string>
     <string name="direct_connect_shortcut_long">Подключить CarWeb к автомобилю сейчас</string>
+    <string name="direct_keep_awake_label">Не давать телефону засыпать при подключении</string>
+    <string name="direct_keep_awake_desc">Включает экран телефона и держит его включённым (чёрный экран), пока автомобиль подключён, через Shizuku. По умолчанию выключено: обычно соединение работает и с заблокированным телефоном. Включайте, только если экран автомобиля зависает, когда телефон засыпает.</string>
 </resources>

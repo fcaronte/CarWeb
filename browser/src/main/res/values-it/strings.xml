@@ -643,4 +643,6 @@
     <string name="phone_say_voice_failed">Non riesco a riprodurre il vocale. Serve Shizuku per leggere il file</string>
     <string name="direct_connect_shortcut">Collega auto</string>
     <string name="direct_connect_shortcut_long">Collega CarWeb all\'auto ora</string>
+    <string name="direct_keep_awake_label">Tieni sveglio il telefono mentre è collegato</string>
+    <string name="direct_keep_awake_desc">Accende lo schermo del telefono e lo tiene acceso (schermata nera) finché l\'auto è collegata, con Shizuku. Spenta di serie: di norma il collegamento funziona anche con il telefono bloccato. Accendila solo se lo schermo dell\'auto si blocca quando il telefono va in standby.</string>
 </resources>

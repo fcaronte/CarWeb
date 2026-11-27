@@ -685,4 +685,6 @@
     <string name="phone_say_voice_failed">Je ne peux pas lire le message vocal. Shizuku est nécessaire pour lire le fichier</string>
     <string name="direct_connect_shortcut">Connecter voiture</string>
     <string name="direct_connect_shortcut_long">Connecter CarWeb à la voiture maintenant</string>
+    <string name="direct_keep_awake_label">Garder le téléphone éveillé pendant la connexion</string>
+    <string name="direct_keep_awake_desc">Allume l\'écran du téléphone et le garde allumé (écran noir) tant que la voiture est connectée, avec Shizuku. Désactivé par défaut : la connexion fonctionne normalement avec le téléphone verrouillé. À activer seulement si l\'écran de la voiture se fige quand le téléphone se met en veille.</string>
 </resources>
