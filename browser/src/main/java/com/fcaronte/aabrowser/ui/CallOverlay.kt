@@ -64,7 +64,7 @@ fun CallOverlay(context: Context, modifier: Modifier = Modifier) {
                 )
                 Button(
                     onClick = { PhoneCalls.hangUp(context) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828), contentColor = Color.White),
                     modifier = Modifier.heightIn(min = 44.dp)
                 ) { Text(context.getString(R.string.phone_calls_hangup), fontSize = 14.sp) }
             }
@@ -92,13 +92,13 @@ fun CallOverlay(context: Context, modifier: Modifier = Modifier) {
                 if (ringing) {
                     Button(
                         onClick = { PhoneCalls.answer(context) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32)),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32), contentColor = Color.White),
                         modifier = Modifier.heightIn(min = 56.dp).weight(1f)
                     ) { Text(context.getString(R.string.phone_calls_answer), fontSize = 18.sp) }
                 }
                 Button(
                     onClick = { PhoneCalls.hangUp(context) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828), contentColor = Color.White),
                     modifier = Modifier.heightIn(min = 56.dp).weight(1f)
                 ) {
                     Text(
@@ -132,12 +132,12 @@ fun VoiceDialogOverlay(context: Context, modifier: Modifier = Modifier) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = { com.fcaronte.aabrowser.phone.PhoneVoice.answerByTap(true) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32), contentColor = Color.White),
                     modifier = Modifier.heightIn(min = 56.dp).weight(1f)
                 ) { Text(context.getString(R.string.phone_dialog_yes), fontSize = 18.sp) }
                 Button(
                     onClick = { com.fcaronte.aabrowser.phone.PhoneVoice.answerByTap(false) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828), contentColor = Color.White),
                     modifier = Modifier.heightIn(min = 56.dp).weight(1f)
                 ) { Text(context.getString(R.string.phone_dialog_no), fontSize = 18.sp) }
             }
