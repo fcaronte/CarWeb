@@ -957,7 +957,9 @@ object VoiceCommands {
         // "su Google", "su internet": la ricerca normale col motore scelto
         if (command.site in WEB_NAMES) return Plan.Load(webSearchUrl(command.query), command.query, LoadKind.SEARCH)
         KNOWN_SITES.firstOrNull { command.site in it.names }?.let { site ->
-            return Plan.Load(site.searchUrl(null, command.query), command.query, LoadKind.SITE, siteName = site.label)
+            val url = site.searchUrl(null, command.query)
+            // Su Spotify anche «cerca» fa partire il primo brano se somiglia abbastanza (come «metti»): lì si cerca quasi sempre per ascoltare
+            return Plan.Load(url, command.query, LoadKind.SITE, siteName = site.label, spotifyPlay = needsSearchFill(url))
         }
         val favorite = findFavorite(command.site, favorites)
         val address = favorite?.url ?: addressOf(command.site)
@@ -965,7 +967,7 @@ object VoiceCommands {
             ?: return null
         val url = KNOWN_SITES.firstOrNull { it.matchesHost(host) }?.searchUrl(host, command.query)
             ?: webSearchUrl("${command.query} site:$host")
-        return Plan.Load(url, command.query, LoadKind.SITE, siteName = favorite?.name ?: host)
+        return Plan.Load(url, command.query, LoadKind.SITE, siteName = favorite?.name ?: host, spotifyPlay = needsSearchFill(url))
     }
 
     private fun searchPlan(url: String, label: String): Plan.Load {

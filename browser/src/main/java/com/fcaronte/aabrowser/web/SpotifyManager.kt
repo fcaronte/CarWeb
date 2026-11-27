@@ -157,6 +157,7 @@ object SpotifyManager {
 
                 // B. Selettori mirati per la barra del player (Mini-Player ed Espanso)
                 const playerSelectors = [
+                    '[data-testid="floating-now-playing-bar"]',
                     '[data-testid="now-playing-widget"]',
                     '[data-testid="now-playing-bar"]',
                     '[data-testid="footer-player"]',
@@ -341,12 +342,13 @@ object SpotifyManager {
                 const playBtn = btnScope.querySelector('[data-testid="control-button-play"], button[aria-label*="riproduci" i], button[aria-label*="play" i], button[aria-label*="reproducir" i], button[aria-label*="reproduzir" i], button[aria-label*="lire" i], button[aria-label*="abspielen" i]');
 
                 let isPlaying = false;
+                let stateSource = 'none';
                 if (pauseBtn && !playBtn) {
-                    isPlaying = true;
+                    isPlaying = true; stateSource = 'pause-button';
                 } else if (playBtn) {
-                    isPlaying = false;
+                    isPlaying = false; stateSource = 'play-button';
                 } else if (media) {
-                    isPlaying = !media.paused;
+                    isPlaying = !media.paused; stateSource = 'media-element';
                 } else {
                     const playPauseBtn = document.querySelector('[data-testid="control-button-playpause"]');
                     if (playPauseBtn) {
@@ -364,8 +366,8 @@ object SpotifyManager {
                 // Lo stato dichiarato dal sito stesso (navigator.mediaSession.playbackState): vale più di quello dedotto dai tasti, e c'è
                 // anche con la barra compatta, dove il tasto play/pausa non ha nome
                 const declaredState = (navigator.mediaSession && navigator.mediaSession.playbackState) || '';
-                if (declaredState === 'playing') isPlaying = true;
-                else if (declaredState === 'paused') isPlaying = false;
+                if (declaredState === 'playing') { isPlaying = true; stateSource = 'declared'; }
+                else if (declaredState === 'paused') { isPlaying = false; stateSource = 'declared'; }
 
                 if (cover && cover.includes("00004851")) {
                     cover = cover.replace("0000b273", "0000b273");
@@ -386,7 +388,7 @@ object SpotifyManager {
                 console.log("SpotifyDebug: RESOLVED PAIR -> Title: '" + title + "', Artist: '" + artist + "', Cover: '" + cover + "', Playing: " + isPlaying);
                 console.log("SpotifyDebug: ==========================================");
 
-                return { title, artist, cover, isPlaying, position, duration };
+                return { title, artist, cover, isPlaying, position, duration, stateSource: stateSource + (nowPlaying ? '+bar' : '+nobar') + '/' + (declaredState || 'nodecl') + '/' + (media ? (media.paused ? 'mp' : 'mr') : 'nomedia') };
             }
 
             window.scanSpotifyNow = function() {
@@ -404,6 +406,7 @@ object SpotifyManager {
                 const isPlaying = scan.isPlaying;
                 const position = scan.position;
                 const duration = scan.duration;
+                const stateSource = scan.stateSource;
 
                 const lowerTitle = (title || "").toLowerCase();
                 const shouldIgnore = !title || ignoredWords.some(ig => lowerTitle === ig || lowerTitle.includes("company") || lowerTitle.includes("copyright"));
@@ -421,7 +424,8 @@ object SpotifyManager {
                         cover: cover,
                         playing: isPlaying,
                         position: isNaN(position) ? 0 : position,
-                        duration: isNaN(duration) ? 0 : duration
+                        duration: isNaN(duration) ? 0 : duration,
+                        src: stateSource
                     };
 
                     console.log("SpotifyDebug: Sending payload to AndroidBridge -> " + JSON.stringify(payload));

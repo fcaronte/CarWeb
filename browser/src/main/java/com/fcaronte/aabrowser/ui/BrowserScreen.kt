@@ -930,6 +930,7 @@ fun BrowserScreen(
                                         coverUrl = coverUrl.replace("00004851", "0000b273")
 
                                         AppLog.d("SpotifyDebug", "recMediaStatus -> $title - $artist (Playing: $isPlaying, Cover: $coverUrl)")
+                                        android.util.Log.i("SpotifyState", "playing=$isPlaying position=${position / 1000}s duration=${duration / 1000}s src=${json.optString("src")}")
 
                                         val lowerTitle = title.lowercase()
                                         val ignoredTitles = listOf("buonasera", "buongiorno", "buon pomeriggio", "good evening", "good morning", "spotify", "home", "search", "cerca")
