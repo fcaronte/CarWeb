@@ -270,6 +270,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         // Dentro una chiamata da un'altra app, checkCallingOrSelfPermission guarda i permessi di chi chiama (l'app, senza
         // MODIFY_AUDIO_ROUTING): createAudioRecordSink rispondeva null. Con l'identità della shell il controllo passa.
         val identity = android.os.Binder.clearCallingIdentity()
+        fillShellAppInfo()
         return try {
             val context = systemContext()
             val format = android.media.AudioFormat.Builder()
@@ -332,8 +333,9 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             pipe[0]
         } catch (error: Throwable) {
             Log.w(TAG, "startAudioCapture failed", error)
-            val cause = (error as? java.lang.reflect.InvocationTargetException)?.targetException ?: error
-            lastAudioError = "${cause.javaClass.simpleName}: ${cause.message}".take(300)
+            val chain = generateSequence<Throwable>(error) { it.cause ?: (it as? java.lang.reflect.InvocationTargetException)?.targetException }
+                .take(4).joinToString(" <- ") { "${it.javaClass.simpleName}: ${it.message}" }
+            lastAudioError = "$chain; appinfo=$appInfoFilled".take(500)
             null
         } finally {
             android.os.Binder.restoreCallingIdentity(identity)
@@ -342,6 +344,32 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
 
     @Volatile
     private var lastAudioError = ""
+
+    @Volatile
+    private var appInfoFilled = "no"
+
+    /**
+     * Nel processo della shell non c'è un'app: ActivityThread.currentOpPackageName() è null e AudioRecord non si crea
+     * («Failed to build AudioRecord»). Come fa scrcpy, si mette nel processo un'app finta con il pacchetto della shell.
+     */
+    @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
+    private fun fillShellAppInfo() {
+        if (appInfoFilled == "yes") return
+        try {
+            val threadClass = Class.forName("android.app.ActivityThread")
+            val thread = threadClass.getMethod("currentActivityThread").invoke(null)
+                ?: threadClass.getMethod("systemMain").invoke(null)
+            val dataClass = Class.forName("android.app.ActivityThread\$AppBindData")
+            val constructor = dataClass.getDeclaredConstructor().apply { isAccessible = true }
+            val data = constructor.newInstance()
+            val info = android.content.pm.ApplicationInfo().apply { packageName = "com.android.shell" }
+            dataClass.getDeclaredField("appInfo").apply { isAccessible = true }.set(data, info)
+            threadClass.getDeclaredField("mBoundApplication").apply { isAccessible = true }.set(thread, data)
+            appInfoFilled = "yes"
+        } catch (error: Throwable) {
+            appInfoFilled = "failed ${error.javaClass.simpleName}"
+        }
+    }
 
     override fun audioError(): String = lastAudioError
 

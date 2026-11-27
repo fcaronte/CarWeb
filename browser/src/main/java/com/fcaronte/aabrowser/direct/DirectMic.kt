@@ -62,7 +62,14 @@ object DirectMic {
             n++
             i += 2
         }
-        if (n > 0 && Math.sqrt(sum / n) > LOUD_RMS) {
+        val rms = if (n > 0) Math.sqrt(sum / n) else 0.0
+        if (rms > peakRms) peakRms = rms
+        // Rumore di fondo: il più basso dei primi 0,6 s; la voce è quello che sta sopra (microfoni di auto diversi, livelli diversi)
+        if (now - startedAt < NOISE_MS) {
+            if (noiseRms < 0.0 || rms < noiseRms) noiseRms = rms
+        }
+        val threshold = maxOf(MIN_LOUD_RMS, (if (noiseRms > 0) noiseRms else 0.0) * 2.5)
+        if (n > 0 && rms > threshold) {
             speechSeen = true
             lastLoudAt = now
         }
@@ -70,13 +77,16 @@ object DirectMic {
         val end = (speechSeen && silentFor > END_SILENCE_MS) ||
             (!speechSeen && now - startedAt > NO_SPEECH_MS) || now - startedAt > MAX_LISTEN_MS
         if (end) {
-            Log.i(TAG, "end of speech (heard=$speechSeen)")
+            Log.i(TAG, "end of speech (heard=$speechSeen, noise=${noiseRms.toInt()}, peak=${peakRms.toInt()})")
             closeSink()
             main.post { stop() }
         }
     }
 
-    private const val LOUD_RMS = 700.0
+    @Volatile private var peakRms = 0.0
+    @Volatile private var noiseRms = -1.0
+    private const val MIN_LOUD_RMS = 200.0
+    private const val NOISE_MS = 600L
     private const val END_SILENCE_MS = 1200L
     private const val NO_SPEECH_MS = 7000L
     private const val MAX_LISTEN_MS = 20000L
@@ -114,6 +124,8 @@ object DirectMic {
             closeSink()
             startedAt = SystemClock.elapsedRealtime()
             bytesIn = 0L
+            peakRms = 0.0
+            noiseRms = -1.0
             speechSeen = false
             lastLoudAt = startedAt
             closeTask?.let { main.removeCallbacks(it) }

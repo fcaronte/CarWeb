@@ -125,6 +125,7 @@ class VoiceCommandInput internal constructor(
             setListening(false)
             val texts = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
                 .filter { it.isNotBlank() }
+            android.util.Log.i(TAG, "recognizer result: ${texts.size} phrases")
             if (texts.isEmpty()) onError(SpeechRecognizer.ERROR_NO_MATCH) else onResult(texts)
         }
 

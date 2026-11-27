@@ -394,6 +394,7 @@ fun MainScreen(
             playerOwned = MediaFocusManager.getActiveSource() != null
         )
         AppLog.d(VoiceCommandRouter.DEBUG_TAG, "Main executes $command -> ${plan::class.simpleName}")
+        android.util.Log.i("VoiceCommand", "Main runs ${command::class.simpleName} -> ${plan::class.simpleName}, state=${lifecycleOwner.lifecycle.currentState}")
         // Con la Main dietro (tasto 🎤 del player, doppio tocco su ⏮, assistente) l'interfaccia è ferma e la pagina
         // non si carica finché non torna davanti: Android Auto la riporta in primo piano. I comandi del player vanno
         // anche così
