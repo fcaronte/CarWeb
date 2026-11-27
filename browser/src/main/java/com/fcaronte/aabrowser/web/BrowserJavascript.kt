@@ -145,8 +145,19 @@ object BrowserJavascript {
                   var hits=words.filter(function(w){ return text.indexOf(w)>=0; }).length;
                   var btn=card.querySelector('button[data-testid="play-button"], button[aria-label^="Play"], button[aria-label^="Riproduci"], button[aria-label*="Play "]');
                   var info='result testid='+card.getAttribute('data-testid')+' words='+words.length+' hits='+hits+' need='+need+' button='+(btn?'yes':'no');
-                  // Il play automatico è spento: su Spotify web nel WebView le canzoni non partono da qui (DRM). Resta l'analisi per il registro
-                  st(info+(hits>=need ? ' -> precise enough (no automatic play)' : ' -> not precise enough'));
+                  if(hits>=need && window.__aabSpotifyPlayedFor!==query){
+                    window.__aabSpotifyPlayedFor = query;
+                    // Come un tocco sulla canzone (l'utente: toccandola parte): la riga cliccabile sopra il titolo, non il titolo
+                    var target = null, cur = card;
+                    for(var up=0; up<7 && cur && !target; up++){
+                      var cs = window.getComputedStyle(cur);
+                      if(cur.matches && (cur.matches('[role="row"], [role="button"], [data-testid="tracklist-row"], li') || cs.cursor==='pointer')) target = cur;
+                      cur = cur.parentElement;
+                    }
+                    if(btn){ btn.click(); st(info+' -> clicked the play button'); }
+                    else if(target){ target.click(); st(info+' -> clicked the row ('+(target.getAttribute('data-testid')||target.tagName)+')'); }
+                    else { st(info+' -> no clickable row found'); }
+                  } else { st(info+(hits>=need ? ' -> already played' : ' -> not precise enough')); }
                 }
               } else if(n%10===0){
                 var ids=[], all=document.querySelectorAll('[data-testid]');
@@ -160,6 +171,9 @@ object BrowserJavascript {
     """.trimIndent()
 
     /** Legge lo stato dello script di sopra (per il registro). */
+    /** Cosa ha fatto l'ultimo comando play/pausa su Spotify (per il registro). */
+    const val SPOTIFY_COMMAND_STATE_SCRIPT = "(function(){var m=window.__aabCmd;window.__aabCmd=null;return m||'none';})()"
+
     const val SPOTIFY_STATE_SCRIPT = "(function(){return window.__aabSpotify||'no state (the page was reloaded or the script did not run)';})()"
 
     fun getInjectTextScript(text: String): String {
@@ -639,6 +653,40 @@ object BrowserJavascript {
                 } catch(e) {}
             }
 
+            // Spotify (web per telefono): il tasto play/pausa del player compatto (la barra in basso) non ha gli stessi nomi di quello del
+            // player a schermo intero, e i selettori generici qui sotto cadevano su altri tasti (play delle schede). Prima il tasto
+            // giusto, scelto dall'etichetta (play o pausa, nelle lingue dell'app) nella barra e poi nel resto della pagina
+            try {
+                if (location.host.indexOf('spotify.com') >= 0) {
+                    var wantPause = false;
+                    var playRe = /(^|\W)(play|riprod|reprod|lire|abspiel|wiedergabe|воспроизв|播放|تشغيل|चलाएं|lejátsz)/i;
+                    var pauseRe = /(paus|пауз|暂停|إيقاف|रोकें|szünet)/i;
+                    var badRe = /(add|save|like|aggiung|salva|preferit|favorit|queue|coda|next|prossim|previous|precedent|shuffle|casual|repeat|ripet|volume|mute|share|condivi|more|altro|altre)/i;
+                    var bar = document.querySelector('[data-testid="floating-now-playing-bar"], [data-testid="now-playing-bar"], [data-testid="now-playing-widget"], [data-testid="footer-player"]');
+                    var scopes = bar ? [bar, document] : [document];
+                    var picked = null, pickedLabel = '', seen = [];
+                    for (var si = 0; si < scopes.length && !picked; si++) {
+                        var list = scopes[si].querySelectorAll('button, [role="button"]');
+                        for (var bi = 0; bi < list.length; bi++) {
+                            var b = list[bi];
+                            var label = (b.getAttribute('aria-label') || b.getAttribute('title') || '');
+                            var tid = b.getAttribute('data-testid') || '';
+                            if (si === 0 && seen.length < 8) seen.push(tid + '|' + label.slice(0, 16));
+                            if (badRe.test(label) && !/play|paus/i.test(tid)) continue;
+                            var isPause = tid === 'control-button-pause' || pauseRe.test(label);
+                            var isPlay = tid === 'control-button-play' || (!isPause && playRe.test(label));
+                            if (wantPause ? isPause : isPlay) { picked = b; pickedLabel = label || tid; break; }
+                        }
+                    }
+                    if (picked) {
+                        smartClick(picked);
+                        window.__aabCmd = (wantPause ? 'pause' : 'play') + ': clicked [' + pickedLabel.slice(0, 20) + '] ' + (bar ? 'in the bar' : 'in the page');
+                        return;
+                    }
+                    window.__aabCmd = (wantPause ? 'pause' : 'play') + ': no matching button; bar=' + (bar ? 'yes' : 'no') + ' buttons=' + seen.join(';');
+                }
+            } catch (e) { window.__aabCmd = 'error: ' + e; }
+
             tryPlayAll(window);
 
             const playSelectors = [
@@ -717,6 +765,40 @@ object BrowserJavascript {
                     }
                 } catch(e) {}
             }
+
+            // Spotify (web per telefono): il tasto play/pausa del player compatto (la barra in basso) non ha gli stessi nomi di quello del
+            // player a schermo intero, e i selettori generici qui sotto cadevano su altri tasti (play delle schede). Prima il tasto
+            // giusto, scelto dall'etichetta (play o pausa, nelle lingue dell'app) nella barra e poi nel resto della pagina
+            try {
+                if (location.host.indexOf('spotify.com') >= 0) {
+                    var wantPause = true;
+                    var playRe = /(^|\W)(play|riprod|reprod|lire|abspiel|wiedergabe|воспроизв|播放|تشغيل|चलाएं|lejátsz)/i;
+                    var pauseRe = /(paus|пауз|暂停|إيقاف|रोकें|szünet)/i;
+                    var badRe = /(add|save|like|aggiung|salva|preferit|favorit|queue|coda|next|prossim|previous|precedent|shuffle|casual|repeat|ripet|volume|mute|share|condivi|more|altro|altre)/i;
+                    var bar = document.querySelector('[data-testid="floating-now-playing-bar"], [data-testid="now-playing-bar"], [data-testid="now-playing-widget"], [data-testid="footer-player"]');
+                    var scopes = bar ? [bar, document] : [document];
+                    var picked = null, pickedLabel = '', seen = [];
+                    for (var si = 0; si < scopes.length && !picked; si++) {
+                        var list = scopes[si].querySelectorAll('button, [role="button"]');
+                        for (var bi = 0; bi < list.length; bi++) {
+                            var b = list[bi];
+                            var label = (b.getAttribute('aria-label') || b.getAttribute('title') || '');
+                            var tid = b.getAttribute('data-testid') || '';
+                            if (si === 0 && seen.length < 8) seen.push(tid + '|' + label.slice(0, 16));
+                            if (badRe.test(label) && !/play|paus/i.test(tid)) continue;
+                            var isPause = tid === 'control-button-pause' || pauseRe.test(label);
+                            var isPlay = tid === 'control-button-play' || (!isPause && playRe.test(label));
+                            if (wantPause ? isPause : isPlay) { picked = b; pickedLabel = label || tid; break; }
+                        }
+                    }
+                    if (picked) {
+                        smartClick(picked);
+                        window.__aabCmd = (wantPause ? 'pause' : 'play') + ': clicked [' + pickedLabel.slice(0, 20) + '] ' + (bar ? 'in the bar' : 'in the page');
+                        return;
+                    }
+                    window.__aabCmd = (wantPause ? 'pause' : 'play') + ': no matching button; bar=' + (bar ? 'yes' : 'no') + ' buttons=' + seen.join(';');
+                }
+            } catch (e) { window.__aabCmd = 'error: ' + e; }
 
             tryPauseAll(window);
 

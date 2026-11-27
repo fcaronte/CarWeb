@@ -2711,8 +2711,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
                         msm.connect()
                         msm.apply {
-                            onPlay = { evaluateJavascript(BrowserJavascript.PLAY_SCRIPT.trimIndent(), null) }
-                            onPause = { evaluateJavascript(BrowserJavascript.PAUSE_SCRIPT.trimIndent(), null) }
+                            onPlay = { evaluateJavascript(BrowserJavascript.PLAY_SCRIPT.trimIndent(), null); postDelayed({ evaluateJavascript(BrowserJavascript.SPOTIFY_COMMAND_STATE_SCRIPT) { r -> if (r != null && r != "\"none\"" && r != "null") android.util.Log.i("SpotifyCmd", r) } }, 500) }
+                            onPause = { evaluateJavascript(BrowserJavascript.PAUSE_SCRIPT.trimIndent(), null); postDelayed({ evaluateJavascript(BrowserJavascript.SPOTIFY_COMMAND_STATE_SCRIPT) { r -> if (r != null && r != "\"none\"" && r != "null") android.util.Log.i("SpotifyCmd", r) } }, 500) }
                             onStop = { evaluateJavascript(BrowserJavascript.STOP_SCRIPT.trimIndent(), null) }
                             onSkipToNext = { evaluateJavascript(BrowserJavascript.NEXT_SCRIPT.trimIndent(), null) }
                             onSkipToPrevious = { evaluateJavascript(BrowserJavascript.PREVIOUS_SCRIPT.trimIndent(), null) }
