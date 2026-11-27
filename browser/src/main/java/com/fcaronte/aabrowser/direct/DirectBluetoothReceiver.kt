@@ -25,13 +25,14 @@ class DirectBluetoothReceiver : BroadcastReceiver() {
         val device = IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) ?: return
         if (!device.address.equals(chosen, ignoreCase = true)) return
         Log.i("DirectMode", "the chosen head unit connected over Bluetooth: starting the wireless link")
-        if (DirectModeService.connectWireless(context, chosen)) return
-        // Dallo sfondo Android rifiuta il servizio in primo piano: con Shizuku la shell apre un'attività visibile che lo avvia
-        // (stesso trucco della schermata di attesa), così si parte prima di Android Auto
+        // Con Shizuku la shell apre una schermata visibile (trasparente) che avvia il collegamento: un servizio avviato da lì può
+        // avere il tipo «microfono», uno avviato dallo sfondo no, e senza il riconoscimento vocale dà errore (permessi).
         if (ShizukuManager.status(context) == ShizukuManager.Status.READY) {
-            Log.i("DirectMode", "background start refused: asking the shell to open the connect screen")
+            Log.i("DirectMode", "asking the shell to open the connect screen (the service then starts with the microphone)")
             ShizukuAppBridge.startOnPhone(context, ComponentName(context, DirectConnectActivity::class.java))
-        } else {
+            return
+        }
+        if (!DirectModeService.connectWireless(context, chosen)) {
             Log.i("DirectMode", "background start refused and Shizuku is not ready: use the shortcut or Connect now")
         }
     }

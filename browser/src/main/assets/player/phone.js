@@ -109,7 +109,8 @@
     function renderThread(data) {
         byId('threadTitle').textContent = data.title + ' · ' + data.app;
         canReply = data.canReply;
-        byId('voiceButton').hidden = !data.voice;
+        byId('voiceBar').hidden = !data.voice;
+        byId('voiceBar').textContent = '▶  ' + (S.voiceNote || 'Voice message');
         byId('composer').hidden = !canReply;
         showNotice(threadNotice, canReply ? '' : S.cannotReply);
         const stick = bubbles.scrollTop + bubbles.clientHeight >= bubbles.scrollHeight - 40;
@@ -233,7 +234,7 @@
         if (current) fetch(api('/api/phone/speak', { id: current })).catch(() => {});
     });
     let voicePlaying = false;
-    byId('voiceButton').addEventListener('click', () => {
+    byId('voiceBar').addEventListener('click', () => {
         if (!current) return;
         voicePlaying = !voicePlaying;
         fetch(api('/api/phone/voicenote', voicePlaying ? { id: current } : { op: 'stop' })).catch(() => {});

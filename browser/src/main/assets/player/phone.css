@@ -429,3 +429,19 @@ li.entry .conv-top {
         max-height: none;
     }
 }
+
+.voice-bar {
+    display: block;
+    width: calc(100% - 24px);
+    margin: 8px 12px;
+    min-height: 52px;
+    border-radius: 26px;
+    background: var(--soft);
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.voice-bar[hidden] {
+    display: none;
+}
