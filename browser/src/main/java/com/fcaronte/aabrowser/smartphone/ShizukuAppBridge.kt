@@ -107,6 +107,7 @@ object ShizukuAppBridge {
     fun openVoiceNote(context: Context, appPackage: String, sinceMs: Long, onResult: (android.os.ParcelFileDescriptor?) -> Unit) {
         run(context.applicationContext, onFailure = { main.post { onResult(null) } }) { service ->
             val file = service.openVoiceNote(appPackage, sinceMs)
+            if (file == null) Log.i(TAG, "openVoiceNote: nothing (${runCatching { service.audioError() }.getOrDefault("?")})")
             main.post { onResult(file) }
         }
     }

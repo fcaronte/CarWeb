@@ -433,25 +433,38 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
 
     override fun openVoiceNote(appPackage: String, sinceMs: Long): ParcelFileDescriptor? {
         if (appPackage != "com.whatsapp" && appPackage != "com.whatsapp.w4b") return null
+        val business = appPackage.endsWith("w4b")
+        val name = if (business) "WhatsApp Business" else "WhatsApp"
         val roots = listOf(
-            "/sdcard/Android/media/$appPackage/WhatsApp${if (appPackage.endsWith("w4b")) " Business" else ""}/Media/WhatsApp${if (appPackage.endsWith("w4b")) " Business" else ""} Voice Notes",
-            "/sdcard/WhatsApp${if (appPackage.endsWith("w4b")) " Business" else ""}/Media/WhatsApp${if (appPackage.endsWith("w4b")) " Business" else ""} Voice Notes",
+            "/sdcard/Android/media/$appPackage/$name/Media/$name Voice Notes",
+            "/sdcard/$name/Media/$name Voice Notes",
         )
         var best: java.io.File? = null
+        val diag = StringBuilder()
         for (root in roots) {
             val base = java.io.File(root)
-            base.listFiles()?.forEach { week ->
+            val weeks = base.listFiles()
+            diag.append("[exists=${base.exists()} read=${base.canRead()} entries=${weeks?.size ?: -1}")
+            var files = 0
+            weeks?.forEach { week ->
                 (if (week.isDirectory) week.listFiles() else arrayOf(week))?.forEach { file ->
+                    files++
                     if (file.isFile && file.length() > 0 && file.lastModified() >= sinceMs &&
                         (best == null || file.lastModified() > best!!.lastModified())
                     ) best = file
                 }
             }
+            diag.append(" files=$files] ")
         }
-        val file = best ?: return null
+        val file = best
+        if (file == null) {
+            lastAudioError = "voice note not found $diag"
+            return null
+        }
         return try {
             ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            lastAudioError = "voice note not opened: ${error.javaClass.simpleName} $diag"
             null
         }
     }
