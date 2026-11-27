@@ -36,14 +36,49 @@ object DirectMic {
         channel = null
     }
 
+    // Fine della frase: il riconoscitore con una sorgente audio nostra non sa quando smettere (il tubo non finisce mai),
+    // quindi lo decidiamo qui e chiudiamo il tubo: lui vede la fine del file e dà il risultato.
+    @Volatile private var startedAt = 0L
+    @Volatile private var speechSeen = false
+    @Volatile private var lastLoudAt = 0L
+
     internal fun onData(data: ByteArray, offset: Int, length: Int) {
         val out = sink ?: return
         try {
             out.write(data, offset, length)
         } catch (_: Exception) {
             stop()
+            return
+        }
+        val now = SystemClock.elapsedRealtime()
+        var sum = 0.0
+        var n = 0
+        var i = offset
+        while (i + 1 < offset + length) {
+            val v = (data[i].toInt() and 0xff) or (data[i + 1].toInt() shl 8)
+            val sample = v.toShort().toInt()
+            sum += sample.toDouble() * sample
+            n++
+            i += 2
+        }
+        if (n > 0 && Math.sqrt(sum / n) > LOUD_RMS) {
+            speechSeen = true
+            lastLoudAt = now
+        }
+        val silentFor = now - lastLoudAt
+        val end = (speechSeen && silentFor > END_SILENCE_MS) ||
+            (!speechSeen && now - startedAt > NO_SPEECH_MS) || now - startedAt > MAX_LISTEN_MS
+        if (end) {
+            Log.i(TAG, "end of speech (heard=$speechSeen)")
+            closeSink()
+            main.post { stop() }
         }
     }
+
+    private const val LOUD_RMS = 700.0
+    private const val END_SILENCE_MS = 1200L
+    private const val NO_SPEECH_MS = 7000L
+    private const val MAX_LISTEN_MS = 20000L
 
     val available: Boolean get() = Build.VERSION.SDK_INT >= 33 && channel != null
 
@@ -57,6 +92,9 @@ object DirectMic {
         return try {
             // Niente chiusura del microfono prima di riaprirlo: l'autoradio (Ford SYNC 3) si bloccava con apri/chiudi ravvicinati
             closeSink()
+            startedAt = SystemClock.elapsedRealtime()
+            speechSeen = false
+            lastLoudAt = startedAt
             closeTask?.let { main.removeCallbacks(it) }
             closeTask = null
             val pipe = ParcelFileDescriptor.createPipe()
