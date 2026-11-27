@@ -145,6 +145,27 @@ object BrowserJavascript {
                 var link=document.querySelector('a[href*="/track/"]');
                 if(link) card=link.closest('[role="row"], [role="listitem"], li, [data-testid]') || link.parentElement;
               }
+              if(!card && n>=6){
+                // Layout per telefono: i risultati non hanno nomi riconoscibili (nel registro: nessun testid, nessun link a canzoni). Si cerca
+                // l'elemento sotto il campo di ricerca che contiene le parole chieste, il più piccolo della prima riga
+                var inp=document.querySelector('input[data-testid="search-input"], input[type="search"], input[role="searchbox"]');
+                var below=inp ? inp.getBoundingClientRect().bottom : 0;
+                var found=[];
+                var els=document.querySelectorAll('div, li, a, button, [role="button"], [role="row"]');
+                for(var k=0;k<els.length;k++){
+                  var e=els[k], r=e.getBoundingClientRect();
+                  if(r.height<36 || r.height>170 || r.width<120 || r.top<below || r.top>window.innerHeight || (inp && e.contains(inp))) continue;
+                  var t=norm(e.innerText); if(!t) continue;
+                  var h=words.filter(function(w){ return t.indexOf(w)>=0; }).length;
+                  if(h>=need) found.push({e:e, top:r.top, height:r.height});
+                }
+                if(found.length){
+                  found.sort(function(a,b){ return a.top-b.top || a.height-b.height; });
+                  var firstTop=found[0].top;
+                  var row=found.filter(function(f){ return Math.abs(f.top-firstTop)<12; }).sort(function(a,b){ return a.height-b.height; })[0];
+                  card=row.e;
+                }
+              }
               if(card){
                 var text=norm(card.innerText);
                 stable = (text===last) ? stable+1 : 0;

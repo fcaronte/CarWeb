@@ -419,7 +419,9 @@ fun MainScreen(
                     // YouTube e YouTube Music (anche un video condiviso dal telefono): nella scheda che c'è già, così
                     // non se ne aprono di nuove a ogni comando
                     plan.kind == VoiceCommands.LoadKind.YOUTUBE || plan.kind == VoiceCommands.LoadKind.YOUTUBE_MUSIC ||
-                            (plan.kind == VoiceCommands.LoadKind.LINK && VoiceCommands.isYouTubeUrl(plan.url)) -> {
+                            (plan.kind == VoiceCommands.LoadKind.LINK && VoiceCommands.isYouTubeUrl(plan.url)) ||
+                            // Spotify: la ricerca nella scheda di Spotify che c'è già (non una nuova a ogni comando)
+                            VoiceCommands.needsSearchFill(plan.url) -> {
                         val index = TabManager.findTabIndexByUrlOrHost(plan.url)
                         if (index == -1) {
                             TabManager.addTab(url = plan.url, title = plan.label, setActive = true)
