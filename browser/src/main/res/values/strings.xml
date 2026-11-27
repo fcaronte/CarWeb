@@ -718,4 +718,6 @@
     <string name="phone_banner_read">Read</string>
     <string name="direct_clock_top_center">Top center</string>
     <string name="direct_clock_bottom_center">Bottom center</string>
+    <string name="vapp_tabbar_hide">Hide the tab bar</string>
+    <string name="vapp_tabbar_show">Show the tab bar</string>
 </resources>

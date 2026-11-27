@@ -707,4 +707,6 @@
     <string name="phone_banner_read">朗读</string>
     <string name="direct_clock_top_center">顶部居中</string>
     <string name="direct_clock_bottom_center">底部居中</string>
+    <string name="vapp_tabbar_hide">隐藏标签栏</string>
+    <string name="vapp_tabbar_show">显示标签栏</string>
 </resources>

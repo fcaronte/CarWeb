@@ -709,4 +709,6 @@
     <string name="phone_banner_read">Lire</string>
     <string name="direct_clock_top_center">En haut au centre</string>
     <string name="direct_clock_bottom_center">En bas au centre</string>
+    <string name="vapp_tabbar_hide">Masquer la barre des onglets</string>
+    <string name="vapp_tabbar_show">Afficher la barre des onglets</string>
 </resources>

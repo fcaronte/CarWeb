@@ -708,4 +708,6 @@
     <string name="phone_banner_read">पढ़ें</string>
     <string name="direct_clock_top_center">ऊपर बीच में</string>
     <string name="direct_clock_bottom_center">नीचे बीच में</string>
+    <string name="vapp_tabbar_hide">टैब बार छिपाएँ</string>
+    <string name="vapp_tabbar_show">टैब बार दिखाएँ</string>
 </resources>

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.Button
@@ -195,7 +196,12 @@ fun VirtualAppTab(
             onHome = { session.openHome() },
             onApps = onOpenApps,
             onKeyboard = toggleKeyboard,
-            onClose = onClose
+            onClose = onClose,
+            // Solo se la barra delle schede esiste (impostazione): il tasto la nasconde o la mostra
+            onToggleTabBar = if (com.fcaronte.aabrowser.settings.AppSettings.tabBarMode.value != com.fcaronte.aabrowser.settings.TabBarMode.OFF) {
+                { TabBarToggle.hidden.value = !TabBarToggle.hidden.value }
+            } else null,
+            tabBarHidden = TabBarToggle.hidden.value
         )
     }
 
@@ -282,7 +288,9 @@ private fun VirtualAppSidebar(
     onHome: () -> Unit,
     onApps: () -> Unit,
     onKeyboard: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    onToggleTabBar: (() -> Unit)? = null,
+    tabBarHidden: Boolean = false
 ) {
     Column(
         modifier = modifier
@@ -307,6 +315,15 @@ private fun VirtualAppSidebar(
         SidebarButton(Icons.Default.Home, R.string.home_button, onHome)
         SidebarButton(Icons.Default.Apps, R.string.apps_title, onApps)
         SidebarButton(Icons.Default.Keyboard, R.string.vapp_keyboard, onKeyboard)
+        // La barra delle schede della Main: nascosta (azzurro) per dare più spazio all'app
+        if (onToggleTabBar != null) {
+            SidebarButton(
+                Icons.Default.Tab,
+                if (tabBarHidden) R.string.vapp_tabbar_show else R.string.vapp_tabbar_hide,
+                onToggleTabBar,
+                tint = if (tabBarHidden) Color(0xFF8AB4F8) else Color.White
+            )
+        }
         SidebarButton(Icons.Default.Close, R.string.vapp_close, onClose)
     }
 }

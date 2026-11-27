@@ -717,7 +717,8 @@ fun MainScreen(
                 val searchEngine by AppSettings.searchEngine
                 val isBrowserVisible = currentScreen == Screen.Browser
 
-                val isTabBarVisible = when (tabBarMode) {
+                val tabBarHiddenByUser by TabBarToggle.hidden
+                val isTabBarVisible = !tabBarHiddenByUser && when (tabBarMode) {
                     TabBarMode.OFF -> false
                     TabBarMode.AUTO_HIDE -> isNavVisible && !isFullScreen
                     TabBarMode.ALWAYS_ON -> !isFullScreen
@@ -727,7 +728,7 @@ fun MainScreen(
                 // quello della barra, anche quando la barra si nasconde da sola, così il suo display non cambia misura e l'app
                 // non si ridisegna a ogni tocco
                 val webTopPadding = if (isTabBarVisible && isBrowserVisible) 48.dp else 0.dp
-                val appTopPadding = if (tabBarMode != TabBarMode.OFF) 48.dp else 0.dp
+                val appTopPadding = if (tabBarMode != TabBarMode.OFF && !tabBarHiddenByUser) 48.dp else 0.dp
 
                 // Il dock aperto prende il suo spazio sul bordo di inizio: la pagina e le app non finiscono sotto i tasti
                 val dockPadding = if (mainDock && isDockOpen && isBrowserVisible && !isFullScreen) MAIN_DOCK_WIDTH else 0.dp

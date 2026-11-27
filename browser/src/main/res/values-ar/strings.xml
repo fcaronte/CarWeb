@@ -712,4 +712,6 @@
     <string name="phone_banner_read">اقرأ</string>
     <string name="direct_clock_top_center">أعلى الوسط</string>
     <string name="direct_clock_bottom_center">أسفل الوسط</string>
+    <string name="vapp_tabbar_hide">إخفاء شريط التبويبات</string>
+    <string name="vapp_tabbar_show">إظهار شريط التبويبات</string>
 </resources>

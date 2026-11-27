@@ -708,4 +708,6 @@
     <string name="phone_banner_read">Vorlesen</string>
     <string name="direct_clock_top_center">Oben mittig</string>
     <string name="direct_clock_bottom_center">Unten mittig</string>
+    <string name="vapp_tabbar_hide">Tab-Leiste ausblenden</string>
+    <string name="vapp_tabbar_show">Tab-Leiste einblenden</string>
 </resources>

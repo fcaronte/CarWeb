@@ -708,4 +708,6 @@
     <string name="phone_banner_read">Felolvas</string>
     <string name="direct_clock_top_center">Középen fent</string>
     <string name="direct_clock_bottom_center">Középen lent</string>
+    <string name="vapp_tabbar_hide">Lapsáv elrejtése</string>
+    <string name="vapp_tabbar_show">Lapsáv megjelenítése</string>
 </resources>

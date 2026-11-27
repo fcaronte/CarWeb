@@ -709,4 +709,6 @@
     <string name="phone_banner_read">Ler</string>
     <string name="direct_clock_top_center">Em cima ao centro</string>
     <string name="direct_clock_bottom_center">Em baixo ao centro</string>
+    <string name="vapp_tabbar_hide">Ocultar a barra de separadores</string>
+    <string name="vapp_tabbar_show">Mostrar a barra de separadores</string>
 </resources>
