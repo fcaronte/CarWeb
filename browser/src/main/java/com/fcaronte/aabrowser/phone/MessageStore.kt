@@ -16,6 +16,8 @@ import java.security.MessageDigest
  * registro. Chiamate da più thread: tutto sincronizzato.
  */
 object MessageStore {
+    private const val FRESH_MS = 20_000L
+
     class Msg(val sender: String, val text: String, val time: Long, val fromMe: Boolean) {
         /** Un vocale (WhatsApp lo scrive nella notifica con il microfono 🎤 e la durata). */
         val isVoice: Boolean get() = !fromMe && isVoiceText(text)
@@ -96,7 +98,10 @@ object MessageStore {
         }
         listeners.toList().forEach { it() }
         // Lettura a voce dei messaggi appena arrivati (opzione, spenta di serie): solo se la notifica ha un messaggio nuovo
-        if (isNew) {
+        // Solo i messaggi di adesso: all'avvio il servizio rilegge le notifiche già presenti (anche di messaggi letti da tempo) e
+        // non devono comparire come nuovi né essere letti a voce
+        val fresh = System.currentTimeMillis() - sbn.postTime < FRESH_MS
+        if (isNew && fresh) {
             PhoneVoice.autoRead(context, conversation)
             val last = conversation.messages.last()
             // Solo la forma del testo (mai il contenuto): serve a capire come WhatsApp scrive i vocali
