@@ -189,10 +189,20 @@ internal class DirectSession(
 
     // Tasti dell'autoradio e del volante: i numeri sono quelli dei KeyEvent di Android. Indietro e le frecce vanno alla Main,
     // i tasti multimediali al lettore (CarMediaService) come se fossero cuffie
+    private var keysLogged = 0
+
     private fun onKey(code: Int, down: Boolean) {
         if (closed || code <= 0) return
         val event = android.view.KeyEvent(if (down) android.view.KeyEvent.ACTION_DOWN else android.view.KeyEvent.ACTION_UP, code)
+        // Solo il codice (un numero): serve a sapere quale tasto manda l'autoradio per il microfono
+        if (keysLogged < 60) {
+            keysLogged++
+            AppLog.i(TAG, "head unit key $code ${if (down) "down" else "up"}")
+        }
         when (code) {
+            // Tasto microfono del volante: l'assistente di CarWeb ascolta (microfono dell'auto), alla pressione
+            android.view.KeyEvent.KEYCODE_VOICE_ASSIST, android.view.KeyEvent.KEYCODE_SEARCH ->
+                if (down && !com.fcaronte.aabrowser.voice.VoiceCommandRouter.startListening()) AppLog.i(TAG, "voice key: no screen to listen")
             android.view.KeyEvent.KEYCODE_MEDIA_PLAY, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE,
             android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, android.view.KeyEvent.KEYCODE_MEDIA_NEXT,
             android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, android.view.KeyEvent.KEYCODE_MEDIA_STOP ->

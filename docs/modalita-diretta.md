@@ -112,3 +112,5 @@ dal codice di AARE (`app/.../car/`, `transport/`) si prende l'idea, e il codice 
 
 ## Microfono dell'auto (26/11/2026, scritto, non provato)
 `DirectMic` apre il canale microfono dell'autoradio e ne manda il PCM al riconoscimento vocale come `EXTRA_AUDIO_SOURCE` (Android 13+). Usato dalla dettatura dei messaggi e dai comandi vocali (Main e Wide) solo con la modalità diretta accesa; altrimenti microfono del telefono. Da provare in auto: se non si sente nulla, il riconoscitore di Google potrebbe ignorare l'extra.
+
+Tasto microfono del volante (27/11/2026, scritto, non provato): `DirectSession.onKey` manda `KEYCODE_VOICE_ASSIST` e `KEYCODE_SEARCH` a `VoiceCommandRouter.startListening()` (ascolta con il microfono dell'auto). Il codice vero dell'autoradio non si sa: le righe `head unit key <n> down|up` nel registro (primi 60 tasti) lo dicono.
