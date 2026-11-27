@@ -192,6 +192,20 @@ fun NavigationOverlay(
             else -> 16.dp.value + topOffset
         }
 
+        // La finestra cambia misura (DeX e finestre libere, split screen): il tasto trascinato altrove non deve restare fuori
+        androidx.compose.runtime.LaunchedEffect(screenWidth, screenHeight, baseAlignment) {
+            val fabSize = 58f
+            val padding = 32f
+            val (minX, maxX, minY, maxY) = when (baseAlignment) {
+                Alignment.BottomEnd -> arrayOf(-startX + fabSize + padding, 0f, -startY + fabSize + padding, 0f)
+                Alignment.BottomStart -> arrayOf(0f, screenWidth - startX - fabSize - padding, -startY + fabSize + padding, 0f)
+                Alignment.TopEnd -> arrayOf(-startX + fabSize + padding, 0f, 0f, screenHeight - startY - fabSize - padding)
+                else -> arrayOf(0f, screenWidth - startX - fabSize - padding, 0f, screenHeight - startY - fabSize - padding)
+            }
+            if (minX <= maxX) offsetX = offsetX.coerceIn(minX, maxX)
+            if (minY <= maxY) offsetY = offsetY.coerceIn(minY, maxY)
+        }
+
         val currentX = startX + offsetX
         val currentY = startY + offsetY
 

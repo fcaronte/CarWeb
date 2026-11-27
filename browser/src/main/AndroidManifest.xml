@@ -83,7 +83,7 @@
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="uiMode"
+            android:configChanges="uiMode|screenSize|smallestScreenSize|screenLayout|orientation|density|keyboard|keyboardHidden"
             android:exported="true"
             android:launchMode="singleTop">
             <intent-filter>
