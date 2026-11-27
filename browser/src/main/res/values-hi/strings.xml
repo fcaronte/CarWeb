@@ -682,4 +682,6 @@
     <string name="phone_voice_note">वॉइस मैसेज</string>
     <string name="phone_say_no_voice">सुनने के लिए कोई वॉइस मैसेज नहीं है</string>
     <string name="phone_say_voice_failed">मैं वॉइस मैसेज नहीं चला सकता। फ़ाइल पढ़ने के लिए Shizuku चाहिए</string>
+    <string name="direct_connect_shortcut">कार से जोड़ें</string>
+    <string name="direct_connect_shortcut_long">CarWeb को अभी कार से जोड़ें</string>
 </resources>

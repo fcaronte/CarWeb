@@ -692,4 +692,6 @@
     <string name="phone_voice_note">Voice message</string>
     <string name="phone_say_no_voice">No voice message to play</string>
     <string name="phone_say_voice_failed">I can\'t play the voice message. It needs Shizuku to read the file</string>
+    <string name="direct_connect_shortcut">Connect to car</string>
+    <string name="direct_connect_shortcut_long">Connect CarWeb to the car now</string>
 </resources>

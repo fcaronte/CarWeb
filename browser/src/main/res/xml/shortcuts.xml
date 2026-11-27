@@ -13,4 +13,15 @@
             android:targetClass="com.fcaronte.aabrowser.BtInputActivity"
             android:targetPackage="com.fcaronte.aabrowser" />
     </shortcut>
+    <shortcut
+        android:shortcutId="direct_connect"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_bt"
+        android:shortcutShortLabel="@string/direct_connect_shortcut"
+        android:shortcutLongLabel="@string/direct_connect_shortcut_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.fcaronte.aabrowser.direct.DirectConnectActivity"
+            android:targetPackage="com.fcaronte.aabrowser" />
+    </shortcut>
 </shortcuts>

@@ -684,4 +684,6 @@
     <string name="phone_voice_note">Голосовое сообщение</string>
     <string name="phone_say_no_voice">Нет голосового сообщения для прослушивания</string>
     <string name="phone_say_voice_failed">Не удаётся воспроизвести голосовое сообщение. Для чтения файла нужен Shizuku</string>
+    <string name="direct_connect_shortcut">Подключить авто</string>
+    <string name="direct_connect_shortcut_long">Подключить CarWeb к автомобилю сейчас</string>
 </resources>

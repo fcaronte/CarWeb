@@ -683,4 +683,6 @@
     <string name="phone_voice_note">Mensaje de voz</string>
     <string name="phone_say_no_voice">No hay mensaje de voz para escuchar</string>
     <string name="phone_say_voice_failed">No puedo reproducir el mensaje de voz. Hace falta Shizuku para leer el archivo</string>
+    <string name="direct_connect_shortcut">Conectar coche</string>
+    <string name="direct_connect_shortcut_long">Conectar CarWeb al coche ahora</string>
 </resources>

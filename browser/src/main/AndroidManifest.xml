@@ -184,6 +184,15 @@
         </service>
 
         <!-- Modalità diretta: tiene la connessione con l'autoradio (server di sviluppo, USB e wireless nelle tappe dopo) -->
+        <!-- Collega ora l'autoradio wireless: tasto rapido dell'icona e, con Shizuku, avvio dalla shell al collegamento Bluetooth -->
+        <activity
+            android:name=".direct.DirectConnectActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Le autoradio con il cavo portano il telefono in modalità accessorio USB con queste stringhe (modalità diretta) -->
         <activity
             android:name=".direct.DirectUsbActivity"

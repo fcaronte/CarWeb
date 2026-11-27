@@ -682,4 +682,6 @@
     <string name="phone_voice_note">Hangüzenet</string>
     <string name="phone_say_no_voice">Nincs meghallgatható hangüzenet</string>
     <string name="phone_say_voice_failed">Nem tudom lejátszani a hangüzenetet. A fájl olvasásához Shizuku kell</string>
+    <string name="direct_connect_shortcut">Autó csatlakoztatása</string>
+    <string name="direct_connect_shortcut_long">A CarWeb csatlakoztatása az autóhoz most</string>
 </resources>

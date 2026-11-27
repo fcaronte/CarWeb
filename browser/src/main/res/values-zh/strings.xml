@@ -681,4 +681,6 @@
     <string name="phone_voice_note">语音消息</string>
     <string name="phone_say_no_voice">没有可播放的语音消息</string>
     <string name="phone_say_voice_failed">无法播放语音消息。读取文件需要 Shizuku</string>
+    <string name="direct_connect_shortcut">连接汽车</string>
+    <string name="direct_connect_shortcut_long">立即将 CarWeb 连接到汽车</string>
 </resources>

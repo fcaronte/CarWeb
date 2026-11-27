@@ -6,7 +6,10 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.IntentCompat
 import com.fcaronte.aabrowser.settings.AppSettings
-import com.fcaronte.aabrowser.utils.AppLog
+import android.content.ComponentName
+import android.util.Log
+import com.fcaronte.aabrowser.smartphone.ShizukuAppBridge
+import com.fcaronte.aabrowser.smartphone.ShizukuManager
 
 /**
  * Il Bluetooth si collega all'autoradio scelta (nelle Impostazioni, modalità diretta wireless): parte il collegamento. Android può
@@ -21,7 +24,15 @@ class DirectBluetoothReceiver : BroadcastReceiver() {
         if (chosen.isEmpty()) return
         val device = IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) ?: return
         if (!device.address.equals(chosen, ignoreCase = true)) return
-        AppLog.i("DirectMode", "the chosen head unit connected over Bluetooth: starting the wireless link")
-        DirectModeService.connectWireless(context, chosen)
+        Log.i("DirectMode", "the chosen head unit connected over Bluetooth: starting the wireless link")
+        if (DirectModeService.connectWireless(context, chosen)) return
+        // Dallo sfondo Android rifiuta il servizio in primo piano: con Shizuku la shell apre un'attività visibile che lo avvia
+        // (stesso trucco della schermata di attesa), così si parte prima di Android Auto
+        if (ShizukuManager.status(context) == ShizukuManager.Status.READY) {
+            Log.i("DirectMode", "background start refused: asking the shell to open the connect screen")
+            ShizukuAppBridge.startOnPhone(context, ComponentName(context, DirectConnectActivity::class.java))
+        } else {
+            Log.i("DirectMode", "background start refused and Shizuku is not ready: use the shortcut or Connect now")
+        }
     }
 }

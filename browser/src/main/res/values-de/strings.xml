@@ -682,4 +682,6 @@
     <string name="phone_voice_note">Sprachnachricht</string>
     <string name="phone_say_no_voice">Keine Sprachnachricht zum Abspielen</string>
     <string name="phone_say_voice_failed">Ich kann die Sprachnachricht nicht abspielen. Shizuku wird benötigt, um die Datei zu lesen</string>
+    <string name="direct_connect_shortcut">Mit Auto verbinden</string>
+    <string name="direct_connect_shortcut_long">CarWeb jetzt mit dem Auto verbinden</string>
 </resources>
