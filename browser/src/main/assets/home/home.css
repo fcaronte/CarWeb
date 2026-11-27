@@ -778,3 +778,26 @@ svg {
     fill: currentColor;
     vertical-align: -5px;
 }
+
+/* Orologio e meteo: ogni riga sta su una linea sola, e l'icona del meteo accanto ai gradi (non sopra) */
+.clock-time,
+.clock-date {
+    white-space: nowrap;
+}
+
+.weather .clock-time {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+}
+
+.weather .weather-svg {
+    vertical-align: middle;
+}
+
+.clock .clock-time {
+    height: 34px;
+    line-height: 34px;
+}
