@@ -154,6 +154,8 @@ fun SettingsWebScreen(
                     settings.allowFileAccess = false
                     settings.allowContentAccess = false
                     settings.setSupportZoom(false)
+                    // Il viewport della pagina serve alla scala dell'interfaccia
+                    settings.useWideViewPort = true
                     addJavascriptInterface(SettingsBridge(native, pageHost), "AndroidBridge")
                     webViewClient = object : WebViewClient() {
                         override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
@@ -168,6 +170,7 @@ fun SettingsWebScreen(
 
                         override fun onPageFinished(view: WebView?, url: String?) {
                             pageLoaded = true
+                            view?.let { com.fcaronte.aabrowser.pages.UiScale.apply(it, com.fcaronte.aabrowser.settings.AppSettings.uiScale.value, force = true) }
                         }
                     }
                     loadUrl(url)
@@ -176,8 +179,7 @@ fun SettingsWebScreen(
             },
             update = { view ->
                 // Scala dell'interfaccia: anche la pagina delle impostazioni è una WebView
-                val scale = com.fcaronte.aabrowser.settings.AppSettings.uiScale.value
-                view.setInitialScale(if (scale == 1.0f) 0 else (scale * 100).toInt())
+                com.fcaronte.aabrowser.pages.UiScale.apply(view, com.fcaronte.aabrowser.settings.AppSettings.uiScale.value)
             },
             onRelease = { view ->
                 webView = null

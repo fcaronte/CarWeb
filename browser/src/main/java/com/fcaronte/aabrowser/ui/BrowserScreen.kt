@@ -1513,6 +1513,7 @@ fun BrowserScreen(
                                     // indirizzo (indietro toccato prima che la pagina rispondesse, link bloccato): la
                                     // scheda annota solo la pagina che la WebView sta davvero mostrando
                                     if (view?.url == url) {
+                                        if (LocalPlayer.isPlayerUrl(url)) com.fcaronte.aabrowser.pages.UiScale.apply(view, AppSettings.uiScale.value, force = true)
                                         lastReportedUrl = url
                                         // Niente updateMediaCapabilities qui: i tasti predefiniti li mette onPageStarted
                                         // e a pagina caricata li aggiorna la pagina stessa (Media Session, playlist YouTube)
@@ -1606,10 +1607,10 @@ fun BrowserScreen(
                         } else {
                             setMobileUserAgent(it, context)
                         }
+                        val targetScale = if (needsDesktop) actualDesktopScale else actualDisplayScale
                         // La scala dell'interfaccia (Impostazioni) vale anche per le pagine dell'app (Media, TV, Radio, Podcast,
                         // Telefono, Messaggi, Altre App): sono WebView, la densità di Compose non le tocca. Non per i siti.
-                        val uiScaleNow = if (LocalPlayer.isPlayerUrl(it.url)) AppSettings.uiScale.value else 1.0f
-                        val targetScale = (if (needsDesktop) actualDesktopScale else actualDisplayScale) * uiScaleNow
+                        if (LocalPlayer.isPlayerUrl(it.url)) com.fcaronte.aabrowser.pages.UiScale.apply(it, AppSettings.uiScale.value)
                         it.setInitialScale(if (targetScale == 1.0f) 0 else (targetScale * 100).toInt())
 
                         it.setBackgroundColor(if (isAppDark) android.graphics.Color.BLACK else android.graphics.Color.WHITE)

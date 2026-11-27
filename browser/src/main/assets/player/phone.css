@@ -378,31 +378,34 @@ li.entry .conv-top {
 
 .fav-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 8px;
     padding: 4px 12px 12px;
 }
 
+/* La foto a sinistra del nome: sta più contatti nello spazio */
 .fav {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    gap: 4px;
-    padding: 8px 4px;
+    gap: 8px;
+    padding: 6px 10px 6px 6px;
     border-radius: 14px;
     background: var(--panel);
     color: var(--text);
+    text-align: left;
 }
 
 .fav .avatar {
-    width: 52px;
-    height: 52px;
-    font-size: 22px;
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
 }
 
 .fav-name {
-    max-width: 100%;
-    font-size: 13px;
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
