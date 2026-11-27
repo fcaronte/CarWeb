@@ -17,6 +17,7 @@
         tools:ignore="ForegroundServicesPolicy" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <!-- Telefono e messaggi: rispondere alle chiamate, chiamare, recenti e contatti (si chiedono solo quando l'utente li concede) -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
@@ -222,7 +223,7 @@
         <service
             android:name=".direct.DirectModeService"
             android:exported="false"
-            android:foregroundServiceType="specialUse|connectedDevice">
+            android:foregroundServiceType="specialUse|connectedDevice|microphone">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Phone side of the Android Auto protocol: keeps the connection with the car head unit" />

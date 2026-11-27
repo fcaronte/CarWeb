@@ -78,6 +78,7 @@ object Dictation {
                 }
 
                 override fun onError(error: Int) {
+                    android.util.Log.i("Dictation", "recognizer error $error")
                     if (text.isBlank() && com.fcaronte.aabrowser.direct.DirectMic.shouldFallBack(error)) {
                         // L'audio dell'auto non ha funzionato: si riprova con il microfono del telefono
                         stopNow()

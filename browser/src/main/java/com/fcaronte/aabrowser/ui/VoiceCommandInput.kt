@@ -108,6 +108,7 @@ class VoiceCommandInput internal constructor(
 
         override fun onError(error: Int) {
             // Annullato da noi (secondo tocco, schermata chiusa): niente avvisi
+            android.util.Log.i(TAG, "recognizer error $error")
             if (!isListening) return
             // Con l'audio dell'auto il riconoscimento è fallito: si riprova subito con il microfono del telefono
             if (com.fcaronte.aabrowser.direct.DirectMic.shouldFallBack(error)) {

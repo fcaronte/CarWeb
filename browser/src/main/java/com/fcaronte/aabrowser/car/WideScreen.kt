@@ -3484,6 +3484,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
         override fun onError(error: Int) {
             // Annullato da noi (secondo tocco sul microfono, Wide chiusa): niente avvisi
+            Log.i("WideVoice", "recognizer error $error")
             if (!isVoiceListening) return
             if (com.fcaronte.aabrowser.direct.DirectMic.shouldFallBack(error)) {
                 // L'audio dell'auto non ha funzionato: si riprova con il microfono del telefono

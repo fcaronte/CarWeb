@@ -267,6 +267,9 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         if (sampleRate !in 8000..192000 || channels !in 1..2) return null
         lastAudioError = ""
         stopCapture(kind)
+        // Dentro una chiamata da un'altra app, checkCallingOrSelfPermission guarda i permessi di chi chiama (l'app, senza
+        // MODIFY_AUDIO_ROUTING): createAudioRecordSink rispondeva null. Con l'identità della shell il controllo passa.
+        val identity = android.os.Binder.clearCallingIdentity()
         return try {
             val context = systemContext()
             val format = android.media.AudioFormat.Builder()
@@ -332,6 +335,8 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             val cause = (error as? java.lang.reflect.InvocationTargetException)?.targetException ?: error
             lastAudioError = "${cause.javaClass.simpleName}: ${cause.message}".take(300)
             null
+        } finally {
+            android.os.Binder.restoreCallingIdentity(identity)
         }
     }
 

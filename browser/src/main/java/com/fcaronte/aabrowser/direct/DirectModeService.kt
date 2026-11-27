@@ -153,7 +153,19 @@ class DirectModeService : Service() {
             .setOngoing(true)
             .build()
         if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            // Con il tipo «microfono» il riconoscimento vocale può usare il microfono anche con l'app non davanti (Android 14+).
+            // Se il sistema non lo permette (servizio avviato dallo sfondo, permesso mancante) si parte senza.
+            val micGranted = androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            val base = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            try {
+                if (!micGranted) throw SecurityException("no RECORD_AUDIO")
+                startForeground(NOTIFICATION_ID, notification, base or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+                android.util.Log.i("DirectModeService", "foreground with the microphone type")
+            } catch (error: Exception) {
+                android.util.Log.i("DirectModeService", "foreground without the microphone type: ${error.javaClass.simpleName}")
+                startForeground(NOTIFICATION_ID, notification, base)
+            }
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
