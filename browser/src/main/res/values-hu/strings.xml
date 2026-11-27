@@ -694,4 +694,5 @@
     <string name="phone_favorites_title">Kedvencek</string>
     <string name="phone_favorite_add">Hozzáadás a kedvencekhez</string>
     <string name="phone_favorite_remove">Eltávolítás a kedvencek közül</string>
+    <string name="direct_notification_stop">Leválasztás</string>
 </resources>

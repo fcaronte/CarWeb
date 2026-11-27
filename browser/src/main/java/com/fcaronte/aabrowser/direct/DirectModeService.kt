@@ -12,6 +12,7 @@ import android.hardware.usb.UsbAccessory
 import android.hardware.usb.UsbManager
 import android.net.LocalServerSocket
 import android.os.Build
+import android.util.Log
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.IntentCompat
@@ -51,6 +52,15 @@ class DirectModeService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            // «Disconnetti» della notifica: si chiude subito la connessione con l'autoradio e il servizio
+            Log.i(TAG, "stop asked from the notification")
+            stopRequested = true
+            synchronized(this) { current?.stop() }
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        stopRequested = false
         val accessory = intent?.let { IntentCompat.getParcelableExtra(it, UsbManager.EXTRA_ACCESSORY, UsbAccessory::class.java) }
         val wirelessAddress = intent?.getStringExtra(EXTRA_WIRELESS)
         if (!AppSettings.directMode.value || (accessory == null && wirelessAddress == null && !AppSettings.directDevServer.value)) {
@@ -66,6 +76,9 @@ class DirectModeService : Service() {
 
     @Volatile
     private var wirelessRunning = false
+
+    @Volatile
+    private var stopRequested = false
 
     /**
      * Il collegamento wireless con l'autoradio [address] (già accoppiata in Bluetooth): RFCOMM, rete Wi-Fi dell'autoradio, TCP
@@ -87,7 +100,7 @@ class DirectModeService : Service() {
                 )
                 val connector = WirelessConnector(this, DirectLog, options)
                 var attempt = 0
-                while (attempt < WIRELESS_ATTEMPTS) {
+                while (attempt < WIRELESS_ATTEMPTS && !stopRequested) {
                     attempt++
                     try {
                         val transport = connector.connectBlocking(device)
@@ -156,6 +169,13 @@ class DirectModeService : Service() {
             .setContentText(getString(R.string.direct_notification_text))
             .setSmallIcon(R.drawable.ic_notification_car)
             .setOngoing(true)
+            .addAction(
+                0, getString(R.string.direct_notification_stop),
+                android.app.PendingIntent.getService(
+                    this, 0, Intent(this, DirectModeService::class.java).setAction(ACTION_STOP),
+                    android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
+                )
+            )
             .build()
         if (Build.VERSION.SDK_INT >= 34) {
             // Con il tipo «microfono» il riconoscimento vocale può usare il microfono anche con l'app non davanti (Android 14+).
@@ -218,6 +238,7 @@ class DirectModeService : Service() {
         const val SOCKET_NAME = "carweb_hu"
 
         const val EXTRA_WIRELESS = "wireless_address"
+        const val ACTION_STOP = "com.fcaronte.aabrowser.direct.STOP"
         private const val WIRELESS_ATTEMPTS = 3
 
         /** Avvia il collegamento wireless con [address]. Vero se il servizio è partito (Android può rifiutarlo dallo sfondo). */

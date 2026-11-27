@@ -693,4 +693,5 @@
     <string name="phone_favorites_title">收藏</string>
     <string name="phone_favorite_add">添加到收藏</string>
     <string name="phone_favorite_remove">从收藏中移除</string>
+    <string name="direct_notification_stop">断开连接</string>
 </resources>

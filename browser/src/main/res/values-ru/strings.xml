@@ -696,4 +696,5 @@
     <string name="phone_favorites_title">Избранное</string>
     <string name="phone_favorite_add">Добавить в избранное</string>
     <string name="phone_favorite_remove">Убрать из избранного</string>
+    <string name="direct_notification_stop">Отключить</string>
 </resources>

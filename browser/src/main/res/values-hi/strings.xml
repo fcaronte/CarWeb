@@ -694,4 +694,5 @@
     <string name="phone_favorites_title">पसंदीदा</string>
     <string name="phone_favorite_add">पसंदीदा में जोड़ें</string>
     <string name="phone_favorite_remove">पसंदीदा से हटाएँ</string>
+    <string name="direct_notification_stop">डिस्कनेक्ट करें</string>
 </resources>

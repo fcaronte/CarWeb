@@ -698,4 +698,5 @@
     <string name="phone_favorites_title">المفضلة</string>
     <string name="phone_favorite_add">إضافة إلى المفضلة</string>
     <string name="phone_favorite_remove">إزالة من المفضلة</string>
+    <string name="direct_notification_stop">قطع الاتصال</string>
 </resources>
