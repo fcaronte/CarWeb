@@ -573,4 +573,12 @@ class VoiceCommandsTest {
         assertEquals(null, VoiceCommands.destinationFromNavigation("geo:45.46,9.19"))
         assertEquals(null, VoiceCommands.destinationFromNavigation("geo:0,0?q=45.46,9.19"))
     }
+
+    @Test fun spotifySearchNeedsTheTextInTheField() {
+        assertTrue(VoiceCommands.needsSearchFill("https://open.spotify.com/search/thunderstruck"))
+        assertTrue(VoiceCommands.needsSearchFill("https://open.spotify.com/search"))
+        assertFalse(VoiceCommands.needsSearchFill("https://open.spotify.com/"))
+        assertFalse(VoiceCommands.needsSearchFill("https://www.youtube.com/results?search_query=x"))
+        assertFalse(VoiceCommands.needsSearchFill(null))
+    }
 }

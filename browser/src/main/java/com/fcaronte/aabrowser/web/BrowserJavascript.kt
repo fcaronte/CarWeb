@@ -85,6 +85,29 @@ object BrowserJavascript {
         """.trimIndent()
     }
 
+    /**
+     * Scrive [query] nel campo di ricerca di un sito la cui pagina non lo prende dall'indirizzo (Spotify: /search/<testo> apre la
+     * ricerca vuota). Aspetta il campo fino a ~10 s (il sito si disegna dopo il caricamento) e lo riempie come la tastiera: valore
+     * dal setter nativo (React non vede un cambio diretto) e gli eventi input e change. Non prende il focus: niente tastiera.
+     */
+    fun getFillSearchScript(query: String): String = """
+        (function(q){
+          var tries=0;
+          var t=setInterval(function(){
+            tries++;
+            var el=document.querySelector('input[data-testid="search-input"], input[type="search"], input[role="searchbox"], input[aria-label*="earch"], input[placeholder*="earch"]');
+            if(el){
+              clearInterval(t);
+              if(el.value===q) return;
+              var setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+              setter.call(el,q);
+              el.dispatchEvent(new Event('input',{bubbles:true}));
+              el.dispatchEvent(new Event('change',{bubbles:true}));
+            } else if(tries>40){ clearInterval(t); }
+          },250);
+        })(${JSONObject.quote(query)});
+    """.trimIndent()
+
     fun getInjectTextScript(text: String): String {
         // Il testo come stringa JSON: proteggendo solo l'apostrofo, virgolette, barre rovesciate e a capo
         // rompevano lo script, e un testo preparato apposta poteva eseguire codice nella pagina.

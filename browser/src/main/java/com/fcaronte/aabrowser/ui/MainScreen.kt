@@ -433,6 +433,7 @@ fun MainScreen(
                     else -> TabManager.addTab(url = plan.url, title = plan.label, setActive = true)
                 }
                 if (plan.playFirst) VoiceCommandRouter.requestPlayFirstResult(VoiceCommandRouter.Target.MAIN)
+                if (VoiceCommands.needsSearchFill(plan.url)) VoiceCommandRouter.requestSearchFill(VoiceCommandRouter.Target.MAIN, plan.label)
                 if (plan.autoplay) VoiceCommandRouter.requestAutoplay(VoiceCommandRouter.Target.MAIN)
                 currentScreen = Screen.Browser
                 feedbackMessage = when (plan.kind) {

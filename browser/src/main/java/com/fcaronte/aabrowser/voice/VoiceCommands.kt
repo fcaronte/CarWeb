@@ -1227,6 +1227,12 @@ object VoiceCommands {
         return result.takeIf { it.isNotEmpty() && !Regex("[-+0-9., ]+").matches(it) }
     }
 
+    /** La pagina di ricerca di un sito che non legge il testo dall'indirizzo: Spotify. */
+    fun needsSearchFill(url: String?): Boolean {
+        val uri = parseUri(url) ?: return false
+        return uri.host?.lowercase()?.endsWith("spotify.com") == true && uri.path.orEmpty().startsWith("/search")
+    }
+
     fun navigationGeoUri(destination: String) = "geo:0,0?q=${URLEncoder.encode(destination, "UTF-8")}"
 
     /** Pagina dei risultati di una ricerca di YouTube o YouTube Music (dove parte il primo risultato). */

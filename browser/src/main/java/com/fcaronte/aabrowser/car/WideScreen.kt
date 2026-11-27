@@ -3232,6 +3232,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                                             val savedSpeed = AppSettings.getYouTubeSpeed(carContext)
                                             it.evaluateJavascript("localStorage.setItem('yt-custom-speed', '$savedSpeed');", null)
                                         }
+                                        // Ricerca su Spotify: il testo si scrive nel campo (la pagina non lo prende dall'indirizzo)
+                                        VoiceCommandRouter.consumeSearchFill(VoiceCommandRouter.Target.WIDE, url)?.let { query ->
+                                            it.evaluateJavascript(BrowserJavascript.getFillSearchScript(query), null)
+                                        }
                                         // Ricerca del comando vocale "metti …": parte il primo risultato
                                         if (VoiceCommandRouter.consumePlayFirstResult(VoiceCommandRouter.Target.WIDE, url)) {
                                             voiceAutoplay = true
@@ -3572,6 +3576,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     webView?.settings?.mediaPlaybackRequiresUserGesture = false
                 }
                 if (plan.playFirst) VoiceCommandRouter.requestPlayFirstResult(VoiceCommandRouter.Target.WIDE)
+                if (VoiceCommands.needsSearchFill(plan.url)) VoiceCommandRouter.requestSearchFill(VoiceCommandRouter.Target.WIDE, plan.label)
                 hideCustomView()
                 loadUrl(plan.url)
                 val message = when (plan.kind) {
