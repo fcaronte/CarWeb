@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.ParcelFileDescriptor
 import com.fcaronte.aabrowser.smartphone.ShizukuAppBridge
 import com.fcaronte.aabrowser.smartphone.ShizukuManager
-import com.fcaronte.aabrowser.utils.AppLog
+import android.util.Log
 import net.prototux.aare.aap.channels.AudioChannel
 import java.io.InputStream
 import kotlin.math.abs
@@ -31,19 +31,21 @@ internal class DirectAudio(private val context: Context) {
     @Synchronized
     fun start(kind: Int, channel: AudioChannel, rate: Int, channels: Int) {
         if (ShizukuManager.status(context) != ShizukuManager.Status.READY) {
-            AppLog.i(TAG, "no audio: Shizuku is not ready")
+            Log.i(TAG, "no audio: Shizuku is not ready (${ShizukuManager.status(context)})")
             return
         }
         stop(kind)
+        Log.i(TAG, "capture $kind requested ($rate Hz, $channels ch)")
         val feed = Feed(kind, channel, rate, channels)
         feeds[kind] = feed
         ShizukuAppBridge.startAudioCapture(context, kind, rate, channels) { pipe ->
             if (pipe == null || !feed.running) {
-                AppLog.i(TAG, "no audio: the system refused the audio policy")
+                Log.i(TAG, "no audio: the system refused the audio policy")
                 pipe?.close()
                 return@startAudioCapture
             }
             feed.pipe = pipe
+            Log.i(TAG, "capture $kind running: the app's sound now goes to the head unit")
             Thread({ pump(feed, ParcelFileDescriptor.AutoCloseInputStream(pipe)) }, "carweb-direct-audio-$kind").start()
         }
     }
@@ -81,10 +83,12 @@ internal class DirectAudio(private val context: Context) {
                     if (!open) {
                         feed.channel.startPlayback()
                         open = true
+                        Log.i(TAG, "sound on stream ${feed.kind}: channel opened")
                     }
                 } else if (open && now - lastSound > SILENCE_NS) {
                     feed.channel.stopPlayback()
                     open = false
+                    Log.i(TAG, "silence on stream ${feed.kind}: channel closed")
                 }
                 if (open) {
                     val buffer = ByteArray(HEADROOM + chunk)
