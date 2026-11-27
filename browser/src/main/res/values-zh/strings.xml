@@ -705,4 +705,6 @@
     <string name="phone_dialog_yes">是</string>
     <string name="phone_dialog_no">否</string>
     <string name="phone_banner_read">朗读</string>
+    <string name="direct_clock_top_center">顶部居中</string>
+    <string name="direct_clock_bottom_center">底部居中</string>
 </resources>

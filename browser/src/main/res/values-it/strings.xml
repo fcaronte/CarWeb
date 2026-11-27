@@ -665,4 +665,6 @@
     <string name="phone_dialog_yes">Sì</string>
     <string name="phone_dialog_no">No</string>
     <string name="phone_banner_read">Leggi</string>
+    <string name="direct_clock_top_center">In alto al centro</string>
+    <string name="direct_clock_bottom_center">In basso al centro</string>
 </resources>

@@ -707,4 +707,6 @@
     <string name="phone_dialog_yes">Sim</string>
     <string name="phone_dialog_no">Não</string>
     <string name="phone_banner_read">Ler</string>
+    <string name="direct_clock_top_center">Em cima ao centro</string>
+    <string name="direct_clock_bottom_center">Em baixo ao centro</string>
 </resources>

@@ -706,4 +706,6 @@
     <string name="phone_dialog_yes">Igen</string>
     <string name="phone_dialog_no">Nem</string>
     <string name="phone_banner_read">Felolvas</string>
+    <string name="direct_clock_top_center">Középen fent</string>
+    <string name="direct_clock_bottom_center">Középen lent</string>
 </resources>

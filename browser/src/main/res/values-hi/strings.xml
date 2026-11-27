@@ -706,4 +706,6 @@
     <string name="phone_dialog_yes">हाँ</string>
     <string name="phone_dialog_no">नहीं</string>
     <string name="phone_banner_read">पढ़ें</string>
+    <string name="direct_clock_top_center">ऊपर बीच में</string>
+    <string name="direct_clock_bottom_center">नीचे बीच में</string>
 </resources>

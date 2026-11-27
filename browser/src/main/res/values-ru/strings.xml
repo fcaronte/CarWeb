@@ -708,4 +708,6 @@
     <string name="phone_dialog_yes">Да</string>
     <string name="phone_dialog_no">Нет</string>
     <string name="phone_banner_read">Прочитать</string>
+    <string name="direct_clock_top_center">Вверху по центру</string>
+    <string name="direct_clock_bottom_center">Внизу по центру</string>
 </resources>

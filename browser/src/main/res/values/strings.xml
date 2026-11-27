@@ -716,4 +716,6 @@
     <string name="phone_dialog_yes">Yes</string>
     <string name="phone_dialog_no">No</string>
     <string name="phone_banner_read">Read</string>
+    <string name="direct_clock_top_center">Top center</string>
+    <string name="direct_clock_bottom_center">Bottom center</string>
 </resources>

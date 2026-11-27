@@ -1243,7 +1243,8 @@ fun MainScreen(
                         onRead = { who -> com.fcaronte.aabrowser.phone.PhoneVoice.run(context, VoiceCommands.PhoneAction.READ_FROM, who) {} },
                         modifier = Modifier.zIndex(95f).align(Alignment.BottomCenter)
                     )
-                    ClockOverlay(AppSettings.directClock.value, Modifier.zIndex(94f))
+                    // Nella home c'è già l'orologio grande
+                    if (currentScreen !is Screen.Dashboard) ClockOverlay(AppSettings.directClock.value, Modifier.zIndex(94f))
                 }
 
                 // Il puntatore del mouse Bluetooth del telefono (BtInputActivity), solo sullo schermo dell'auto

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -196,6 +197,8 @@ fun ClockOverlay(position: String, modifier: Modifier = Modifier) {
     }
     val alignment = when (position) {
         "top_start" -> Alignment.TopStart
+        "top_center" -> Alignment.TopCenter
+        "bottom_center" -> Alignment.BottomCenter
         "bottom_start" -> Alignment.BottomStart
         "bottom_end" -> Alignment.BottomEnd
         else -> Alignment.TopEnd
@@ -206,5 +209,49 @@ fun ClockOverlay(position: String, modifier: Modifier = Modifier) {
             modifier = Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f), RoundedCornerShape(12.dp))
                 .padding(horizontal = 10.dp, vertical = 4.dp)
         )
+    }
+}
+
+/**
+ * L'orologio grande della home in modalità diretta (non c'è la barra di Android Auto): ora, giorno e data, e il meteo (aggiornato
+ * ogni 15 minuti; la posizione è quella delle altre schede meteo dell'app). Compare sempre nella home, a prescindere
+ * dall'impostazione dell'orologio d'angolo, che vale per le altre pagine.
+ */
+@Composable
+fun HomeClock(modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val now = androidx.compose.runtime.produceState(java.util.Date()) {
+        while (true) {
+            value = java.util.Date()
+            kotlinx.coroutines.delay(15_000)
+        }
+    }
+    val weather = androidx.compose.runtime.produceState<com.fcaronte.aabrowser.utils.WeatherData?>(null) {
+        while (true) {
+            value = com.fcaronte.aabrowser.utils.fetchWeather(context) ?: value
+            kotlinx.coroutines.delay(15 * 60_000L)
+        }
+    }
+    val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(now.value)
+    val date = java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault()).format(now.value)
+        .replaceFirstChar { it.titlecase() }
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(horizontalAlignment = Alignment.End) {
+            Text(time, color = MaterialTheme.colorScheme.onBackground, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text(date, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 14.sp, maxLines = 1)
+        }
+        weather.value?.let { w ->
+            Column(horizontalAlignment = Alignment.Start) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    androidx.compose.material3.Icon(
+                        imageVector = w.icon, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.size(26.dp)
+                    )
+                    Text("%.0f°".format(w.temperature), color = MaterialTheme.colorScheme.onBackground, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(w.description, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 13.sp, maxLines = 1)
+            }
+        }
     }
 }

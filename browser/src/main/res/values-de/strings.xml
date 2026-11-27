@@ -706,4 +706,6 @@
     <string name="phone_dialog_yes">Ja</string>
     <string name="phone_dialog_no">Nein</string>
     <string name="phone_banner_read">Vorlesen</string>
+    <string name="direct_clock_top_center">Oben mittig</string>
+    <string name="direct_clock_bottom_center">Unten mittig</string>
 </resources>

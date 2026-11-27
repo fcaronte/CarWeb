@@ -446,6 +446,8 @@ internal object SettingsSchema {
                             Option("off", R.string.direct_clock_off),
                             Option("top_end", R.string.direct_clock_top_end),
                             Option("top_start", R.string.direct_clock_top_start),
+                            Option("top_center", R.string.direct_clock_top_center),
+                            Option("bottom_center", R.string.direct_clock_bottom_center),
                             Option("bottom_start", R.string.direct_clock_bottom_start),
                             Option("bottom_end", R.string.direct_clock_bottom_end),
                         ),

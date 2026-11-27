@@ -220,6 +220,8 @@ fun DashboardScreen(
                         )
                     }
 
+                    // Modalità diretta: ora, data e meteo grandi nella home (non c'è la barra di Android Auto)
+                    if (com.fcaronte.aabrowser.direct.DirectState.active.value) HomeClock()
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         // Solo in auto: apre CarWebWide, anche se nascosta dal menu di Android Auto
                         if (onOpenWide != null) {
