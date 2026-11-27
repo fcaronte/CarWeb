@@ -35,7 +35,40 @@ object DirectAndroidAuto {
         false
     }
 
+    private const val PREFS = "direct_aa"
+    private const val KEY_DISABLED_BY_US = "disabled_by_us"
+
+    /** Android Auto l'ha disattivato CarWeb (non l'utente): solo allora lo riattiva da sé quando si spegne la modalità diretta. */
+    fun disabledByUs(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DISABLED_BY_US, false)
+
     /** Con Shizuku: disattiva o riattiva. [onResult] riceve (riuscito, motivo). */
-    fun setEnabled(context: Context, enabled: Boolean, onResult: (Boolean, String) -> Unit) =
-        ShizukuAppBridge.setAndroidAutoEnabled(context, enabled, onResult)
+    fun setEnabled(context: Context, enabled: Boolean, onResult: (Boolean, String) -> Unit) {
+        val app = context.applicationContext
+        ShizukuAppBridge.setAndroidAutoEnabled(app, enabled) { ok, reason ->
+            // Si ricorda solo quello che abbiamo fatto noi
+            if (ok) app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_DISABLED_BY_US, !enabled).apply()
+            onResult(ok, reason)
+        }
+    }
+
+    /**
+     * Con la modalità diretta spenta, Android Auto torna se l'aveva disattivato CarWeb (serve Shizuku). Se Shizuku non c'è
+     * adesso, il segno resta e ci riprova all'avvio dell'app. Chi l'ha disattivato a mano non lo trova riattivato.
+     */
+    fun restoreIfNeeded(context: Context) {
+        val app = context.applicationContext
+        if (com.fcaronte.aabrowser.settings.AppSettings.directMode.value || !disabledByUs(app)) return
+        if (state(app) != State.DISABLED) {
+            app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_DISABLED_BY_US, false).apply()
+            return
+        }
+        if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) {
+            android.util.Log.i("DirectMode", "direct mode off: Android Auto stays disabled until Shizuku is ready")
+            return
+        }
+        setEnabled(app, true) { ok, reason ->
+            android.util.Log.i("DirectMode", "direct mode off: Android Auto re-enabled=$ok ${if (ok) "" else reason}")
+        }
+    }
 }

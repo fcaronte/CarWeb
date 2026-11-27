@@ -260,7 +260,12 @@ object SettingsApi {
             true
         }
         flag("virtual_apps_enabled", { AppSettings.virtualAppsEnabled.value }) { c, v -> AppSettings.setVirtualAppsEnabled(c, v) }
-        flag("direct_mode", { AppSettings.directMode.value }) { c, v -> AppSettings.setDirectMode(c, v); com.fcaronte.aabrowser.direct.DirectModeService.apply(c) }
+        flag("direct_mode", { AppSettings.directMode.value }) { c, v ->
+            AppSettings.setDirectMode(c, v)
+            com.fcaronte.aabrowser.direct.DirectModeService.apply(c)
+            // Spenta la modalità diretta, Android Auto torna se l'aveva disattivato CarWeb
+            if (!v) com.fcaronte.aabrowser.direct.DirectAndroidAuto.restoreIfNeeded(c)
+        }
         flag("direct_dev_server", { AppSettings.directDevServer.value }) { c, v -> AppSettings.setDirectDevServer(c, v); com.fcaronte.aabrowser.direct.DirectModeService.apply(c) }
         pick("direct_wireless_device", { AppSettings.directWirelessDevice.value }) { c, v ->
             if (v.isEmpty() || btDevices(c).any { it.first.equals(v, ignoreCase = true) }) { AppSettings.setDirectWirelessDevice(c, v); true } else false

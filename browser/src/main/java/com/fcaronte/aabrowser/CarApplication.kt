@@ -34,6 +34,8 @@ class CarApplication : Application() {
         // Modalità diretta: se è accesa (server di sviluppo) il servizio riparte con l'app
         if (AppSettings.directMode.value && AppSettings.directDevServer.value) com.fcaronte.aabrowser.direct.DirectModeService.apply(this)
         if (AppSettings.directMode.value) com.fcaronte.aabrowser.direct.DirectCertificate.autoRenewIfDue(this)
+        // Modalità diretta spenta: se CarWeb aveva disattivato Android Auto, lo riattiva (con Shizuku)
+        else com.fcaronte.aabrowser.direct.DirectAndroidAuto.restoreIfNeeded(this)
     }
 
     /**
