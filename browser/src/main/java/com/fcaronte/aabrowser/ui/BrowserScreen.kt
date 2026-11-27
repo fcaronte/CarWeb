@@ -1555,8 +1555,8 @@ fun BrowserScreen(
                                         }
                                         // Ricerca su Spotify: il testo si scrive nel campo (la pagina non lo prende dall'indirizzo)
                                         if (currentIsTabActive) {
-                                            VoiceCommandRouter.consumeSearchFill(VoiceCommandRouter.Target.MAIN, url)?.let { query ->
-                                                webView.evaluateJavascript(BrowserJavascript.getFillSearchScript(query), null)
+                                            VoiceCommandRouter.consumeSearchFill(VoiceCommandRouter.Target.MAIN, url)?.let { (query, play) ->
+                                                webView.evaluateJavascript(BrowserJavascript.getFillSearchScript(query, play), null)
                                             }
                                         }
                                         // Ricerca del comando vocale "metti …": parte il primo risultato

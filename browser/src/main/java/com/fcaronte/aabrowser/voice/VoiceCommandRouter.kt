@@ -211,21 +211,21 @@ object VoiceCommandRouter {
     }
 
     // Siti che non prendono la ricerca dall'indirizzo (Spotify): il testo si scrive nel campo a pagina caricata
-    private val searchFills = HashMap<Target, Pair<String, Long>>()
+    private val searchFills = HashMap<Target, Triple<String, Long, Boolean>>()
 
-    fun requestSearchFill(target: Target, query: String) {
-        searchFills[target] = query to SystemClock.uptimeMillis()
+    fun requestSearchFill(target: Target, query: String, play: Boolean = false) {
+        searchFills[target] = Triple(query, SystemClock.uptimeMillis(), play)
     }
 
     /** Pagina finita su [target]: il testo da scrivere nel campo di ricerca, una volta sola; null se non serve. */
-    fun consumeSearchFill(target: Target, url: String?): String? {
-        val (query, at) = searchFills[target] ?: return null
+    fun consumeSearchFill(target: Target, url: String?): Pair<String, Boolean>? {
+        val (query, at, play) = searchFills[target] ?: return null
         if (SystemClock.uptimeMillis() - at > PLAY_FIRST_MS || !VoiceCommands.needsSearchFill(url)) {
             if (SystemClock.uptimeMillis() - at > PLAY_FIRST_MS) searchFills.remove(target)
             return null
         }
         searchFills.remove(target)
-        return query
+        return query to play
     }
 
     /** Il prossimo video di YouTube che si apre su [target] parte da solo (link condiviso dal telefono). */

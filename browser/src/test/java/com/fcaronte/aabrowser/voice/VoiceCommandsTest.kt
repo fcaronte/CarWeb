@@ -581,4 +581,13 @@ class VoiceCommandsTest {
         assertFalse(VoiceCommands.needsSearchFill("https://www.youtube.com/results?search_query=x"))
         assertFalse(VoiceCommands.needsSearchFill(null))
     }
+
+    @Test fun spotifyPlay() {
+        assertEquals(VoiceCommands.Command.SpotifyPlay("thunderstruck"), VoiceCommands.parse("metti thunderstruck su spotify"))
+        assertEquals(VoiceCommands.Command.SpotifyPlay("thunderstruck"), VoiceCommands.parse("play thunderstruck on spotify"))
+        assertEquals(VoiceCommands.Command.SpotifyPlay("thunderstruck"), VoiceCommands.parse("mets thunderstruck sur spotify"))
+        assertEquals(VoiceCommands.Command.SiteSearch("spotify", "thunderstruck"), VoiceCommands.parse("cerca thunderstruck su spotify"))
+        val plan = VoiceCommands.plan(VoiceCommands.Command.SpotifyPlay("thunderstruck"), null, emptyList(), { it })
+        assertTrue(plan is VoiceCommands.Plan.Load && plan.spotifyPlay && plan.url.contains("spotify.com/search/"))
+    }
 }

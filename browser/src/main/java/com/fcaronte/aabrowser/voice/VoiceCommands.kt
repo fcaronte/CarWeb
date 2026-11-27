@@ -34,6 +34,8 @@ object VoiceCommands {
         data class YouTubePlay(val query: String) : Command
         data class YouTubeMusicSearch(val query: String) : Command
         data class YouTubeMusicPlay(val query: String) : Command
+        /** «metti … su Spotify»: la ricerca e, se il primo risultato è abbastanza preciso, parte da solo. */
+        data class SpotifyPlay(val query: String) : Command
         /** "metti …": YouTube, o YouTube Music se è quello aperto; sulle pagine di CarWeb Media, quella aperta. */
         data class Play(val query: String) : Command
         /** "guarda …": un canale della TV, altrimenti come [Play]. */
@@ -70,7 +72,9 @@ object VoiceCommands {
             /** Ricerca su un sito ([LoadKind.SITE]): il suo nome, per il messaggio. */
             val siteName: String? = null,
             /** Il video aperto parte da solo, anche con la riproduzione automatica spenta (link condiviso). */
-            val autoplay: Boolean = false
+            val autoplay: Boolean = false,
+            /** Spotify: scritto il testo nel campo, parte il primo risultato se è abbastanza preciso. */
+            val spotifyPlay: Boolean = false
         ) : Plan
         data class Navigate(val destination: String) : Plan
         data class Player(val action: PlayerAction) : Plan
@@ -104,7 +108,7 @@ object VoiceCommands {
         // Telefono e messaggi: frasi intere, prima di tutto ("rispondi" non deve diventare una ricerca)
         PHONE_ANSWER, PHONE_HANGUP, PHONE_CALL, MESSAGES_VOICE, MESSAGES_READ, MESSAGES_READ_FROM, MESSAGES_REPLY,
         BACK, RELOAD, HOME, PAUSE, RESUME, NEXT, PREVIOUS,
-        MUSIC_PLAY, MUSIC_SEARCH, YOUTUBE_PLAY, YOUTUBE_SEARCH,
+        SPOTIFY_PLAY, MUSIC_PLAY, MUSIC_SEARCH, YOUTUBE_PLAY, YOUTUBE_SEARCH,
         RADIO_PLAY, RADIO_SEARCH, TV_PLAY, TV_SEARCH, MEDIA_PLAY, MEDIA_SEARCH, PODCAST_PLAY, PODCAST_SEARCH,
         NAVIGATE, SITE_SEARCH, WEB_SEARCH, OPEN, SEARCH, WATCH, PLAY
     }
@@ -318,6 +322,22 @@ object VoiceCommands {
             "القناة السابقة", "المحطة السابقة", "الحلقة السابقة",
             "पिछला", "पिछली", "पिछला गाना", "पिछला वीडियो", "पिछला चैनल", "पिछला स्टेशन", "पिछला एपिसोड",
             "上一个", "上一首", "上一集", "上一个视频", "上一个频道", "上一个电台"
+        ),
+        Kind.SPOTIFY_PLAY to listOf(
+            "metti {q} su spotify", "riproduci {q} su spotify", "ascolta {q} su spotify",
+            "fai partire {q} su spotify", "spotify {q}",
+            "play {q} on spotify", "listen to {q} on spotify", "put on {q} on spotify",
+            "pon {q} en spotify", "ponme {q} en spotify", "reproduce {q} en spotify",
+            "mets {q} sur spotify", "joue {q} sur spotify", "lance {q} sur spotify",
+            "spiele {q} auf spotify", "spiel {q} auf spotify",
+            "toca {q} no spotify", "toque {q} no spotify", "coloca {q} no spotify",
+            "coloque {q} no spotify",
+            "включи {q} на spotify", "поставь {q} на spotify",
+            "játszd le {q} a spotify-on", "játszd le a spotify-on {q}",
+            "شغل {q} على spotify", "شغل {q} في spotify",
+            "spotify पर {q} चलाओ", "{q} spotify पर चलाओ", "spotify पर {q} बजाओ",
+            "{q} spotify पर बजाओ",
+            "在~spotify~上播放~{q}", "在~spotify~播放~{q}", "用~spotify~播放~{q}"
         ),
         Kind.MUSIC_PLAY to listOf(
             "metti {q} su youtube music", "riproduci {q} su youtube music", "ascolta {q} su youtube music",
@@ -806,6 +826,7 @@ object VoiceCommands {
         Kind.RESUME -> Command.Resume
         Kind.NEXT -> Command.Next
         Kind.PREVIOUS -> Command.Previous
+        Kind.SPOTIFY_PLAY -> Command.SpotifyPlay(q)
         Kind.MUSIC_PLAY -> Command.YouTubeMusicPlay(q)
         Kind.MUSIC_SEARCH -> Command.YouTubeMusicSearch(q)
         Kind.YOUTUBE_PLAY -> Command.YouTubePlay(q)
@@ -855,6 +876,8 @@ object VoiceCommands {
             Plan.Load(youTubeMusicSearchUrl(command.query), command.query, LoadKind.YOUTUBE_MUSIC)
         is Command.YouTubeMusicPlay ->
             Plan.Load(youTubeMusicSearchUrl(command.query), command.query, LoadKind.YOUTUBE_MUSIC, playFirst = true)
+        is Command.SpotifyPlay ->
+            Plan.Load("https://open.spotify.com/search/${encode(command.query)}", command.query, LoadKind.SITE, siteName = "Spotify", spotifyPlay = true)
         is Command.Play -> playPlan(command.query, currentUrl)
         is Command.Watch -> watchPlan(command.query, currentUrl)
         is Command.Open -> {

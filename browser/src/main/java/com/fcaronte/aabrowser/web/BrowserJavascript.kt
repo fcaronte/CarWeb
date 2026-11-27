@@ -90,22 +90,51 @@ object BrowserJavascript {
      * ricerca vuota). Aspetta il campo fino a ~10 s (il sito si disegna dopo il caricamento) e lo riempie come la tastiera: valore
      * dal setter nativo (React non vede un cambio diretto) e gli eventi input e change. Non prende il focus: niente tastiera.
      */
-    fun getFillSearchScript(query: String): String = """
-        (function(q){
+    fun getFillSearchScript(query: String, play: Boolean = false): String = """
+        (function(q, play){
           var tries=0;
           var t=setInterval(function(){
             tries++;
             var el=document.querySelector('input[data-testid="search-input"], input[type="search"], input[role="searchbox"], input[aria-label*="earch"], input[placeholder*="earch"]');
             if(el){
               clearInterval(t);
-              if(el.value===q) return;
-              var setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
-              setter.call(el,q);
-              el.dispatchEvent(new Event('input',{bubbles:true}));
-              el.dispatchEvent(new Event('change',{bubbles:true}));
+              if(el.value!==q){
+                var setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+                setter.call(el,q);
+                el.dispatchEvent(new Event('input',{bubbles:true}));
+                el.dispatchEvent(new Event('change',{bubbles:true}));
+              }
+              if(play) playTop(q);
             } else if(tries>40){ clearInterval(t); }
           },250);
-        })(${JSONObject.quote(query)});
+          // Il primo risultato parte solo se somiglia abbastanza a quello chiesto (almeno il 60% delle parole): altrimenti
+          // restano i risultati da scegliere. Si aspetta che il risultato si stabilizzi (la ricerca cambia mentre si scrive)
+          function norm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' '); }
+          function playTop(query){
+            var words=norm(query).split(' ').filter(function(w){ return w.length>1; });
+            var need=Math.max(1, Math.ceil(words.length*0.6));
+            var last='', stable=0, n=0;
+            var p=setInterval(function(){
+              n++;
+              var card=document.querySelector('[data-testid="top-result-card"]') || document.querySelector('[data-testid="tracklist-row"]');
+              if(card){
+                var text=norm(card.innerText);
+                stable = (text===last) ? stable+1 : 0;
+                last=text;
+                if(stable>=2){
+                  clearInterval(p);
+                  var hits=words.filter(function(w){ return text.indexOf(w)>=0; }).length;
+                  if(hits>=need){
+                    var btn=card.querySelector('button[data-testid="play-button"], button[aria-label^="Play"], button[aria-label^="Riproduci"], button[aria-label*="Play "]');
+                    if(btn){ btn.click(); }
+                    else { card.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true,view:window})); }
+                  }
+                }
+              }
+              if(n>40) clearInterval(p);
+            },500);
+          }
+        })(${JSONObject.quote(query)}, ${if (play) "true" else "false"});
     """.trimIndent()
 
     fun getInjectTextScript(text: String): String {
