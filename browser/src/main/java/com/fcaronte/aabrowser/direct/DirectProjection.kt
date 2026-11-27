@@ -59,6 +59,7 @@ internal class DirectProjection(private val context: Context) {
         presentation = object : Presentation(context, target) {
             override fun onCreate(savedInstanceState: Bundle?) {
                 super.onCreate(savedInstanceState)
+                DirectMic.uiContext = this.context
                 window?.setType(WindowManager.LayoutParams.TYPE_PRIVATE_PRESENTATION)
                 if (AppSettings.directTestPage.value) {
                     val page = WebView(context).also { webView = it }
@@ -112,6 +113,7 @@ internal class DirectProjection(private val context: Context) {
         } catch (_: Exception) {
         }
         presentation = null
+        DirectMic.uiContext = null
         root = null
         webView?.destroy()
         webView = null

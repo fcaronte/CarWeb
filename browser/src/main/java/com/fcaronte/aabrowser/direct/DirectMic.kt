@@ -25,7 +25,11 @@ object DirectMic {
     @Volatile private var rate = 16000
     @Volatile private var channels = 1
 
+    /** Il contesto dello schermo dell'auto (la Main): il riconoscimento vocale ci si lega come quello dei comandi vocali. */
+    @Volatile var uiContext: android.content.Context? = null
+
     internal fun attach(mic: MicrophoneChannel) {
+        carMicFailed = false
         channel = mic
         mic.config?.let { rate = it.samplingRate; channels = it.numberOfChannels.coerceAtLeast(1) }
     }

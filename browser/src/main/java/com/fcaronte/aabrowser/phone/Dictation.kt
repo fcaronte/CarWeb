@@ -56,7 +56,7 @@ object Dictation {
                 finish(null)
                 return@post
             }
-            val created = SpeechRecognizer.createSpeechRecognizer(app)
+            val created = SpeechRecognizer.createSpeechRecognizer(com.fcaronte.aabrowser.direct.DirectMic.uiContext ?: app)
             recognizer = created
             created.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(params: Bundle?) { phase = Phase.LISTENING }

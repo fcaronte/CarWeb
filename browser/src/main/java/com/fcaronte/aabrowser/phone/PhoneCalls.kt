@@ -42,6 +42,10 @@ object PhoneCalls {
     @Volatile
     private var state = State.IDLE
 
+    /** Lo stato della chiamata per l'interfaccia (la scheda sullo schermo dell'auto): cambia da solo con il telefono. */
+    val live = androidx.compose.runtime.mutableStateOf(Status(State.IDLE, "", ""))
+    private var appContext: Context? = null
+
     @Volatile
     private var number = ""
     private var registered = false
@@ -51,6 +55,7 @@ object PhoneCalls {
     fun start(context: Context) {
         if (registered || !granted(context, Manifest.permission.READ_PHONE_STATE)) return
         val app = context.applicationContext
+        appContext = app
         val telephony = app.getSystemService(TelephonyManager::class.java) ?: return
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -78,6 +83,14 @@ object PhoneCalls {
         }
         if (incoming.isNotEmpty()) number = incoming
         if (state == State.IDLE) number = ""
+        publish()
+    }
+
+    private fun publish() {
+        val app = appContext
+        val n = number
+        val name = if (app != null && n.isNotEmpty() && granted(app, Manifest.permission.READ_CONTACTS)) nameOf(app, n) else ""
+        live.value = Status(state, n, name)
     }
 
     fun status(context: Context): Status {
@@ -109,6 +122,9 @@ object PhoneCalls {
         val clean = target.filter { it.isDigit() || it in "+*#" }
         if (clean.isEmpty() || clean.length > 32 || !granted(context, Manifest.permission.CALL_PHONE)) return false
         val uri = Uri.fromParts("tel", clean, null)
+        // Il numero chiamato: la scheda sull'auto lo mostra (con Android 12+ lo stato non porta il numero)
+        number = clean
+        start(context)
         // Prima TelecomManager: dallo schermo dell'auto (modalità diretta) l'app non è davanti e un'attività di chiamata avviata dallo
         // sfondo, o da un contesto di un altro schermo, non parte; il servizio di telefonia la fa partire da sé
         try {

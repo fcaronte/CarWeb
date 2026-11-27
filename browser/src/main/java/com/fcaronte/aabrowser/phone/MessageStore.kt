@@ -21,7 +21,11 @@ object MessageStore {
         val isVoice: Boolean get() = !fromMe && isVoiceText(text)
     }
 
-    internal fun isVoiceText(text: String): Boolean = text.trimStart().startsWith("\uD83C\uDFA4") || text.trimStart().startsWith("\uD83C\uDFA7")
+    // WhatsApp mette segni invisibili (direzione del testo, U+200E…) prima del 🎤: si tolgono prima di guardare
+    internal fun isVoiceText(text: String): Boolean {
+        val clean = text.filter { it.isLetterOrDigit() || it.isSurrogate() || it in ".,:;()-+ " }.trimStart()
+        return clean.startsWith("\uD83C\uDFA4") || clean.startsWith("\uD83C\uDFA7")
+    }
 
     class Conversation(
         val id: String,

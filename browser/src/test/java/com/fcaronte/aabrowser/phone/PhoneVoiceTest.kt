@@ -29,6 +29,7 @@ class PhoneVoiceTest {
         assertEquals(PhoneAction.VOICE_NOTE, phone("play the voice message")?.action)
         assertEquals(PhoneAction.VOICE_NOTE, phone("écoute le message vocal de Paul")?.action)
         assertTrue(MessageStore.isVoiceText("\uD83C\uDFA4 Voice message (0:12)"))
+        assertTrue(MessageStore.isVoiceText("\u200e\uD83C\uDFA4 Messaggio vocale (0:07)"))
         assertFalse(MessageStore.isVoiceText("ciao"))
     }
 

@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import com.fcaronte.aabrowser.smartphone.ShizukuAppBridge
+import android.util.Log
 import com.fcaronte.aabrowser.utils.AppLog
 
 /**
@@ -36,6 +37,7 @@ object VoiceNotePlayer {
         val id = ++generation
         // Un po' prima della notifica: il file può essere stato scritto un attimo prima
         val since = (conversation.messages.lastOrNull()?.time ?: System.currentTimeMillis()) - 60_000L
+        Log.i(TAG, "voice note: looking for the file")
         attempt(app, conversation.app, since, id, 0, onResult)
     }
 
@@ -46,11 +48,12 @@ object VoiceNotePlayer {
                 return@openVoiceNote
             }
             if (file != null) {
+                Log.i(TAG, "voice note: file opened, playing")
                 start(app, file, id, onResult)
             } else if (n < RETRIES) {
                 main.postDelayed({ if (id == generation) attempt(app, pkg, since, id, n + 1, onResult) }, RETRY_MS)
             } else {
-                AppLog.i(TAG, "voice note file not found")
+                Log.i(TAG, "voice note: file not found after ${RETRIES} tries (Shizuku ready? folder name?)")
                 onResult(Result.NOT_FOUND)
             }
         }
