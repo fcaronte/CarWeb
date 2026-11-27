@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -99,7 +100,9 @@ fun VoiceListeningPopup(
     text: String? = null,
 ) {
     PhoneBackHandler(onBack = onDismiss)
-    Box(
+    // Il riquadro cresce con il testo (larghezza e altezza), ma il microfono sta fermo al centro dello schermo: il riquadro parte da
+    // sopra il centro di quanto basta perché il microfono ci cada, e si allarga ai lati e verso il basso (utente, 27/11/2026)
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.6f))
@@ -107,13 +110,13 @@ fun VoiceListeningPopup(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
             ) { onDismiss() },
-        contentAlignment = Alignment.Center,
     ) {
-        // Misura fissa: il microfono sta sempre al centro in alto e non si sposta quando il testo capito si allunga (utente, 27/11/2026)
+        val micCenterFromCardTop = 28.dp + 24.dp // margine in alto + metà del microfono (48 dp)
         Card(
             modifier = Modifier
-                .width(360.dp)
-                .height(260.dp)
+                .align(Alignment.TopCenter)
+                .padding(top = (maxHeight / 2 - micCenterFromCardTop).coerceAtLeast(0.dp))
+                .widthIn(min = 200.dp, max = 420.dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -122,17 +125,16 @@ fun VoiceListeningPopup(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         ) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 28.dp),
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Top
             ) {
                 Icon(
                     Icons.Default.Mic,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(56.dp)
+                    modifier = Modifier.size(48.dp)
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(16.dp))
                 Text(
                     text = stringResource(R.string.voice_listening),
                     color = MaterialTheme.colorScheme.onSurface,
@@ -144,9 +146,7 @@ fun VoiceListeningPopup(
                         text = text,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center,
-                        maxLines = 4,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        textAlign = TextAlign.Center
                     )
                 }
             }
