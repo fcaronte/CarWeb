@@ -438,6 +438,7 @@ internal object SettingsSchema {
                         ),
                     ),
                     Switch("direct_cert_auto", R.string.direct_cert_auto_label, R.string.direct_cert_auto_desc),
+                    Switch("direct_car_mic", R.string.direct_car_mic_label, R.string.direct_car_mic_desc),
                     Switch("direct_keep_awake", R.string.direct_keep_awake_label, R.string.direct_keep_awake_desc),
                 ),
                 showIf = listOf(on("direct_mode")),

@@ -645,4 +645,6 @@
     <string name="direct_connect_shortcut_long">Collega CarWeb all\'auto ora</string>
     <string name="direct_keep_awake_label">Tieni sveglio il telefono mentre è collegato</string>
     <string name="direct_keep_awake_desc">Accende lo schermo del telefono e lo tiene acceso (schermata nera) finché l\'auto è collegata, con Shizuku. Spenta di serie: di norma il collegamento funziona anche con il telefono bloccato. Accendila solo se lo schermo dell\'auto si blocca quando il telefono va in standby.</string>
+    <string name="direct_car_mic_label">Usa il microfono dell\'auto per la voce</string>
+    <string name="direct_car_mic_desc">I comandi vocali e la dettatura ascoltano dal microfono dell\'auto. Spegni per usare il microfono del telefono (se quello dell\'auto è troppo debole e non capisce niente).</string>
 </resources>

@@ -375,7 +375,8 @@ fun BrowserScreen(
     // Tastiera passeggero (in auto, al posto di quella di Android Auto) aperta su un campo: testo e suggerimento
     var passengerField by remember { mutableStateOf<Pair<String, String>?>(null) }
     var suppressInputPopupUntil by remember { mutableLongStateOf(0L) }
-    val passengerKeyboard by AppSettings.passengerKeyboard
+    // In modalità diretta non c'è la tastiera di Android Auto né un IME sullo schermo dell'auto: serve quella dell'app
+    val passengerKeyboard = AppSettings.passengerKeyboard.value || (carInputManager != null && AppSettings.directMode.value)
     val fieldHint = stringResource(R.string.wide_field_input_hint)
     var isListening by remember { mutableStateOf(value = false) }
     var customView by remember { mutableStateOf<android.view.View?>(null) }

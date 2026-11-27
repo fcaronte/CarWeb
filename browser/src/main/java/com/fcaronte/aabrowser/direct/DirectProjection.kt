@@ -77,7 +77,8 @@ internal class DirectProjection(private val context: Context) {
                         setViewTreeLifecycleOwner(host)
                         setViewTreeViewModelStoreOwner(host)
                         setViewTreeSavedStateRegistryOwner(host)
-                        setContent { MainScreen(carInputManager = null, isAutomotive = true) }
+                        // Senza la tastiera di Android Auto: il gestore vuoto fa usare la tastiera dell'app (passeggero)
+                        setContent { MainScreen(carInputManager = com.fcaronte.aabrowser.CarInputManager(null), isAutomotive = true) }
                     }
                     val container = FrameLayout(context).also { root = it }
                     container.setPadding(insets[0], insets[1], insets[2], insets[3])

@@ -150,7 +150,7 @@ object DirectMic {
      */
     fun start(intent: Intent): Boolean {
         val mic = channel ?: return false
-        if (Build.VERSION.SDK_INT < 33 || carMicFailed) return false
+        if (Build.VERSION.SDK_INT < 33 || carMicFailed || !com.fcaronte.aabrowser.settings.AppSettings.directCarMic.value) return false
         return try {
             // Niente chiusura del microfono prima di riaprirlo: l'autoradio (Ford SYNC 3) si bloccava con apri/chiudi ravvicinati
             closeSink()

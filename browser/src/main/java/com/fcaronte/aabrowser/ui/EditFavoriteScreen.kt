@@ -86,7 +86,7 @@ fun EditFavoriteScreen(
 
     // In auto con la tastiera passeggero il campo toccato si scrive nella tastiera dell'app (riga di testo + Invio),
     // al posto di quella di Android Auto: sugli schermi bassi dell'auto il modulo non ci starebbe sopra ai tasti
-    val passengerKeys = carInputManager != null && AppSettings.passengerKeyboard.value
+    val passengerKeys = carInputManager != null && (AppSettings.passengerKeyboard.value || AppSettings.directMode.value)
     var passengerFieldIndex by remember { mutableIntStateOf(0) }
     val focusManager = LocalFocusManager.current
 

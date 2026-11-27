@@ -685,4 +685,6 @@
     <string name="direct_connect_shortcut_long">立即将 CarWeb 连接到汽车</string>
     <string name="direct_keep_awake_label">连接期间保持手机唤醒</string>
     <string name="direct_keep_awake_desc">通过 Shizuku，在汽车连接期间点亮手机屏幕并保持常亮（黑屏）。默认关闭：通常手机锁屏时连接也能正常工作。仅当手机进入待机后车机屏幕卡住时才开启。</string>
+    <string name="direct_car_mic_label">使用车载麦克风进行语音</string>
+    <string name="direct_car_mic_desc">语音命令和听写通过车载麦克风收音。关闭后使用手机麦克风（如果车载麦克风太弱、什么都听不懂）。</string>
 </resources>
