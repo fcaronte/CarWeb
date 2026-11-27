@@ -117,6 +117,15 @@ object BrowserJavascript {
                 el.dispatchEvent(new Event('change',{bubbles:true}));
               }
               st('field filled');
+              // Invio dopo un attimo: nel layout per telefono (nel registro: campo scritto, zero risultati) la ricerca può partire solo così
+              setTimeout(function(){
+                try {
+                  ['keydown','keypress','keyup'].forEach(function(type){
+                    el.dispatchEvent(new KeyboardEvent(type,{key:'Enter',code:'Enter',keyCode:13,which:13,bubbles:true,cancelable:true}));
+                  });
+                  if(el.form && el.form.requestSubmit) el.form.requestSubmit();
+                } catch(e) {}
+              }, 1200);
               if(play) playTop(q);
             } else if(tries>40){ clearInterval(t); st('field NOT found: '+inputs()); }
             else if(tries%8===0){ st('waiting for the field, try '+tries+': '+inputs()); }
@@ -161,7 +170,7 @@ object BrowserJavascript {
                 }
               } else if(n%10===0){
                 var ids=[], all=document.querySelectorAll('[data-testid]');
-                for(var i=0;i<all.length && ids.length<40;i++){ var v=all[i].getAttribute('data-testid'); if(ids.indexOf(v)<0) ids.push(v); }
+                for(var i=0;i<all.length && ids.length<45;i++){ var v=all[i].getAttribute('data-testid'); if(v.indexOf('language-option')===0) continue; if(ids.indexOf(v)<0) ids.push(v); }
                 st('field filled; waiting for a result card, try '+n+' links='+document.querySelectorAll('a[href*="/track/"]').length+' desktop='+(!document.querySelector('[data-testid="bottom-tab-navigation"]'))+': testids='+ids.join(','));
               }
               if(n>40){ clearInterval(p); if(!window.__aabSpotify || window.__aabSpotify.indexOf('->')<0) st('no result card found: '+window.__aabSpotify); }
@@ -678,6 +687,19 @@ object BrowserJavascript {
                             if (wantPause ? isPause : isPlay) { picked = b; pickedLabel = label || tid; break; }
                         }
                     }
+                    // Barra compatta: il tasto play/pausa non ha etichetta né testid (nel registro: «add-button|…; |»). Se non si è trovato
+                    // niente per etichetta, è l'ultimo tasto senza nome della barra; si guarda lo stato dell'audio per non invertirlo
+                    if (!picked && bar) {
+                        var media = document.querySelector('audio, video');
+                        if (media && media.paused === wantPause) {
+                            window.__aabCmd = (wantPause ? 'pause' : 'play') + ': already ' + (wantPause ? 'paused' : 'playing') + ' (compact bar)';
+                            return;
+                        }
+                        var bare = Array.prototype.filter.call(bar.querySelectorAll('button, [role="button"]'), function(b) {
+                            return !(b.getAttribute('aria-label') || b.getAttribute('title') || b.getAttribute('data-testid'));
+                        });
+                        if (bare.length) { picked = bare[bare.length - 1]; pickedLabel = 'unlabeled button of the compact bar'; }
+                    }
                     if (picked) {
                         smartClick(picked);
                         window.__aabCmd = (wantPause ? 'pause' : 'play') + ': clicked [' + pickedLabel.slice(0, 20) + '] ' + (bar ? 'in the bar' : 'in the page');
@@ -790,6 +812,19 @@ object BrowserJavascript {
                             var isPlay = tid === 'control-button-play' || (!isPause && playRe.test(label));
                             if (wantPause ? isPause : isPlay) { picked = b; pickedLabel = label || tid; break; }
                         }
+                    }
+                    // Barra compatta: il tasto play/pausa non ha etichetta né testid (nel registro: «add-button|…; |»). Se non si è trovato
+                    // niente per etichetta, è l'ultimo tasto senza nome della barra; si guarda lo stato dell'audio per non invertirlo
+                    if (!picked && bar) {
+                        var media = document.querySelector('audio, video');
+                        if (media && media.paused === wantPause) {
+                            window.__aabCmd = (wantPause ? 'pause' : 'play') + ': already ' + (wantPause ? 'paused' : 'playing') + ' (compact bar)';
+                            return;
+                        }
+                        var bare = Array.prototype.filter.call(bar.querySelectorAll('button, [role="button"]'), function(b) {
+                            return !(b.getAttribute('aria-label') || b.getAttribute('title') || b.getAttribute('data-testid'));
+                        });
+                        if (bare.length) { picked = bare[bare.length - 1]; pickedLabel = 'unlabeled button of the compact bar'; }
                     }
                     if (picked) {
                         smartClick(picked);
