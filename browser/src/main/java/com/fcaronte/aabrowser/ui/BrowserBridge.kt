@@ -14,7 +14,6 @@ import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.adblock.PopupGuard
 import com.fcaronte.aabrowser.web.PageBridge
-import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
@@ -160,23 +159,14 @@ internal class BrowserBridge(
         fileChooser.onFolderInputClicked()
     }
 
-    // window.open delle pagine (GoogleLoginManager): [tappedLink] = il link toccato, se c'era
-    @JavascriptInterface
-    @Suppress("unused")
-    fun openInNewTab(url: String, tappedLink: String) {
-        // Solo pagine web: dalle pagine non devono arrivare file://, content://, intent://...
-        if (!UrlUtils.isWebUrl(url) || !hasRecentTouch("openInNewTab")) return
-        if (!PopupGuard.allowsPopup(url, pageHost.get(), tappedLink, popupAttempts, isWindow = true)) return
+    override fun openTab(url: String) {
         webView.post {
             AppLog.d("##BrowserScreen", "openInNewTab requested for host=${safeUrlForLog(url)}")
             TabManager.openOrSwitchTo(url = url)
         }
     }
 
-    @JavascriptInterface
-    @Suppress("unused")
-    fun openLinkInNewTab(url: String) {
-        if (!hasRecentTouch("openLinkInNewTab")) return
+    override fun openLinkTab(url: String) {
         webView.post {
             val uri = Uri.parse(url)
             if ((uri.scheme == "http" || uri.scheme == "https") && !uri.host.isNullOrBlank()) {
@@ -188,12 +178,7 @@ internal class BrowserBridge(
         }
     }
 
-    @JavascriptInterface
-    @Suppress("unused")
-    fun openPopup(url: String, tappedLink: String) {
-        // Solo pagine web, e solo subito dopo un tocco
-        if (!UrlUtils.isWebUrl(url) || !hasRecentTouch("openPopup")) return
-        if (!PopupGuard.allowsPopup(url, pageHost.get(), tappedLink, popupAttempts, isWindow = true)) return
+    override fun openPopupWindow(url: String) {
         webView.post {
             AppLog.d("##BrowserScreen", "openPopup requested for host=${safeUrlForLog(url)}")
             setPopupUrl(url)
@@ -207,7 +192,7 @@ internal class BrowserBridge(
         }
     }
 
-    private fun hasRecentTouch(action: String): Boolean {
+    override fun recentTapFor(action: String): Boolean {
         val recent = SystemClock.uptimeMillis() - lastTouchAt.get() <= USER_GESTURE_MS
         if (!recent) AppLog.w("##BrowserScreen", "$action ignored: no recent tap on the page")
         return recent

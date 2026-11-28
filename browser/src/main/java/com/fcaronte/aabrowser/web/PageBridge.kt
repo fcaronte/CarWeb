@@ -53,6 +53,18 @@ internal abstract class PageBridge {
     /** The page says its title and icon: the Main shows them on its tab, the Wide does not. */
     protected open fun onPageMetadata(title: String, faviconUrl: String, currentUrl: String) {}
 
+    /** True when the user touched the page in the last seconds: a page can open tabs and windows only right after a tap. */
+    protected abstract fun recentTapFor(action: String): Boolean
+
+    /** The page asks for [url] in another tab (window.open, a link with target _blank): the Main opens a tab, the Wide loads it in its page. */
+    protected abstract fun openTab(url: String)
+
+    /** The same for a link kept pressed: the Main adds a tab, the Wide loads it. */
+    protected abstract fun openLinkTab(url: String)
+
+    /** The same for a sign-in or payment window: the Main shows a popup window over the tab, the Wide loads it. */
+    protected abstract fun openPopupWindow(url: String)
+
     @JavascriptInterface
     @Suppress("unused")
     fun onVideoStarted(time: Float) {
@@ -153,6 +165,31 @@ internal abstract class PageBridge {
     @Suppress("unused")
     fun onMetadataUpdated(title: String, faviconUrl: String, currentUrl: String) {
         onPageMetadata(title, faviconUrl, currentUrl)
+    }
+
+    // Solo pagine web (dalle pagine non devono arrivare file://, content://, intent://...), solo subito dopo un tocco, e solo verso
+    // quello che PopupGuard lascia aprire
+    private fun mayOpen(action: String, url: String, tappedLink: String): Boolean =
+        UrlUtils.isWebUrl(url) && recentTapFor(action) &&
+            PopupGuard.allowsPopup(url, hostOfPage(), tappedLink, guardAttempts, isWindow = true)
+
+    // window.open delle pagine (GoogleLoginManager): [tappedLink] = il link toccato, se c'era
+    @JavascriptInterface
+    @Suppress("unused")
+    fun openInNewTab(url: String, tappedLink: String) {
+        if (mayOpen("openInNewTab", url, tappedLink)) openTab(url)
+    }
+
+    @JavascriptInterface
+    @Suppress("unused")
+    fun openLinkInNewTab(url: String) {
+        if (UrlUtils.isWebUrl(url) && recentTapFor("openLinkInNewTab")) openLinkTab(url)
+    }
+
+    @JavascriptInterface
+    @Suppress("unused")
+    fun openPopup(url: String, tappedLink: String) {
+        if (mayOpen("openPopup", url, tappedLink)) openPopupWindow(url)
     }
 
     // DAZN: chiamate di autenticazione/playback fatte lato app (thread del ponte, bloccante)

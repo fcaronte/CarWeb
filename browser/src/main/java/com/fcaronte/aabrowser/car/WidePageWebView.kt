@@ -155,6 +155,16 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             override val mediaSession: MediaSessionManager? get() = msm
             override val logTag: String get() = "WideScreenBridge"
 
+            override fun recentTapFor(action: String): Boolean = this@buildPageWebView.hasRecentTap(action)
+            override fun openTab(url: String) = loadInPage(url)
+            override fun openLinkTab(url: String) = loadInPage(url)
+            override fun openPopupWindow(url: String) = loadInPage(url)
+
+            // La Wide non ha schede né finestre popup: quello che la pagina chiede di aprire si carica con il loadUrl della Wide
+            private fun loadInPage(url: String) {
+                post { this@buildPageWebView.loadUrl(url) }
+            }
+
             // DAZN: al clic su un evento passa alla modalità desktop
             @JavascriptInterface
             @Suppress("unused")
@@ -197,35 +207,6 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
                     handler.postDelayed(hidePopupRunnable, INPUT_POPUP_TIMEOUT_MS)
                 }
             }
-
-            // window.open delle pagine (GoogleLoginManager): [tappedLink] = il link toccato, se c'era
-            @JavascriptInterface
-            @Suppress("unused")
-            fun openInNewTab(url: String, tappedLink: String) {
-                // Solo pagine web: dalle pagine non devono arrivare file://, content://, intent://...
-                if (UrlUtils.isWebUrl(url) && hasRecentTap("openInNewTab") &&
-                    PopupGuard.allowsPopup(url, pageHost, tappedLink, popupAttempts, isWindow = true)
-                ) {
-                    post { this@buildPageWebView.loadUrl(url) }
-                }
-            }
-
-            @JavascriptInterface
-            @Suppress("unused")
-            fun openLinkInNewTab(url: String) {
-                if (UrlUtils.isWebUrl(url) && hasRecentTap("openLinkInNewTab")) post { this@buildPageWebView.loadUrl(url) }
-            }
-
-            @JavascriptInterface
-            @Suppress("unused")
-            fun openPopup(url: String, tappedLink: String) {
-                if (UrlUtils.isWebUrl(url) && hasRecentTap("openPopup") &&
-                    PopupGuard.allowsPopup(url, pageHost, tappedLink, popupAttempts, isWindow = true)
-                ) {
-                    post { this@buildPageWebView.loadUrl(url) }
-                }
-            }
-
         },
         "AndroidBridge"
     )
