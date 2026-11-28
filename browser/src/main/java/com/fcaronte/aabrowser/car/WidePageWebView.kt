@@ -38,10 +38,8 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
-import com.fcaronte.aabrowser.smartphone.VirtualAppAudio
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.adblock.AdBlockHost
 import com.fcaronte.aabrowser.adblock.AdBlockJavascript
@@ -52,6 +50,7 @@ import com.fcaronte.aabrowser.web.DaznManager
 import com.fcaronte.aabrowser.web.DaznProxy
 import com.fcaronte.aabrowser.web.GoogleLoginManager
 import com.fcaronte.aabrowser.web.JsDialogRequest
+import com.fcaronte.aabrowser.web.PageBridge
 import com.fcaronte.aabrowser.pages.HomeApi
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.adblock.PopupGuard
@@ -148,7 +147,12 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
     }
 
     addJavascriptInterface(
-        object {
+        object : PageBridge() {
+            override val serviceContext: Context get() = carContext
+            override val textContext: Context get() = strings
+            override fun hostOfPage(): String? = pageHost
+            override val guardAttempts: PopupGuard.Attempts get() = popupAttempts
+
             @JavascriptInterface
             @Suppress("unused")
             fun onVideoStarted(time: Float) {
@@ -240,32 +244,6 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             @Suppress("unused")
             fun onMetadataUpdated(title: String, faviconUrl: String, currentUrl: String) {}
 
-            // DAZN: chiamate di autenticazione/playback fatte lato app (thread del ponte, bloccante)
-            @JavascriptInterface
-            @Suppress("unused")
-            fun proxyFetch(
-                urlString: String,
-                method: String,
-                headersJson: String,
-                body: String?,
-                requestUserAgent: String
-            ): String = DaznProxy.proxyFetch(
-                carContext, pageHost, urlString, method, headersJson, body, requestUserAgent
-            )
-
-            // Velocità di YouTube scelta dall'utente: la stessa della Main (che a ogni pagina
-            // YouTube la rimette nel localStorage, condiviso tra le due WebView)
-            @JavascriptInterface
-            @Suppress("unused")
-            fun saveYouTubeSpeed(speed: Float) {
-                AppSettings.setYouTubeSpeed(carContext, speed)
-            }
-
-            // Lo chiede lo script dei dati del player di YouTube all'inizio della pagina
-            @JavascriptInterface
-            @Suppress("unused")
-            fun isYouTubeAdPruneOn(): Boolean = AdBlockSettings.isYouTubePruneOn(pageHost)
-
             // DAZN: al clic su un evento passa alla modalità desktop
             @JavascriptInterface
             @Suppress("unused")
@@ -337,30 +315,6 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
                 }
             }
 
-            // Window.open e link cliccati da uno script: si aprono? (PopupGuard)
-            @JavascriptInterface
-            @Suppress("unused")
-            fun allowsPopup(url: String, tappedLink: String): Boolean =
-                PopupGuard.allowsPopup(url, pageHost, tappedLink, popupAttempts, isWindow = false)
-
-            // Lo script di SponsorBlock all'inizio delle pagine di YouTube: cosa saltare e il messaggio
-            @JavascriptInterface
-            @Suppress("unused")
-            fun sponsorBlockCategories(): String = SponsorBlock.categoriesJson()
-
-            @JavascriptInterface
-            @Suppress("unused")
-            fun sponsorBlockMessage(): String = strings.getString(R.string.sponsorblock_skipped)
-
-            // La TV chiede se un'altra app suona, prima di riprendere da sola dopo una pausa non voluta
-            @JavascriptInterface
-            @Suppress("unused")
-            fun otherAudioPlaying(): Boolean =
-                LocalPlayer.isPlayerHost(pageHost) && VirtualAppAudio.otherAudioPlaying(carContext)
-
-            @JavascriptInterface
-            @Suppress("unused")
-            fun getAudioBoostDb(): Float = AppSettings.audioBoostDb.value
         },
         "AndroidBridge"
     )

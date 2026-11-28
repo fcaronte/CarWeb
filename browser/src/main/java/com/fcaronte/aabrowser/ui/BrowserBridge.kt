@@ -5,23 +5,16 @@ import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
 import android.support.v4.media.session.PlaybackStateCompat
-import android.util.Log
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
-import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
 import com.fcaronte.aabrowser.model.TabManager
-import com.fcaronte.aabrowser.settings.AdBlockSettings
-import com.fcaronte.aabrowser.settings.AppSettings
-import com.fcaronte.aabrowser.smartphone.VirtualAppAudio
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.input.BtInputRouter
-import com.fcaronte.aabrowser.web.DaznProxy
-import com.fcaronte.aabrowser.web.GoogleLoginManager
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.adblock.PopupGuard
-import com.fcaronte.aabrowser.web.SponsorBlock
+import com.fcaronte.aabrowser.web.PageBridge
 import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
 import org.json.JSONObject
@@ -57,7 +50,12 @@ internal class BrowserBridge(
     private val showInputPopup: () -> Unit,
     private val setPopupUrl: (String?) -> Unit,
     private val setPopupWebView: (WebView?) -> Unit,
-) {
+) : PageBridge() {
+    override val serviceContext: Context get() = context
+    override val textContext: Context get() = context
+    override fun hostOfPage(): String? = pageHost.get()
+    override val guardAttempts: PopupGuard.Attempts get() = popupAttempts
+
     @JavascriptInterface
     @Suppress("unused")
     fun onVideoStarted(time: Float) {
@@ -172,15 +170,6 @@ internal class BrowserBridge(
         }
     }
 
-    // "Aggiungi una lista" nelle pagine di TV e Radio; false in auto, dove le liste non si
-    // aggiungono: la pagina avvisa di farlo dal telefono
-    // La TV chiede se un'altra app suona, prima di riprendere da sola dopo una pausa non voluta: solo le
-    // pagine dell'app lo sanno
-    @JavascriptInterface
-    @Suppress("unused")
-    fun otherAudioPlaying(): Boolean =
-        LocalPlayer.isPlayerHost(pageHost.get()) && VirtualAppAudio.otherAudioPlaying(context)
-
     // Un tocco sulla scritta rossa «Shizuku non è avviato» (pagina Altre App): sul telefono apre l'app di
     // Shizuku per avviarla e dice true; in auto false, e la pagina non fa niente
     @JavascriptInterface
@@ -199,6 +188,8 @@ internal class BrowserBridge(
         return com.fcaronte.aabrowser.pages.AppsApi.openShizukuReleases(context)
     }
 
+    // "Aggiungi una lista" nelle pagine di TV e Radio; false in auto, dove le liste non si
+    // aggiungono: la pagina avvisa di farlo dal telefono
     @JavascriptInterface
     @Suppress("unused")
     fun openMediaLists(section: String): Boolean {
@@ -321,46 +312,4 @@ internal class BrowserBridge(
         return recent
     }
 
-    @JavascriptInterface
-    @Suppress("unused")
-    fun proxyFetch(
-        urlString: String,
-        method: String,
-        headersJson: String,
-        body: String?,
-        requestUserAgent: String
-    ): String = DaznProxy.proxyFetch(
-        context, pageHost.get(), urlString, method, headersJson, body, requestUserAgent
-    )
-
-    @JavascriptInterface
-    @Suppress("unused")
-    fun saveYouTubeSpeed(speed: Float) {
-        AppSettings.setYouTubeSpeed(context, speed)
-        AppLog.d("YouTubeSpeed", "Saved playback speed = $speed")
-    }
-
-    // Lo chiede lo script dei dati del player di YouTube all'inizio della pagina
-    @JavascriptInterface
-    @Suppress("unused")
-    fun isYouTubeAdPruneOn(): Boolean = AdBlockSettings.isYouTubePruneOn(pageHost.get())
-
-    // Window.open e link cliccati da uno script: si aprono? (PopupGuard)
-    @JavascriptInterface
-    @Suppress("unused")
-    fun allowsPopup(url: String, tappedLink: String): Boolean =
-        PopupGuard.allowsPopup(url, pageHost.get(), tappedLink, popupAttempts, isWindow = false)
-
-    // Lo script di SponsorBlock all'inizio delle pagine di YouTube: cosa saltare e il messaggio
-    @JavascriptInterface
-    @Suppress("unused")
-    fun sponsorBlockCategories(): String = SponsorBlock.categoriesJson()
-
-    @JavascriptInterface
-    @Suppress("unused")
-    fun sponsorBlockMessage(): String = context.getString(R.string.sponsorblock_skipped)
-
-    @JavascriptInterface
-    @Suppress("unused")
-    fun getAudioBoostDb(): Float = AppSettings.audioBoostDb.value
 }
