@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser
 
+import com.fcaronte.aabrowser.web.InputScripts
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
@@ -26,7 +27,6 @@ import com.fcaronte.aabrowser.ui.MainBtTarget
 import com.fcaronte.aabrowser.ui.MainScreen
 import com.fcaronte.aabrowser.ui.PageResumeCheck
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.web.BrowserJavascript
 import com.fcaronte.aabrowser.input.BtInputRouter
 import com.fcaronte.aabrowser.input.DrivingState
 import com.google.android.apps.auto.sdk.CarActivity
@@ -303,7 +303,7 @@ class MainCarActivity : CarActivity(), LifecycleOwner, ViewModelStoreOwner,
                 getCarWindow()?.decorView?.let { decor ->
                     findWebView(decor)?.let { webView ->
                         webView.evaluateJavascript(
-                            "if (window.AndroidBridge) " + BrowserJavascript.getInjectTextScript(spokenText),
+                            "if (window.AndroidBridge) " + InputScripts.getInjectTextScript(spokenText),
                             null
                         )
                     }

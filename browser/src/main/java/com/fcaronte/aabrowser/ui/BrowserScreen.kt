@@ -1,5 +1,12 @@
 package com.fcaronte.aabrowser.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import com.fcaronte.aabrowser.web.DesktopSpoofScripts
+import com.fcaronte.aabrowser.web.FullscreenScripts
+import com.fcaronte.aabrowser.web.InputScripts
+import com.fcaronte.aabrowser.web.MediaCommandScripts
+import com.fcaronte.aabrowser.web.SpotifyScripts
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -44,14 +51,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -179,7 +184,7 @@ private fun createPopupWebView(
             if (chromeVersion != null) {
                 WebViewCompat.addDocumentStartJavaScript(
                     this,
-                    BrowserJavascript.getDesktopSpoofScript(chromeVersion),
+                    DesktopSpoofScripts.getDesktopSpoofScript(chromeVersion),
                     setOf("*")
                 )
             }
@@ -760,13 +765,13 @@ fun BrowserScreen(
                             // scrivono comunque lì (getInjectTextScript), come nella Wide
                             WebViewCompat.addDocumentStartJavaScript(
                                 this,
-                                BrowserJavascript.getAutoSaveActiveElementScript(),
+                                InputScripts.getAutoSaveActiveElementScript(),
                                 setOf("*")
                             )
                             // Elemento a schermo intero (player di YouTube, video): ci si rientra al ritorno dal background
                             WebViewCompat.addDocumentStartJavaScript(
                                 this,
-                                BrowserJavascript.getFullscreenMemoryScript(),
+                                FullscreenScripts.getFullscreenMemoryScript(),
                                 setOf("*")
                             )
                             // Video dei siti a schermo intero: Adatta, Riempi o Allunga (VideoFit)
@@ -818,7 +823,7 @@ fun BrowserScreen(
                                 val chromeVersion = chromeVersionRegex.find(ua)?.groups?.get(1)?.value ?: "152.0.0.0"
                                 WebViewCompat.addDocumentStartJavaScript(
                                     this,
-                                    BrowserJavascript.getDesktopSpoofScript(chromeVersion),
+                                    DesktopSpoofScripts.getDesktopSpoofScript(chromeVersion),
                                     setOf("*")
                                 )
                             }
@@ -828,15 +833,15 @@ fun BrowserScreen(
 
                         // Implementazione robusta per il controllo dei media
                         mediaSessionManager?.apply {
-                            onPlay = { evaluateJavascript(BrowserJavascript.PLAY_SCRIPT.trimIndent(), null); postDelayed({ evaluateJavascript(BrowserJavascript.SPOTIFY_COMMAND_STATE_SCRIPT) { r -> if (r != null && r != "\"none\"" && r != "null") android.util.Log.i("SpotifyCmd", r) } }, 500) }
-                            onPause = { evaluateJavascript(BrowserJavascript.PAUSE_SCRIPT.trimIndent(), null); postDelayed({ evaluateJavascript(BrowserJavascript.SPOTIFY_COMMAND_STATE_SCRIPT) { r -> if (r != null && r != "\"none\"" && r != "null") android.util.Log.i("SpotifyCmd", r) } }, 500) }
-                            onStop = { evaluateJavascript(BrowserJavascript.STOP_SCRIPT.trimIndent(), null) }
+                            onPlay = { evaluateJavascript(MediaCommandScripts.PLAY_SCRIPT.trimIndent(), null); postDelayed({ evaluateJavascript(SpotifyScripts.SPOTIFY_COMMAND_STATE_SCRIPT) { r -> if (r != null && r != "\"none\"" && r != "null") android.util.Log.i("SpotifyCmd", r) } }, 500) }
+                            onPause = { evaluateJavascript(MediaCommandScripts.PAUSE_SCRIPT.trimIndent(), null); postDelayed({ evaluateJavascript(SpotifyScripts.SPOTIFY_COMMAND_STATE_SCRIPT) { r -> if (r != null && r != "\"none\"" && r != "null") android.util.Log.i("SpotifyCmd", r) } }, 500) }
+                            onStop = { evaluateJavascript(MediaCommandScripts.STOP_SCRIPT.trimIndent(), null) }
                             // Spotify e gli altri siti a brani sono gestiti dentro gli script (Media Session
                             // della pagina o pulsante del brano), così vale anche per la Wide e per le schede
                             // arrivate su Spotify navigando: qui `url` sarebbe quello con cui è nata la scheda
-                            onSkipToNext = { evaluateJavascript(BrowserJavascript.NEXT_SCRIPT.trimIndent(), null) }
-                            onSkipToPrevious = { evaluateJavascript(BrowserJavascript.PREVIOUS_SCRIPT.trimIndent(), null) }
-                            onSeekTo = { pos -> evaluateJavascript(BrowserJavascript.getSeekScript(pos), null) }
+                            onSkipToNext = { evaluateJavascript(MediaCommandScripts.NEXT_SCRIPT.trimIndent(), null) }
+                            onSkipToPrevious = { evaluateJavascript(MediaCommandScripts.PREVIOUS_SCRIPT.trimIndent(), null) }
+                            onSeekTo = { pos -> evaluateJavascript(MediaCommandScripts.getSeekScript(pos), null) }
                             singleVideoAsTracks = {
                                 AppSettings.youtubeVideoSkip.value && VoiceCommands.isYouTubeUrl("https://${pageHost.get()}/")
                             }
@@ -1323,7 +1328,7 @@ fun BrowserScreen(
                                         val ua = setDesktopUserAgent(webView, context)
                                         val chromeVersionRegex = Regex("Chrome/([0-9.]+)")
                                         val chromeVersion = chromeVersionRegex.find(ua)?.groups?.get(1)?.value ?: "152.0.0.0"
-                                        webView.evaluateJavascript(BrowserJavascript.getDesktopSpoofScript(chromeVersion), null)
+                                        webView.evaluateJavascript(DesktopSpoofScripts.getDesktopSpoofScript(chromeVersion), null)
                                     }
                                 } else {
                                     view?.let { setMobileUserAgent(it, context) }
@@ -1547,7 +1552,7 @@ fun BrowserScreen(
                                             VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.MAIN)
                                         } else if (currentIsTabActive && VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.MAIN, url)) {
                                             webView.settings.mediaPlaybackRequiresUserGesture = false
-                                            val script = BrowserJavascript.PLAY_SCRIPT.trimIndent()
+                                            val script = MediaCommandScripts.PLAY_SCRIPT.trimIndent()
                                             webView.postDelayed({ webView.evaluateJavascript(script, null) }, 3000)
                                             webView.postDelayed({
                                                 webView.evaluateJavascript(script, null)
@@ -1557,11 +1562,11 @@ fun BrowserScreen(
                                         // Ricerca su Spotify: il testo si scrive nel campo (la pagina non lo prende dall'indirizzo)
                                         if (currentIsTabActive) {
                                             VoiceCommandRouter.consumeSearchFill(VoiceCommandRouter.Target.MAIN, url)?.let { (query, play) ->
-                                                webView.evaluateJavascript(BrowserJavascript.getFillSearchScript(query, play), null)
+                                                webView.evaluateJavascript(SpotifyScripts.getFillSearchScript(query, play), null)
                                                 com.fcaronte.aabrowser.web.SpotifyTap.watch(webView, { synthetic -> syntheticTap.set(synthetic) })
                                                 for (delay in longArrayOf(4000, 12000, 25000)) {
                                                     webView.postDelayed({
-                                                        webView.evaluateJavascript(BrowserJavascript.SPOTIFY_STATE_SCRIPT) { state ->
+                                                        webView.evaluateJavascript(SpotifyScripts.SPOTIFY_STATE_SCRIPT) { state ->
                                                             android.util.Log.i("SpotifyFill", "after ${delay / 1000} s: $state")
                                                         }
                                                     }, delay)
@@ -1736,7 +1741,7 @@ fun BrowserScreen(
                     webViewReference?.let { webView ->
                         if (carInputManager != null && passengerKeyboard) {
                             // Tastiera dell'app: il campo si memorizza prima (come nella Wide), poi Invio scrive lì
-                            webView.evaluateJavascript(BrowserJavascript.getCaptureInputTargetScript()) { result ->
+                            webView.evaluateJavascript(InputScripts.getCaptureInputTargetScript()) { result ->
                                 val field = result?.takeIf { it.startsWith("{") }
                                     ?.let { runCatching { JSONObject(it) }.getOrNull() }
                                 AppLog.d("##BrowserScreen", "Passenger keyboard: field captured=${field != null}")
@@ -1781,7 +1786,7 @@ fun BrowserScreen(
                             if (!spokenText.isNullOrEmpty()) {
                                 // Come è stato scritto (exec, refocused:exec, no-target, ...): solo nei log
                                 webViewReference?.evaluateJavascript(
-                                    BrowserJavascript.getInjectTextScript(spokenText)
+                                    InputScripts.getInjectTextScript(spokenText)
                                 ) { written -> AppLog.d("##BrowserScreen", "Voice input written: $written") }
                             }
                             isListening = false
@@ -1804,7 +1809,7 @@ fun BrowserScreen(
                     passengerField = null
                     suppressInputPopupUntil = SystemClock.uptimeMillis() + INPUT_POPUP_SUPPRESS_MS
                     // Il risultato dice come è stato scritto (typed:exec, typed:paste, no-target, ...): solo nei log
-                    webViewReference?.evaluateJavascript(BrowserJavascript.getSetInputTextScript(text)) { written ->
+                    webViewReference?.evaluateJavascript(InputScripts.getSetInputTextScript(text)) { written ->
                         AppLog.d("##BrowserScreen", "Passenger keyboard text written: $written")
                     }
                 },

@@ -1,0 +1,433 @@
+package com.fcaronte.aabrowser.car
+import com.fcaronte.aabrowser.car.WideScreen.Companion.LEFT_BUTTON_MAX_WIDTH
+import com.fcaronte.aabrowser.car.WideScreen.Companion.REAL_BOTTOM_PANEL_FRACTION
+import com.fcaronte.aabrowser.car.WideScreen.Companion.APP_HOST_BAND_MAX_HEIGHT
+import com.fcaronte.aabrowser.car.WideScreen.Companion.TAG
+import com.fcaronte.aabrowser.car.WideScreen.Companion.LEFT_BUTTON_MIN_WIDTH
+import com.fcaronte.aabrowser.car.WideScreen.Companion.BUTTON_BAND_MAX_WIDTH
+import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_BUTTON_ZONE_PX
+import com.fcaronte.aabrowser.car.WideScreen.Companion.SIDEBAR_ICON_DP
+import android.graphics.Rect
+import android.util.Log
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import androidx.car.app.CarToast
+import androidx.core.view.isVisible
+import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.smartphone.VirtualSplit
+import com.fcaronte.aabrowser.input.DrivingState
+import kotlinx.coroutines.flow.first
+
+/** Placing the page(s), the split with the phone app, the popup, the drive lock and the focus mark inside the visible area. */
+
+/** Il tasto «Affianca»: la pagina aperta resta a sinistra e a destra si apre la home per scegliere il secondo sito; di nuovo = si chiude. */
+internal fun WideScreen.togglePair() {
+    if (pairMode) {
+        closePair()
+        return
+    }
+    // Con un'app del telefono davanti non c'è posto per due pagine: prima si chiude l'app
+    if (virtualApp.isShown) {
+        CarToast.makeText(carContext, strings.getString(R.string.pair_needs_no_app), CarToast.LENGTH_LONG).show()
+        return
+    }
+    hideCustomView()
+    val second = pageB ?: createSecondPage?.invoke() ?: return
+    pageB = second
+    pairMode = true
+    second.visibility = View.VISIBLE
+    focusPage(second)
+    applyVisibleArea()
+    loadUrl(HomePage.BASE_URL)
+    Log.d(TAG, "pair: opened")
+}
+
+internal fun WideScreen.closePair() {
+    if (!pairMode && pageB == null) return
+    pairMode = false
+    val first = pageA
+    val second = pageB
+    pageB = null
+    if (first != null) focusPage(first)
+    if (second != null) {
+        hideCustomView()
+        (second.parent as? ViewGroup)?.removeView(second)
+        try {
+            second.stopLoading()
+            second.destroy()
+        } catch (_: Exception) {
+        }
+    }
+    mediaSessionManagerB.disconnect()
+    applyVisibleArea()
+    Log.d(TAG, "pair: closed")
+}
+
+/** La pagina attiva diventa [page]: da ora dock, Indietro, scorrimento e tastiera agiscono su di lei. */
+internal fun WideScreen.focusPage(page: WebView) {
+    if (webView === page) return
+    webView = page
+    refreshDockStates()
+    Log.d(TAG, "pair: focus on ${if (page === pageA) "first" else "second"}")
+}
+
+/**
+ * Schermo alto (Android Auto con il layout verticale): i due pannelli dello schermo diviso stanno uno sopra l'altro, non
+ * affiancati (utente, 27/11/2026). Dipende dalla superficie, come l'host sceglie il layout.
+ */
+internal fun WideScreen.splitStacked(): Boolean = surfaceHeight > surfaceWidth
+
+/** La pagina sotto il punto ([x], [y]) nello schermo a due pagine, o null (sidebar, fuori). */
+internal fun WideScreen.pagePanelAt(x: Float, y: Float): WebView? {
+    if (!pairMode) return null
+    return listOfNotNull(pageA, pageB).firstOrNull {
+        it.visibility == View.VISIBLE && x >= it.left && x < it.right && y >= it.top && y < it.bottom
+    }
+}
+
+/** Le due pagine si dividono la regione libera ([baseLeft], [baseRight], [baseTop], [baseBottom]: i margini che avrebbe una pagina sola). */
+internal fun WideScreen.layoutPair(baseLeft: Int, baseRight: Int, baseTop: Int = 0, baseBottom: Int = 0) {
+    val first = pageA ?: return
+    val second = pageB ?: return
+    val stacked = splitStacked()
+    // Schermo largo: affiancate (la seconda come l'app, percentuale e lato delle Impostazioni). Schermo alto: una sopra l'altra, 50/50
+    val panels = if (stacked) {
+        VirtualSplit.stackedPanels(
+            (surfaceHeight - baseTop - baseBottom).coerceAtLeast(0),
+            AppSettings.virtualSplitFractionStacked.value, AppSettings.virtualSplitSide.value
+        )
+    } else {
+        VirtualSplit.panels(
+            (surfaceWidth - baseLeft - baseRight).coerceAtLeast(0),
+            AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value
+        )
+    }
+    fun params(view: WebView, start: Int, length: Int) {
+        val lp = (view.layoutParams as? FrameLayout.LayoutParams)
+            ?: FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        lp.width = ViewGroup.LayoutParams.MATCH_PARENT
+        lp.height = ViewGroup.LayoutParams.MATCH_PARENT
+        if (stacked) {
+            lp.leftMargin = baseLeft
+            lp.rightMargin = baseRight
+            lp.topMargin = baseTop + start
+            lp.bottomMargin = surfaceHeight - (baseTop + start + length)
+        } else {
+            lp.leftMargin = baseLeft + start
+            lp.rightMargin = surfaceWidth - (baseLeft + start + length)
+            lp.topMargin = baseTop
+            lp.bottomMargin = baseBottom
+        }
+        view.layoutParams = lp
+        view.requestLayout()
+    }
+    params(first, panels.browserStart, panels.browserWidth)
+    params(second, panels.appStart, panels.appWidth)
+}
+
+internal fun WideScreen.applyPageFlags(force: Boolean = false) {
+    val wv = webView ?: return
+    val area = (stableArea ?: visibleArea)?.takeUnless { it.isEmpty }
+    val small = area != null && surfaceWidth > 0 && area.width() < surfaceWidth / 2
+    val clear = virtualApp.isSplit && surfaceWidth - splitBrowserX[1] >= HOST_BUTTON_ZONE_PX
+    val flags = "$small/$clear"
+    if (!force && flags == pageFlags) return
+    pageFlags = flags
+    wv.evaluateJavascript(
+        "(function(r){r.classList.toggle('wide-small',$small);" +
+            (if (clear) "r.style.setProperty('--host-end','12px');" else "r.style.removeProperty('--host-end');") +
+            "})(document.documentElement)",
+        null
+    )
+}
+
+/**
+ * Quanto sta sotto, preso dall'host: nel layout verticale di Android Auto (schermo alto) i pulsanti del meteo e della musica
+ * e il resto occupano la parte bassa, e la Wide, a schermo normale, ne ha solo una parte (visibile fino a 587 px su 1207,
+ * nel log). Prima la pagina restava alta quanto tutta la superficie e finiva tagliata sotto. Una fascia bassa piccola (i 13 px
+ * di margine del layout orizzontale) non conta: solo un pannello vero, oltre il 5% dell'altezza.
+ */
+internal fun WideScreen.bottomPanelPx(): Int {
+    val bottom = (stableArea ?: visibleArea)?.takeUnless { it.isEmpty }?.bottom ?: return 0
+    val inset = (surfaceHeight - bottom).coerceAtLeast(0)
+    return if (inset > surfaceHeight * REAL_BOTTOM_PANEL_FRACTION) inset else 0
+}
+
+internal fun WideScreen.layoutVisibleArea() {
+    val wv = webView ?: return
+    val sb = sidebarContainerReference ?: return
+
+    // Impara la fascia dei tasti Google (a tasti nascosti), poi calcola gli inset reali
+    learnButtonsReserve()
+
+    val leftAreaM = leftInsetPx()
+    val rightAreaM = rightInsetPx()
+    val sidebarWidthPx = sidebarWidthPx()
+
+    // Il dock in vista: la pagina parte dal suo bordo; nascosto, la pagina prende tutta l'area libera
+    val fixed = dockVisible
+    val rtl = isRtl
+
+    // Debug DPI: con DPI bassi su Android Auto, il tasto obbligatorio può finire a sinistra
+    // (leftAreaM > rightAreaM) anche se la lingua non è RTL. Ma la sidebar NON si sposta:
+    // resta a sinistra per LTR (guida a sinistra), a destra per RTL (guida a destra).
+    // Il tasto, se appare a sinistra, SOVRAPPONE sidebar e WebView (z-order), non le sposta.
+    // Solo una fascia stretta è il tasto: un pannello vero dell'host (impostazioni di Android Auto, player, menu) è più largo
+    // della fascia dei tasti e la Wide va accanto a lui, senza i trucchi del tasto (sidebar a 0, pagina e app sotto il pannello)
+    val buttonOnLeft = !rtl && (
+        // La fascia dei tasti (imparata o ricordata) sta a sinistra...
+        buttonsReserveLeft() > buttonsReserveRight() ||
+            // ...oppure un inset sinistro stretto (3-15% della larghezza) è il tasto, qualunque cosa ci sia a destra: nel log di
+            // 26/11/2026 (1494x704, DPI estremi) l'inset era 68 px sia a tutto schermo sia accanto al player di Android Auto
+            // (514 px a destra): la regola «sinistra maggiore di destra» non scattava accanto al player e restava un bordo nero
+            (leftAreaM >= surfaceWidth * LEFT_BUTTON_MIN_WIDTH && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH)
+        )
+    // sidebarEdge = margine dove inizia la sidebar (sinistra per LTR, destra per RTL)
+    // Quando buttonOnLeft=true, il sidebar inizia a 0 per coprire l'area del tasto
+    // Con il tasto a sinistra e senza un pannello vero a fianco (solo la fascia stretta) tutto parte da 0: il tasto sta sopra
+    // la UI. Con un pannello (la Wide accanto al player di Android Auto) si parte dal suo bordo
+    val leftBase = if (buttonOnLeft && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH) 0 else leftAreaM
+    val sidebarEdge = if (rtl) rightAreaM else leftBase
+
+    Log.d(
+        TAG,
+        "layout raw=$visibleArea surface=${surfaceWidth}x$surfaceHeight " +
+                "stable=$stableArea rawRight=${rawRightInsetPx()} reserveL=${buttonsReserveLeft()} reserveR=${buttonsReserveRight()} -> left=$leftAreaM right=$rightAreaM " +
+                "fixed=$fixed rtl=$rtl buttonOnLeft=$buttonOnLeft sidebarEdge=$sidebarEdge"
+    )
+
+    // Applica classi CSS per spostare brand e grid quando tasto a sinistra
+    wv.evaluateJavascript(
+        // Prima che la pagina abbia il suo elemento radice non c'è niente da fare (dava «Cannot read properties of null»)
+        "(function(){var r=document.documentElement;if(!r)return;" +
+        "r.classList.toggle('button-on-left', $buttonOnLeft);" +
+        "r.classList.toggle('sidebar-visible', $fixed);" +
+        "})()".replace("\$buttonOnLeft", buttonOnLeft.toString())
+            .replace("\$fixed", fixed.toString()),
+        null
+    )
+
+    if (fixed) {
+        sb.visibility = View.VISIBLE
+        sb.alpha = 1f
+        // Sidebar position basata SOLO su RTL (guida a sinistra = sinistra, guida a destra = destra)
+        // buttonOnLeft è solo per debug: il tasto a sinistra per DPI bassi sovrappone (z-order)
+        layoutSidebar(sb, sidebarWidthPx, sidebarEdge, rtl, buttonOnLeft)
+    } else {
+        sb.visibility = View.GONE
+    }
+
+    val lp = (wv.layoutParams as? FrameLayout.LayoutParams)
+        ?: FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    lp.width = ViewGroup.LayoutParams.MATCH_PARENT
+    lp.height = ViewGroup.LayoutParams.MATCH_PARENT
+    if (fixed) {
+        // Sidebar position basata SOLO su RTL. Il tasto sovrappone (z-order), non cambia layout.
+        if (rtl) {
+            // Guida a destra (RTL): sidebar a destra, WebView a sinistra
+            lp.leftMargin = leftAreaM
+            lp.rightMargin = sidebarEdge + sidebarWidthPx
+        } else {
+            // Guida a sinistra (LTR) normale: sidebar a sinistra, WebView a destra
+            lp.leftMargin = sidebarEdge + sidebarWidthPx
+            lp.rightMargin = rightAreaM
+        }
+    } else {
+        // Sidebar nascosta: se tasto a sinistra per DPI bassi, WebView parte da 0 per evitare bordo nero
+        // Non aggiungere sidebarWidthPx perché il sidebar è nascosto
+        lp.leftMargin = if (rtl) leftAreaM else leftBase
+        lp.rightMargin = rightAreaM
+    }
+    lp.topMargin = 0
+    // La parte bassa che l'host usa per altro (layout verticale di Android Auto): la pagina finisce dove inizia
+    lp.bottomMargin = bottomPanelPx()
+    wv.layoutParams = lp
+    wv.requestLayout()
+    if (pairMode) layoutPair(lp.leftMargin, lp.rightMargin, lp.topMargin, lp.bottomMargin)
+    // L'app del telefono usa tutto lo schermo: il tasto obbligatorio di Android Auto le sta sopra e non le toglie spazio, a
+    // qualunque DPI e da qualunque lato (utente, 25/11/2026: bordi a sinistra e in alto che comparivano a certi DPI). Restano
+    // fuori solo i pannelli veri dell'host (inset senza la fascia dei tasti), il dock della Wide e le fasce molto più larghe
+    // di quella dei tasti (una chiamata in corso), come per il video a schermo intero
+    val rawMargins = visibleArea?.takeUnless { it.isEmpty }?.let { fullscreenMargins(it) } ?: IntArray(4)
+    val bigBandV = surfaceHeight * APP_HOST_BAND_MAX_HEIGHT
+    val appMargins = intArrayOf(
+        if (rtl) leftAreaM else leftBase,
+        if (rawMargins[1] > bigBandV) rawMargins[1] else 0,
+        rightAreaM,
+        if (rawMargins[3] > bigBandV) rawMargins[3] else 0,
+    )
+    if (fixed) {
+        if (rtl) appMargins[2] = maxOf(appMargins[2], lp.rightMargin)
+        else appMargins[0] = maxOf(appMargins[0], lp.leftMargin)
+    }
+    // Schermo diviso (VirtualSplit): la regione dell'app (senza la sidebar) si divide in due, 65/35 di serie: l'app ha il suo
+    // pannello e la pagina l'altro, visibile e toccabile. Il confine è lo stesso per tutti e due
+    virtualApp.stacked = splitStacked()
+    if (virtualApp.isSplit) {
+        if (splitStacked()) {
+            // Schermo alto: il browser sopra e l'app sotto (o al contrario, dal lato scelto), 50/50 di serie, a tutta larghezza
+            val regionTop = appMargins[1]
+            val regionHeight = (surfaceHeight - appMargins[1] - appMargins[3]).coerceAtLeast(0)
+            val panels = VirtualSplit.stackedPanels(
+                regionHeight, AppSettings.virtualSplitFractionStacked.value, AppSettings.virtualSplitSide.value
+            )
+            lp.topMargin = maxOf(lp.topMargin, regionTop + panels.browserStart)
+            lp.bottomMargin = maxOf(lp.bottomMargin, surfaceHeight - (regionTop + panels.browserStart + panels.browserWidth))
+            wv.layoutParams = lp
+            wv.requestLayout()
+            appMargins[1] = regionTop + panels.appStart
+            appMargins[3] = surfaceHeight - (regionTop + panels.appStart + panels.appWidth)
+            splitBrowserY = intArrayOf(regionTop + panels.browserStart, regionTop + panels.browserStart + panels.browserWidth)
+            splitAppY = intArrayOf(regionTop + panels.appStart, regionTop + panels.appStart + panels.appWidth)
+            splitBrowserX = intArrayOf(appMargins[0], surfaceWidth - appMargins[2])
+            splitAppX = splitBrowserX
+            splitTopY = appMargins[1]
+        } else {
+            val regionLeft = appMargins[0]
+            val regionWidth = (surfaceWidth - appMargins[0] - appMargins[2]).coerceAtLeast(0)
+            // Mai un pannello troppo stretto per il dito: la barra dell'app più 240 dp dell'auto (VirtualSplit.MIN_DISPLAY_DP)
+            val minAppPanel = (VirtualSplit.MIN_DISPLAY_DP * surfaceDensity / 160f).toInt() + (if (dockVisible) sidebarWidthPx() else 0)
+            val panels = VirtualSplit.panels(
+                regionWidth, AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value, minAppPanel
+            )
+            lp.leftMargin = maxOf(lp.leftMargin, regionLeft + panels.browserStart)
+            lp.rightMargin = maxOf(lp.rightMargin, surfaceWidth - (regionLeft + panels.browserStart + panels.browserWidth))
+            wv.layoutParams = lp
+            wv.requestLayout()
+            appMargins[0] = regionLeft + panels.appStart
+            appMargins[2] = surfaceWidth - (regionLeft + panels.appStart + panels.appWidth)
+            splitBrowserX = intArrayOf(regionLeft + panels.browserStart, regionLeft + panels.browserStart + panels.browserWidth)
+            splitAppX = intArrayOf(regionLeft + panels.appStart, regionLeft + panels.appStart + panels.appWidth)
+            splitBrowserY = intArrayOf(0, surfaceHeight)
+            splitAppY = splitBrowserY
+            splitTopY = appMargins[1]
+        }
+    }
+    // Tasto dell'host a sinistra e barra dell'app sul suo bordo (non lontana, come in split con l'app a destra): i tasti scendono
+    // come quelli del dock, che si abbassano di un'icona più 24 px
+    val barUnderHostButton = buttonOnLeft && !rtl && appMargins[0] < surfaceWidth * BUTTON_BAND_MAX_WIDTH
+    val barIcon = minOf((SIDEBAR_ICON_DP * sidebarSizeScale() * surfaceScale()).toInt(), sidebarWidthPx)
+    virtualApp.setTopOffset(if (barUnderHostButton) barIcon + 24 else 0)
+    virtualApp.layout(
+        leftPx = appMargins[0],
+        topPx = appMargins[1],
+        rightPx = appMargins[2],
+        bottomPx = appMargins[3]
+    )
+    wv.post {
+        Log.d(
+            TAG,
+            "WEBVIEW real left=${wv.left} right=${wv.right} width=${wv.width} " +
+                    "backdropWidth=${backdrop?.width} marginL=${lp.leftMargin} marginR=${lp.rightMargin}"
+        )
+    }
+    // Un video a schermo intero riempie solo il pannello della pagina attiva (con due pagine: la sua metà)
+    customView?.let { layoutCustomView(it, (wv.layoutParams as? FrameLayout.LayoutParams) ?: lp) }
+    updateFocusMark()
+
+    updatePopupPosition()
+    updateVoiceCardPosition()
+    passengerKeyboard?.layout(overlayArea())
+    layoutDriveLock()
+}
+
+/**
+ * Popup tastiera/microfono al centro dell'area libera dall'interfaccia di Android Auto, tutto dentro.
+ * La scheda si misura subito: alla prima apertura era GONE e la sua larghezza valeva 0, quindi finiva
+ * spostata di mezza scheda, e su schermi grandi in parte sotto i tasti dell'host (non toccabile).
+ */
+internal fun WideScreen.updatePopupPosition() {
+    val overlay = popupOverlayReference ?: return
+    val card = overlay.getChildAt(0) as? LinearLayout ?: return
+    val lp = card.layoutParams as? FrameLayout.LayoutParams ?: return
+    val r = visibleArea?.takeUnless { it.isEmpty } ?: Rect(0, 0, surfaceWidth, surfaceHeight)
+
+    card.measure(
+        View.MeasureSpec.makeMeasureSpec(r.width(), View.MeasureSpec.AT_MOST),
+        View.MeasureSpec.makeMeasureSpec(r.height(), View.MeasureSpec.AT_MOST)
+    )
+    val w = card.measuredWidth
+    val h = card.measuredHeight
+    lp.gravity = Gravity.TOP or Gravity.START
+    lp.leftMargin = (r.centerX() - w / 2).coerceIn(r.left, maxOf(r.left, r.right - w))
+    lp.topMargin = (r.centerY() - h / 2).coerceIn(r.top, maxOf(r.top, r.bottom - h))
+    card.layoutParams = lp
+}
+
+/**
+ * Il segno del pannello attivo nello schermo diviso: una riga di 3 dp sul bordo alto del pannello che riceve scorrimenti e
+ * Indietro, azzurra come il tasto dello schermo diviso acceso. Non si vede senza schermo diviso né sotto un video a
+ * schermo intero, e non prende tocchi.
+ */
+internal fun WideScreen.updateFocusMark() {
+    val mark = focusMarkReference ?: return
+    // Spento il 15/11/2026: sul bordo alto del pannello attivo sembrava una linea vuota, un difetto (utente, foto dello schermo
+    // diviso). Scorrimenti e Indietro vanno comunque al pannello toccato per ultimo
+    val show = false
+    if (!show) {
+        mark.visibility = View.GONE
+        return
+    }
+    val x = if (virtualApp.focusedOnApp) splitAppX else splitBrowserX
+    val lp = (mark.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(0, 0)
+    lp.gravity = Gravity.TOP or Gravity.START
+    lp.leftMargin = x[0]
+    lp.topMargin = splitTopY
+    lp.width = (x[1] - x[0]).coerceAtLeast(0)
+    lp.height = (3 * mark.resources.displayMetrics.density).toInt().coerceAtLeast(2)
+    mark.layoutParams = lp
+    mark.visibility = View.VISIBLE
+}
+
+/** Il punto (coordinate della superficie) sta sul pannello della pagina, che nello schermo diviso è la sua WebView. */
+internal fun WideScreen.inBrowserPanel(x: Float, y: Float): Boolean {
+    val wv = webView ?: return false
+    return wv.visibility == View.VISIBLE && x >= wv.left && x < wv.right && y >= wv.top && y < wv.bottom
+}
+
+/**
+ * Area della tastiera passeggero e dell'avviso in movimento: quella libera anche coi tasti di Android Auto
+ * visibili (stable area), così la tastiera non si sposta sotto il dito quando i tasti compaiono o spariscono.
+ */
+internal fun WideScreen.overlayArea(): Rect =
+    (stableArea ?: visibleArea)?.takeUnless { it.isEmpty } ?: Rect(0, 0, surfaceWidth, surfaceHeight)
+
+/**
+ * Auto in movimento (lo dice Android Auto) e Modalità passeggero spenta: la pagina resta coperta da un avviso che
+ * spiega come sbloccarla e i tocchi si fermano. Audio, player di Android Auto e comandi vocali vanno avanti.
+ */
+internal fun WideScreen.applyDriveLock() {
+    val overlay = driveLockReference ?: return
+    val locked = DrivingState.isLocked
+    if (locked == overlay.isVisible) return
+    if (locked) {
+        handler.removeCallbacks(hidePopupRunnable)
+        popupOverlayReference?.visibility = View.GONE
+        isInputPopupVisible = false
+    }
+    overlay.isVisible = locked
+    layoutDriveLock()
+    Log.d(TAG, "Drive lock ${if (locked) "on" else "off"}")
+}
+
+// Avviso al centro dell'area libera, largo al massimo quanto lei
+internal fun WideScreen.layoutDriveLock() {
+    val card = driveLockCardReference ?: return
+    val lp = card.layoutParams as? FrameLayout.LayoutParams ?: return
+    val r = overlayArea()
+    val margin = (24 * card.resources.displayMetrics.density).toInt()
+    card.measure(
+        View.MeasureSpec.makeMeasureSpec((r.width() - 2 * margin).coerceAtLeast(0), View.MeasureSpec.AT_MOST),
+        View.MeasureSpec.makeMeasureSpec(r.height(), View.MeasureSpec.AT_MOST)
+    )
+    lp.gravity = Gravity.TOP or Gravity.START
+    lp.width = card.measuredWidth
+    lp.leftMargin = (r.centerX() - card.measuredWidth / 2).coerceAtLeast(r.left)
+    lp.topMargin = (r.centerY() - card.measuredHeight / 2).coerceAtLeast(r.top)
+    card.layoutParams = lp
+}

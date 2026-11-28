@@ -1,0 +1,150 @@
+package com.fcaronte.aabrowser.car
+import com.fcaronte.aabrowser.car.WideScreen.ButtonsReserve
+import com.fcaronte.aabrowser.car.WideScreen.Companion.SIDEBAR_MIN_EDGE_PX
+import com.fcaronte.aabrowser.car.WideScreen.Companion.SIDEBAR_MIN_GAP_PX
+import com.fcaronte.aabrowser.car.WideScreen.Companion.TAG
+import com.fcaronte.aabrowser.car.WideScreen.Companion.SIDEBAR_WIDTH_DP
+import com.fcaronte.aabrowser.car.WideScreen.Companion.SIDEBAR_ICON_DP
+import com.fcaronte.aabrowser.car.WideScreen.Companion.SIDEBAR_GAP_DP
+import com.fcaronte.aabrowser.car.WideScreen.Companion.BUTTON_BAND_MAX_WIDTH
+import android.content.Context
+import android.graphics.Rect
+import android.util.Log
+import android.view.Gravity
+import android.view.ViewGroup
+import android.webkit.WebView
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import kotlinx.coroutines.flow.first
+
+/** Sidebar size and position, the host's button bands that the layout learns. */
+
+internal fun WideScreen.sidebarWidthPx(): Int = (SIDEBAR_WIDTH_DP * sidebarSizeScale() * surfaceScale()).toInt()
+
+/**
+ * Larghezza del menu fisso ([width]) più lo spazio tra il bordo dello schermo e l'area libera ([edgeInset], dove può
+ * esserci un pannello dell'host): anche quello è colorato come il menu. Sotto un pannello non si vede, senza pannello
+ * (il margine dell'host accanto alla sua barra, un pannello più stretto dell'area riservata) resterebbe un vuoto tra
+ * il menu e il bordo. I tasti stanno al centro dello schermo, mai dentro le fasce dell'host; su schermi bassi si stringono, mai fuori.
+ */
+internal fun WideScreen.layoutSidebar(sb: LinearLayout, width: Int, edgeInset: Int, rtl: Boolean, buttonOnLeft: Boolean = false) {
+    // Con un pannello in basso (layout verticale) la sidebar sta sopra di lui, dentro l'altezza che resta
+    val panel = bottomPanelPx()
+    val availableHeight = surfaceHeight - panel
+    sb.layoutParams = FrameLayout.LayoutParams(
+        edgeInset + width, if (panel > 0) availableHeight else ViewGroup.LayoutParams.MATCH_PARENT
+    ).apply {
+        gravity = Gravity.TOP or (if (rtl) Gravity.END else Gravity.START)
+    }
+    if (rtl) sb.setPadding(0, 0, edgeInset, 0) else sb.setPadding(edgeInset, 0, 0, 0)
+
+    val scale = sidebarSizeScale() * surfaceScale()
+    // Simmetrica rispetto al centro dello SCHERMO: la fascia in alto dell'host (dove sta il tasto in alto a destra, più alta
+    // di quella in basso: nei log 96 px contro 13) non conta, la sidebar sta sul bordo sinistro e non c'è niente da evitare
+    // (utente, 15/11/2026, nello schermo diviso: «non devi considerarlo»). Il margine è quello in basso, uguale sopra
+    val bottom = stableArea?.bottom ?: surfaceHeight
+    val edge = if (panel > 0) SIDEBAR_MIN_EDGE_PX else (surfaceHeight - bottom).coerceAtLeast(SIDEBAR_MIN_EDGE_PX)
+    val height = (availableHeight - 2 * edge).coerceAtLeast(1)
+    val count = sb.childCount
+    if (count == 0) return
+    var icon = minOf((SIDEBAR_ICON_DP * scale).toInt(), width)
+    var gap = (SIDEBAR_GAP_DP * scale).toInt()
+    if (count * icon + (count - 1) * gap > height) {
+        gap = ((height - count * icon) / (count - 1)).coerceAtLeast(SIDEBAR_MIN_GAP_PX)
+        icon = minOf(icon, (height - (count - 1) * gap) / count).coerceAtLeast(1)
+    }
+    val total = count * icon + (count - 1) * gap
+    val firstTop = ((availableHeight - total) / 2).coerceAtLeast(0)
+    // Quando il tasto obbligatorio è a sinistra (DPI bassi), abbassiamo i bottoni per evitare sovrapposizione
+    val buttonOffset = if (buttonOnLeft && !rtl) (icon + 24) else 0
+    val adjustedFirstTop = (firstTop + buttonOffset).coerceAtLeast(0)
+    Log.d(
+        TAG,
+        "dock count=$count icon=$icon gap=$gap total=$total first=$adjustedFirstTop edge=$edge surfaceHeight=$surfaceHeight buttonOffset=$buttonOffset"
+    )
+    val iconPadding = icon / 10
+    for (i in 0 until count) {
+        val button = sb.getChildAt(i)
+        button.setPadding(iconPadding, iconPadding, iconPadding, iconPadding)
+        button.layoutParams = LinearLayout.LayoutParams(icon, icon).apply {
+            topMargin = if (i == 0) adjustedFirstTop else 0
+            bottomMargin = if (i == count - 1) 0 else gap
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+    }
+}
+
+/**
+ * L'host può riservare una fascia ai suoi tasti (action strip e tasti mappa):
+ * - visible area = area libera in questo momento (si restringe quando i tasti compaiono);
+ * - stable area  = area libera ANCHE a tasti visibili: è identica con tasti nascosti o visibili.
+ * Quindi: inset reale = inset della stable area - fascia dei tasti, così i tasti (che si sovrappongono
+ * alla pagina) non cambiano la dimensione della WebView, mentre il player o il menu in split sì.
+ *
+ * La fascia si impara quando i tasti sono nascosti (visible più grande della stable in alto) e vale solo per
+ * quella disposizione dell'host (stable area): a schermo intero può esserci, in split col player o col menu
+ * no. Prima valeva per tutte e partiva da 76 px: in split la pagina finiva 76 px sotto il player.
+ * Disposizione mai vista: nessuna fascia, la pagina non va mai sotto la UI dell'host.
+ */
+internal fun WideScreen.learnButtonsReserve() {
+    val v = visibleArea ?: return
+    val st = stableArea ?: return
+    if (v.top < st.top) {
+        val reserve = ButtonsReserve(
+            left = (st.left - v.left).coerceAtLeast(0),
+            right = (v.right - st.right).coerceAtLeast(0)
+        )
+        learnedReserves[Rect(st)] = reserve
+        rememberBand(reserve)
+    }
+}
+
+internal fun WideScreen.buttonsReserve(): ButtonsReserve =
+    stableArea?.let { learnedReserves[it] } ?: fallbackReserve()
+
+internal fun WideScreen.bandPrefs() = carContext.getSharedPreferences("wide_layout", Context.MODE_PRIVATE)
+
+// Solo fasce credibili (una vera fascia dei tasti, non un pannello): al massimo BUTTON_BAND_MAX_WIDTH della larghezza
+internal fun WideScreen.rememberBand(reserve: ButtonsReserve) {
+    if (surfaceWidth <= 0) return
+    val l = reserve.left.toFloat() / surfaceWidth
+    val r = reserve.right.toFloat() / surfaceWidth
+    if (l > BUTTON_BAND_MAX_WIDTH || r > BUTTON_BAND_MAX_WIDTH || (l <= 0f && r <= 0f)) return
+    if (l == bandFractionLeft && r == bandFractionRight) return
+    bandFractionLeft = l
+    bandFractionRight = r
+    bandPrefs().edit().putFloat("band_left", l).putFloat("band_right", r).apply()
+}
+
+/** Disposizione mai vista: la fascia imparata altrove, in proporzione alla larghezza. Niente di imparato = nessuna fascia. */
+internal fun WideScreen.fallbackReserve(): ButtonsReserve {
+    if (bandFractionLeft < 0f) {
+        val prefs = bandPrefs()
+        bandFractionLeft = prefs.getFloat("band_left", 0f)
+        bandFractionRight = prefs.getFloat("band_right", 0f)
+    }
+    return ButtonsReserve((bandFractionLeft * surfaceWidth).toInt(), (bandFractionRight * surfaceWidth).toInt())
+}
+
+internal fun WideScreen.buttonsReserveRight(): Int = buttonsReserve().right
+
+internal fun WideScreen.buttonsReserveLeft(): Int = buttonsReserve().left
+
+/** Inset sinistro reale (player a sinistra incluso), senza la fascia dei tasti. */
+internal fun WideScreen.leftInsetPx(): Int {
+    val st = stableArea ?: return (visibleArea?.left ?: 0).coerceAtLeast(0)
+    return (st.left - buttonsReserveLeft()).coerceAtLeast(0)
+}
+
+/** Inset destro grezzo della visible area (solo per il log e come ripiego). */
+internal fun WideScreen.rawRightInsetPx(): Int {
+    val area = visibleArea ?: return 0
+    return if (area.right in 1 until surfaceWidth) surfaceWidth - area.right else 0
+}
+
+/** Inset destro reale (player a destra incluso), senza la fascia dei tasti. */
+internal fun WideScreen.rightInsetPx(): Int {
+    val st = stableArea ?: return rawRightInsetPx()
+    val fromStable = if (st.right in 1 until surfaceWidth) surfaceWidth - st.right else 0
+    return (fromStable - buttonsReserveRight()).coerceAtLeast(0)
+}

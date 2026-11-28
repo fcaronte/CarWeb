@@ -1,7 +1,6 @@
 package com.fcaronte.aabrowser.web
 
 import android.content.Context
-import android.net.Uri
 import android.os.Build
 import android.webkit.CookieManager
 import android.webkit.WebSettings
@@ -213,7 +212,7 @@ object WebViewScriptRouter {
         webView.evaluateJavascript(getCleanupScript(), null)
 
         // 2. Script utility per navigazione su long press dei link
-        webView.evaluateJavascript(BrowserJavascript.getLongPressLinkScript(), null)
+        webView.evaluateJavascript(PageGestureScripts.getLongPressLinkScript(), null)
 
         // 3. Isolamento rigoroso degli script per dominio
         when {
@@ -229,7 +228,7 @@ object WebViewScriptRouter {
                     val ua = webView.settings.userAgentString.orEmpty()
                     val chromeVersionRegex = Regex("Chrome/([0-9.]+)")
                     val chromeVersion = chromeVersionRegex.find(ua)?.groups?.get(1)?.value ?: "152.0.0.0"
-                    webView.evaluateJavascript(BrowserJavascript.getDesktopSpoofScript(chromeVersion), null)
+                    webView.evaluateJavascript(DesktopSpoofScripts.getDesktopSpoofScript(chromeVersion), null)
                 }
 
                 webView.evaluateJavascript(BrowserJavascript.getLifecycleAndMetadataScript(), null)
@@ -264,7 +263,7 @@ object WebViewScriptRouter {
                     val ua = webView.settings.userAgentString.orEmpty()
                     val chromeVersionRegex = Regex("Chrome/([0-9.]+)")
                     val chromeVersion = chromeVersionRegex.find(ua)?.groups?.get(1)?.value ?: "152.0.0.0"
-                    webView.evaluateJavascript(BrowserJavascript.getDesktopSpoofScript(chromeVersion), null)
+                    webView.evaluateJavascript(DesktopSpoofScripts.getDesktopSpoofScript(chromeVersion), null)
                 }
 
                 webView.evaluateJavascript(BrowserJavascript.getLifecycleAndMetadataScript(), null)
@@ -272,7 +271,7 @@ object WebViewScriptRouter {
 
             isChatApp -> {
                 // WhatsApp / Telegram: Centratura QR + Viewport + Lifecycle base
-                webView.evaluateJavascript(BrowserJavascript.getCenterQrScript(), null)
+                webView.evaluateJavascript(PageGestureScripts.getCenterQrScript(), null)
 
                 val needsDesktop = isDesktopMode || isDesktopRequired(urlString)
                 val targetScale = if (needsDesktop) desktopScale else displayScale
@@ -282,7 +281,7 @@ object WebViewScriptRouter {
                     val ua = webView.settings.userAgentString.orEmpty()
                     val chromeVersionRegex = Regex("Chrome/([0-9.]+)")
                     val chromeVersion = chromeVersionRegex.find(ua)?.groups?.get(1)?.value ?: "152.0.0.0"
-                    webView.evaluateJavascript(BrowserJavascript.getDesktopSpoofScript(chromeVersion), null)
+                    webView.evaluateJavascript(DesktopSpoofScripts.getDesktopSpoofScript(chromeVersion), null)
                 }
 
                 webView.evaluateJavascript(BrowserJavascript.getLifecycleAndMetadataScript(), null)
@@ -303,7 +302,7 @@ object WebViewScriptRouter {
                     val ua = webView.settings.userAgentString.orEmpty()
                     val chromeVersionRegex = Regex("Chrome/([0-9.]+)")
                     val chromeVersion = chromeVersionRegex.find(ua)?.groups?.get(1)?.value ?: "152.0.0.0"
-                    webView.evaluateJavascript(BrowserJavascript.getDesktopSpoofScript(chromeVersion), null)
+                    webView.evaluateJavascript(DesktopSpoofScripts.getDesktopSpoofScript(chromeVersion), null)
                 }
 
                 webView.evaluateJavascript(BrowserJavascript.getLifecycleAndMetadataScript(), null)

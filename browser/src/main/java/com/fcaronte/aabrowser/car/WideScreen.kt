@@ -1,14 +1,10 @@
 package com.fcaronte.aabrowser.car
 
-import android.Manifest
+import com.fcaronte.aabrowser.web.PageGestureScripts
 import android.annotation.SuppressLint
 import android.app.Presentation
-import android.content.ComponentName
 import android.content.Context
 import android.content.res.Configuration
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -17,38 +13,22 @@ import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.net.Uri
-import android.net.http.SslError
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.Message
 import android.os.SystemClock
 import android.speech.RecognitionListener
-import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import android.support.v4.media.session.PlaybackStateCompat
 import android.text.TextUtils
 import android.util.Log
 import android.view.Gravity
-import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.CookieManager
-import android.webkit.GeolocationPermissions
-import android.webkit.JavascriptInterface
-import android.webkit.PermissionRequest
-import android.webkit.RenderProcessGoneDetail
-import android.webkit.SslErrorHandler
-import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
-import android.webkit.WebSettings
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageButton
@@ -70,73 +50,39 @@ import androidx.car.app.model.Template
 import androidx.car.app.navigation.NavigationManager
 import androidx.car.app.navigation.NavigationManagerCallback
 import androidx.car.app.navigation.model.NavigationTemplate
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.snapshots.Snapshot
-import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.toColorInt
 import androidx.core.view.isVisible
 import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.lifecycleScope
-import androidx.webkit.WebSettingsCompat
-import androidx.webkit.WebViewCompat
-import androidx.webkit.WebViewFeature
 import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.mediaservice.CarMediaService
 import com.fcaronte.aabrowser.mediaservice.MediaFocusManager
 import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
 import com.fcaronte.aabrowser.model.FavoriteSite
-import com.fcaronte.aabrowser.model.FavoritesRepository
-import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.settings.SidebarAction
-import com.fcaronte.aabrowser.settings.SidebarHost
-import com.fcaronte.aabrowser.smartphone.VirtualAppAudio
-import com.fcaronte.aabrowser.smartphone.VirtualApps
-import com.fcaronte.aabrowser.smartphone.VirtualSplit
 import com.fcaronte.aabrowser.adblock.AdBlockHost
-import com.fcaronte.aabrowser.adblock.AdBlockJavascript
 import com.fcaronte.aabrowser.settings.AppLocale
-import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.web.BrowserJavascript
 import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.input.BtInputRouter
-import com.fcaronte.aabrowser.web.DaznManager
-import com.fcaronte.aabrowser.web.DaznProxy
-import com.fcaronte.aabrowser.web.DesktopModeSites
 import com.fcaronte.aabrowser.input.DrivingState
 import com.fcaronte.aabrowser.web.GoogleLoginManager
-import com.fcaronte.aabrowser.player.IptvSources
-import com.fcaronte.aabrowser.web.JsDialogRequest
-import com.fcaronte.aabrowser.pages.HomeApi
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.adblock.PopupGuard
-import com.fcaronte.aabrowser.utils.QRCodeUtils
 import com.fcaronte.aabrowser.web.SitePermission
 import com.fcaronte.aabrowser.web.SitePermissionPrompts
-import com.fcaronte.aabrowser.web.SponsorBlock
 import com.fcaronte.aabrowser.web.SslErrorPrompts
-import kotlinx.coroutines.flow.drop
 import com.fcaronte.aabrowser.update.UpdateManager
 import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.input.WideTouchProbe
-import com.fcaronte.aabrowser.player.MediaVoice
-import com.fcaronte.aabrowser.web.VideoFit
 import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
-import com.fcaronte.aabrowser.update.WhatsNew
 import kotlinx.coroutines.flow.first
-import com.fcaronte.aabrowser.web.YouTubeManager
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.launch
-import org.json.JSONObject
-import java.io.ByteArrayInputStream
-import java.util.UUID
 import kotlin.math.abs
 
 /**
@@ -207,17 +153,17 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         const val INPUT_POPUP_TIMEOUT_MS = 3000L
 
         // Come il blocco popup di Chrome, ma più largo (i login aprono il popup qualche secondo dopo il tocco)
-        private const val USER_GESTURE_MS = 10_000L
+        const val USER_GESTURE_MS = 10_000L
 
         // Quanti tocchi dello schermo diviso scrivere nel log (a ogni apertura della Wide): bastano per capire dove vanno
-        private const val SPLIT_TAP_LOG_LIMIT = 60
+        const val SPLIT_TAP_LOG_LIMIT = 60
 
         // Prima di uccidere il processo con Esci: il tempo di scrivere le preferenze in coda
-        private const val EXIT_RESTART_DELAY_MS = 300L
+        const val EXIT_RESTART_DELAY_MS = 300L
 
         // All'inizio della pagina l'elemento radice non c'è ancora (provato in Chrome): lo si aspetta con un osservatore, così la
         // classe c'è prima del primo disegno
-        private const val IN_WIDE_SCRIPT =
+        const val IN_WIDE_SCRIPT =
             "(function(){var m=function(){if(!document.documentElement)return false;" +
                 "document.documentElement.classList.add('in-wide');return true;};" +
                 "if(!m()){var o=new MutationObserver(function(){if(m())o.disconnect();});o.observe(document,{childList:true});}})();"
@@ -262,55 +208,55 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // ------------------------------------------------------------------
     // Impostazioni della wide (se hai nomi diversi in AppSettings, cambia solo queste 4 righe)
     // ------------------------------------------------------------------
-    private fun reopenEnabled(): Boolean = AppSettings.wideReopenLastPage.value
+    internal fun reopenEnabled(): Boolean = AppSettings.wideReopenLastPage.value
 
     // Il dock (la sidebar a sinistra): una sola modalità, sempre presente. L'unico tasto che Android Auto vuole in alto a
     // destra lo mostra o lo nasconde, insieme alla barra dell'app del telefono se ce n'è una aperta. Vale per questa apertura
-    private var dockVisible = true
-    private val isRtl: Boolean
+    internal var dockVisible = true
+    internal val isRtl: Boolean
         get() = carContext.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
 
     // Testi nella lingua dell'app: Android Auto passa alla Wide la configurazione dell'auto, con la lingua del telefono
     private var stringsCache: Pair<Configuration, Context>? = null
-    private val strings: Context
+    internal val strings: Context
         get() {
             val config = carContext.resources.configuration
             stringsCache?.takeIf { it.first == config }?.let { return it.second }
             return AppLocale.wrap(carContext).also { stringsCache = Configuration(config) to it }
         }
-    private fun savedUrl(): String = AppSettings.wideLastUrl.value
-    private fun saveUrl(url: String) = AppSettings.setWideLastUrl(carContext, url)
+    internal fun savedUrl(): String = AppSettings.wideLastUrl.value
+    internal fun saveUrl(url: String) = AppSettings.setWideLastUrl(carContext, url)
 
     private var virtualDisplay: VirtualDisplay? = null
     private var presentation: Presentation? = null
-    private var backdrop: FrameLayout? = null      // contenitore radice nella Presentation
-    private var webView: WebView? = null
-    private var surface: Surface? = null
+    internal var backdrop: FrameLayout? = null      // contenitore radice nella Presentation
+    internal var webView: WebView? = null
+    internal var surface: Surface? = null
 
-    private var customView: View? = null            // video a schermo intero
-    private var customViewCallback: WebChromeClient.CustomViewCallback? = null
-    private var lastRenderCrash = 0L
-    private var daznDesktopForced = false       // DAZN: dopo il clic su un evento serve la modalità desktop
-    private var favoritesCache: List<FavoriteSite>? = null
-    private var favoritesReadAt = 0L
-    private var userAgentReloads = 0            // ricaricamenti per cambiare user agent dall'ultima pagina finita
+    internal var customView: View? = null            // video a schermo intero
+    internal var customViewCallback: WebChromeClient.CustomViewCallback? = null
+    internal var lastRenderCrash = 0L
+    internal var daznDesktopForced = false       // DAZN: dopo il clic su un evento serve la modalità desktop
+    internal var favoritesCache: List<FavoriteSite>? = null
+    internal var favoritesReadAt = 0L
+    internal var userAgentReloads = 0            // ricaricamenti per cambiare user agent dall'ultima pagina finita
     private var pendingScrollX = 0f
     private var pendingScrollY = 0f
     private var isScrollFlushPosted = false
     private var scrollFlushPostedAt = 0L
     private val flushScrollRunnable = Runnable { flushScroll() }
 
-    private var popupOverlayReference: FrameLayout? = null
-    private var sidebarContainerReference: LinearLayout? = null
+    internal var popupOverlayReference: FrameLayout? = null
+    internal var sidebarContainerReference: LinearLayout? = null
 
     // I tasti del dock, per azione: si ricostruiscono quando l'utente cambia quali mostrare (SidebarAction)
-    private val dockButtons = LinkedHashMap<SidebarAction, ImageButton>()
+    internal val dockButtons = LinkedHashMap<SidebarAction, ImageButton>()
 
     // Il codice QR della pagina (tasto Condividi): una scheda sulla superficie, un tocco o Indietro la chiudono
-    private var qrOverlayReference: FrameLayout? = null
-    private var qrImageReference: ImageView? = null
-    private var qrUrlReference: TextView? = null
-    private val closeQrOnBack = object : OnBackPressedCallback(false) {
+    internal var qrOverlayReference: FrameLayout? = null
+    internal var qrImageReference: ImageView? = null
+    internal var qrUrlReference: TextView? = null
+    internal val closeQrOnBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             hideShareCode()
         }
@@ -318,7 +264,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     // Indietro dell'auto con un video a schermo intero: lo chiude (senza, restava il tasto Indietro della sidebar, che nello
     // schermo diviso e con la sidebar nascosta non c'è)
-    private val closeVideoOnBack = object : OnBackPressedCallback(false) {
+    internal val closeVideoOnBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             hideCustomView()
         }
@@ -327,39 +273,39 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // Schermo diviso: un segno sottile sul bordo alto del pannello che riceve scorrimenti e Indietro (l'host non dà la posizione
     // del dito per quelli: vanno al pannello toccato per ultimo, e il segno lo mostra). Le ascisse dei due pannelli e il bordo
     // alto, in pixel della superficie, quando lo schermo diviso è acceso
-    private var focusMarkReference: View? = null
-    private var splitBrowserX = IntArray(2)
-    private var splitAppX = IntArray(2)
-    private var splitBrowserY = IntArray(2)
-    private var splitAppY = IntArray(2)
-    private var splitTopY = 0
+    internal var focusMarkReference: View? = null
+    internal var splitBrowserX = IntArray(2)
+    internal var splitAppX = IntArray(2)
+    internal var splitBrowserY = IntArray(2)
+    internal var splitAppY = IntArray(2)
+    internal var splitTopY = 0
     private var splitTapsLogged = 0
 
     // Tastiera passeggero (al posto di quella di Android Auto) e copertura dell'auto in movimento, sulla superficie
-    private var passengerKeyboard: WidePassengerKeyboard? = null
-    private var driveLockReference: FrameLayout? = null
-    private var driveLockCardReference: LinearLayout? = null
+    internal var passengerKeyboard: WidePassengerKeyboard? = null
+    internal var driveLockReference: FrameLayout? = null
+    internal var driveLockCardReference: LinearLayout? = null
     private val driveStateListener: () -> Unit = { applyDriveLock() }
 
     // Indietro dell'auto con la tastiera passeggero aperta: la chiude, come quella di Android Auto
-    private val closeKeyboardOnBack = object : OnBackPressedCallback(false) {
+    internal val closeKeyboardOnBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             passengerKeyboard?.hide()
         }
     }
 
     // Comandi vocali: scheda "In ascolto…" sulla superficie, tasto della sidebar (rosso mentre ascolta)
-    private var voiceCardReference: LinearLayout? = null
-    private var voiceDetailReference: TextView? = null
-    private val sidebarVoiceButton: ImageButton? get() = dockButtons[SidebarAction.VOICE]
-    private var voiceRecognizer: SpeechRecognizer? = null
-    private var isVoiceListening = false
+    internal var voiceCardReference: LinearLayout? = null
+    internal var voiceDetailReference: TextView? = null
+    internal val sidebarVoiceButton: ImageButton? get() = dockButtons[SidebarAction.VOICE]
+    internal var voiceRecognizer: SpeechRecognizer? = null
+    internal var isVoiceListening = false
     // "Metti …": su YouTube il video parte anche con l'autoplay spento, finché si resta su YouTube
-    private var voiceAutoplay = false
+    internal var voiceAutoplay = false
     private val voiceExecutor = VoiceCommandRouter.Executor { command -> runVoiceCommand(command) }
-    private var isInputPopupVisible = false
-    private var suppressInputPopupUntil = 0L
-    private val hidePopupRunnable = Runnable {
+    internal var isInputPopupVisible = false
+    internal var suppressInputPopupUntil = 0L
+    internal val hidePopupRunnable = Runnable {
         popupOverlayReference?.visibility = View.GONE
         isInputPopupVisible = false
     }
@@ -368,21 +314,21 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // spostamento è un tocco (come quelli dell'host), con lo spostamento trascina la pagina come un dito: qui il dito c'è, e
     // lo scorrimento è quello di sempre (onScroll). Dopo BT_CLICK_SLOP_DP di spostamento non è più un clic
     private var btCursorView: BtCursorView? = null
-    private var btDownX = 0f
-    private var btDownY = 0f
-    private var btLastX = 0f
-    private var btLastY = 0f
-    private var btDragging = false
-    private var btKeysLogged = 0
+    internal var btDownX = 0f
+    internal var btDownY = 0f
+    internal var btLastX = 0f
+    internal var btLastY = 0f
+    internal var btDragging = false
+    internal var btKeysLogged = 0
 
     // Ricerca scritta con la tastiera Bluetooth (la lente, Ctrl+L): la tastiera di Android Auto è a schermo intero e non riceve i
     // tasti del telefono (utente, 15/11/2026: «se uso la lente mi si apre ancora la tastiera a schermo»), quindi con la schermata
     // Bluetooth aperta il testo si scrive in una scheda sulla superficie: Invio cerca, Esc o un tocco annullano
-    private var btSearchCard: LinearLayout? = null
-    private var btSearchTitleView: TextView? = null
-    private var btSearchLineView: TextView? = null
-    private val btSearchText = StringBuilder()
-    private var btSearchSubmit: ((String) -> Unit)? = null
+    internal var btSearchCard: LinearLayout? = null
+    internal var btSearchTitleView: TextView? = null
+    internal var btSearchLineView: TextView? = null
+    internal val btSearchText = StringBuilder()
+    internal var btSearchSubmit: ((String) -> Unit)? = null
     private val btTarget = object : BtInputRouter.Target {
         override val label = "CarWebWide"
 
@@ -410,47 +356,47 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     }
 
     // Dimensioni REALI della surface: arrivano solo da onSurfaceAvailable, mai da onVisibleAreaChanged
-    private var surfaceWidth = 800
-    private var surfaceHeight = 480
-    private var surfaceDensity = 160
+    internal var surfaceWidth = 800
+    internal var surfaceHeight = 480
+    internal var surfaceDensity = 160
 
-    private var visibleArea: Rect? = null
-    private var stableArea: Rect? = null
+    internal var visibleArea: Rect? = null
+    internal var stableArea: Rect? = null
 
     // Margine in alto e in basso che Android Auto tiene di solito in ogni disposizione (superficie e bordi laterali della
     // visible area): la fascia dei suoi tasti. Quello che toglie in più, come la chiamata in corso, si riconosce da qui
-    private val usualAreaTop = HashMap<String, Int>()
-    private val usualAreaBottom = HashMap<String, Int>()
+    internal val usualAreaTop = HashMap<String, Int>()
+    internal val usualAreaBottom = HashMap<String, Int>()
 
     // Fascia riservata ai tasti dell'host su ciascun lato, imparata per ogni disposizione (stable area)
-    private data class ButtonsReserve(val left: Int, val right: Int)
-    private val learnedReserves = HashMap<Rect, ButtonsReserve>()
+    internal data class ButtonsReserve(val left: Int, val right: Int)
+    internal val learnedReserves = HashMap<Rect, ButtonsReserve>()
 
     // La fascia dei tasti dell'host come frazione della larghezza, imparata in una disposizione qualsiasi (la prima in cui i tasti si
     // nascondono) e ricordata anche fra un avvio e l'altro: una disposizione mai vista (la Wide accanto al player di Android Auto)
     // non ha una fascia sua e senza questo la pagina lasciava un bordo nero dove sta il tasto (utente, 26/11/2026)
-    private var bandFractionLeft = -1f
-    private var bandFractionRight = -1f
-    private var lastUrl: String? = null
+    internal var bandFractionLeft = -1f
+    internal var bandFractionRight = -1f
+    internal var lastUrl: String? = null
 
     // Versione nuova trovata all'apertura: l'avviso della home (la home la legge da UpdateManager.lastInfo)
     @Volatile
-    private var updateInfo: UpdateManager.UpdateInfo? = null
+    internal var updateInfo: UpdateManager.UpdateInfo? = null
 
-    private val mediaSessionManager = MediaSessionManager(carContext, MediaFocusManager.Source.WIDE_APP)
+    internal val mediaSessionManager = MediaSessionManager(carContext, MediaFocusManager.Source.WIDE_APP)
 
     // Schermo diviso a due pagine web (tasto «Affianca» del dock): la prima pagina a sinistra, la seconda a destra. `webView` è
     // sempre la pagina attiva (l'ultima toccata): dock, Indietro, scorrimento, tastiera e script agiscono su di lei, come nello
     // schermo diviso con un'app del telefono dove scorrimenti e Indietro vanno al pannello toccato per ultimo
-    private val mediaSessionManagerB = MediaSessionManager(carContext, MediaFocusManager.Source.WIDE_APP)
-    private var pageA: WebView? = null
-    private var pageB: WebView? = null
-    private var pairMode = false
-    private var createSecondPage: (() -> WebView)? = null
-    private val handler = Handler(Looper.getMainLooper())
+    internal val mediaSessionManagerB = MediaSessionManager(carContext, MediaFocusManager.Source.WIDE_APP)
+    internal var pageA: WebView? = null
+    internal var pageB: WebView? = null
+    internal var pairMode = false
+    internal var createSecondPage: (() -> WebView)? = null
+    internal val handler = Handler(Looper.getMainLooper())
 
     // Un'app del telefono sullo schermo virtuale, sopra la pagina (Altre App)
-    private val virtualApp: WideVirtualApp = WideVirtualApp(carContext, handler, { strings }, object : WideVirtualApp.Callbacks {
+    internal val virtualApp: WideVirtualApp = WideVirtualApp(carContext, handler, { strings }, object : WideVirtualApp.Callbacks {
         override fun onShownChanged(shown: Boolean) {
             handler.post {
                 // Sotto l'app la pagina non serve: nascosta non si disegna. Nello schermo diviso resta accanto all'app.
@@ -485,16 +431,16 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     // Sito della pagina principale, letto dal thread del ponte JavaScript (proxy DAZN)
     @Volatile
-    private var pageHost: String? = null
+    internal var pageHost: String? = null
     // Finestre aperte dagli script della pagina: le pubblicità a ogni tocco (PopupGuard)
-    private val popupAttempts = PopupGuard.Attempts()
+    internal val popupAttempts = PopupGuard.Attempts()
 
     // Certificato non valido (es. server di casa autofirmato): conferma con una schermata di Android Auto
-    private val sslPrompts = SslErrorPrompts(carContext) { handler.post { refreshSslWarning() } }
-    private var sslWarningScreen: WideSslWarningScreen? = null
+    internal val sslPrompts = SslErrorPrompts(carContext) { handler.post { refreshSslWarning() } }
+    internal var sslWarningScreen: WideSslWarningScreen? = null
 
     // Microfono, posizione e file del telefono: il sito chiede con una schermata di Android Auto
-    private val sitePrompts = SitePermissionPrompts(carContext, inCar = true) { handler.post { refreshSitePermission() } }.apply {
+    internal val sitePrompts = SitePermissionPrompts(carContext, inCar = true) { handler.post { refreshSitePermission() } }.apply {
         // In auto la finestra dei permessi di Android non compare: il permesso dell'app si dà dal telefono
         onPhonePermissionMissing = { permission ->
             val message = if (permission == SitePermission.LOCATION) R.string.web_location_phone_toast
@@ -503,14 +449,14 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             false
         }
     }
-    private var sitePermissionScreen: WideSitePermissionScreen? = null
+    internal var sitePermissionScreen: WideSitePermissionScreen? = null
 
     // alert e confirm della pagina, uno alla volta
-    private var jsDialogScreen: WideJsDialogScreen? = null
+    internal var jsDialogScreen: WideJsDialogScreen? = null
 
     // Ultimo tocco sulla surface (letto dal thread del JavaBridge)
     @Volatile
-    private var lastTapAt = 0L
+    internal var lastTapAt = 0L
 
     // Applicazione della visible area: debounce + passaggio finale a animazione conclusa
     private val applyAreaRunnable = Runnable { applyVisibleArea() }
@@ -529,7 +475,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     private var layoutCheckedUrl: String? = null
     private val checkLayoutRunnable = Runnable { healStaleLayout() }
 
-    private fun scheduleLayoutCheck() {
+    internal fun scheduleLayoutCheck() {
         handler.removeCallbacks(checkLayoutRunnable)
         val settled = createdAt + STARTUP_REAPPLY_DELAYS_MS.last() + 700L
         handler.postDelayed(checkLayoutRunnable, maxOf(LAYOUT_CHECK_DELAY_MS, settled - SystemClock.uptimeMillis()))
@@ -556,7 +502,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         }
     }
 
-    private var downTime = 0L
+    internal var downTime = 0L
     private val iconPan: CarIcon = CarIcon.PAN
     // Tre righe: mostra o nasconde il dock (la sidebar e la barra dell'app del telefono)
     private val iconSidebarToggle: CarIcon by lazy {
@@ -703,17 +649,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             .build()
     }
 
-    /** Mostra o nasconde il dock e, insieme, la barra dell'app del telefono se ce n'è una aperta: la pagina si riadatta. */
-    private fun toggleDock() {
-        dockVisible = !dockVisible
-        virtualApp.setSidebarVisible(dockVisible)
-        applyVisibleArea()
-        // L'icona del tasto in alto a destra cambia (tre righe / X): il modello va richiesto di nuovo
-        invalidate()
-    }
-
     /** Indietro: chiude il video a schermo intero, poi l'app del telefono torna indietro da sola, altrimenti la pagina precedente. */
-    private fun goBack() {
+    internal fun goBack() {
         if (customView != null) {
             hideCustomView()
         } else if (virtualApp.receivesGestures()) {
@@ -724,14 +661,14 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     }
 
     /** Sito della pagina aperta per lo scudo dell'AdBlock; null sulla home e su CarWeb Media. */
-    private fun currentAdBlockSite(): String? {
+    internal fun currentAdBlockSite(): String? {
         val url = (webView?.url ?: lastUrl)?.takeUnless { it == HOME } ?: return null
         if (url.startsWith(HomePage.BASE_URL) || LocalPlayer.isPlayerUrl(url) || !UrlUtils.isWebUrl(url)) return null
         return AdBlockHost.siteKey(Uri.parse(url).host)
     }
 
     /** Aggiunge o toglie il sito dalla whitelist dell'AdBlock e ricarica la pagina. */
-    private fun toggleAdBlockForSite() {
+    internal fun toggleAdBlockForSite() {
         val site = currentAdBlockSite() ?: return
         val disable = !AdBlockHost.isWhitelisted(site)
         if (disable) AdBlockHost.addToWhitelist(site) else AdBlockHost.removeFromWhitelist(site)
@@ -742,7 +679,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     }
 
     /** Avanti: solo nella pagina (con un video a schermo intero o un'app del telefono davanti non c'è niente da avanzare). */
-    private fun goForward() {
+    internal fun goForward() {
         if (customView != null || virtualApp.receivesGestures()) return
         webView?.let { if (it.canGoForward()) it.goForward() }
     }
@@ -751,54 +688,11 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // Dock: la sidebar, con i tasti scelti dall'utente (SidebarAction)
     // ------------------------------------------------------------------
 
-    /** I tasti da mostrare: quelli scelti dall'utente che la Wide sa fare (niente schede: ha una pagina sola). */
-    private fun dockActions(): List<SidebarAction> =
-        SidebarAction.forHost(AppSettings.sidebarActions.value, SidebarHost.WIDE)
-
-    /** Mette nel dock i tasti scelti dall'utente, al posto di quelli che c'erano. */
-    private fun fillDock(sb: LinearLayout) {
-        val ctx = sb.context
-        sb.removeAllViews()
-        dockButtons.clear()
-        for (action in dockActions()) {
-            val button = ImageButton(ctx).apply {
-                background = null
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                setImageBitmap(WideDockIcons.bitmap(action))
-                contentDescription = strings.getString(action.labelRes)
-                setOnClickListener { performDockAction(action) }
-            }
-            dockButtons[action] = button
-            sb.addView(button)
-        }
-        refreshDockStates()
-    }
-
-    /** Cambiata la scelta dei tasti (Impostazioni): il dock si ricostruisce e la pagina si riadatta. */
-    private fun rebuildDock() {
-        val sb = sidebarContainerReference ?: return
-        fillDock(sb)
-        applyVisibleArea()
-    }
-
-    private fun watchDockActions() {
-        lifecycleScope.launch {
-            snapshotFlow { AppSettings.sidebarActions.value }.drop(1).collect { rebuildDock() }
-        }
-    }
-
-    // La dimensione del dock cambia dalla pagina delle impostazioni: il dock e la pagina si riadattano
-    private fun watchSidebarSize() {
-        lifecycleScope.launch {
-            snapshotFlow { AppSettings.wideSidebarSize.value }.drop(1).collect { applyVisibleArea() }
-        }
-    }
-
     /**
      * Schermo diviso acceso o spento, larghezza o lato cambiati (tasto della barra dell'app, Impostazioni): con l'app davanti la
      * pagina si vede accanto a lei (o torna nascosta sotto) e i due pannelli si riadattano.
      */
-    private fun refreshSplit() {
+    internal fun refreshSplit() {
         // Con lo schermo diviso acceso un'app che gira ma è nascosta torna accanto alla pagina (prima restava nascosta finché
         // non si andava su un'altra pagina e la si riapriva)
         if (AppSettings.virtualSplitEnabled.value) virtualApp.reshowIfRunning()
@@ -817,802 +711,6 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             "refreshSplit: split=${AppSettings.virtualSplitEnabled.value} appShown=${virtualApp.isShown} " +
                 "page=${splitBrowserX[0]}..${splitBrowserX[1]} app=${splitAppX[0]}..${splitAppX[1]} pageVisible=${webView?.visibility == View.VISIBLE}"
         )
-    }
-
-    // I preferiti cambiati altrove (Impostazioni, ripristino, la stella): desktop e zoom si rileggono, e la home aperta si aggiorna
-    private fun watchFavorites() {
-        lifecycleScope.launch {
-            snapshotFlow { FavoritesRepository.externalChanges.value }.drop(1).collect {
-                favoritesCache = null
-                webView?.takeIf { it.url?.startsWith(HomePage.BASE_URL) == true }
-                    ?.evaluateJavascript("window.aabRefresh && window.aabRefresh();", null)
-            }
-        }
-    }
-
-    private fun watchVirtualSplit() {
-        lifecycleScope.launch {
-            snapshotFlow {
-                Triple(AppSettings.virtualSplitEnabled.value, AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value)
-            }.drop(1).collect { refreshSplit() }
-        }
-    }
-
-    /**
-     * Lo stato dei tasti che dipendono dalla pagina: scudo e desktop del sito, preferiti e condividi solo su una pagina
-     * web (non sulla home e su CarWeb Media). Si chiama a ogni pagina finita e quando qualcosa cambia.
-     */
-    private fun refreshDockStates() {
-        val url = webView?.url ?: lastUrl
-        val site = currentAdBlockSite()
-        val webPage = site != null
-        dockButtons[SidebarAction.ADBLOCK]?.let { button ->
-            button.setImageBitmap(WideDockIcons.bitmap(SidebarAction.ADBLOCK, site != null && AdBlockHost.isWhitelisted(site)))
-            setDockEnabled(button, webPage)
-        }
-        dockButtons[SidebarAction.DESKTOP]?.let { button ->
-            val enabled = desktopModeEnabled(url)
-            val toggleEnabled = desktopModeToggleEnabled(url)
-            button.setImageBitmap(WideDockIcons.bitmap(SidebarAction.DESKTOP, enabled))
-            button.contentDescription = strings.getString(desktopModeActionLabel(enabled, toggleEnabled))
-            // Resta toccabile anche quando non si può cambiare: il tocco spiega perché (siti che vogliono il desktop)
-            button.alpha = if (toggleEnabled) 1f else DOCK_DISABLED_ALPHA
-        }
-        dockButtons[SidebarAction.FAVORITE]?.let { setDockEnabled(it, webPage) }
-        dockButtons[SidebarAction.SHARE]?.let { setDockEnabled(it, webPage) }
-    }
-
-    private fun setDockEnabled(button: ImageButton, enabled: Boolean) {
-        button.isEnabled = enabled
-        button.alpha = if (enabled) 1f else DOCK_DISABLED_ALPHA
-    }
-
-    private fun performDockAction(action: SidebarAction) {
-        when (action) {
-            SidebarAction.HOME -> showHome()
-            SidebarAction.BACK -> goBack()
-            SidebarAction.FORWARD -> goForward()
-            SidebarAction.RELOAD -> webView?.reload()
-            SidebarAction.SEARCH -> openSearch()
-            SidebarAction.FAVORITE -> addCurrentPageToFavorites()
-            SidebarAction.ADBLOCK -> toggleAdBlockForSite()
-            SidebarAction.DESKTOP -> toggleDesktopModeForSite()
-            SidebarAction.VOICE -> toggleVoiceCommand()
-            SidebarAction.SHARE -> showShareCode()
-            SidebarAction.SETTINGS -> loadUrl(LocalPlayer.SETTINGS_URL)
-            SidebarAction.EXIT -> closeApp()
-            SidebarAction.PAIR -> togglePair()
-            // Le schede sono solo della Main: la Wide ha una pagina sola
-            SidebarAction.TABS -> Unit
-        }
-    }
-
-    /** La pagina aperta tra i preferiti (come la stella del tasto a ventaglio della Main), se non c'è già. */
-    private fun addCurrentPageToFavorites() {
-        val view = webView ?: return
-        val url = view.url?.takeIf { UrlUtils.isWebUrl(it) } ?: return
-        // Le pagine di CarWeb hanno già il loro posto nella home: la stella non le aggiunge
-        if (FavoritesRepository.isOwnPage(url)) {
-            CarToast.makeText(carContext, strings.getString(R.string.favorite_not_allowed), CarToast.LENGTH_SHORT).show()
-            return
-        }
-        val repository = FavoritesRepository(carContext)
-        val list = repository.loadFavorites().toMutableList()
-        val known = FavoritesRepository.normalizeUrl(url)
-        if (list.none { FavoritesRepository.normalizeUrl(it.url) == known }) {
-            val name = view.title?.trim()?.takeIf { it.isNotEmpty() } ?: siteHost(url) ?: url
-            list.add(FavoriteSite(id = UUID.randomUUID().toString(), name = name, url = url))
-            repository.saveFavorites(list)
-            favoritesCache = null
-            // La Main tiene la sua lista in memoria: si rilegge (prima la stella della Wide le restava invisibile)
-            FavoritesRepository.notifyExternalChange()
-            Snapshot.sendApplyNotifications()
-        }
-        CarToast.makeText(carContext, strings.getString(R.string.favorite_added), CarToast.LENGTH_SHORT).show()
-    }
-
-    /** Il codice QR della pagina aperta, da leggere con il telefono: una scheda al centro, un tocco la chiude. */
-    private fun showShareCode() {
-        val url = webView?.url?.takeIf { UrlUtils.isWebUrl(it) } ?: return
-        val overlay = qrOverlayReference ?: return
-        val bitmap = QRCodeUtils.generateQRCode(url, 512) ?: return
-        val side = (minOf(surfaceWidth, surfaceHeight) * 0.55f).toInt().coerceAtLeast(160)
-        qrImageReference?.apply {
-            setImageBitmap(bitmap)
-            layoutParams = (layoutParams as? LinearLayout.LayoutParams)?.also {
-                it.width = side
-                it.height = side
-            } ?: LinearLayout.LayoutParams(side, side)
-        }
-        qrUrlReference?.text = url
-        overlay.visibility = View.VISIBLE
-        closeQrOnBack.isEnabled = true
-    }
-
-    private fun hideShareCode() {
-        qrOverlayReference?.visibility = View.GONE
-        closeQrOnBack.isEnabled = false
-    }
-
-    private fun desktopModeEnabled(url: String?): Boolean =
-        !url.isNullOrBlank() && !url.startsWith(HomePage.BASE_URL) && needsDesktopForUrl(url)
-
-    private fun desktopModeToggleEnabled(url: String?): Boolean =
-        url != null && !url.startsWith(HomePage.BASE_URL) &&
-                !WebViewScriptRouter.isDesktopRequired(url) &&
-                !(daznDesktopForced && isDazn(url))
-
-    private fun desktopModeActionLabel(enabled: Boolean, toggleEnabled: Boolean): Int = when {
-        !toggleEnabled -> R.string.desktop_mode_this_site
-        enabled -> R.string.desktop_mode_switch_to_mobile
-        else -> R.string.desktop_mode_switch_to_desktop
-    }
-
-    private fun toggleDesktopModeForSite() {
-        val site = currentAdBlockSite() ?: return
-        val url = webView?.url ?: lastUrl
-        if (url != null && (WebViewScriptRouter.isDesktopRequired(url) || (daznDesktopForced && isDazn(url)))) {
-            CarToast.makeText(
-                carContext,
-                strings.getString(R.string.desktop_mode_required_notice),
-                CarToast.LENGTH_SHORT
-            ).show()
-            return
-        }
-        if (!desktopModeToggleEnabled(url)) return
-        val enabled = !desktopModeEnabled(url)
-        // Senza scelta per il sito vale il preferito, altrimenti mobile
-        DesktopModeSites.setOverride(
-            carContext, site, enabled,
-            baseline = favoriteFor(url)?.isDesktopMode ?: false
-        )
-        CarToast.makeText(
-            carContext,
-            strings.getString(
-                if (enabled) R.string.desktop_mode_site_on else R.string.desktop_mode_site_off,
-                site
-            ),
-            CarToast.LENGTH_SHORT
-        ).show()
-
-        webView?.let { view ->
-            val currentUrl = view.url ?: url
-            applyUserAgent(view, currentUrl)
-            if (WebViewScriptRouter.isYouTubeUrl(currentUrl)) {
-                val targetUrl = if (enabled) {
-                    WebViewScriptRouter.convertYouTubeToDesktopUrl(currentUrl ?: "")
-                } else {
-                    WebViewScriptRouter.convertYouTubeToMobileUrl(currentUrl ?: "")
-                }
-                if (targetUrl != currentUrl) {
-                    view.loadUrl(targetUrl)
-                } else if (!currentUrl.isNullOrBlank()) {
-                    view.loadUrl(currentUrl)
-                } else {
-                    view.reload()
-                }
-            } else if (!currentUrl.isNullOrBlank()) {
-                view.loadUrl(currentUrl)
-            } else {
-                view.reload()
-            }
-        }
-        refreshDockStates()
-    }
-
-    private fun watchDesktopModeSites() {
-        lifecycleScope.launch {
-            snapshotFlow { DesktopModeSites.version.value }.drop(1).collect {
-                val view = webView
-                val url = view?.url
-                if (view != null && !url.isNullOrBlank() && UrlUtils.isWebUrl(url) &&
-                    needsDesktopForUrl(url) != WebViewScriptRouter.hasDesktopUserAgent(view)
-                ) {
-                    applyUserAgent(view, url)
-                    val needsDesktop = needsDesktopForUrl(url)
-                    if (WebViewScriptRouter.isYouTubeUrl(url)) {
-                        val targetUrl = if (needsDesktop) {
-                            WebViewScriptRouter.convertYouTubeToDesktopUrl(url)
-                        } else {
-                            WebViewScriptRouter.convertYouTubeToMobileUrl(url)
-                        }
-                        if (targetUrl != url) {
-                            view.loadUrl(targetUrl)
-                        } else {
-                            view.loadUrl(url)
-                        }
-                    } else {
-                        view.loadUrl(url)
-                    }
-                }
-                refreshDockStates()
-            }
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Navigazione: home HTML, ricerca, URL
-    // ------------------------------------------------------------------
-
-    /**
-     * Le novità della versione, la prima volta dopo un aggiornamento: un messaggio lungo di Android Auto. Solo se non sono
-     * già state lette (sul telefono o nella Main: lo stato è unico) e da fermi, perché in movimento Android Auto non mostra i
-     * messaggi lunghi: restano per la prossima volta. Se le chiude un'altra schermata, questa si chiude da sola.
-     */
-    private fun showWhatsNew() {
-        if (lifecycle.currentState == Lifecycle.State.DESTROYED) return
-        WhatsNew.check(carContext)
-        val notes = WhatsNew.current ?: return
-        if (DrivingState.isLocked) return
-        val screen = WideWhatsNewScreen(carContext, notes)
-        screenManager.push(screen)
-        lifecycleScope.launch {
-            snapshotFlow { WhatsNew.current }.first { it == null }
-            screen.finish()
-        }
-    }
-
-    // Come la home della Main: all'apertura controlla se c'è una versione nuova e la mostra in cima alla home
-    private fun checkForUpdate() {
-        lifecycleScope.launch {
-            val info = UpdateManager.checkForUpdates(carContext)
-            if (!info.isAvailable) return@launch
-            updateInfo = info
-            UpdateManager.showUpdateNotification(carContext, info)
-            if (isHome()) showHome()
-        }
-    }
-
-    // Liste di TV e Radio aggiunte dal telefono mentre la pagina è aperta qui: aggiorna il suo menu
-    private fun watchMediaLists() {
-        lifecycleScope.launch {
-            snapshotFlow { IptvSources.version.intValue }.drop(1).collect {
-                webView?.takeIf { LocalPlayer.isPlayerUrl(it.url) }
-                    ?.evaluateJavascript(LocalPlayer.SOURCES_CHANGED_SCRIPT, null)
-            }
-        }
-    }
-
-    // Tocco sull'avviso: scarica e installa con KingInstaller, come dalla home della Main
-    private fun startUpdateDownload() {
-        val info = updateInfo ?: return
-        val started = UpdateManager.startDownload(carContext, info)
-        val message = strings.getString(if (started) R.string.update_download_started else R.string.update_download_failed)
-        CarToast.makeText(carContext, message, CarToast.LENGTH_LONG).show()
-    }
-
-    private fun showHome() {
-        hideCustomView()
-        // Nello schermo diviso la home va nel pannello del browser e l'app resta accanto
-        if (!virtualApp.isSplit) virtualApp.hide()
-        lastUrl = HOME
-        val wv = webView ?: return
-        if (wv.url == HomePage.BASE_URL) wv.reload() else wv.loadUrl(HomePage.BASE_URL)
-    }
-
-    private fun isHome(): Boolean =
-        lastUrl == HOME || webView?.url?.startsWith(HomePage.BASE_URL) == true
-
-    /** Lente: cerca sul sito che stai guardando (YouTube, Amazon, ...), altrimenti sul motore di ricerca impostato. */
-    private fun openSearch() {
-        val from = (webView?.url ?: lastUrl)
-            ?.takeIf { it != HOME && !it.startsWith(HomePage.BASE_URL) }
-        val target = SiteSearch.targetFor(from)
-        val title = strings.getString(R.string.wide_search_on, target.label)
-        val search: (String) -> Unit = { query -> loadUrl(SiteSearch.resolve(strings, from, query)) }
-        // Con la schermata Bluetooth del telefono aperta si scrive con quella tastiera, in una scheda sulla superficie
-        if (BtInputRouter.capturing && !isDriveLocked() && btSearchCard != null) {
-            showBtSearch(title, search)
-            return
-        }
-        // Tastiera passeggero sulla superficie; sotto la copertura in movimento resta quella di Android Auto
-        val keyboard = passengerKeyboard
-        if (AppSettings.passengerKeyboard.value && keyboard != null && !isDriveLocked()) {
-            keyboard.show("", title) { query -> if (query.isNotBlank()) search(query) }
-        } else {
-            screenManager.push(WideSearchScreen(carContext, title, onSubmit = search))
-        }
-    }
-
-    /**
-     * Tastiera dal popup dei campi di testo. Alle app con template Android Auto dà solo la tastiera a schermo
-     * intero (SearchTemplate) e mentre è aperta la pagina perde il focus: il campo viene memorizzato prima
-     * di aprirla (precompilandola col suo testo) e al ritorno il testo viene scritto lì.
-     */
-    /** Risultato di [BrowserJavascript.getCaptureInputTargetScript]: valore e suggerimento del campo, o null. */
-    private fun parseCapturedField(result: String?): JSONObject? =
-        result?.takeIf { it.startsWith("{") }?.let {
-            try {
-                JSONObject(it)
-            } catch (_: Exception) {
-                null
-            }
-        }
-
-    private fun openFieldInput() {
-        val wv = webView ?: return
-        wv.evaluateJavascript(BrowserJavascript.getCaptureInputTargetScript()) { result ->
-            val field = parseCapturedField(result)
-            AppLog.d(TAG, "Keyboard: field captured=${field != null}")
-            val hint = field?.optString("hint")?.takeIf { it.isNotBlank() }
-                ?: strings.getString(R.string.wide_field_input_hint)
-            val initialText = field?.optString("value").orEmpty()
-
-            val writeText: (String) -> Unit = { text ->
-                // Lo script rimette il focus sul campo: senza questo il popup si riaprirebbe subito
-                suppressInputPopupUntil = SystemClock.uptimeMillis() + INPUT_POPUP_SUPPRESS_MS
-                // Il risultato dice come è stato scritto (typed:exec, typed:paste, no-target, ...): solo nei log
-                webView?.evaluateJavascript(BrowserJavascript.getSetInputTextScript(text)) { written ->
-                    AppLog.d(TAG, "Keyboard text written: $written")
-                }
-
-                // Forza il focus non subito, ma con un delay per permettere
-                // alla WebView di "riprendersi" dalla chiusura della WideSearchScreen
-                webView?.postDelayed({
-                    webView?.requestFocus()
-                }, 300)
-            }
-
-            // Tastiera passeggero sulla superficie, anche in movimento; altrimenti quella di Android Auto
-            val keyboard = passengerKeyboard
-            if (AppSettings.passengerKeyboard.value && keyboard != null) {
-                keyboard.show(initialText, hint, writeText)
-            } else {
-                screenManager.push(WideSearchScreen(carContext, hint, initialText = initialText, allowEmpty = true, onSubmit = writeText))
-            }
-        }
-    }
-
-    private fun loadUrl(url: String) {
-        if (VirtualApps.isAppUrl(url)) {
-            VirtualApps.packageOf(url)?.let { openVirtualApp(it) }
-            return
-        }
-        // Una pagina o la home: l'app del telefono esce di scena (continua a girare, la riapre il suo tasto). Nello schermo
-        // diviso la pagina si apre nel pannello del browser e l'app resta accanto
-        if (!virtualApp.isSplit) virtualApp.hide()
-        lastUrl = url
-        webView?.let {
-            applyUserAgent(it, url)
-            it.loadUrl(url)
-        }
-    }
-
-    /** Un'app del telefono sullo schermo virtuale, sopra la pagina: serve Shizuku (se manca l'app lo dice sullo schermo). */
-    private fun openVirtualApp(packageName: String) {
-        if (!VirtualApps.isAvailable(carContext, packageName)) {
-            CarToast.makeText(carContext, strings.getString(R.string.vapp_error_no_app), CarToast.LENGTH_LONG).show()
-            return
-        }
-        hideCustomView()
-        virtualApp.open(packageName)
-    }
-
-    /** Mostra l'avviso di certificato in attesa, oppure chiude quello che non serve più (nuova pagina). */
-    private fun refreshSslWarning() {
-        if (lifecycle.currentState == Lifecycle.State.DESTROYED) return
-        val prompt = sslPrompts.current
-        val shown = sslWarningScreen
-        if (shown?.prompt === prompt) return
-
-        sslWarningScreen = null
-        shown?.finish()
-        if (prompt == null) return
-        sslWarningScreen = WideSslWarningScreen(carContext, prompt) { proceed ->
-            sslPrompts.answer(prompt, proceed)
-        }.also { screenManager.push(it) }
-    }
-
-    /** alert e confirm della pagina con una schermata di Android Auto, uno alla volta: la pagina aspetta la risposta. */
-    private fun showJsDialog(request: JsDialogRequest): Boolean {
-        if (jsDialogScreen != null || lifecycle.currentState == Lifecycle.State.DESTROYED) {
-            request.cancel()
-            return true
-        }
-        lateinit var screen: WideJsDialogScreen
-        screen = WideJsDialogScreen(carContext, request) { if (jsDialogScreen === screen) jsDialogScreen = null }
-        jsDialogScreen = screen
-        screenManager.push(screen)
-        return true
-    }
-
-    private fun hasRecentTap(action: String): Boolean {
-        val recent = SystemClock.uptimeMillis() - lastTapAt <= USER_GESTURE_MS
-        if (!recent) AppLog.w(TAG, "$action ignored: no recent tap on the page")
-        return recent
-    }
-
-    /** Mostra la richiesta di permesso in attesa, oppure chiude quella che non serve più (nuova pagina). */
-    private fun refreshSitePermission() {
-        if (lifecycle.currentState == Lifecycle.State.DESTROYED) return
-        val prompt = sitePrompts.current
-        val shown = sitePermissionScreen
-        if (shown?.prompt === prompt) return
-
-        sitePermissionScreen = null
-        shown?.finish()
-        if (prompt == null) return
-        sitePermissionScreen = WideSitePermissionScreen(carContext, prompt) { choice ->
-            sitePrompts.answer(prompt, choice)
-        }.also { screenManager.push(it) }
-    }
-
-    /**
-     * All'apertura della WebView:
-     * 1) se la surface viene ricreata (ricerca, crash, ecc.) riapre dov'eri;
-     * 2) altrimenti, se "riapri ultima pagina" è ON, l'ultima pagina salvata;
-     * 3) altrimenti la home.
-     */
-    private fun loadInitial() {
-        val resume = lastUrl
-        if (resume != null) {
-            if (resume == HOME) showHome() else loadUrl(resume)
-            return
-        }
-
-        val saved = savedUrl()
-        if (reopenEnabled() && saved.isNotEmpty()) loadUrl(saved) else showHome()
-    }
-
-    /**
-     * Esci: l'app riparte pulita, come l'uscita della Main (che uccide il processo e Android Auto la riapre). Una chiusura
-     * ordinata (`finishCarApp`) porta Android Auto alla sua home: davanti la Main e la Wide a fianco, invece di riaprire la Wide
-     * (prova dell'utente del 15/11/2026). Con il processo che muore mentre la Wide è davanti, Android Auto la ricrea da sola con
-     * gli stessi extra (visto dopo un crash). Una breve attesa lascia scrivere le preferenze in coda (apply()).
-     */
-    private fun closeApp() {
-        Log.d(TAG, "Exit: the app restarts (process killed, Android Auto reopens the Wide)")
-        handler.postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, EXIT_RESTART_DELAY_MS)
-    }
-
-    // ------------------------------------------------------------------
-    // Fix per i siti (condivisi con l'app principale tramite WebViewScriptRouter)
-    // ------------------------------------------------------------------
-
-    /** Desktop o mobile in base al sito (Google, WhatsApp, login, ...). Non tocca la home locale. */
-    private fun isDazn(url: String?): Boolean =
-        url?.contains("dazn.com", ignoreCase = true) == true
-
-    private fun needsDesktopForUrl(url: String?): Boolean {
-        if (url != null && url.startsWith(HomePage.BASE_URL)) return false
-        // Come nel Main (DesktopModeSites.wantsDesktop): scelta per il sito, poi preferito, altrimenti mobile;
-        // i siti "solo desktop" restano desktop. La scelta per il sito mancava: l'icona cambiava e la pagina no
-        return DesktopModeSites.wantsDesktop(url, favoriteFor(url)?.isDesktopMode, daznDesktopForced)
-    }
-
-    /** Host senza "www.": "https://www.dazn.com/it" e "https://dazn.com" sono lo stesso sito. */
-    private fun siteHost(url: String?): String? =
-        url?.let { Uri.parse(it).host }?.lowercase()?.removePrefix("www.")?.takeIf { it.isNotEmpty() }
-
-    // I preferiti si leggono più volte per ogni pagina: basta rileggerli ogni tanto (si modificano dal telefono)
-    private fun favorites(): List<FavoriteSite> {
-        val now = SystemClock.uptimeMillis()
-        favoritesCache?.takeIf { now - favoritesReadAt < FAVORITES_CACHE_MS }?.let { return it }
-        val list = try {
-            FavoritesRepository(carContext).loadFavorites()
-        } catch (e: Exception) {
-            Log.e(TAG, "Errore lettura preferiti", e)
-            emptyList()
-        }
-        favoritesCache = list
-        favoritesReadAt = now
-        return list
-    }
-
-    /**
-     * Preferito del sito della pagina: le sue impostazioni (desktop, zoom) valgono anche nella Wide, che a
-     * differenza del Main non apre una scheda per preferito. Stesso host o un suo sottodominio
-     * (preferito facebook.com, pagina m.facebook.com); vince il più specifico.
-     */
-    private fun favoriteFor(url: String?): FavoriteSite? {
-        val host = siteHost(url) ?: return null
-        return favorites()
-            .mapNotNull { fav -> siteHost(fav.url)?.let { fav to it } }
-            .filter { (_, favHost) -> host == favHost || host.endsWith(".$favHost") }
-            .maxByOrNull { (_, favHost) -> favHost.length }
-            ?.first
-    }
-
-    private fun applyUserAgent(view: WebView, url: String?) {
-        if (url != null && url.startsWith(HomePage.BASE_URL)) return
-        if (needsDesktopForUrl(url)) {
-            WebViewScriptRouter.setDesktopUserAgent(view, carContext)
-        } else {
-            WebViewScriptRouter.setMobileUserAgent(view, carContext)
-        }
-    }
-
-    private fun applyDarkMode(settings: WebSettings) {
-        val darkPages = AppSettings.darkPages.value
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
-            WebSettingsCompat.setForceDark(settings, WebSettingsCompat.FORCE_DARK_ON)
-        }
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-            WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, darkPages)
-        }
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK_STRATEGY)) {
-            WebSettingsCompat.setForceDarkStrategy(
-                settings,
-                WebSettingsCompat.DARK_STRATEGY_PREFER_WEB_THEME_OVER_USER_AGENT_DARKENING
-            )
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Video a schermo intero
-    // ------------------------------------------------------------------
-
-    /**
-     * Video a schermo intero: margini laterali della pagina (sidebar, colonne dell'host) e anche quelli in alto e in
-     * basso dell'area visibile, che la pagina invece ignora (es. una chiamata di Android Auto: il video restava sotto).
-     * Prima entrava sempre a tutta superficie, anche sotto la UI dell'host, fino al cambio d'area successivo.
-     */
-    private fun layoutCustomView(view: View, pageLp: FrameLayout.LayoutParams?) {
-        val area = visibleArea?.takeUnless { it.isEmpty }
-        val lp = (view.layoutParams as? FrameLayout.LayoutParams)
-            ?: FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        val margins = area?.let { fullscreenMargins(it) } ?: IntArray(4)
-        // Dock in vista: il video si ferma al suo bordo (utente, 10/11/2026: con Allunga finiva sotto); per dargli tutta l'area si
-        // toglie il dock con il tasto in alto a destra. La scelta «Sidebar al tocco» (il video sotto il dock) è stata tolta il
-        // 15/11/2026: utente, «non ha più senso»
-        if (dockVisible) {
-            if (isRtl) margins[2] = maxOf(margins[2], pageLp?.rightMargin ?: 0)
-            else margins[0] = maxOf(margins[0], pageLp?.leftMargin ?: 0)
-        }
-        // Schermo diviso: il video riempie il pannello del browser e non copre l'app, che resta dov'è e si usa (utente,
-        // 15/11/2026: «non deve coprire la split view»)
-        if (virtualApp.isSplit) {
-            margins[0] = maxOf(margins[0], splitBrowserX[0])
-            margins[2] = maxOf(margins[2], surfaceWidth - splitBrowserX[1])
-            if (splitStacked()) {
-                margins[1] = maxOf(margins[1], splitBrowserY[0])
-                margins[3] = maxOf(margins[3], surfaceHeight - splitBrowserY[1])
-            }
-        }
-        lp.leftMargin = margins[0]
-        lp.topMargin = margins[1]
-        lp.rightMargin = margins[2]
-        lp.bottomMargin = margins[3]
-        view.layoutParams = lp
-        Log.d(TAG, "Fullscreen video margins l=${lp.leftMargin} t=${lp.topMargin} r=${lp.rightMargin} b=${lp.bottomMargin}")
-    }
-
-    /**
-     * Video a schermo intero (CarWeb Media e tutti i siti): va sotto le fasce dei tasti di Android Auto ed è centrato
-     * sullo schermo (utente, 10/11/2026: la fascia del tasto in alto a destra lo spingeva in basso). I comandi dei siti
-     * negli angoli possono finire sotto quei tasti: dallo schermo intero si esce anche con Indietro (goBack). Il menu
-     * fisso lo decide layoutCustomView. Restano fuori i pannelli (split) e quello che Android Auto toglie in più del
-     * solito in questa disposizione, come la chiamata in corso. [sinistra, alto, destra, basso]
-     */
-    private fun fullscreenMargins(area: Rect): IntArray {
-        val key = usualAreaKey(area)
-        val sideBand = surfaceWidth * BUTTON_BAND_MAX_WIDTH
-        val edgeBand = surfaceHeight * BUTTON_BAND_MAX_HEIGHT
-        val left = area.left.coerceAtLeast(0)
-        val right = (surfaceWidth - area.right).coerceAtLeast(0)
-        val top = area.top.coerceAtLeast(0)
-        val bottom = (surfaceHeight - area.bottom).coerceAtLeast(0)
-        val usualTop = usualAreaTop[key] ?: area.top
-        val usualBottom = usualAreaBottom[key] ?: area.bottom
-        return intArrayOf(
-            if (left <= sideBand) 0 else left,
-            if (top <= edgeBand && area.top <= usualTop) 0 else top,
-            if (right <= sideBand) 0 else right,
-            if (bottom <= edgeBand && area.bottom >= usualBottom) 0 else bottom,
-        )
-    }
-
-    private fun usualAreaKey(area: Rect): String = "${surfaceWidth}x$surfaceHeight ${area.left}-${area.right}"
-
-    // Solo aree assestate (dopo l'animazione dei tasti), così un passaggio intermedio non conta come il solito
-    private fun noteUsualArea() {
-        val area = visibleArea?.takeUnless { it.isEmpty } ?: return
-        val key = usualAreaKey(area)
-        usualAreaTop[key] = minOf(usualAreaTop[key] ?: area.top, area.top)
-        usualAreaBottom[key] = maxOf(usualAreaBottom[key] ?: area.bottom, area.bottom)
-    }
-
-    private fun showCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
-        val frame = backdrop
-        if (frame == null || customView != null) {
-            callback.onCustomViewHidden()
-            return
-        }
-        (view.parent as? ViewGroup)?.removeView(view)
-        view.setBackgroundColor(Color.BLACK)
-        frame.addView(
-            view,
-            FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
-        )
-        layoutCustomView(view, webView?.layoutParams as? FrameLayout.LayoutParams)
-        // Il dock (il video di CarWeb Media ci va sotto), il codice QR, popup, tastiera passeggero, copertura in movimento
-        // e ascolto restano sopra il video
-        if (dockVisible) sidebarContainerReference?.bringToFront()
-        qrOverlayReference?.bringToFront()
-        popupOverlayReference?.bringToFront()
-        passengerKeyboard?.view?.bringToFront()
-        driveLockReference?.bringToFront()
-        voiceCardReference?.bringToFront()
-        customView = view
-        customViewCallback = callback
-        closeVideoOnBack.isEnabled = true
-        updateFocusMark()
-    }
-
-    private fun hideCustomView() {
-        val view = customView ?: return
-        (view.parent as? ViewGroup)?.removeView(view)
-        customView = null
-        closeVideoOnBack.isEnabled = false
-        updateFocusMark()
-        try {
-            customViewCallback?.onCustomViewHidden()
-        } catch (_: Exception) {
-        }
-        customViewCallback = null
-    }
-
-    // ------------------------------------------------------------------
-    // Sfondo che segue il colore della pagina
-    // ------------------------------------------------------------------
-
-    private fun sampleBackdrop(view: WebView?) {
-        view?.evaluateJavascript(BACKDROP_JS) { raw ->
-            parseCssColor(raw)?.let { color -> backdrop?.setBackgroundColor(color) }
-        }
-    }
-
-    private fun parseCssColor(raw: String?): Int? {
-        val m = Regex("""rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)""")
-            .find(raw ?: return null) ?: return null
-        val alpha = m.groupValues[4].toFloatOrNull() ?: 1f
-        if (alpha < 0.1f) return Color.WHITE
-        return Color.rgb(
-            m.groupValues[1].toInt().coerceIn(0, 255),
-            m.groupValues[2].toInt().coerceIn(0, 255),
-            m.groupValues[3].toInt().coerceIn(0, 255)
-        )
-    }
-
-    // ------------------------------------------------------------------
-    // Misure della visible area (sidebar e inset)
-    // ------------------------------------------------------------------
-
-    private fun surfaceScale(): Float = (if (surfaceDensity > 0) surfaceDensity.toFloat() else 160f) / 160f
-
-    private fun sidebarSizeScale(): Float = AppSettings.wideSidebarSize.value / 100f
-
-    private fun sidebarWidthPx(): Int = (SIDEBAR_WIDTH_DP * sidebarSizeScale() * surfaceScale()).toInt()
-
-    /**
-     * Larghezza del menu fisso ([width]) più lo spazio tra il bordo dello schermo e l'area libera ([edgeInset], dove può
-     * esserci un pannello dell'host): anche quello è colorato come il menu. Sotto un pannello non si vede, senza pannello
-     * (il margine dell'host accanto alla sua barra, un pannello più stretto dell'area riservata) resterebbe un vuoto tra
-     * il menu e il bordo. I tasti stanno al centro dello schermo, mai dentro le fasce dell'host; su schermi bassi si stringono, mai fuori.
-     */
-    private fun layoutSidebar(sb: LinearLayout, width: Int, edgeInset: Int, rtl: Boolean, buttonOnLeft: Boolean = false) {
-        // Con un pannello in basso (layout verticale) la sidebar sta sopra di lui, dentro l'altezza che resta
-        val panel = bottomPanelPx()
-        val availableHeight = surfaceHeight - panel
-        sb.layoutParams = FrameLayout.LayoutParams(
-            edgeInset + width, if (panel > 0) availableHeight else ViewGroup.LayoutParams.MATCH_PARENT
-        ).apply {
-            gravity = Gravity.TOP or (if (rtl) Gravity.END else Gravity.START)
-        }
-        if (rtl) sb.setPadding(0, 0, edgeInset, 0) else sb.setPadding(edgeInset, 0, 0, 0)
-
-        val scale = sidebarSizeScale() * surfaceScale()
-        // Simmetrica rispetto al centro dello SCHERMO: la fascia in alto dell'host (dove sta il tasto in alto a destra, più alta
-        // di quella in basso: nei log 96 px contro 13) non conta, la sidebar sta sul bordo sinistro e non c'è niente da evitare
-        // (utente, 15/11/2026, nello schermo diviso: «non devi considerarlo»). Il margine è quello in basso, uguale sopra
-        val bottom = stableArea?.bottom ?: surfaceHeight
-        val edge = if (panel > 0) SIDEBAR_MIN_EDGE_PX else (surfaceHeight - bottom).coerceAtLeast(SIDEBAR_MIN_EDGE_PX)
-        val height = (availableHeight - 2 * edge).coerceAtLeast(1)
-        val count = sb.childCount
-        if (count == 0) return
-        var icon = minOf((SIDEBAR_ICON_DP * scale).toInt(), width)
-        var gap = (SIDEBAR_GAP_DP * scale).toInt()
-        if (count * icon + (count - 1) * gap > height) {
-            gap = ((height - count * icon) / (count - 1)).coerceAtLeast(SIDEBAR_MIN_GAP_PX)
-            icon = minOf(icon, (height - (count - 1) * gap) / count).coerceAtLeast(1)
-        }
-        val total = count * icon + (count - 1) * gap
-        val firstTop = ((availableHeight - total) / 2).coerceAtLeast(0)
-        // Quando il tasto obbligatorio è a sinistra (DPI bassi), abbassiamo i bottoni per evitare sovrapposizione
-        val buttonOffset = if (buttonOnLeft && !rtl) (icon + 24) else 0
-        val adjustedFirstTop = (firstTop + buttonOffset).coerceAtLeast(0)
-        Log.d(
-            TAG,
-            "dock count=$count icon=$icon gap=$gap total=$total first=$adjustedFirstTop edge=$edge surfaceHeight=$surfaceHeight buttonOffset=$buttonOffset"
-        )
-        val iconPadding = icon / 10
-        for (i in 0 until count) {
-            val button = sb.getChildAt(i)
-            button.setPadding(iconPadding, iconPadding, iconPadding, iconPadding)
-            button.layoutParams = LinearLayout.LayoutParams(icon, icon).apply {
-                topMargin = if (i == 0) adjustedFirstTop else 0
-                bottomMargin = if (i == count - 1) 0 else gap
-                gravity = Gravity.CENTER_HORIZONTAL
-            }
-        }
-    }
-
-    /**
-     * L'host può riservare una fascia ai suoi tasti (action strip e tasti mappa):
-     * - visible area = area libera in questo momento (si restringe quando i tasti compaiono);
-     * - stable area  = area libera ANCHE a tasti visibili: è identica con tasti nascosti o visibili.
-     * Quindi: inset reale = inset della stable area - fascia dei tasti, così i tasti (che si sovrappongono
-     * alla pagina) non cambiano la dimensione della WebView, mentre il player o il menu in split sì.
-     *
-     * La fascia si impara quando i tasti sono nascosti (visible più grande della stable in alto) e vale solo per
-     * quella disposizione dell'host (stable area): a schermo intero può esserci, in split col player o col menu
-     * no. Prima valeva per tutte e partiva da 76 px: in split la pagina finiva 76 px sotto il player.
-     * Disposizione mai vista: nessuna fascia, la pagina non va mai sotto la UI dell'host.
-     */
-    private fun learnButtonsReserve() {
-        val v = visibleArea ?: return
-        val st = stableArea ?: return
-        if (v.top < st.top) {
-            val reserve = ButtonsReserve(
-                left = (st.left - v.left).coerceAtLeast(0),
-                right = (v.right - st.right).coerceAtLeast(0)
-            )
-            learnedReserves[Rect(st)] = reserve
-            rememberBand(reserve)
-        }
-    }
-
-    private fun buttonsReserve(): ButtonsReserve =
-        stableArea?.let { learnedReserves[it] } ?: fallbackReserve()
-
-    private fun bandPrefs() = carContext.getSharedPreferences("wide_layout", Context.MODE_PRIVATE)
-
-    // Solo fasce credibili (una vera fascia dei tasti, non un pannello): al massimo BUTTON_BAND_MAX_WIDTH della larghezza
-    private fun rememberBand(reserve: ButtonsReserve) {
-        if (surfaceWidth <= 0) return
-        val l = reserve.left.toFloat() / surfaceWidth
-        val r = reserve.right.toFloat() / surfaceWidth
-        if (l > BUTTON_BAND_MAX_WIDTH || r > BUTTON_BAND_MAX_WIDTH || (l <= 0f && r <= 0f)) return
-        if (l == bandFractionLeft && r == bandFractionRight) return
-        bandFractionLeft = l
-        bandFractionRight = r
-        bandPrefs().edit().putFloat("band_left", l).putFloat("band_right", r).apply()
-    }
-
-    /** Disposizione mai vista: la fascia imparata altrove, in proporzione alla larghezza. Niente di imparato = nessuna fascia. */
-    private fun fallbackReserve(): ButtonsReserve {
-        if (bandFractionLeft < 0f) {
-            val prefs = bandPrefs()
-            bandFractionLeft = prefs.getFloat("band_left", 0f)
-            bandFractionRight = prefs.getFloat("band_right", 0f)
-        }
-        return ButtonsReserve((bandFractionLeft * surfaceWidth).toInt(), (bandFractionRight * surfaceWidth).toInt())
-    }
-
-    private fun buttonsReserveRight(): Int = buttonsReserve().right
-
-    private fun buttonsReserveLeft(): Int = buttonsReserve().left
-
-    /** Inset sinistro reale (player a sinistra incluso), senza la fascia dei tasti. */
-    private fun leftInsetPx(): Int {
-        val st = stableArea ?: return (visibleArea?.left ?: 0).coerceAtLeast(0)
-        return (st.left - buttonsReserveLeft()).coerceAtLeast(0)
-    }
-
-    /** Inset destro grezzo della visible area (solo per il log e come ripiego). */
-    private fun rawRightInsetPx(): Int {
-        val area = visibleArea ?: return 0
-        return if (area.right in 1 until surfaceWidth) surfaceWidth - area.right else 0
-    }
-
-    /** Inset destro reale (player a destra incluso), senza la fascia dei tasti. */
-    private fun rightInsetPx(): Int {
-        val st = stableArea ?: return rawRightInsetPx()
-        val fromStable = if (st.right in 1 until surfaceWidth) surfaceWidth - st.right else 0
-        return (fromStable - buttonsReserveRight()).coerceAtLeast(0)
     }
 
     /** All'avvio ricalcola più volte il layout, finché la UI dell'host non si è stabilizzata. */
@@ -1701,7 +799,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         handler.postDelayed(applyAreaSettledRunnable, VISIBLE_AREA_SETTLE_MS)
     }
 
-    private fun applyVisibleArea() {
+    internal fun applyVisibleArea() {
         layoutVisibleArea()
         applyPageFlags()
     }
@@ -1710,7 +808,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // destra (il menu delle app di Android Auto: il collegamento «CarWeb» della home si nasconde) e lo spazio per il tasto
     // dell'host in alto a destra (--host-end), che nello schermo diviso con l'app a destra non serve: il pannello della pagina non
     // arriva fino all'angolo. Si rimette a ogni pagina caricata (force) e quando cambia qualcosa
-    private var pageFlags: String? = null
+    internal var pageFlags: String? = null
 
     private fun setPagesVisibility(visibility: Int) {
         pageA?.visibility = visibility
@@ -1721,418 +819,11 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // Due pagine web affiancate
     // ------------------------------------------------------------------
 
-    /** Il tasto «Affianca»: la pagina aperta resta a sinistra e a destra si apre la home per scegliere il secondo sito; di nuovo = si chiude. */
-    private fun togglePair() {
-        if (pairMode) {
-            closePair()
-            return
-        }
-        // Con un'app del telefono davanti non c'è posto per due pagine: prima si chiude l'app
-        if (virtualApp.isShown) {
-            CarToast.makeText(carContext, strings.getString(R.string.pair_needs_no_app), CarToast.LENGTH_LONG).show()
-            return
-        }
-        hideCustomView()
-        val second = pageB ?: createSecondPage?.invoke() ?: return
-        pageB = second
-        pairMode = true
-        second.visibility = View.VISIBLE
-        focusPage(second)
-        applyVisibleArea()
-        loadUrl(HomePage.BASE_URL)
-        Log.d(TAG, "pair: opened")
-    }
-
-    private fun closePair() {
-        if (!pairMode && pageB == null) return
-        pairMode = false
-        val first = pageA
-        val second = pageB
-        pageB = null
-        if (first != null) focusPage(first)
-        if (second != null) {
-            hideCustomView()
-            (second.parent as? ViewGroup)?.removeView(second)
-            try {
-                second.stopLoading()
-                second.destroy()
-            } catch (_: Exception) {
-            }
-        }
-        mediaSessionManagerB.disconnect()
-        applyVisibleArea()
-        Log.d(TAG, "pair: closed")
-    }
-
-    /** La pagina attiva diventa [page]: da ora dock, Indietro, scorrimento e tastiera agiscono su di lei. */
-    private fun focusPage(page: WebView) {
-        if (webView === page) return
-        webView = page
-        refreshDockStates()
-        Log.d(TAG, "pair: focus on ${if (page === pageA) "first" else "second"}")
-    }
-
-    /**
-     * Schermo alto (Android Auto con il layout verticale): i due pannelli dello schermo diviso stanno uno sopra l'altro, non
-     * affiancati (utente, 27/11/2026). Dipende dalla superficie, come l'host sceglie il layout.
-     */
-    private fun splitStacked(): Boolean = surfaceHeight > surfaceWidth
-
-    /** La pagina sotto il punto ([x], [y]) nello schermo a due pagine, o null (sidebar, fuori). */
-    private fun pagePanelAt(x: Float, y: Float): WebView? {
-        if (!pairMode) return null
-        return listOfNotNull(pageA, pageB).firstOrNull {
-            it.visibility == View.VISIBLE && x >= it.left && x < it.right && y >= it.top && y < it.bottom
-        }
-    }
-
-    /** Le due pagine si dividono la regione libera ([baseLeft], [baseRight], [baseTop], [baseBottom]: i margini che avrebbe una pagina sola). */
-    private fun layoutPair(baseLeft: Int, baseRight: Int, baseTop: Int = 0, baseBottom: Int = 0) {
-        val first = pageA ?: return
-        val second = pageB ?: return
-        val stacked = splitStacked()
-        // Schermo largo: affiancate (la seconda come l'app, percentuale e lato delle Impostazioni). Schermo alto: una sopra l'altra, 50/50
-        val panels = if (stacked) {
-            VirtualSplit.stackedPanels(
-                (surfaceHeight - baseTop - baseBottom).coerceAtLeast(0),
-                AppSettings.virtualSplitFractionStacked.value, AppSettings.virtualSplitSide.value
-            )
-        } else {
-            VirtualSplit.panels(
-                (surfaceWidth - baseLeft - baseRight).coerceAtLeast(0),
-                AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value
-            )
-        }
-        fun params(view: WebView, start: Int, length: Int) {
-            val lp = (view.layoutParams as? FrameLayout.LayoutParams)
-                ?: FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            lp.width = ViewGroup.LayoutParams.MATCH_PARENT
-            lp.height = ViewGroup.LayoutParams.MATCH_PARENT
-            if (stacked) {
-                lp.leftMargin = baseLeft
-                lp.rightMargin = baseRight
-                lp.topMargin = baseTop + start
-                lp.bottomMargin = surfaceHeight - (baseTop + start + length)
-            } else {
-                lp.leftMargin = baseLeft + start
-                lp.rightMargin = surfaceWidth - (baseLeft + start + length)
-                lp.topMargin = baseTop
-                lp.bottomMargin = baseBottom
-            }
-            view.layoutParams = lp
-            view.requestLayout()
-        }
-        params(first, panels.browserStart, panels.browserWidth)
-        params(second, panels.appStart, panels.appWidth)
-    }
-
-    private fun applyPageFlags(force: Boolean = false) {
-        val wv = webView ?: return
-        val area = (stableArea ?: visibleArea)?.takeUnless { it.isEmpty }
-        val small = area != null && surfaceWidth > 0 && area.width() < surfaceWidth / 2
-        val clear = virtualApp.isSplit && surfaceWidth - splitBrowserX[1] >= HOST_BUTTON_ZONE_PX
-        val flags = "$small/$clear"
-        if (!force && flags == pageFlags) return
-        pageFlags = flags
-        wv.evaluateJavascript(
-            "(function(r){r.classList.toggle('wide-small',$small);" +
-                (if (clear) "r.style.setProperty('--host-end','12px');" else "r.style.removeProperty('--host-end');") +
-                "})(document.documentElement)",
-            null
-        )
-    }
-
-    /**
-     * Quanto sta sotto, preso dall'host: nel layout verticale di Android Auto (schermo alto) i pulsanti del meteo e della musica
-     * e il resto occupano la parte bassa, e la Wide, a schermo normale, ne ha solo una parte (visibile fino a 587 px su 1207,
-     * nel log). Prima la pagina restava alta quanto tutta la superficie e finiva tagliata sotto. Una fascia bassa piccola (i 13 px
-     * di margine del layout orizzontale) non conta: solo un pannello vero, oltre il 5% dell'altezza.
-     */
-    private fun bottomPanelPx(): Int {
-        val bottom = (stableArea ?: visibleArea)?.takeUnless { it.isEmpty }?.bottom ?: return 0
-        val inset = (surfaceHeight - bottom).coerceAtLeast(0)
-        return if (inset > surfaceHeight * REAL_BOTTOM_PANEL_FRACTION) inset else 0
-    }
-
-    private fun layoutVisibleArea() {
-        val wv = webView ?: return
-        val sb = sidebarContainerReference ?: return
-
-        // Impara la fascia dei tasti Google (a tasti nascosti), poi calcola gli inset reali
-        learnButtonsReserve()
-
-        val leftAreaM = leftInsetPx()
-        val rightAreaM = rightInsetPx()
-        val sidebarWidthPx = sidebarWidthPx()
-
-        // Il dock in vista: la pagina parte dal suo bordo; nascosto, la pagina prende tutta l'area libera
-        val fixed = dockVisible
-        val rtl = isRtl
-
-        // Debug DPI: con DPI bassi su Android Auto, il tasto obbligatorio può finire a sinistra
-        // (leftAreaM > rightAreaM) anche se la lingua non è RTL. Ma la sidebar NON si sposta:
-        // resta a sinistra per LTR (guida a sinistra), a destra per RTL (guida a destra).
-        // Il tasto, se appare a sinistra, SOVRAPPONE sidebar e WebView (z-order), non le sposta.
-        // Solo una fascia stretta è il tasto: un pannello vero dell'host (impostazioni di Android Auto, player, menu) è più largo
-        // della fascia dei tasti e la Wide va accanto a lui, senza i trucchi del tasto (sidebar a 0, pagina e app sotto il pannello)
-        val buttonOnLeft = !rtl && (
-            // La fascia dei tasti (imparata o ricordata) sta a sinistra...
-            buttonsReserveLeft() > buttonsReserveRight() ||
-                // ...oppure un inset sinistro stretto (3-15% della larghezza) è il tasto, qualunque cosa ci sia a destra: nel log di
-                // 26/11/2026 (1494x704, DPI estremi) l'inset era 68 px sia a tutto schermo sia accanto al player di Android Auto
-                // (514 px a destra): la regola «sinistra maggiore di destra» non scattava accanto al player e restava un bordo nero
-                (leftAreaM >= surfaceWidth * LEFT_BUTTON_MIN_WIDTH && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH)
-            )
-        // sidebarEdge = margine dove inizia la sidebar (sinistra per LTR, destra per RTL)
-        // Quando buttonOnLeft=true, il sidebar inizia a 0 per coprire l'area del tasto
-        // Con il tasto a sinistra e senza un pannello vero a fianco (solo la fascia stretta) tutto parte da 0: il tasto sta sopra
-        // la UI. Con un pannello (la Wide accanto al player di Android Auto) si parte dal suo bordo
-        val leftBase = if (buttonOnLeft && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH) 0 else leftAreaM
-        val sidebarEdge = if (rtl) rightAreaM else leftBase
-
-        Log.d(
-            TAG,
-            "layout raw=$visibleArea surface=${surfaceWidth}x$surfaceHeight " +
-                    "stable=$stableArea rawRight=${rawRightInsetPx()} reserveL=${buttonsReserveLeft()} reserveR=${buttonsReserveRight()} -> left=$leftAreaM right=$rightAreaM " +
-                    "fixed=$fixed rtl=$rtl buttonOnLeft=$buttonOnLeft sidebarEdge=$sidebarEdge"
-        )
-
-        // Applica classi CSS per spostare brand e grid quando tasto a sinistra
-        wv.evaluateJavascript(
-            // Prima che la pagina abbia il suo elemento radice non c'è niente da fare (dava «Cannot read properties of null»)
-            "(function(){var r=document.documentElement;if(!r)return;" +
-            "r.classList.toggle('button-on-left', $buttonOnLeft);" +
-            "r.classList.toggle('sidebar-visible', $fixed);" +
-            "})()".replace("\$buttonOnLeft", buttonOnLeft.toString())
-                .replace("\$fixed", fixed.toString()),
-            null
-        )
-
-        if (fixed) {
-            sb.visibility = View.VISIBLE
-            sb.alpha = 1f
-            // Sidebar position basata SOLO su RTL (guida a sinistra = sinistra, guida a destra = destra)
-            // buttonOnLeft è solo per debug: il tasto a sinistra per DPI bassi sovrappone (z-order)
-            layoutSidebar(sb, sidebarWidthPx, sidebarEdge, rtl, buttonOnLeft)
-        } else {
-            sb.visibility = View.GONE
-        }
-
-        val lp = (wv.layoutParams as? FrameLayout.LayoutParams)
-            ?: FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        lp.width = ViewGroup.LayoutParams.MATCH_PARENT
-        lp.height = ViewGroup.LayoutParams.MATCH_PARENT
-        if (fixed) {
-            // Sidebar position basata SOLO su RTL. Il tasto sovrappone (z-order), non cambia layout.
-            if (rtl) {
-                // Guida a destra (RTL): sidebar a destra, WebView a sinistra
-                lp.leftMargin = leftAreaM
-                lp.rightMargin = sidebarEdge + sidebarWidthPx
-            } else {
-                // Guida a sinistra (LTR) normale: sidebar a sinistra, WebView a destra
-                lp.leftMargin = sidebarEdge + sidebarWidthPx
-                lp.rightMargin = rightAreaM
-            }
-        } else {
-            // Sidebar nascosta: se tasto a sinistra per DPI bassi, WebView parte da 0 per evitare bordo nero
-            // Non aggiungere sidebarWidthPx perché il sidebar è nascosto
-            lp.leftMargin = if (rtl) leftAreaM else leftBase
-            lp.rightMargin = rightAreaM
-        }
-        lp.topMargin = 0
-        // La parte bassa che l'host usa per altro (layout verticale di Android Auto): la pagina finisce dove inizia
-        lp.bottomMargin = bottomPanelPx()
-        wv.layoutParams = lp
-        wv.requestLayout()
-        if (pairMode) layoutPair(lp.leftMargin, lp.rightMargin, lp.topMargin, lp.bottomMargin)
-        // L'app del telefono usa tutto lo schermo: il tasto obbligatorio di Android Auto le sta sopra e non le toglie spazio, a
-        // qualunque DPI e da qualunque lato (utente, 25/11/2026: bordi a sinistra e in alto che comparivano a certi DPI). Restano
-        // fuori solo i pannelli veri dell'host (inset senza la fascia dei tasti), il dock della Wide e le fasce molto più larghe
-        // di quella dei tasti (una chiamata in corso), come per il video a schermo intero
-        val rawMargins = visibleArea?.takeUnless { it.isEmpty }?.let { fullscreenMargins(it) } ?: IntArray(4)
-        val bigBandV = surfaceHeight * APP_HOST_BAND_MAX_HEIGHT
-        val appMargins = intArrayOf(
-            if (rtl) leftAreaM else leftBase,
-            if (rawMargins[1] > bigBandV) rawMargins[1] else 0,
-            rightAreaM,
-            if (rawMargins[3] > bigBandV) rawMargins[3] else 0,
-        )
-        if (fixed) {
-            if (rtl) appMargins[2] = maxOf(appMargins[2], lp.rightMargin)
-            else appMargins[0] = maxOf(appMargins[0], lp.leftMargin)
-        }
-        // Schermo diviso (VirtualSplit): la regione dell'app (senza la sidebar) si divide in due, 65/35 di serie: l'app ha il suo
-        // pannello e la pagina l'altro, visibile e toccabile. Il confine è lo stesso per tutti e due
-        virtualApp.stacked = splitStacked()
-        if (virtualApp.isSplit) {
-            if (splitStacked()) {
-                // Schermo alto: il browser sopra e l'app sotto (o al contrario, dal lato scelto), 50/50 di serie, a tutta larghezza
-                val regionTop = appMargins[1]
-                val regionHeight = (surfaceHeight - appMargins[1] - appMargins[3]).coerceAtLeast(0)
-                val panels = VirtualSplit.stackedPanels(
-                    regionHeight, AppSettings.virtualSplitFractionStacked.value, AppSettings.virtualSplitSide.value
-                )
-                lp.topMargin = maxOf(lp.topMargin, regionTop + panels.browserStart)
-                lp.bottomMargin = maxOf(lp.bottomMargin, surfaceHeight - (regionTop + panels.browserStart + panels.browserWidth))
-                wv.layoutParams = lp
-                wv.requestLayout()
-                appMargins[1] = regionTop + panels.appStart
-                appMargins[3] = surfaceHeight - (regionTop + panels.appStart + panels.appWidth)
-                splitBrowserY = intArrayOf(regionTop + panels.browserStart, regionTop + panels.browserStart + panels.browserWidth)
-                splitAppY = intArrayOf(regionTop + panels.appStart, regionTop + panels.appStart + panels.appWidth)
-                splitBrowserX = intArrayOf(appMargins[0], surfaceWidth - appMargins[2])
-                splitAppX = splitBrowserX
-                splitTopY = appMargins[1]
-            } else {
-                val regionLeft = appMargins[0]
-                val regionWidth = (surfaceWidth - appMargins[0] - appMargins[2]).coerceAtLeast(0)
-                // Mai un pannello troppo stretto per il dito: la barra dell'app più 240 dp dell'auto (VirtualSplit.MIN_DISPLAY_DP)
-                val minAppPanel = (VirtualSplit.MIN_DISPLAY_DP * surfaceDensity / 160f).toInt() + (if (dockVisible) sidebarWidthPx() else 0)
-                val panels = VirtualSplit.panels(
-                    regionWidth, AppSettings.virtualSplitFraction.value, AppSettings.virtualSplitSide.value, minAppPanel
-                )
-                lp.leftMargin = maxOf(lp.leftMargin, regionLeft + panels.browserStart)
-                lp.rightMargin = maxOf(lp.rightMargin, surfaceWidth - (regionLeft + panels.browserStart + panels.browserWidth))
-                wv.layoutParams = lp
-                wv.requestLayout()
-                appMargins[0] = regionLeft + panels.appStart
-                appMargins[2] = surfaceWidth - (regionLeft + panels.appStart + panels.appWidth)
-                splitBrowserX = intArrayOf(regionLeft + panels.browserStart, regionLeft + panels.browserStart + panels.browserWidth)
-                splitAppX = intArrayOf(regionLeft + panels.appStart, regionLeft + panels.appStart + panels.appWidth)
-                splitBrowserY = intArrayOf(0, surfaceHeight)
-                splitAppY = splitBrowserY
-                splitTopY = appMargins[1]
-            }
-        }
-        // Tasto dell'host a sinistra e barra dell'app sul suo bordo (non lontana, come in split con l'app a destra): i tasti scendono
-        // come quelli del dock, che si abbassano di un'icona più 24 px
-        val barUnderHostButton = buttonOnLeft && !rtl && appMargins[0] < surfaceWidth * BUTTON_BAND_MAX_WIDTH
-        val barIcon = minOf((SIDEBAR_ICON_DP * sidebarSizeScale() * surfaceScale()).toInt(), sidebarWidthPx)
-        virtualApp.setTopOffset(if (barUnderHostButton) barIcon + 24 else 0)
-        virtualApp.layout(
-            leftPx = appMargins[0],
-            topPx = appMargins[1],
-            rightPx = appMargins[2],
-            bottomPx = appMargins[3]
-        )
-        wv.post {
-            Log.d(
-                TAG,
-                "WEBVIEW real left=${wv.left} right=${wv.right} width=${wv.width} " +
-                        "backdropWidth=${backdrop?.width} marginL=${lp.leftMargin} marginR=${lp.rightMargin}"
-            )
-        }
-        // Un video a schermo intero riempie solo il pannello della pagina attiva (con due pagine: la sua metà)
-        customView?.let { layoutCustomView(it, (wv.layoutParams as? FrameLayout.LayoutParams) ?: lp) }
-        updateFocusMark()
-
-        updatePopupPosition()
-        updateVoiceCardPosition()
-        passengerKeyboard?.layout(overlayArea())
-        layoutDriveLock()
-    }
-
-    /**
-     * Popup tastiera/microfono al centro dell'area libera dall'interfaccia di Android Auto, tutto dentro.
-     * La scheda si misura subito: alla prima apertura era GONE e la sua larghezza valeva 0, quindi finiva
-     * spostata di mezza scheda, e su schermi grandi in parte sotto i tasti dell'host (non toccabile).
-     */
-    private fun updatePopupPosition() {
-        val overlay = popupOverlayReference ?: return
-        val card = overlay.getChildAt(0) as? LinearLayout ?: return
-        val lp = card.layoutParams as? FrameLayout.LayoutParams ?: return
-        val r = visibleArea?.takeUnless { it.isEmpty } ?: Rect(0, 0, surfaceWidth, surfaceHeight)
-
-        card.measure(
-            View.MeasureSpec.makeMeasureSpec(r.width(), View.MeasureSpec.AT_MOST),
-            View.MeasureSpec.makeMeasureSpec(r.height(), View.MeasureSpec.AT_MOST)
-        )
-        val w = card.measuredWidth
-        val h = card.measuredHeight
-        lp.gravity = Gravity.TOP or Gravity.START
-        lp.leftMargin = (r.centerX() - w / 2).coerceIn(r.left, maxOf(r.left, r.right - w))
-        lp.topMargin = (r.centerY() - h / 2).coerceIn(r.top, maxOf(r.top, r.bottom - h))
-        card.layoutParams = lp
-    }
-
-    /**
-     * Il segno del pannello attivo nello schermo diviso: una riga di 3 dp sul bordo alto del pannello che riceve scorrimenti e
-     * Indietro, azzurra come il tasto dello schermo diviso acceso. Non si vede senza schermo diviso né sotto un video a
-     * schermo intero, e non prende tocchi.
-     */
-    private fun updateFocusMark() {
-        val mark = focusMarkReference ?: return
-        // Spento il 15/11/2026: sul bordo alto del pannello attivo sembrava una linea vuota, un difetto (utente, foto dello schermo
-        // diviso). Scorrimenti e Indietro vanno comunque al pannello toccato per ultimo
-        val show = false
-        if (!show) {
-            mark.visibility = View.GONE
-            return
-        }
-        val x = if (virtualApp.focusedOnApp) splitAppX else splitBrowserX
-        val lp = (mark.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(0, 0)
-        lp.gravity = Gravity.TOP or Gravity.START
-        lp.leftMargin = x[0]
-        lp.topMargin = splitTopY
-        lp.width = (x[1] - x[0]).coerceAtLeast(0)
-        lp.height = (3 * mark.resources.displayMetrics.density).toInt().coerceAtLeast(2)
-        mark.layoutParams = lp
-        mark.visibility = View.VISIBLE
-    }
-
-    /** Il punto (coordinate della superficie) sta sul pannello della pagina, che nello schermo diviso è la sua WebView. */
-    private fun inBrowserPanel(x: Float, y: Float): Boolean {
-        val wv = webView ?: return false
-        return wv.visibility == View.VISIBLE && x >= wv.left && x < wv.right && y >= wv.top && y < wv.bottom
-    }
-
-    /**
-     * Area della tastiera passeggero e dell'avviso in movimento: quella libera anche coi tasti di Android Auto
-     * visibili (stable area), così la tastiera non si sposta sotto il dito quando i tasti compaiono o spariscono.
-     */
-    private fun overlayArea(): Rect =
-        (stableArea ?: visibleArea)?.takeUnless { it.isEmpty } ?: Rect(0, 0, surfaceWidth, surfaceHeight)
-
-    private fun isDriveLocked(): Boolean = driveLockReference?.isVisible == true
+    internal fun isDriveLocked(): Boolean = driveLockReference?.isVisible == true
 
     /** Pagina sotto la copertura in movimento o sotto la tastiera passeggero: niente scorrimento né zoom. */
-    private fun isPageCovered(): Boolean =
+    internal fun isPageCovered(): Boolean =
         isDriveLocked() || passengerKeyboard?.isVisible == true || qrOverlayReference?.isVisible == true
-
-    /**
-     * Auto in movimento (lo dice Android Auto) e Modalità passeggero spenta: la pagina resta coperta da un avviso che
-     * spiega come sbloccarla e i tocchi si fermano. Audio, player di Android Auto e comandi vocali vanno avanti.
-     */
-    private fun applyDriveLock() {
-        val overlay = driveLockReference ?: return
-        val locked = DrivingState.isLocked
-        if (locked == overlay.isVisible) return
-        if (locked) {
-            handler.removeCallbacks(hidePopupRunnable)
-            popupOverlayReference?.visibility = View.GONE
-            isInputPopupVisible = false
-        }
-        overlay.isVisible = locked
-        layoutDriveLock()
-        Log.d(TAG, "Drive lock ${if (locked) "on" else "off"}")
-    }
-
-    // Avviso al centro dell'area libera, largo al massimo quanto lei
-    private fun layoutDriveLock() {
-        val card = driveLockCardReference ?: return
-        val lp = card.layoutParams as? FrameLayout.LayoutParams ?: return
-        val r = overlayArea()
-        val margin = (24 * card.resources.displayMetrics.density).toInt()
-        card.measure(
-            View.MeasureSpec.makeMeasureSpec((r.width() - 2 * margin).coerceAtLeast(0), View.MeasureSpec.AT_MOST),
-            View.MeasureSpec.makeMeasureSpec(r.height(), View.MeasureSpec.AT_MOST)
-        )
-        lp.gravity = Gravity.TOP or Gravity.START
-        lp.width = card.measuredWidth
-        lp.leftMargin = (r.centerX() - card.measuredWidth / 2).coerceAtLeast(r.left)
-        lp.topMargin = (r.centerY() - card.measuredHeight / 2).coerceAtLeast(r.top)
-        card.layoutParams = lp
-    }
 
     override fun onClick(x: Float, y: Float) {
         // In movimento senza la Modalità passeggero la pagina è coperta: i tocchi si fermano
@@ -2271,7 +962,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         pendingScrollX -= dx
         pendingScrollY -= dy
         if (dx == 0 && dy == 0) return
-        webView?.evaluateJavascript(BrowserJavascript.getWideScrollScript(dx, dy), null)
+        webView?.evaluateJavascript(PageGestureScripts.getWideScrollScript(dx, dy), null)
     }
 
     override fun onFling(velocityX: Float, velocityY: Float) {
@@ -2287,7 +978,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             // Come lo scorrimento: il fling nativo sposterebbe la pagina e il video
             val dx = (-velocityX * FLING_SCROLL_SECONDS).toInt()
             val dy = (-velocityY * FLING_SCROLL_SECONDS).toInt()
-            wv.evaluateJavascript(BrowserJavascript.getWideScrollScript(dx, dy, smooth = true), null)
+            wv.evaluateJavascript(PageGestureScripts.getWideScrollScript(dx, dy, smooth = true), null)
         } else {
             wv.flingScroll(-velocityX.toInt(), -velocityY.toInt())
         }
@@ -2332,194 +1023,14 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         }
     }
 
-    private fun dispatchTouch(action: Int, x: Float, y: Float) {
-        handler.post {
-            // Con un video a schermo intero i tocchi vanno ai suoi controlli
-            val target: View = customView ?: webView ?: return@post
-            val now = SystemClock.uptimeMillis()
-            if (action == MotionEvent.ACTION_DOWN) downTime = now
-
-            // Coordinate locali alla view: sottraggo la sua posizione reale (margini inclusi),
-            // così il tocco resta corretto con sidebar, RTL e inset a destra/sinistra.
-            val lx = x - target.left
-            val ly = y - target.top
-
-            val event = MotionEvent.obtain(downTime, now, action, lx, ly, 0)
-            event.source = InputDevice.SOURCE_TOUCHSCREEN
-            target.dispatchTouchEvent(event)
-            event.recycle()
-        }
-    }
-
-    /**
-     * Il pulsante sinistro del mouse Bluetooth: premuto ricorda il punto, trascinato oltre BT_CLICK_SLOP_DP scorre la pagina
-     * (o l'app del telefono) come un dito, lasciato senza spostamento fa un tocco nel punto in cui era stato premuto.
-     */
-    private fun btPointer(x: Float, y: Float, action: BtInputRouter.PointerAction) {
-        when (action) {
-            BtInputRouter.PointerAction.DOWN -> {
-                btDownX = x
-                btDownY = y
-                btLastX = x
-                btLastY = y
-                btDragging = false
-            }
-
-            BtInputRouter.PointerAction.MOVE -> {
-                if (!btDragging && !BtInput.isClick(btDownX, btDownY, x, y, BT_CLICK_SLOP_DP * surfaceDensity / 160f)) {
-                    btDragging = true
-                }
-                if (btDragging) onScroll(btLastX - x, btLastY - y)
-                btLastX = x
-                btLastY = y
-            }
-
-            BtInputRouter.PointerAction.UP -> if (!btDragging) onClick(btDownX, btDownY)
-        }
-    }
-
-    private val isBtSearchOpen: Boolean get() = btSearchSubmit != null
-
-    private fun showBtSearch(title: String, onSubmit: (String) -> Unit) {
-        btSearchText.setLength(0)
-        btSearchSubmit = onSubmit
-        btSearchTitleView?.text = title + "\n" + strings.getString(R.string.bt_search_hint)
-        updateBtSearch()
-        btSearchCard?.visibility = View.VISIBLE
-    }
-
-    private fun hideBtSearch() {
-        btSearchSubmit = null
-        btSearchCard?.visibility = View.GONE
-    }
-
-    private fun updateBtSearch() {
-        btSearchLineView?.text = btSearchText.toString() + "|"
-    }
-
-    /** Un tasto con la ricerca aperta: scrive nella scheda, Backspace toglie, Invio cerca. */
-    private fun btSearchKey(event: KeyEvent): Boolean {
-        if (event.action != KeyEvent.ACTION_DOWN) return true
-        when (event.keyCode) {
-            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                val query = btSearchText.toString().trim()
-                val submit = btSearchSubmit
-                hideBtSearch()
-                if (query.isNotEmpty()) submit?.invoke(query)
-                return true
-            }
-
-            KeyEvent.KEYCODE_DEL -> if (btSearchText.isNotEmpty()) {
-                btSearchText.setLength(btSearchText.offsetByCodePoints(btSearchText.length, -1))
-            }
-
-            else -> {
-                val ch = event.unicodeChar
-                if (!event.isCtrlPressed && ch >= 32 && ch != 127) btSearchText.appendCodePoint(ch)
-            }
-        }
-        updateBtSearch()
-        return true
-    }
-
-    /**
-     * Un tasto della tastiera Bluetooth. Alla WebView di una Presentation i tasti veri non arrivano (prova dell'utente del
-     * 15/11/2026: il mouse funziona, la tastiera no), quindi si scrive con JavaScript nel campo con il focus: la strada che già
-     * funziona per la tastiera di Android Auto ([BrowserJavascript.getBtKeyScript]). I tasti si eseguono alla pressione,
-     * ripetizioni comprese; il rilascio non fa niente.
-     */
-    private fun btKey(event: KeyEvent): Boolean {
-        if (isPageCovered()) return false
-        val wv = webView ?: return false
-        if (isBtSearchOpen) return btSearchKey(event)
-        if (event.action != KeyEvent.ACTION_DOWN) return true
-        val ctrl = event.isCtrlPressed
-        val named = when (event.keyCode) {
-            KeyEvent.KEYCODE_DEL -> "backspace"
-            KeyEvent.KEYCODE_FORWARD_DEL -> "delete"
-            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> "enter"
-            KeyEvent.KEYCODE_DPAD_LEFT -> "left"
-            KeyEvent.KEYCODE_DPAD_RIGHT -> "right"
-            KeyEvent.KEYCODE_DPAD_UP -> "up"
-            KeyEvent.KEYCODE_DPAD_DOWN -> "down"
-            KeyEvent.KEYCODE_MOVE_HOME -> "home"
-            KeyEvent.KEYCODE_MOVE_END -> "end"
-            KeyEvent.KEYCODE_PAGE_UP -> "pageup"
-            KeyEvent.KEYCODE_PAGE_DOWN -> "pagedown"
-            KeyEvent.KEYCODE_TAB -> if (event.isShiftPressed) "shifttab" else "tab"
-            KeyEvent.KEYCODE_A -> if (ctrl) "selectall" else null
-            KeyEvent.KEYCODE_C -> if (ctrl) "copy" else null
-            KeyEvent.KEYCODE_X -> if (ctrl) "cut" else null
-            KeyEvent.KEYCODE_Z -> if (ctrl) (if (event.isShiftPressed) "redo" else "undo") else null
-            KeyEvent.KEYCODE_Y -> if (ctrl) "redo" else null
-            else -> null
-        }
-        var text = ""
-        val action = named ?: run {
-            // Un carattere: quello che il tasto dà con i modificatori premuti (maiuscole, AltGr, lettere accentate della
-            // tastiera). Nessun carattere (Maiusc, Ctrl, F1...) = niente; i tasti "morti" degli accenti non si compongono
-            val ch = event.unicodeChar
-            if (ctrl || ch < 32 || ch == 127) return false
-            text = String(Character.toChars(ch))
-            "text"
-        }
-        wv.evaluateJavascript(BrowserJavascript.getBtKeyScript(action, text)) { result ->
-            if (btKeysLogged < SPLIT_TAP_LOG_LIMIT) {
-                btKeysLogged++
-                Log.d(TAG, "bt key $action -> $result")
-            }
-        }
-        return true
-    }
-
-    /** Un tasto rapido o un pulsante del mouse: Indietro chiude prima quello che sta sopra (codice QR, tastiera, popup). */
-    private fun btShortcut(shortcut: BtInput.Shortcut): Boolean {
-        // Con la ricerca aperta l'unico comando è Esc, che la chiude
-        if (isBtSearchOpen) {
-            if (shortcut == BtInput.Shortcut.BACK) hideBtSearch()
-            return true
-        }
-        when (shortcut) {
-            BtInput.Shortcut.BACK -> when {
-                closeQrOnBack.isEnabled -> closeQrOnBack.handleOnBackPressed()
-                closeKeyboardOnBack.isEnabled -> closeKeyboardOnBack.handleOnBackPressed()
-                isInputPopupVisible -> hidePopupRunnable.run()
-                else -> goBack()
-            }
-
-            BtInput.Shortcut.FORWARD -> goForward()
-            BtInput.Shortcut.RELOAD -> if (!isHome()) webView?.reload()
-            BtInput.Shortcut.HOME -> showHome()
-            BtInput.Shortcut.SEARCH -> openSearch()
-            // La Wide ha una pagina sola: niente schede
-            BtInput.Shortcut.NEXT_TAB, BtInput.Shortcut.PREVIOUS_TAB,
-            BtInput.Shortcut.CLOSE_TAB, BtInput.Shortcut.NEW_TAB -> Unit
-        }
-        return true
-    }
-
-    /** Tocco a una scheda sopra la pagina (popup, tastiera passeggero), che copre tutta la superficie. */
-    private fun dispatchTouchToOverlay(overlay: View?, action: Int, x: Float, y: Float) {
-        handler.post {
-            if (overlay == null) return@post
-            val now = SystemClock.uptimeMillis()
-            if (action == MotionEvent.ACTION_DOWN) downTime = now
-
-            val event = MotionEvent.obtain(downTime, now, action, x, y, 0)
-            event.source = InputDevice.SOURCE_TOUCHSCREEN
-            overlay.dispatchTouchEvent(event)
-            event.recycle()
-        }
-    }
-
-
+    internal val isBtSearchOpen: Boolean get() = btSearchSubmit != null
 
     // ------------------------------------------------------------------
     // VirtualDisplay + Presentation + WebView + Popup
     // ------------------------------------------------------------------
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun createVirtualDisplayAndPresentation() {
+    internal fun createVirtualDisplayAndPresentation() {
         val surf = surface ?: return
         if (!surf.isValid) {
             Log.w(TAG, "Surface non valida")
@@ -2690,690 +1201,11 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     driveLockReference = driveLock
                     driveLockCardReference = driveLockCard
 
-                    // [secondary]: la seconda pagina dello schermo diviso a due pagine (con la sua sessione multimediale)
-                    fun buildPageWebView(secondary: Boolean): WebView = WebView(ctx).apply {
-                        val msm = if (secondary) mediaSessionManagerB else mediaSessionManager
-                        settings.apply {
-                            javaScriptEnabled = true
-                            domStorageEnabled = true
-                            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-                            loadWithOverviewMode = true
-                            useWideViewPort = true
-                            setSupportZoom(true)
-                            builtInZoomControls = true
-                            displayZoomControls = false
-                            mediaPlaybackRequiresUserGesture = !AppSettings.autoplayMedia.value
-                            applyDarkMode(this)
-                        }
 
-                        CookieManager.getInstance().setAcceptCookie(true)
-                        CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-
-                        msm.connect()
-                        msm.apply {
-                            onPlay = { evaluateJavascript(BrowserJavascript.PLAY_SCRIPT.trimIndent(), null); postDelayed({ evaluateJavascript(BrowserJavascript.SPOTIFY_COMMAND_STATE_SCRIPT) { r -> if (r != null && r != "\"none\"" && r != "null") android.util.Log.i("SpotifyCmd", r) } }, 500) }
-                            onPause = { evaluateJavascript(BrowserJavascript.PAUSE_SCRIPT.trimIndent(), null); postDelayed({ evaluateJavascript(BrowserJavascript.SPOTIFY_COMMAND_STATE_SCRIPT) { r -> if (r != null && r != "\"none\"" && r != "null") android.util.Log.i("SpotifyCmd", r) } }, 500) }
-                            onStop = { evaluateJavascript(BrowserJavascript.STOP_SCRIPT.trimIndent(), null) }
-                            onSkipToNext = { evaluateJavascript(BrowserJavascript.NEXT_SCRIPT.trimIndent(), null) }
-                            onSkipToPrevious = { evaluateJavascript(BrowserJavascript.PREVIOUS_SCRIPT.trimIndent(), null) }
-                            onSeekTo = { pos -> evaluateJavascript(BrowserJavascript.getSeekScript(pos), null) }
-                            singleVideoAsTracks = {
-                                AppSettings.youtubeVideoSkip.value && VoiceCommands.isYouTubeUrl("https://$pageHost/")
-                            }
-                        }
-                        // Titolo della pagina finché il sito non invia i metadati del media
-                        msm.fallbackTitle = { title }
-
-                        // Script all'inizio di ogni pagina. L'AdBlock di YouTube NON va qui:
-                        // lo inietta WebViewScriptRouter solo sui domini YouTube.
-                        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-                            WebViewCompat.addDocumentStartJavaScript(this, BrowserJavascript.getLifecycleAndMetadataScript(), setOf("*"))
-                            WebViewCompat.addDocumentStartJavaScript(this, GoogleLoginManager.getGoogleOauthFixScript(), setOf("*"))
-                            WebViewCompat.addDocumentStartJavaScript(this, GoogleLoginManager.getPopupInterceptorScript(), setOf("*"))
-                            // Prima del player di YouTube: toglie i dati delle pubblicità (riserva: lo script a pagina finita)
-                            WebViewCompat.addDocumentStartJavaScript(
-                                this,
-                                AdBlockJavascript.getYouTubeAdPruneScript(),
-                                AdBlockJavascript.YOUTUBE_ORIGINS
-                            )
-                            // Previene lo scroll/focus automatico verso la playlist in basso su piccolo schermo
-                            WebViewCompat.addDocumentStartJavaScript(
-                                this,
-                                YouTubeManager.getPreventPlaylistScrollScript(),
-                                AdBlockJavascript.YOUTUBE_ORIGINS
-                            )
-                            // SponsorBlock: salta sponsor e le altre parti scelte (chiede le categorie al ponte)
-                            WebViewCompat.addDocumentStartJavaScript(
-                                this,
-                                SponsorBlock.script(carContext),
-                                AdBlockJavascript.YOUTUBE_ORIGINS
-                            )
-                            // Le pagine di CarWeb nella Wide sanno di esserlo: la loro barra in alto lascia libero l'angolo del tasto
-                            // che l'host vuole per forza (player.css, .in-wide)
-                            WebViewCompat.addDocumentStartJavaScript(this, IN_WIDE_SCRIPT, setOf("https://player.local", "https://home.local"))
-                            WebViewCompat.addDocumentStartJavaScript(this, DaznManager.getAuthProxyScript(), setOf("https://www.dazn.com"))
-                            // Aggiungi anche lo script per salvare l'elemento attivo
-                            WebViewCompat.addDocumentStartJavaScript(this, BrowserJavascript.getAutoSaveActiveElementScript(), setOf("*"))
-                            // Blocca il doppio tap to zoom in tutte le pagine
-                            WebViewCompat.addDocumentStartJavaScript(this, BrowserJavascript.getDisableDoubleTapScript(), setOf("*"))
-                            // Video dei siti a schermo intero: Adatta, Riempi o Allunga (VideoFit)
-                            WebViewCompat.addDocumentStartJavaScript(this, VideoFit.script(carContext), setOf("*"))
-                            // Identità desktop completa (platform, userAgentData, ...) prima degli script del sito,
-                            // solo sulle pagine chieste con lo user agent desktop: la Wide cambia sito nella stessa
-                            // WebView e da onPageStarted lo script arriva tardi (WhatsApp Web lo controlla subito)
-                            WebViewScriptRouter.installedChromeVersion(ctx)?.let { chromeVersion ->
-                                WebViewCompat.addDocumentStartJavaScript(
-                                    this,
-                                    BrowserJavascript.getDesktopSpoofScriptForDesktopUa(chromeVersion),
-                                    setOf("*")
-                                )
-                            }
-                        }
-
-                        addJavascriptInterface(
-                            object {
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onVideoStarted(time: Float) {
-                                    AppLog.d("WideScreenBridge", "onVideoStarted time=$time")
-                                    @Suppress("DEPRECATION")
-                                    msm.updatePlaybackState(
-                                        PlaybackStateCompat.STATE_PLAYING,
-                                        (time * 1000).toLong(),
-                                        1.0f,
-                                        isPlaybackStart = true
-                                    )
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onMediaTimeUpdate(time: Float, speed: Float, isPlaying: Boolean) {
-                                    AppLog.d("WideScreenBridge", "onMediaTimeUpdate time=$time, speed=$speed, isPlaying=$isPlaying")
-                                    @Suppress("DEPRECATION")
-                                    msm.updatePlaybackState(
-                                        if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED,
-                                        (time * 1000).toLong(),
-                                        speed
-                                    )
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onMediaStatusChanged(isPlaying: Boolean, time: Float, speed: Float) {
-                                    AppLog.d("WideScreenBridge", "onMediaStatusChanged isPlaying=$isPlaying, time=$time, speed=$speed")
-                                    @Suppress("DEPRECATION")
-                                    msm.updatePlaybackState(
-                                        if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED,
-                                        (time * 1000).toLong(),
-                                        speed,
-                                        isPlaybackStart = isPlaying
-                                    )
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun updateMediaMetadata(title: String, artist: String, albumArtUrl: String, duration: Float) {
-                                    AppLog.d("WideScreenBridge", "updateMediaMetadata title='$title', artist='$artist', duration=$duration")
-                                    msm.updateMetadata(
-                                        title,
-                                        artist,
-                                        albumArtUrl,
-                                        (duration * 1000).toLong()
-                                    )
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun recMediaStatus(jsonStr: String) {
-                                    try {
-                                        val json = JSONObject(jsonStr)
-                                        val title = json.optString("track", "")
-                                        val artist = json.optString("artist", "")
-                                        val position = json.optLong("position", 0L)
-                                        val duration = json.optLong("duration", 0L)
-                                        val isPlaying = json.optBoolean("playing", false)
-
-                                        var coverUrl = json.optString("cover", "")
-                                        coverUrl = coverUrl.replace("00004851", "0000b273")
-                                        android.util.Log.i("SpotifyState", "playing=$isPlaying position=${position / 1000}s duration=${duration / 1000}s src=${json.optString("src")}")
-
-                                        val lowerTitle = title.lowercase()
-                                        val ignoredTitles = listOf("buonasera", "buongiorno", "buon pomeriggio", "good evening", "good morning", "spotify", "home", "search", "cerca")
-                                        if (title.isNotEmpty() && !ignoredTitles.any { lowerTitle.contains(it) }) {
-                                            msm.updateMetadata(title, artist, coverUrl, duration)
-                                            msm.updatePlaybackState(
-                                                if (isPlaying) PlaybackStateCompat.STATE_PLAYING
-                                                else PlaybackStateCompat.STATE_PAUSED,
-                                                position,
-                                                1.0f
-                                            )
-                                        }
-                                    } catch (e: Exception) {
-                                        AppLog.e("WideScreenBridge", "Error parsing media status", e)
-                                    }
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun updateMediaCapabilities(canSeek: Boolean, canSkipNext: Boolean, canSkipPrevious: Boolean) {
-                                    msm.setPlaybackCapabilities(canSeek, canSkipNext, canSkipPrevious)
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onMetadataUpdated(title: String, faviconUrl: String, currentUrl: String) {}
-
-                                // DAZN: chiamate di autenticazione/playback fatte lato app (thread del ponte, bloccante)
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun proxyFetch(
-                                    urlString: String,
-                                    method: String,
-                                    headersJson: String,
-                                    body: String?,
-                                    requestUserAgent: String
-                                ): String = DaznProxy.proxyFetch(
-                                    carContext, pageHost, urlString, method, headersJson, body, requestUserAgent
-                                )
-
-                                // Velocità di YouTube scelta dall'utente: la stessa della Main (che a ogni pagina
-                                // YouTube la rimette nel localStorage, condiviso tra le due WebView)
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun saveYouTubeSpeed(speed: Float) {
-                                    AppSettings.setYouTubeSpeed(carContext, speed)
-                                }
-
-                                // Lo chiede lo script dei dati del player di YouTube all'inizio della pagina
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun isYouTubeAdPruneOn(): Boolean = AdBlockSettings.isYouTubePruneOn(pageHost)
-
-                                // DAZN: al clic su un evento passa alla modalità desktop
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onDaznEventClicked(eventUrl: String) {
-                                    post {
-                                        if (!daznDesktopForced) {
-                                            daznDesktopForced = true
-                                            WebViewScriptRouter.setDesktopUserAgent(this@apply, carContext)
-                                            if (eventUrl.startsWith("http")) {
-                                                this@WideScreen.loadUrl(eventUrl)
-                                            } else {
-                                                this@apply.reload()
-                                            }
-                                        }
-                                    }
-                                }
-
-                                // Chiamato dagli script quando serve l'AdBlock di YouTube
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onStartAdBlock() {
-                                    post {
-                                        WebViewScriptRouter.injectYouTubeAdBlockIfNeeded(
-                                            this@apply,
-                                            this@apply.url,
-                                            AdBlockSettings.isYouTubeEnabled.value
-                                        )
-                                    }
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onStartInput() {
-                                    post {
-                                        if (SystemClock.uptimeMillis() < suppressInputPopupUntil || isPageCovered() || BtInputRouter.capturing) return@post
-                                        popupOverlay.visibility = View.VISIBLE
-                                        isInputPopupVisible = true
-                                        updatePopupPosition()
-                                        handler.removeCallbacks(hidePopupRunnable)
-                                        handler.postDelayed(hidePopupRunnable, INPUT_POPUP_TIMEOUT_MS)
-                                    }
-                                }
-
-                                // window.open delle pagine (GoogleLoginManager): [tappedLink] = il link toccato, se c'era
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun openInNewTab(url: String, tappedLink: String) {
-                                    // Solo pagine web: dalle pagine non devono arrivare file://, content://, intent://...
-                                    if (UrlUtils.isWebUrl(url) && hasRecentTap("openInNewTab") &&
-                                        PopupGuard.allowsPopup(url, pageHost, tappedLink, popupAttempts, isWindow = true)
-                                    ) {
-                                        post { this@WideScreen.loadUrl(url) }
-                                    }
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun openLinkInNewTab(url: String) {
-                                    if (UrlUtils.isWebUrl(url) && hasRecentTap("openLinkInNewTab")) post { this@WideScreen.loadUrl(url) }
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun openPopup(url: String, tappedLink: String) {
-                                    if (UrlUtils.isWebUrl(url) && hasRecentTap("openPopup") &&
-                                        PopupGuard.allowsPopup(url, pageHost, tappedLink, popupAttempts, isWindow = true)
-                                    ) {
-                                        post { this@WideScreen.loadUrl(url) }
-                                    }
-                                }
-
-                                // Window.open e link cliccati da uno script: si aprono? (PopupGuard)
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun allowsPopup(url: String, tappedLink: String): Boolean =
-                                    PopupGuard.allowsPopup(url, pageHost, tappedLink, popupAttempts, isWindow = false)
-
-                                // Lo script di SponsorBlock all'inizio delle pagine di YouTube: cosa saltare e il messaggio
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun sponsorBlockCategories(): String = SponsorBlock.categoriesJson()
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun sponsorBlockMessage(): String = strings.getString(R.string.sponsorblock_skipped)
-
-                                // La TV chiede se un'altra app suona, prima di riprendere da sola dopo una pausa non voluta
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun otherAudioPlaying(): Boolean =
-                                    LocalPlayer.isPlayerHost(pageHost) && VirtualAppAudio.otherAudioPlaying(carContext)
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun getAudioBoostDb(): Float = AppSettings.audioBoostDb.value
-                            },
-                            "AndroidBridge"
-                        )
-
-                        webChromeClient = object : WebChromeClient() {
-                            // Sull'auto il selettore non si apre: la pagina riceve l'ultima scelta fatta sul telefono,
-                            // se il sito ha il permesso
-                            override fun onShowFileChooser(
-                                webView: WebView?,
-                                filePathCallback: ValueCallback<Array<Uri>>?,
-                                fileChooserParams: FileChooserParams?
-                            ): Boolean = filePathCallback != null && sitePrompts.onCarFileRequest(
-                                webView?.url,
-                                filePathCallback,
-                                fileChooserParams?.mode ?: FileChooserParams.MODE_OPEN
-                            )
-
-                            override fun onCreateWindow(
-                                view: WebView?,
-                                isDialog: Boolean,
-                                isUserGesture: Boolean,
-                                resultMsg: Message?
-                            ): Boolean {
-                                val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
-                                val dummyWebView = WebView(view?.context ?: return false).apply {
-                                    webViewClient = object : WebViewClient() {
-                                        override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                                            request?.url?.toString()?.let { url ->
-                                                loadUrl(url)
-                                            }
-                                            return true
-                                        }
-                                    }
-                                }
-                                transport.webView = dummyWebView
-                                resultMsg.sendToTarget()
-                                return true
-                            }
-
-                            override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
-                                if (view == null || callback == null) return
-                                showCustomView(view, callback)
-                            }
-
-                            override fun onHideCustomView() {
-                                hideCustomView()
-                            }
-
-                            // DRM sempre, microfono come scelto per il sito, fotocamera mai
-                            override fun onPermissionRequest(request: PermissionRequest?) {
-                                request?.let(sitePrompts::onPermissionRequest)
-                            }
-
-                            override fun onPermissionRequestCanceled(request: PermissionRequest?) {
-                                request?.let(sitePrompts::onPermissionRequestCanceled)
-                            }
-
-                            override fun onGeolocationPermissionsShowPrompt(
-                                origin: String?,
-                                callback: GeolocationPermissions.Callback?
-                            ) {
-                                sitePrompts.onGeolocationPrompt(origin, callback)
-                            }
-
-                            override fun onGeolocationPermissionsHidePrompt() {
-                                sitePrompts.onGeolocationHidePrompt()
-                            }
-
-                            override fun onJsAlert(view: WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean =
-                                result != null && showJsDialog(JsDialogRequest(JsDialogRequest.Kind.ALERT, url, message, null, result))
-
-                            override fun onJsConfirm(view: WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean =
-                                result != null && showJsDialog(JsDialogRequest(JsDialogRequest.Kind.CONFIRM, url, message, null, result))
-
-                            // "Vuoi lasciare la pagina?": senza risposta la WebView, qui senza Activity, annulla e il
-                            // tasto indietro non fa niente
-                            override fun onJsBeforeUnload(view: WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean =
-                                result != null && showJsDialog(JsDialogRequest(JsDialogRequest.Kind.CONFIRM, url, message, null, result))
-
-                            // I messaggi di Android Auto non hanno un campo di testo: la pagina riceve Annulla
-                            override fun onJsPrompt(view: WebView?, url: String?, message: String?, defaultValue: String?, result: android.webkit.JsPromptResult?): Boolean {
-                                result?.cancel()
-                                return true
-                            }
-                        }
-
-                        webViewClient = @SuppressLint("MissingOnRenderProcessGone")
-                        object : WebViewClient() {
-                            override fun shouldInterceptRequest(
-                                view: WebView?,
-                                request: WebResourceRequest?
-                            ): WebResourceResponse? {
-                                // Prima che la pagina nuova esegua i suoi script (onPageStarted arriva dopo)
-                                if (request?.isForMainFrame == true) pageHost = request.url?.host
-
-                                // Lettore locale dell'app (https://player.local/), lo stesso della Main
-                                LocalPlayer.intercept(carContext, request)?.let { return it }
-
-                                val urlString = request?.url?.toString() ?: ""
-
-                                // La home della Wide: una pagina dell'app (HomeApi) con i colori dell'app e i preferiti modificabili
-                                HomeApi.intercept(carContext, request)?.let { return it }
-
-                                if (AdBlockHost.shouldBlock(urlString, pageHost)) {
-                                    return AdBlockHost.blockedResponse(request)
-                                }
-                                // DAZN: risposta alle richieste CORS "OPTIONS" (solo per i domini DAZN, col dominio esatto: con "contiene
-                                // dazn.com" valeva anche per siti come notdazn.com)
-                                if (request != null && request.method.equals("OPTIONS", ignoreCase = true)) {
-                                    val origin = request.requestHeaders["Origin"] ?: ""
-                                    val isDaznRequest = DaznProxy.isDaznHost(request.url.host) ||
-                                            DaznProxy.isDaznHost(Uri.parse(origin).host)
-                                    val isPlaybackPreflight =
-                                        request.url.host.equals("api.playback.indazn.com", ignoreCase = true) &&
-                                                request.url.path.equals("/v5/Playback", ignoreCase = true)
-                                    if (isDaznRequest && !isPlaybackPreflight) {
-                                        val reqOrigin = origin.ifEmpty { "https://www.dazn.com" }
-                                        val reqHeaders = request.requestHeaders["Access-Control-Request-Headers"] ?: "*"
-                                        val corsHeaders = mapOf(
-                                            "Access-Control-Allow-Origin" to reqOrigin,
-                                            "Access-Control-Allow-Credentials" to "true",
-                                            "Access-Control-Allow-Methods" to "GET, POST, OPTIONS, PUT, DELETE",
-                                            "Access-Control-Allow-Headers" to reqHeaders,
-                                            "Access-Control-Max-Age" to "86400"
-                                        )
-                                        return WebResourceResponse(
-                                            "text/plain",
-                                            "UTF-8",
-                                            200,
-                                            "OK",
-                                            corsHeaders,
-                                            ByteArrayInputStream(ByteArray(0))
-                                        )
-                                    }
-                                }
-
-                                return super.shouldInterceptRequest(view, request)
-                            }
-
-                            override fun shouldOverrideUrlLoading(
-                                view: WebView?,
-                                request: WebResourceRequest?
-                            ): Boolean {
-                                val url = request?.url?.toString() ?: ""
-
-                                // Un'app del telefono (app://pacchetto): solo dalla home e dalla pagina "Altre App" di CarWeb, dopo
-                                // un tocco. Da un sito qualunque no: aprirebbe app del telefono a sua scelta
-                                if (VirtualApps.isAppUrl(url)) {
-                                    val trusted = view?.url?.let { it.startsWith(HomePage.BASE_URL) || LocalPlayer.isAppsUrl(it) } == true
-                                    if (request?.isForMainFrame == true && request.hasGesture() && trusted) {
-                                        handler.post { this@WideScreen.loadUrl(url) }
-                                    }
-                                    return true
-                                }
-
-                                // Interruttori e avviso di aggiornamento valgono solo dalla home: qualunque pagina
-                                // poteva aprire "about:toggle_…" e chiudere la Wide
-                                if (url.startsWith("about:toggle_") || url.startsWith(HomePage.UPDATE_DOWNLOAD) ||
-                                    url.startsWith(HomePage.UPDATE_DISMISS)
-                                ) {
-                                    val fromHome = request?.isForMainFrame == true &&
-                                            view?.url?.startsWith(HomePage.BASE_URL) == true
-                                    if (!fromHome) return true
-                                }
-
-                                if (url.startsWith(HomePage.UPDATE_DOWNLOAD)) {
-                                    startUpdateDownload()
-                                    return true
-                                }
-
-                                if (url.startsWith(HomePage.OPEN_MAIN)) {
-                                    MainHandOver.openMainSoon(carContext)
-                                    return true
-                                }
-
-                                // I tasti in alto della home: la lente e il microfono, come nella home della Main
-                                if (url.startsWith(HomePage.SEARCH)) {
-                                    handler.post { openSearch() }
-                                    return true
-                                }
-                                if (url.startsWith(HomePage.VOICE)) {
-                                    handler.post { toggleVoiceCommand() }
-                                    return true
-                                }
-
-                                if (url.startsWith(HomePage.UPDATE_DISMISS)) {
-                                    UpdateManager.isBannerDismissed = true
-                                    showHome()
-                                    return true
-                                }
-
-                                // Link "intent://": usa l'indirizzo di ripiego invece di aprire un'app. Solo dalla
-                                // pagina principale e solo verso indirizzi web: un iframe (es. una pubblicità) con
-                                // ripiego "javascript:" faceva eseguire il suo codice nella pagina
-                                if (url.startsWith("intent://")) {
-                                    if (request?.isForMainFrame != true) return true
-                                    try {
-                                        val intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
-                                        val target = intent.getStringExtra("browser_fallback_url")
-                                            ?.takeIf { UrlUtils.isWebUrl(it) }
-                                            ?: intent.dataString?.takeIf { it.startsWith("https://") }
-                                        if (target != null) {
-                                            if (isDazn(target)) daznDesktopForced = true
-                                            this@WideScreen.loadUrl(target)
-                                        }
-                                    } catch (e: Exception) {
-                                        AppLog.w(TAG, "Intent parse error: ${e.javaClass.simpleName}")
-                                    }
-                                    return true
-                                }
-
-                                // Pagine pubblicitarie, e la pagina che va altrove subito dopo un pop-up: si resta qui
-                                if (request?.isForMainFrame == true && !PopupGuard.allowsNavigation(
-                                        url, pageHost, request.hasGesture(), request.isRedirect, popupAttempts
-                                    )
-                                ) {
-                                    return true
-                                }
-
-                                // DAZN: le pagine evento funzionano solo in modalità desktop
-                                if (isDazn(url) &&
-                                    (url.contains("/watch/") || url.contains("/event/") || url.contains("/video/")) &&
-                                    !daznDesktopForced
-                                ) {
-                                    daznDesktopForced = true
-                                    this@WideScreen.loadUrl(url)
-                                    return true
-                                }
-
-                                val scheme = request?.url?.scheme
-                                val isWeb = scheme == "http" || scheme == "https"
-
-                                // Il sito vuole l'altra identità (desktop o mobile): la richiesta deve partire già con lo
-                                // user agent giusto, altrimenti il server manda la versione sbagliata (es. WhatsApp Web
-                                // aperto dalla home). Qui arrivano solo le GET: ricaricarle non perde dati
-                                if (isWeb && request?.isForMainFrame == true && view != null &&
-                                    !url.startsWith(HomePage.BASE_URL) &&
-                                    userAgentReloads < MAX_USER_AGENT_RELOADS &&
-                                    needsDesktopForUrl(url) != WebViewScriptRouter.hasDesktopUserAgent(view)
-                                ) {
-                                    userAgentReloads++
-                                    this@WideScreen.loadUrl(url)
-                                    return true
-                                }
-
-                                // Blocca market:// e ogni altro schema non web
-                                return !isWeb
-                            }
-
-                            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                                pageHost = url?.let { Uri.parse(it).host }
-                                val isHomePage = url?.startsWith(HomePage.BASE_URL) == true
-
-                                // Nuova pagina (anche la home): il media della precedente non esiste più,
-                                // e neanche le sue richieste in attesa di un avviso di certificato o di un permesso
-                                msm.releaseMediaFocus()
-                                sslPrompts.cancelAll()
-                                sitePrompts.onPageStarted(url)
-                                jsDialogScreen?.finish()
-
-                                // Zoom disattivato solo sulla home
-                                view?.settings?.setSupportZoom(!isHomePage)
-                                view?.settings?.builtInZoomControls = true
-
-                                // Applica modalità scura in base alle impostazioni
-                                view?.settings?.let { applyDarkMode(it) }
-
-                                // Autoplay: su DAZN sempre consentito, e su YouTube dopo il comando vocale "metti …"
-                                if (!VoiceCommands.isYouTubeUrl(url)) voiceAutoplay = false
-                                // Le pagine di CarWeb Media partono solo se glielo si chiede (tocco o comando vocale)
-                                view?.settings?.mediaPlaybackRequiresUserGesture =
-                                    !AppSettings.autoplayMedia.value && !isDazn(url) && !voiceAutoplay &&
-                                            !LocalPlayer.isPlayerUrl(url)
-
-                                // Uscendo da DAZN si torna alla modalità normale
-                                if (!isHomePage && !isDazn(url)) daznDesktopForced = false
-
-                                if (view != null && !isHomePage) {
-                                    applyUserAgent(view, url)
-                                    if (needsDesktopForUrl(url)) {
-                                        val ua = view.settings.userAgentString.orEmpty()
-                                        val chromeVersion = Regex("Chrome/([0-9.]+)")
-                                            .find(ua)?.groups?.get(1)?.value ?: "152.0.0.0"
-                                        view.evaluateJavascript(
-                                            BrowserJavascript.getDesktopSpoofScript(chromeVersion),
-                                            null
-                                        )
-                                    }
-                                }
-                            }
-
-                            override fun onPageFinished(view: WebView?, url: String?) {
-                                if (url.isNullOrEmpty()) return
-                                userAgentReloads = 0
-                                refreshDockStates()
-
-                                view?.evaluateJavascript(BrowserJavascript.getDisableDoubleTapScript(), null)
-
-                                if (url.startsWith(HomePage.BASE_URL)) {
-                                    lastUrl = HOME
-                                } else {
-                                    // Arriva anche per una navigazione annullata, con il suo indirizzo: quella non è la
-                                    // pagina aperta
-                                    if (view?.url == url) {
-                                        lastUrl = url
-                                        saveUrl(url)
-                                        scheduleLayoutCheck()
-                                        applyPageFlags(force = true)
-                                    }
-
-                                    // Fix e script per sito (Spotify, YouTube, chat, viewport, ...)
-                                    view?.let {
-                                        if (isDazn(url)) {
-                                            it.evaluateJavascript(DaznManager.getClickInterceptorScript(), null)
-                                        }
-                                        // Velocità YouTube salvata lato Android, come nella Main
-                                        if (url.contains("youtube.com", ignoreCase = true) &&
-                                            !url.contains("music.youtube.com", ignoreCase = true)
-                                        ) {
-                                            val savedSpeed = AppSettings.getYouTubeSpeed(carContext)
-                                            it.evaluateJavascript("localStorage.setItem('yt-custom-speed', '$savedSpeed');", null)
-                                        }
-                                        // Ricerca su Spotify: il testo si scrive nel campo (la pagina non lo prende dall'indirizzo)
-                                        VoiceCommandRouter.consumeSearchFill(VoiceCommandRouter.Target.WIDE, url)?.let { (query, play) ->
-                                            it.evaluateJavascript(BrowserJavascript.getFillSearchScript(query, play), null)
-                                            com.fcaronte.aabrowser.web.SpotifyTap.watch(it, { synthetic -> Unit })
-                                            for (delay in longArrayOf(4000, 12000, 25000)) {
-                                                it.postDelayed({
-                                                    it.evaluateJavascript(BrowserJavascript.SPOTIFY_STATE_SCRIPT) { state ->
-                                                        Log.i("SpotifyFill", "after ${delay / 1000} s: $state")
-                                                    }
-                                                }, delay)
-                                            }
-                                        }
-                                        // Ricerca del comando vocale "metti …": parte il primo risultato
-                                        if (VoiceCommandRouter.consumePlayFirstResult(VoiceCommandRouter.Target.WIDE, url)) {
-                                            voiceAutoplay = true
-                                            it.settings.mediaPlaybackRequiresUserGesture = false
-                                            it.evaluateJavascript(YouTubeManager.getPlayFirstResultScript(), null)
-                                        }
-                                        val favorite = favoriteFor(url)
-                                        WebViewScriptRouter.routeAndInject(
-                                            webView = it,
-                                            urlString = url,
-                                            isYouTubeAdBlockEnabled = AdBlockSettings.isYouTubeEnabled.value,
-                                            forceMaxYouTubeQuality = AppSettings.forceMaxYouTubeQuality.value,
-                                            youtubeQuality = AppSettings.youtubeQuality.value,
-                                            autoplayMedia = AppSettings.autoplayMedia.value || voiceAutoplay,
-                                            displayScale = favorite?.mobileZoom ?: WIDE_DISPLAY_SCALE,
-                                            desktopScale = favorite?.desktopZoom ?: WIDE_DESKTOP_SCALE,
-                                            isDesktopMode = needsDesktopForUrl(url),
-                                            isTabActive = true
-                                        )
-                                    }
-                                }
-                                sampleBackdrop(view)
-                            }
-
-                            override fun onReceivedSslError(view: WebView?, handler: SslErrorHandler?, error: SslError?) {
-                                if (handler == null || error == null) {
-                                    handler?.cancel()
-                                    return
-                                }
-                                sslPrompts.onSslError(handler, error)
-                            }
-
-                            // Se il processo di rendering muore, ricrea la WebView sulla stessa pagina
-                            override fun onRenderProcessGone(
-                                view: WebView?,
-                                detail: RenderProcessGoneDetail?
-                            ): Boolean {
-                                AppLog.e(TAG, "Render process gone (crash=${detail?.didCrash()})")
-                                val now = SystemClock.uptimeMillis()
-                                val recent = now - lastRenderCrash < 5000
-                                lastRenderCrash = now
-                                handler.post {
-                                    releaseVirtualDisplay()
-                                    if (!recent && surface?.isValid == true) {
-                                        createVirtualDisplayAndPresentation()
-                                    }
-                                }
-                                return true
-                            }
-                        }
-                    }
-
-                    val wv = buildPageWebView(false)
+                    val wv = buildPageWebView(ctx, false, popupOverlay)
                     pageA = wv
                     createSecondPage = {
-                        buildPageWebView(true).also { second ->
+                        buildPageWebView(ctx, true, popupOverlay).also { second ->
                             frame.addView(
                                 second,
                                 frame.indexOfChild(wv) + 1,
@@ -3514,57 +1346,9 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // Comandi vocali (tasto microfono, "Ok Google, metti … su CarWeb")
     // ------------------------------------------------------------------
 
-    /** Tasto microfono (sidebar o in alto): ascolta una frase e la esegue come comando (VoiceCommands). */
-    private fun toggleVoiceCommand() {
-        if (isVoiceListening) {
-            stopVoiceCommand()
-            return
-        }
-        val granted = ContextCompat.checkSelfPermission(carContext, Manifest.permission.RECORD_AUDIO) ==
-                PackageManager.PERMISSION_GRANTED
-        if (!granted) {
-            showVoiceToast(strings.getString(R.string.voice_command_mic_permission))
-            return
-        }
-        if (!SpeechRecognizer.isRecognitionAvailable(carContext)) {
-            showVoiceToast(strings.getString(R.string.voice_command_unavailable))
-            return
-        }
-        val recognizer = voiceRecognizer ?: SpeechRecognizer.createSpeechRecognizer(carContext).also { voiceRecognizer = it }
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
-        }
-        voiceLastPartial = null
-        isVoiceListening = true
-        if (AppSettings.directMode.value) com.fcaronte.aabrowser.direct.DirectMic.start(intent)
-        showVoiceCard(voiceHintText())
-        try {
-            recognizer.cancel()
-            recognizer.setRecognitionListener(voiceListener)
-            recognizer.startListening(intent)
-        } catch (e: Exception) {
-            AppLog.e(TAG, "Voice command: startListening failed", e)
-            isVoiceListening = false
-        com.fcaronte.aabrowser.direct.DirectMic.stop()
-            hideVoiceCard()
-            showVoiceToast(strings.getString(R.string.voice_command_unavailable))
-        }
-    }
+    internal var voiceLastPartial: String? = null
 
-    private fun stopVoiceCommand() {
-        isVoiceListening = false
-        com.fcaronte.aabrowser.direct.DirectMic.stop()
-        hideVoiceCard()
-        try {
-            voiceRecognizer?.cancel()
-        } catch (_: Exception) {}
-    }
-
-    private var voiceLastPartial: String? = null
-
-    private val voiceListener = object : RecognitionListener {
+    internal val voiceListener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {}
         override fun onBeginningOfSpeech() {}
         override fun onRmsChanged(rmsdB: Float) {}
@@ -3629,218 +1413,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         override fun onEvent(eventType: Int, params: Bundle?) {}
     }
 
-    /**
-     * Esegue un comando vocale (anche quelli di "Ok Google, metti … su CarWeb"). Il piano è lo stesso della
-     * Main; qui la ricerca segue il sito aperto come la lente (SiteSearch) e "portami a …" usa il navigatore.
-     */
-    private fun runVoiceCommand(command: VoiceCommands.Command) {
-        val from = (webView?.url ?: lastUrl)?.takeIf { it != HOME && !it.startsWith(HomePage.BASE_URL) }
-        val plan = VoiceCommands.plan(
-            command,
-            from,
-            favorites(),
-            webSearchUrl = { query ->
-                strings.getString(AppSettings.effectiveSearchEngine.baseUrlRes) + Uri.encode(query)
-            },
-            siteSearchUrl = { query -> SiteSearch.resolve(strings, from, query) },
-            playerOwned = MediaFocusManager.getActiveSource() != null
-        )
-        AppLog.d(VoiceCommandRouter.DEBUG_TAG, "Wide executes $command -> ${plan::class.simpleName}")
-        // Con la Wide dietro (tasto 🎤 del player, doppio tocco su ⏮, assistente) si riporta davanti: si vede quello
-        // che è stato chiesto e la pagina può far partire il video (una pagina nascosta non avvia l'audio da sola).
-        // I comandi del player vanno anche così
-        if (plan !is VoiceCommands.Plan.Player && !isWideResumed) bringToFront()
-        when (plan) {
-            is VoiceCommands.Plan.Load -> {
-                // "metti …" e i video condivisi dal telefono partono da soli anche con la riproduzione automatica spenta
-                if (plan.playFirst || plan.autoplay) {
-                    voiceAutoplay = true
-                    webView?.settings?.mediaPlaybackRequiresUserGesture = false
-                }
-                if (plan.playFirst) VoiceCommandRouter.requestPlayFirstResult(VoiceCommandRouter.Target.WIDE)
-                if (VoiceCommands.needsSearchFill(plan.url)) VoiceCommandRouter.requestSearchFill(VoiceCommandRouter.Target.WIDE, plan.label, plan.spotifyPlay)
-                hideCustomView()
-                loadUrl(plan.url)
-                val message = when (plan.kind) {
-                    VoiceCommands.LoadKind.YOUTUBE -> strings.getString(R.string.voice_command_youtube, plan.label)
-                    VoiceCommands.LoadKind.YOUTUBE_MUSIC -> strings.getString(R.string.voice_command_youtube_music, plan.label)
-                    VoiceCommands.LoadKind.SEARCH -> strings.getString(R.string.voice_command_search, plan.label)
-                    VoiceCommands.LoadKind.SITE ->
-                        strings.getString(R.string.voice_command_site, plan.siteName.orEmpty(), plan.label)
-                    VoiceCommands.LoadKind.PAGE -> strings.getString(R.string.voice_command_open, plan.label)
-                    VoiceCommands.LoadKind.LINK -> strings.getString(R.string.share_to_car_opened, plan.label)
-                }
-                showVoiceToast(message)
-            }
-            is VoiceCommands.Plan.Navigate -> startNavigation(plan.destination)
-            // Media, TV e Radio: la richiesta la prende la pagina, quando si apre o avvisata qui se è già aperta (MediaVoice)
-            is VoiceCommands.Plan.Media -> {
-                MediaVoice.submit(plan, VoiceCommandRouter.Target.WIDE)
-                val view = webView
-                if (view != null && VoiceCommands.mediaSectionOf(view.url) == plan.section) {
-                    view.evaluateJavascript(MediaVoice.CHECK_SCRIPT, null)
-                } else {
-                    hideCustomView()
-                    loadUrl(VoiceCommands.mediaSectionUrl(plan.section))
-                }
-                MediaVoice.message(strings, plan)?.let { showVoiceToast(it) }
-            }
-            is VoiceCommands.Plan.Phone -> com.fcaronte.aabrowser.phone.PhoneVoice.run(carContext, plan.action, plan.who) {
-                hideCustomView()
-                loadUrl(LocalPlayer.BASE_URL + "messages")
-            }
-            VoiceCommands.Plan.Back -> goBack()
-            VoiceCommands.Plan.Reload -> webView?.reload()
-            VoiceCommands.Plan.Home -> showHome()
-            is VoiceCommands.Plan.Player -> CarMediaService.sendPlayerCommand(plan.action)
-        }
-    }
-
-    /**
-     * "Portami a …": le indicazioni di Google Maps nella pagina, come nella Main, e la destinazione al navigatore di
-     * Android Auto. Da sola la richiesta non bastava (prova dell'utente): la Wide è un'app di navigazione, quindi
-     * Android Auto può ridarla alla Wide stessa (WideSession.onNewIntent) invece che a Maps o Waze. Se invece la
-     * passa al navigatore, la navigazione vera prende il posto della Wide.
-     */
-    private fun startNavigation(destination: String) {
-        hideCustomView()
-        loadUrl(VoiceCommands.mapsDirectionsUrl(destination))
-        showVoiceToast(strings.getString(R.string.voice_command_navigate, destination))
-        try {
-            VoiceCommandRouter.noteOwnNavigation()
-            carContext.startCarApp(
-                Intent(CarContext.ACTION_NAVIGATE, Uri.parse(VoiceCommands.navigationGeoUri(destination)))
-            )
-        } catch (e: Exception) {
-            AppLog.w(TAG, "Voice command: Android Auto navigation not started: ${e.message}")
-        }
-    }
-
-    private fun bringToFront() {
-        try {
-            carContext.startCarApp(
-                Intent().setComponent(ComponentName(carContext, CarServiceWide::class.java))
-                    .putExtra(MainHandOver.EXTRA_FROM_WIDE, true)
-            )
-        } catch (e: Exception) {
-            AppLog.w(TAG, "Voice command: Wide not brought to front: ${e.message}")
-        }
-    }
-
-    private fun showVoiceToast(message: String) {
-        try {
-            CarToast.makeText(carContext, message, CarToast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            AppLog.w(TAG, "Voice command toast not shown: ${e.message}")
-        }
-    }
-
-    // Esempi; col player di Android Auto attivo anche il doppio tocco su ⏮ al volante, che apre il microfono
-    private fun voiceHintText(): String {
-        val hint = strings.getString(R.string.voice_command_hint)
-        if (!AppSettings.mediaPlayerEnabled.value) return hint
-        return hint + "\n" + strings.getString(R.string.voice_command_hint_wheel)
-    }
-
-    // Anche il player di Android Auto mostra "In ascolto…": si vede pure con la Wide dietro (doppio tocco su ⏮)
-    private fun showVoiceCard(detail: String) {
-        voiceDetailReference?.text = detail
-        updateVoiceCardPosition()
-        voiceCardReference?.visibility = View.VISIBLE
-        sidebarVoiceButton?.setColorFilter("#EF4444".toColorInt())
-        CarMediaService.showVoiceListening(true)
-    }
-
-    private fun hideVoiceCard() {
-        voiceCardReference?.visibility = View.GONE
-        sidebarVoiceButton?.clearColorFilter()
-        CarMediaService.showVoiceListening(false)
-    }
-
-    // In alto nell'area libera dall'interfaccia di Android Auto, larga quanto l'area meno i margini
-    private fun updateVoiceCardPosition() {
-        val card = voiceCardReference ?: return
-        val lp = card.layoutParams as? FrameLayout.LayoutParams ?: return
-        val r = visibleArea?.takeUnless { it.isEmpty } ?: Rect(0, 0, surfaceWidth, surfaceHeight)
-        val margin = (16 * card.resources.displayMetrics.density).toInt()
-        lp.gravity = Gravity.TOP or Gravity.START
-        lp.width = (r.width() - 2 * margin).coerceAtLeast(0)
-        lp.leftMargin = r.left + margin
-        lp.topMargin = r.top + margin
-        card.layoutParams = lp
-    }
-
-    /**
-     * Dettatura nel campo della pagina, con lo stesso script della tastiera: il campo si memorizza prima di
-     * ascoltare, poi il testo dettato va in fondo a quello che c'è (vedi getSetInputTextScript, che negli editor
-     * come quello di WhatsApp Web scrive come la tastiera del browser: textContent e un Event finto li ignorano).
-     */
-    private fun startVoiceListening(context: Context, targetWebView: WebView?, btnMic: Button) {
-        val wv = targetWebView ?: return
-        wv.evaluateJavascript(BrowserJavascript.getCaptureInputTargetScript()) { result ->
-            AppLog.d(TAG, "Voice input: field captured=${parseCapturedField(result) != null}")
-            listenForSpeech(context, wv, btnMic)
-        }
-    }
-
-    private fun listenForSpeech(context: Context, targetWebView: WebView, btnMic: Button) {
-        try {
-            val speechRecognizer = SpeechRecognizer.createSpeechRecognizer(context)
-            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            }
-
-            speechRecognizer.setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: Bundle?) {
-                    val bg = btnMic.background
-                    if (bg is GradientDrawable) {
-                        bg.setColor("#34D399".toColorInt())
-                    }
-                }
-
-
-                override fun onBeginningOfSpeech() {}
-                override fun onRmsChanged(rmsdB: Float) {}
-                override fun onBufferReceived(buffer: ByteArray?) {}
-                override fun onEndOfSpeech() {
-                    val bg = btnMic.background
-                    if (bg is GradientDrawable) {
-                        bg.setColor("#EF4444".toColorInt())
-                    }
-                }
-                override fun onError(error: Int) {
-                    val bg = btnMic.background
-                    if (bg is GradientDrawable) {
-                        bg.setColor("#EF4444".toColorInt())
-                    }
-                    try { speechRecognizer.destroy() } catch (_: Exception) {}
-                }
-                override fun onResults(results: Bundle?) {
-                    val spokenText = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                    if (!spokenText.isNullOrEmpty()) {
-                        // Lo script rimette il focus sul campo: senza questo il popup si riaprirebbe subito
-                        suppressInputPopupUntil = SystemClock.uptimeMillis() + INPUT_POPUP_SUPPRESS_MS
-                        targetWebView.evaluateJavascript(BrowserJavascript.getSetInputTextScript(spokenText, append = true)) { result ->
-                            AppLog.d(TAG, "Voice input written: $result")
-                        }
-                    }
-                    try { speechRecognizer.destroy() } catch (_: Exception) {}
-                    handler.post {
-                        popupOverlayReference?.visibility = View.GONE
-                        isInputPopupVisible = false
-                    }
-                }
-                // Metodi mancanti aggiunti qui
-                override fun onPartialResults(partialResults: Bundle?) {}
-                override fun onEvent(eventType: Int, params: Bundle?) {}
-            })
-            speechRecognizer.startListening(intent)
-        } catch (e: Exception) {
-            AppLog.e(TAG, "SpeechRecognizer error", e)
-        }
-    }
-
-    private fun releaseVirtualDisplay() {
+    internal fun releaseVirtualDisplay() {
         virtualApp.release()
         mediaSessionManager.disconnect()
         sslPrompts.cancelAll()

@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser
 
+import com.fcaronte.aabrowser.web.InputScripts
 import android.os.Bundle
 import android.os.Handler
 import android.view.KeyEvent
@@ -10,7 +11,6 @@ import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputContentInfo
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.web.BrowserJavascript
 
 class CarInputConnection internal constructor(
     private val mCarinputmanager: CarInputManager?,
@@ -194,7 +194,7 @@ class CarInputConnection internal constructor(
             val webView = mCarinputmanager?.getTargetView() as? android.webkit.WebView
             webView?.post {
                 webView.evaluateJavascript(
-                    "if (window.AndroidBridge) " + BrowserJavascript.getInjectTextScript(textStr)
+                    "if (window.AndroidBridge) " + InputScripts.getInjectTextScript(textStr)
                 ) { written ->
                     // Solo i casi diversi dal solito: un "exec" a ogni lettera riempirebbe il log
                     if (written != "\"exec\"") AppLog.d(TAG, "Car keyboard text written: $written")

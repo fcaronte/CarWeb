@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.ui
 
+import com.fcaronte.aabrowser.web.FullscreenScripts
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -10,11 +11,10 @@ import android.view.ViewTreeObserver
 import android.webkit.WebView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import com.fcaronte.aabrowser.web.BrowserJavascript
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Di nuovo a schermo intero al ritorno dal background (BrowserJavascript.getRestoreFullscreenScript): il browser lo
+ * Di nuovo a schermo intero al ritorno dal background (FullscreenScripts.getRestoreFullscreenScript): il browser lo
  * concede solo dentro un tocco, quindi lo script mette uno strato invisibile sulla pagina e qui si tocca la WebView.
  * Solo a WebView davvero tornata visibile (finestra col focus, un fotogramma disegnato): toccata subito dopo il
  * ritorno, la pagina poteva restare ferma come nascosta e lo strato prendeva i tocchi per minuti.
@@ -65,7 +65,7 @@ internal class FullscreenRestore(
             log("not visible, skipped")
             return
         }
-        webView.evaluateJavascript(BrowserJavascript.getRestoreFullscreenScript()) { result ->
+        webView.evaluateJavascript(FullscreenScripts.getRestoreFullscreenScript()) { result ->
             log("layer $result")
             // Il tocco quando anche lo strato è disegnato
             if (result == "\"armed\"") whenDrawn(::tap)
@@ -74,12 +74,12 @@ internal class FullscreenRestore(
 
     private fun tap() {
         if (!isReady()) {
-            webView.evaluateJavascript(BrowserJavascript.getCancelFullscreenRestoreScript(), null)
+            webView.evaluateJavascript(FullscreenScripts.getCancelFullscreenRestoreScript(), null)
             log("not visible, layer removed")
             return
         }
         // Il tocco solo se lo strato c'è ancora: senza arriverebbe alla pagina (pausa, link)
-        webView.evaluateJavascript(BrowserJavascript.getFullscreenRestoreArmedScript()) { armed ->
+        webView.evaluateJavascript(FullscreenScripts.getFullscreenRestoreArmedScript()) { armed ->
             if (armed == "true") dispatchTap() else log("layer gone, no tap")
         }
     }
@@ -106,7 +106,7 @@ internal class FullscreenRestore(
             if (isFullscreen()) {
                 log("fullscreen back")
             } else {
-                webView.evaluateJavascript(BrowserJavascript.getCancelFullscreenRestoreScript(), null)
+                webView.evaluateJavascript(FullscreenScripts.getCancelFullscreenRestoreScript(), null)
                 log("no fullscreen, layer removed")
             }
         }, LAYER_CHECK_MS)
