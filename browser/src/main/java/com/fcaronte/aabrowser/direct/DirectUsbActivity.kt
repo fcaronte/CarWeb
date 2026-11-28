@@ -25,7 +25,12 @@ class DirectUsbActivity : Activity() {
     }
 
     private fun forward(intent: Intent?) {
-        val accessory = intent?.let { IntentCompat.getParcelableExtra(it, UsbManager.EXTRA_ACCESSORY, UsbAccessory::class.java) } ?: return
+        // L'attività è esportata (la apre il sistema): da un'altra app non deve far partire niente. Conta solo l'evento vero del
+        // sistema e un accessorio per cui l'app ha il permesso (un oggetto costruito da un'altra app non ce l'ha)
+        if (intent?.action != UsbManager.ACTION_USB_ACCESSORY_ATTACHED) return
+        val accessory = IntentCompat.getParcelableExtra(intent, UsbManager.EXTRA_ACCESSORY, UsbAccessory::class.java) ?: return
+        val manager = getSystemService(UsbManager::class.java) ?: return
+        if (!manager.hasPermission(accessory)) return
         DirectModeService.startUsb(this, accessory)
     }
 }

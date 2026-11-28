@@ -84,6 +84,7 @@ class DirectModeService : Service() {
      * Il collegamento wireless con l'autoradio [address] (già accoppiata in Bluetooth): RFCOMM, rete Wi-Fi dell'autoradio, TCP
      * (vedi `direct/wireless/WirelessConnector`, da AARE). Fino a tre tentativi, perché l'autoradio può non essere pronta.
      */
+    @android.annotation.SuppressLint("MissingPermission") // device.name: il permesso Bluetooth lo controlla il collegamento, qui un rifiuto è gestito
     private fun connectWireless(address: String) {
         if (wirelessRunning) return
         wirelessRunning = true

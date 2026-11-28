@@ -241,9 +241,9 @@
         <service
             android:name=".ForegroundService"
             android:enabled="true"
-            android:exported="true"
+            android:exported="false"
             android:foregroundServiceType="mediaPlayback"
-            tools:ignore="ExportedService,UnusedAttribute">
+            tools:ignore="UnusedAttribute">
         </service>
 
         <meta-data
