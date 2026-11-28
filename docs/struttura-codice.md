@@ -10,7 +10,11 @@ Nessun comportamento cambiato: solo codice spostato in file per argomento (compi
 | `smartphone/VirtualDisplayService.kt` | `VirtualDisplayAudio`, `VirtualDisplayInput` |
 | `voice/VoiceCommands.kt` (1440 righe) | `VoicePhrases` (le frasi di tutte le lingue), `VoiceAliases` |
 | `pages/SettingsApi.kt` | `SettingsSchemaJson` (lo schema come JSON) |
+| `ui/BrowserScreen.kt` (1913 righe) | `BrowserBridge` (l'`AndroidBridge` della scheda), `BrowserChromeClient`, `BrowserWebViewClient` (classi con le dipendenze passate come parametri e piccole funzioni per lo stato del composable), `BrowserTabSetup` (impostazioni, tema e script di avvio della WebView) |
+| `ui/MainScreen.kt` | `MainVoicePlan` (esecuzione dei comandi vocali sulle schede) |
 
 Come sono fatte le estensioni: `internal fun WideScreen.nome()` in un file a parte; i membri privati della classe che servono sono diventati `internal`. Per una nuova funzione della Wide mettila nel file del suo argomento.
 
-Lasciati interi di proposito (grandi composable con molto stato condiviso, rischio di rompere senza una prova sul dispositivo): `BrowserScreen` (la `AndroidView` con la WebView e i suoi client), `MainScreen`. Per spezzarli serve prima un oggetto che raccolga lo stato.
+Lasciati interi di proposito (grandi composable con molto stato condiviso, rischio di rompere senza una prova sul dispositivo): lo stato e gli effetti di `BrowserScreen`, e `MainScreen` (la parte `when (currentScreen)` con i rami Browser, Dashboard, Impostazioni e schede). Per spezzarli serve prima un oggetto che raccolga lo stato.
+
+Quando si sposta un pezzo di un composable in una classe: lo stato letto con `by` va passato come funzione (`{ stato }`), mai come valore, altrimenti si legge il valore del momento della creazione; dentro le stringhe `$funzione()` non si chiama, serve `${funzione()}`.
