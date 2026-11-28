@@ -13,7 +13,6 @@ import com.fcaronte.aabrowser.web.PageGestureScripts
 import com.fcaronte.aabrowser.web.SpotifyScripts
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
@@ -62,7 +61,6 @@ import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
 import com.fcaronte.aabrowser.web.YouTubeManager
-import java.io.ByteArrayInputStream
 
 /** The WebView of a page of the Wide (settings, clients, bridge, downloads, popups); [secondary] is the second page of the two-page split. */
 // [secondary]: la seconda pagina dello schermo diviso a due pagine (con la sua sessione multimediale)
@@ -313,35 +311,8 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             if (AdBlockHost.shouldBlock(urlString, pageHost)) {
                 return AdBlockHost.blockedResponse(request)
             }
-            // DAZN: risposta alle richieste CORS "OPTIONS" (solo per i domini DAZN, col dominio esatto: con "contiene
-            // dazn.com" valeva anche per siti come notdazn.com)
-            if (request != null && request.method.equals("OPTIONS", ignoreCase = true)) {
-                val origin = request.requestHeaders["Origin"] ?: ""
-                val isDaznRequest = DaznProxy.isDaznHost(request.url.host) ||
-                        DaznProxy.isDaznHost(Uri.parse(origin).host)
-                val isPlaybackPreflight =
-                    request.url.host.equals("api.playback.indazn.com", ignoreCase = true) &&
-                            request.url.path.equals("/v5/Playback", ignoreCase = true)
-                if (isDaznRequest && !isPlaybackPreflight) {
-                    val reqOrigin = origin.ifEmpty { "https://www.dazn.com" }
-                    val reqHeaders = request.requestHeaders["Access-Control-Request-Headers"] ?: "*"
-                    val corsHeaders = mapOf(
-                        "Access-Control-Allow-Origin" to reqOrigin,
-                        "Access-Control-Allow-Credentials" to "true",
-                        "Access-Control-Allow-Methods" to "GET, POST, OPTIONS, PUT, DELETE",
-                        "Access-Control-Allow-Headers" to reqHeaders,
-                        "Access-Control-Max-Age" to "86400"
-                    )
-                    return WebResourceResponse(
-                        "text/plain",
-                        "UTF-8",
-                        200,
-                        "OK",
-                        corsHeaders,
-                        ByteArrayInputStream(ByteArray(0))
-                    )
-                }
-            }
+            // DAZN: risposta alle richieste CORS "OPTIONS" delle sue chiamate: solo DAZN, col dominio esatto (DaznProxy)
+            DaznProxy.preflightResponse(request)?.let { return it }
 
             return super.shouldInterceptRequest(view, request)
         }
@@ -403,17 +374,9 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             // ripiego "javascript:" faceva eseguire il suo codice nella pagina
             if (url.startsWith("intent://")) {
                 if (request?.isForMainFrame != true) return true
-                try {
-                    val intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
-                    val target = intent.getStringExtra("browser_fallback_url")
-                        ?.takeIf { UrlUtils.isWebUrl(it) }
-                        ?: intent.dataString?.takeIf { it.startsWith("https://") }
-                    if (target != null) {
-                        if (isDazn(target)) daznDesktopForced = true
-                        this@buildPageWebView.loadUrl(target)
-                    }
-                } catch (e: Exception) {
-                    AppLog.w(TAG, "Intent parse error: ${e.javaClass.simpleName}")
+                UrlUtils.intentFallbackUrl(url)?.let { target ->
+                    if (isDazn(target)) daznDesktopForced = true
+                    this@buildPageWebView.loadUrl(target)
                 }
                 return true
             }

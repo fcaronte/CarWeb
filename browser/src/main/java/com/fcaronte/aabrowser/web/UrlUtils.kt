@@ -1,6 +1,8 @@
 package com.fcaronte.aabrowser.web
 
+import android.content.Intent
 import android.net.Uri
+import com.fcaronte.aabrowser.utils.AppLog
 
 object UrlUtils {
 
@@ -16,6 +18,20 @@ object UrlUtils {
     fun isWebUrl(url: String?): Boolean {
         val uri = url?.let { Uri.parse(it.trim()) } ?: return false
         return (uri.scheme == "http" || uri.scheme == "https") && !uri.host.isNullOrBlank()
+    }
+
+    /**
+     * L'indirizzo web dietro un link `intent://` (invece di aprire un'app): il suo `browser_fallback_url`, se è un indirizzo web, o
+     * un indirizzo https dei dati; altrimenti null. Mai un `javascript:`: un iframe (es. una pubblicità) con quel ripiego faceva
+     * eseguire il suo codice nella pagina.
+     */
+    fun intentFallbackUrl(uri: String): String? = try {
+        val intent = Intent.parseUri(uri, Intent.URI_INTENT_SCHEME)
+        intent.getStringExtra("browser_fallback_url")?.takeIf { isWebUrl(it) }
+            ?: intent.dataString?.takeIf { it.startsWith("https://") }
+    } catch (e: Exception) {
+        AppLog.w("UrlUtils", "Intent parse error: ${e.javaClass.simpleName}")
+        null
     }
 
     private fun looksLikeUrl(input: String): Boolean {

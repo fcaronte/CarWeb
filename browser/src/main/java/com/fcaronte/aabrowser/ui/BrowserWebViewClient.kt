@@ -6,7 +6,6 @@ import com.fcaronte.aabrowser.web.MediaCommandScripts
 import com.fcaronte.aabrowser.web.SpotifyScripts
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.net.http.SslError
 import android.os.SystemClock
@@ -38,7 +37,6 @@ import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
 import com.fcaronte.aabrowser.web.YouTubeManager
 import org.json.JSONObject
-import java.io.ByteArrayInputStream
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
@@ -161,21 +159,12 @@ internal class BrowserWebViewClient(
             // Solo dalla pagina principale e solo verso indirizzi web: un iframe (es. una
             // pubblicità) con ripiego "javascript:" faceva eseguire il suo codice nella pagina
             if (request?.isForMainFrame != true) return true
-            try {
-                val intent = Intent.parseUri(uri, Intent.URI_INTENT_SCHEME)
-                val targetUrl = intent.getStringExtra("browser_fallback_url")
-                    ?.takeIf { UrlUtils.isWebUrl(it) }
-                    ?: intent.dataString?.takeIf { it.startsWith("https://") }
-                if (targetUrl != null) {
-                    if (targetUrl.contains("dazn.com", ignoreCase = true)) {
-                        setDaznDesktopForced(true)
-                        view?.let { setDesktopUserAgent(it, context) }
-                    }
-                    view?.loadUrl(targetUrl)
-                    return true
+            UrlUtils.intentFallbackUrl(uri)?.let { targetUrl ->
+                if (targetUrl.contains("dazn.com", ignoreCase = true)) {
+                    setDaznDesktopForced(true)
+                    view?.let { setDesktopUserAgent(it, context) }
                 }
-            } catch (e: Exception) {
-                AppLog.w("BrowserScreen", "Intent parse error: ${e.javaClass.simpleName}")
+                view?.loadUrl(targetUrl)
             }
             return true
         }
@@ -212,44 +201,12 @@ internal class BrowserWebViewClient(
         LocalPlayer.intercept(context, request)?.let { return it }
 
         val urlString = request?.url?.toString() ?: ""
-        val requestUrl = request?.url
         if (AdBlockHost.shouldBlock(urlString, pageHost.get())) {
             return AdBlockHost.blockedResponse(request)
         }
 
-        // DAZN: risposta alle richieste CORS "OPTIONS" delle sue chiamate (come nella Wide). Solo DAZN, con il
-        // dominio esatto: rispondere "ok" al posto del server per tutti i siti permetteva a qualsiasi pagina
-        // richieste con i cookie verso altri siti e i dispositivi di casa, che il browser avrebbe bloccato
-        val origin = request?.requestHeaders?.get("Origin")
-        if (
-            request != null && request.method?.equals("OPTIONS", ignoreCase = true) == true &&
-            (DaznProxy.isDaznHost(requestUrl?.host) || DaznProxy.isDaznHost(origin?.let { Uri.parse(it).host }))
-        ) {
-            val isDaznPlaybackPreflight =
-                requestUrl?.host.equals("api.playback.indazn.com", ignoreCase = true) &&
-                        requestUrl?.path.equals("/v5/Playback", ignoreCase = true)
-            if (isDaznPlaybackPreflight) {
-                AppLog.d("DaznPlayback", "Passing playback CORS preflight to WebView network stack")
-                return super.shouldInterceptRequest(view, request)
-            }
-            val reqOrigin = origin ?: "https://www.dazn.com"
-            val reqHeaders = request.requestHeaders["Access-Control-Request-Headers"] ?: "*"
-            val corsHeaders = mapOf(
-                "Access-Control-Allow-Origin" to reqOrigin,
-                "Access-Control-Allow-Credentials" to "true",
-                "Access-Control-Allow-Methods" to "GET, POST, OPTIONS, PUT, DELETE",
-                "Access-Control-Allow-Headers" to reqHeaders,
-                "Access-Control-Max-Age" to "86400"
-            )
-            return WebResourceResponse(
-                "text/plain",
-                "UTF-8",
-                200,
-                "OK",
-                corsHeaders,
-                ByteArrayInputStream(ByteArray(0))
-            )
-        }
+        // DAZN: risposta alle richieste CORS "OPTIONS" delle sue chiamate: solo DAZN, col dominio esatto (DaznProxy)
+        DaznProxy.preflightResponse(request)?.let { return it }
 
         return super.shouldInterceptRequest(view, request)
     }

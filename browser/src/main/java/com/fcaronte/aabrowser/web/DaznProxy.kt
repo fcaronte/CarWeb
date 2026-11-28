@@ -3,11 +3,15 @@ package com.fcaronte.aabrowser.web
 import android.content.Context
 import android.os.SystemClock
 import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.io.ByteArrayInputStream
 import java.net.HttpURLConnection
+import java.net.URI
 import java.net.URL
 import com.fcaronte.aabrowser.utils.AppLog
 
@@ -24,6 +28,61 @@ object DaznProxy {
     fun isDaznHost(host: String?): Boolean {
         val h = host?.lowercase() ?: return false
         return h == "dazn.com" || h.endsWith(".dazn.com") || h == "indazn.com" || h.endsWith(".indazn.com")
+    }
+
+    /** La chiamata di playback di DAZN: il suo preflight CORS deve arrivare al server, non lo si risponde noi. */
+    fun isPlaybackPreflight(urlHost: String?, urlPath: String?): Boolean =
+        "api.playback.indazn.com".equals(urlHost, ignoreCase = true) && "/v5/Playback".equals(urlPath, ignoreCase = true)
+
+    /**
+     * Le intestazioni con cui si risponde al preflight CORS (OPTIONS) di una chiamata di DAZN, o null se non tocca a noi: un
+     * altro sito, un'altra richiesta, o il playback. Mai per tutti i siti: rispondere «ok» al posto del server permetteva a
+     * qualsiasi pagina richieste con i cookie verso altri siti e i dispositivi di casa, che il browser avrebbe bloccato. Solo
+     * DAZN, col dominio esatto ([isDaznHost]), sull'indirizzo della richiesta o sull'Origin; con «contiene dazn.com» valeva
+     * anche per siti come notdazn.com. [requestedHeaders] = Access-Control-Request-Headers.
+     */
+    fun preflightHeaders(
+        method: String?,
+        urlHost: String?,
+        urlPath: String?,
+        origin: String?,
+        requestedHeaders: String?
+    ): Map<String, String>? {
+        if (!"OPTIONS".equals(method, ignoreCase = true)) return null
+        val originHost = try {
+            origin?.takeIf { it.isNotEmpty() }?.let { URI(it).host }
+        } catch (_: Exception) {
+            null
+        }
+        if (!isDaznHost(urlHost) && !isDaznHost(originHost)) return null
+        if (isPlaybackPreflight(urlHost, urlPath)) return null
+        return mapOf(
+            "Access-Control-Allow-Origin" to (origin?.ifEmpty { null } ?: "https://www.dazn.com"),
+            "Access-Control-Allow-Credentials" to "true",
+            "Access-Control-Allow-Methods" to "GET, POST, OPTIONS, PUT, DELETE",
+            "Access-Control-Allow-Headers" to (requestedHeaders ?: "*"),
+            "Access-Control-Max-Age" to "86400"
+        )
+    }
+
+    /** La risposta al preflight di [request] se tocca a noi ([preflightHeaders]), altrimenti null: la richiesta va al server. */
+    fun preflightResponse(request: WebResourceRequest?): WebResourceResponse? {
+        request ?: return null
+        val url = request.url
+        val headers = preflightHeaders(
+            request.method,
+            url?.host,
+            url?.path,
+            request.requestHeaders?.get("Origin"),
+            request.requestHeaders?.get("Access-Control-Request-Headers")
+        )
+        if (headers == null) {
+            if ("OPTIONS".equals(request.method, ignoreCase = true) && isPlaybackPreflight(url?.host, url?.path)) {
+                AppLog.d("DaznPlayback", "Passing playback CORS preflight to WebView network stack")
+            }
+            return null
+        }
+        return WebResourceResponse("text/plain", "UTF-8", 200, "OK", headers, ByteArrayInputStream(ByteArray(0)))
     }
 
     private fun blocked(): String = JSONObject()
