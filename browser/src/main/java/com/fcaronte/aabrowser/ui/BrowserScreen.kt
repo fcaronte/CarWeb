@@ -14,21 +14,15 @@ import android.content.Intent
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Bundle
-import android.os.Message
 import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
 import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
-import android.webkit.GeolocationPermissions
-import android.webkit.JavascriptInterface
-import android.webkit.PermissionRequest
 import android.webkit.SslErrorHandler
-import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -80,13 +74,11 @@ import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
 import com.fcaronte.aabrowser.model.TabManager
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
-import com.fcaronte.aabrowser.smartphone.VirtualAppAudio
 import com.fcaronte.aabrowser.adblock.AdBlockHost
 import com.fcaronte.aabrowser.adblock.AdBlockJavascript
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.web.BrowserJavascript
-import com.fcaronte.aabrowser.input.BtInputRouter
 import com.fcaronte.aabrowser.web.DaznManager
 import com.fcaronte.aabrowser.web.DesktopModeSites
 import com.fcaronte.aabrowser.web.DaznProxy
@@ -118,16 +110,16 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
-private fun setDesktopUserAgent(webView: WebView, context: Context): String =
+internal fun setDesktopUserAgent(webView: WebView, context: Context): String =
     WebViewScriptRouter.setDesktopUserAgent(webView, context)
 private fun setMobileUserAgent(webView: WebView, context: Context) =
     WebViewScriptRouter.setMobileUserAgent(webView, context)
 private fun isDesktopRequired(url: String?): Boolean = WebViewScriptRouter.isDesktopRequired(url)
-private fun safeUrlForLog(url: String?): String =
+internal fun safeUrlForLog(url: String?): String =
     AppLog.safeUrlForLog(url)
 
 // Come il blocco popup di Chrome, ma più largo: i login aprono il popup anche qualche secondo dopo il tocco
-private const val USER_GESTURE_MS = 10_000L
+internal const val USER_GESTURE_MS = 10_000L
 
 // Microfono chiesto ad Android quando un sito lo vuole e l'app non ce l'ha (la posizione usa WebLocation.REQUEST_CODE)
 private const val MIC_PERMISSION_REQUEST = 1008
@@ -145,7 +137,7 @@ private fun popupAddress(url: String?): String? {
     return if (uri.scheme == "https") host else "${uri.scheme}://$host"
 }
 
-private fun createPopupWebView(
+internal fun createPopupWebView(
     context: Context,
     initialUrl: String? = null,
     userAgent: String?,
@@ -852,438 +844,46 @@ fun BrowserScreen(
                         mediaSessionManager?.fallbackTitle = { title }
 
                         addJavascriptInterface(
-                            object {
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onVideoStarted(time: Float) {
-                                    AppLog.d("BrowserScreenBridge", "onVideoStarted time=$time, tabId=$tabId, isTabActive=$currentIsTabActive")
-                                    @Suppress("DEPRECATION")
-                                    mediaSessionManager?.updatePlaybackState(
-                                        PlaybackStateCompat.STATE_PLAYING,
-                                        (time * 1000).toLong(),
-                                        1.0f,
-                                        isPlaybackStart = true
-                                    )
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onMediaTimeUpdate(time: Float, speed: Float, isPlaying: Boolean) {
-                                    AppLog.d("BrowserScreenBridge", "onMediaTimeUpdate time=$time, speed=$speed, isPlaying=$isPlaying, tabId=$tabId")
-                                    // Il punto d'ascolto si aggiorna ogni ~5 s: l'URL della pagina può essere noto solo dopo il primo avvio
-                                    if (isPlaying) rememberResumePoint(context, tabId, true, time, lifecycleOwner.lifecycle.currentState, 5000L)
-                                    @Suppress("DEPRECATION")
-                                    mediaSessionManager?.updatePlaybackState(
-                                        if (isPlaying) {
-                                            PlaybackStateCompat.STATE_PLAYING
-                                        } else {
-                                            PlaybackStateCompat.STATE_PAUSED
-                                        },
-                                        (time * 1000).toLong(),
-                                        speed
-                                    )
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onMediaStatusChanged(isPlaying: Boolean, time: Float, speed: Float) {
-                                    AppLog.d("BrowserScreenBridge", "onMediaStatusChanged isPlaying=$isPlaying, time=$time, speed=$speed, tabId=$tabId")
-                                    rememberResumePoint(context, tabId, isPlaying, time, lifecycleOwner.lifecycle.currentState)
-                                    @Suppress("DEPRECATION")
-                                    mediaSessionManager?.updatePlaybackState(
-                                        if (isPlaying) {
-                                            PlaybackStateCompat.STATE_PLAYING
-                                        } else {
-                                            PlaybackStateCompat.STATE_PAUSED
-                                        },
-                                        (time * 1000).toLong(),
-                                        speed,
-                                        isPlaybackStart = isPlaying
-                                    )
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun updateMediaMetadata(
-                                    title: String,
-                                    artist: String,
-                                    albumArtUrl: String,
-                                    duration: Float,
-                                ) {
-                                    AppLog.d("BrowserScreenBridge", "updateMediaMetadata title='$title', artist='$artist', duration=$duration, tabId=$tabId")
-                                    mediaSessionManager?.updateMetadata(
-                                        title,
-                                        artist,
-                                        albumArtUrl,
-                                        (duration * 1000).toLong()
-                                    )
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun recMediaStatus(jsonStr: String) {
-                                    try {
-                                        val json = JSONObject(jsonStr)
-                                        val title = json.optString("track", "")
-                                        val artist = json.optString("artist", "")
-                                        val position = json.optLong("position", 0L)
-                                        val duration = json.optLong("duration", 0L)
-                                        val isPlaying = json.optBoolean("playing", false)
-
-                                        var coverUrl = json.optString("cover", "")
-                                        // Trucco upscaling: forza la risoluzione alta della cover di Spotify
-                                        coverUrl = coverUrl.replace("00004851", "0000b273")
-
-                                        AppLog.d("SpotifyDebug", "recMediaStatus -> $title - $artist (Playing: $isPlaying, Cover: $coverUrl)")
-                                        android.util.Log.i("SpotifyState", "playing=$isPlaying position=${position / 1000}s duration=${duration / 1000}s src=${json.optString("src")}")
-
-                                        val lowerTitle = title.lowercase()
-                                        val ignoredTitles = listOf("buonasera", "buongiorno", "buon pomeriggio", "good evening", "good morning", "spotify", "home", "search", "cerca")
-                                        if (title.isNotEmpty() && !ignoredTitles.any { lowerTitle.contains(it) }) {
-                                            mediaSessionManager?.updateMetadata(title, artist, coverUrl, duration)
-                                            mediaSessionManager?.updatePlaybackState(
-                                                if (isPlaying) PlaybackStateCompat.STATE_PLAYING
-                                                else PlaybackStateCompat.STATE_PAUSED,
-                                                position,
-                                                1.0f
-                                            )
-                                        }
-                                    } catch (e: Exception) {
-                                        AppLog.e("SpotifyBridge", "Error parsing media status", e)
-                                    }
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onMetadataUpdated(title: String, faviconUrl: String, currentUrl: String) {
-                                    post {
-                                        TabManager.updateTabTitle(tabId, title)
-                                        val isInvalidFavicon = faviconUrl.isBlank() ||
-                                                faviconUrl.contains("google.com", ignoreCase = true) ||
-                                                currentUrl.contains("accounts.google.com", ignoreCase = true)
-                                        if (!isInvalidFavicon) {
-                                            TabManager.updateTabFavicon(tabId, faviconUrl)
-                                        }
-                                    }
-                                }
-
-                                // "Aggiungi una lista" nelle pagine di TV e Radio; false in auto, dove le liste non si
-                                // aggiungono: la pagina avvisa di farlo dal telefono
-                                // La TV chiede se un'altra app suona, prima di riprendere da sola dopo una pausa non voluta: solo le
-                                // pagine dell'app lo sanno
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun otherAudioPlaying(): Boolean =
-                                    LocalPlayer.isPlayerHost(pageHost.get()) && VirtualAppAudio.otherAudioPlaying(context)
-
-                                // Un tocco sulla scritta rossa «Shizuku non è avviato» (pagina Altre App): sul telefono apre l'app di
-                                // Shizuku per avviarla e dice true; in auto false, e la pagina non fa niente
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun openShizukuApp(): Boolean {
-                                    if (activity == null || !LocalPlayer.isPlayerHost(pageHost.get())) return false
-                                    return com.fcaronte.aabrowser.smartphone.ShizukuManager.openApp(context)
-                                }
-
-                                // «Apri le release di Shizuku Next» nella pagina Altre App: sul telefono apre il link e dice true; in auto
-                                // false, e la pagina mostra il codice QR
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun openShizukuReleases(): Boolean {
-                                    if (activity == null || !LocalPlayer.isPlayerHost(pageHost.get())) return false
-                                    return com.fcaronte.aabrowser.pages.AppsApi.openShizukuReleases(context)
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun openMediaLists(section: String): Boolean {
-                                    if (activity == null || !LocalPlayer.isPlayerHost(pageHost.get())) return false
-                                    val target = IptvSources.Section.entries
-                                        .firstOrNull { it.name.equals(section, ignoreCase = true) } ?: return false
-                                    post { onOpenMediaLists(target) }
-                                    return true
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onDaznEventClicked(url: String) {
-                                    post {
-                                        val currentWebView = webViewReference
-                                        if (!daznDesktopForced && currentWebView != null) {
-                                            daznDesktopForced = true
-                                            setDesktopUserAgent(currentWebView, context)
-                                            AppLog.d("Dazn", "DAZN event click detected; switching to desktop mode and loading: $url")
-                                            if (!url.isNullOrBlank() && url.startsWith("http")) {
-                                                currentWebView.loadUrl(url)
-                                            } else {
-                                                currentWebView.reload()
-                                            }
-                                        }
-                                    }
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onStartAdBlock() {
-                                    post {
-                                        AppLog.d("##BrowserScreen", "AdBlock request, YouTube enabled: $isYouTubeAdBlockEnabled")
-                                        val currentUrl = webViewReference?.url ?: ""
-                                        WebViewScriptRouter.injectYouTubeAdBlockIfNeeded(webViewReference, currentUrl, isYouTubeAdBlockEnabled, isTabActive)
-                                    }
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun updateMediaCapabilities(canSeek: Boolean, canSkipNext: Boolean, canSkipPrevious: Boolean) {
-                                    post {
-                                        mediaSessionManager?.setPlaybackCapabilities(canSeek, canSkipNext, canSkipPrevious)
-                                    }
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onStartInput() {
-                                    AppLog.d("##BrowserScreen", "onStartInput called, isTabActive: $currentIsTabActive, isGlobalSearch: $currentIsGlobalSearchActive")
-                                    if (currentIsTabActive && !currentIsGlobalSearchActive) {
-                                        post {
-                                            // Non sopra la tastiera passeggero, né subito dopo che ha scritto nel campo, né con una
-                                            // tastiera Bluetooth del telefono già pronta a scriverci (BtInputActivity aperta)
-                                            if (passengerField == null && SystemClock.uptimeMillis() >= suppressInputPopupUntil &&
-                                                !BtInputRouter.capturing
-                                            ) {
-                                                showInputPopup = true
-                                            }
-                                        }
-                                    }
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun onFolderInputClicked() {
-                                    fileChooser.onFolderInputClicked()
-                                }
-
-                                // window.open delle pagine (GoogleLoginManager): [tappedLink] = il link toccato, se c'era
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun openInNewTab(url: String, tappedLink: String) {
-                                    // Solo pagine web: dalle pagine non devono arrivare file://, content://, intent://...
-                                    if (!UrlUtils.isWebUrl(url) || !hasRecentTouch("openInNewTab")) return
-                                    if (!PopupGuard.allowsPopup(url, pageHost.get(), tappedLink, popupAttempts, isWindow = true)) return
-                                    post {
-                                        AppLog.d("##BrowserScreen", "openInNewTab requested for host=${safeUrlForLog(url)}")
-                                        TabManager.openOrSwitchTo(url = url)
-                                    }
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun openLinkInNewTab(url: String) {
-                                    if (!hasRecentTouch("openLinkInNewTab")) return
-                                    post {
-                                        val uri = Uri.parse(url)
-                                        if ((uri.scheme == "http" || uri.scheme == "https") && !uri.host.isNullOrBlank()) {
-                                            AppLog.d("##BrowserScreen", "Long-pressed link opened in new tab: ${safeUrlForLog(url)}")
-                                            TabManager.addTab(url = uri.toString())
-                                        } else {
-                                            AppLog.w("##BrowserScreen", "Ignoring invalid URL for new tab: ${safeUrlForLog(url)}")
-                                        }
-                                    }
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun openPopup(url: String, tappedLink: String) {
-                                    // Solo pagine web, e solo subito dopo un tocco
-                                    if (!UrlUtils.isWebUrl(url) || !hasRecentTouch("openPopup")) return
-                                    if (!PopupGuard.allowsPopup(url, pageHost.get(), tappedLink, popupAttempts, isWindow = true)) return
-                                    post {
-                                        AppLog.d("##BrowserScreen", "openPopup requested for host=${safeUrlForLog(url)}")
-                                        popupUrl = url
-                                        val popup = createPopupWebView(
-                                            context,
-                                            url,
-                                            webViewReference?.settings?.userAgentString,
-                                            onPageChanged = { popupUrl = it }
-                                        ) { popupWebView = null }
-                                        popupWebView = popup
-                                    }
-                                }
-
-                                private fun hasRecentTouch(action: String): Boolean {
-                                    val recent = SystemClock.uptimeMillis() - lastTouchAt.get() <= USER_GESTURE_MS
-                                    if (!recent) AppLog.w("##BrowserScreen", "$action ignored: no recent tap on the page")
-                                    return recent
-                                }
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun proxyFetch(
-                                    urlString: String,
-                                    method: String,
-                                    headersJson: String,
-                                    body: String?,
-                                    requestUserAgent: String
-                                ): String = DaznProxy.proxyFetch(
-                                    context, pageHost.get(), urlString, method, headersJson, body, requestUserAgent
-                                )
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun saveYouTubeSpeed(speed: Float) {
-                                    AppSettings.setYouTubeSpeed(context, speed)
-                                    AppLog.d("YouTubeSpeed", "Saved playback speed = $speed")
-                                }
-
-                                // Lo chiede lo script dei dati del player di YouTube all'inizio della pagina
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun isYouTubeAdPruneOn(): Boolean = AdBlockSettings.isYouTubePruneOn(pageHost.get())
-
-                                // Window.open e link cliccati da uno script: si aprono? (PopupGuard)
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun allowsPopup(url: String, tappedLink: String): Boolean =
-                                    PopupGuard.allowsPopup(url, pageHost.get(), tappedLink, popupAttempts, isWindow = false)
-
-                                // Lo script di SponsorBlock all'inizio delle pagine di YouTube: cosa saltare e il messaggio
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun sponsorBlockCategories(): String = SponsorBlock.categoriesJson()
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun sponsorBlockMessage(): String = context.getString(R.string.sponsorblock_skipped)
-
-                                @JavascriptInterface
-                                @Suppress("unused")
-                                fun getAudioBoostDb(): Float = AppSettings.audioBoostDb.value
-                            },
+                            BrowserBridge(
+                                webView = this,
+                                context = context,
+                                tabId = tabId,
+                                activity = activity,
+                                lifecycleOwner = lifecycleOwner,
+                                mediaSessionManager = mediaSessionManager,
+                                fileChooser = fileChooser,
+                                pageHost = pageHost,
+                                popupAttempts = popupAttempts,
+                                lastTouchAt = lastTouchAt,
+                                isTabActive = isTabActive,
+                                currentIsTabActive = { currentIsTabActive },
+                                currentIsGlobalSearchActive = { currentIsGlobalSearchActive },
+                                isYouTubeAdBlockEnabled = { isYouTubeAdBlockEnabled },
+                                onOpenMediaLists = onOpenMediaLists,
+                                webViewReference = { webViewReference },
+                                daznDesktopForced = { daznDesktopForced },
+                                setDaznDesktopForced = { daznDesktopForced = it },
+                                passengerField = { passengerField },
+                                suppressInputPopupUntil = { suppressInputPopupUntil },
+                                showInputPopup = { showInputPopup = true },
+                                setPopupUrl = { popupUrl = it },
+                                setPopupWebView = { popupWebView = it },
+                            ),
                             "AndroidBridge",
                         )
 
-                        webChromeClient = object : WebChromeClient() {
-                            override fun onShowFileChooser(
-                                webView: WebView?,
-                                filePathCallback: ValueCallback<Array<Uri>>?,
-                                fileChooserParams: FileChooserParams?
-                            ): Boolean {
-                                // false: la richiesta viene annullata dalla WebView (il callback non va chiamato)
-                                if (filePathCallback == null) return false
-                                // In auto il selettore non si apre: l'ultima scelta del telefono, se il sito ha il permesso
-                                if (!fileChooser.canOpenPicker) {
-                                    return sitePrompts.onCarFileRequest(
-                                        webView?.url,
-                                        filePathCallback,
-                                        fileChooserParams?.mode ?: FileChooserParams.MODE_OPEN
-                                    )
-                                }
-                                return fileChooser.show(filePathCallback, fileChooserParams)
-                            }
-
-                            override fun onCreateWindow(
-                                view: WebView?,
-                                isDialog: Boolean,
-                                isUserGesture: Boolean,
-                                resultMsg: Message?
-                            ): Boolean {
-                                val context = view?.context ?: return false
-                                popupUrl = null
-                                val popup = createPopupWebView(
-                                    context,
-                                    null,
-                                    view.settings?.userAgentString,
-                                    onPageChanged = { popupUrl = it }
-                                ) { popupWebView = null }
-                                val transport = resultMsg?.obj as? WebView.WebViewTransport
-                                if (transport != null) {
-                                    transport.webView = popup
-                                    resultMsg.sendToTarget()
-                                }
-                                popupWebView = popup
-                                return true
-                            }
-
-                            override fun onShowCustomView(
-                                view: android.view.View?,
-                                callback: CustomViewCallback?
-                            ) {
-                                if (customView != null) {
-                                    callback?.onCustomViewHidden()
-                                    return
-                                }
-                                customView = view
-                                customViewCallback = callback
-                            }
-
-                            override fun onHideCustomView() {
-                                customView = null
-                                customViewCallback = null
-                            }
-
-                            override fun onReceivedTitle(view: WebView?, title: String?) {
-                                title?.let { newTitle ->
-                                    TabManager.updateTabTitle(tabId, newTitle)
-                                }
-                            }
-
-                            // DRM sempre, microfono come scelto per il sito, fotocamera mai
-                            override fun onPermissionRequest(request: PermissionRequest?) {
-                                request?.let(sitePrompts::onPermissionRequest)
-                            }
-
-                            override fun onPermissionRequestCanceled(request: PermissionRequest?) {
-                                request?.let(sitePrompts::onPermissionRequestCanceled)
-                            }
-
-                            override fun onGeolocationPermissionsShowPrompt(
-                                origin: String?,
-                                callback: GeolocationPermissions.Callback?
-                            ) {
-                                sitePrompts.onGeolocationPrompt(origin, callback)
-                            }
-
-                            override fun onGeolocationPermissionsHidePrompt() {
-                                sitePrompts.onGeolocationHidePrompt()
-                            }
-
-                            override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                                // Rimosso forzatura tema via JS per lasciare gestione nativa
-                            }
-
-                            override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
-                                if (consoleMessage != null) {
-                                    val msg = consoleMessage.message()
-                                    if (msg.contains("SpotifyDebug", ignoreCase = true) || msg.contains("Spotify", ignoreCase = true)) {
-                                        AppLog.d("SpotifyDebug", "JS Console: $msg")
-                                    }
-                                    if (Regex("""(?i)(65[_-]?000[_-]?403|COR-\d+)""").containsMatchIn(msg)) {
-                                        AppLog.e("DaznPlayback", "Player error: ${msg.take(300)}")
-                                    }
-                                }
-                                return super.onConsoleMessage(consoleMessage)
-                            }
-
-                            override fun onJsAlert(view: WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean =
-                                result != null && showJsDialog(JsDialogRequest(JsDialogRequest.Kind.ALERT, url, message, null, result))
-
-                            override fun onJsConfirm(view: WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean =
-                                result != null && showJsDialog(JsDialogRequest(JsDialogRequest.Kind.CONFIRM, url, message, null, result))
-
-                            override fun onJsPrompt(view: WebView?, url: String?, message: String?, defaultValue: String?, result: android.webkit.JsPromptResult?): Boolean =
-                                result != null && showJsDialog(JsDialogRequest(JsDialogRequest.Kind.PROMPT, url, message, defaultValue, result))
-
-                            // "Vuoi lasciare la pagina?": senza risposta la WebView cerca un'Activity per chiederlo, qui
-                            // non la trova (contesto localizzato) e annulla: indietro, avanti e i link non facevano niente
-                            override fun onJsBeforeUnload(view: WebView?, url: String?, message: String?, result: android.webkit.JsResult?): Boolean =
-                                result != null && showJsDialog(JsDialogRequest(JsDialogRequest.Kind.CONFIRM, url, message, null, result))
-
-                            // Solo la scheda visibile mostra la finestra; dalle altre la pagina riceve Annulla
-                            private fun showJsDialog(request: JsDialogRequest): Boolean {
-                                if (!currentIsTabActive || jsDialog != null) request.cancel() else jsDialog = request
-                                return true
-                            }
-                        }
+                        webChromeClient = BrowserChromeClient(
+                            tabId = tabId,
+                            fileChooser = fileChooser,
+                            sitePrompts = sitePrompts,
+                            isTabActive = { currentIsTabActive },
+                            hasCustomView = { customView != null },
+                            setCustomView = { view, callback -> customView = view; customViewCallback = callback },
+                            hasJsDialog = { jsDialog != null },
+                            showDialog = { jsDialog = it },
+                            setPopupUrl = { popupUrl = it },
+                            setPopupWebView = { popupWebView = it },
+                        )
 
                         webViewClient = @SuppressLint("MissingOnRenderProcessGone")
                         object : WebViewClient() {
@@ -1861,7 +1461,7 @@ private var lastResumeSaveAt = 0L
 private val liveTabUrls = java.util.concurrent.ConcurrentHashMap<String, String>()
 private val resumeSavedByTab = java.util.concurrent.ConcurrentHashMap<String, String>()
 
-private fun rememberResumePoint(
+internal fun rememberResumePoint(
     context: Context,
     tabId: String,
     isPlaying: Boolean,
