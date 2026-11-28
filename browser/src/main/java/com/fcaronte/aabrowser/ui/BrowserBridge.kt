@@ -4,7 +4,6 @@ import androidx.lifecycle.LifecycleOwner
 import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
-import android.support.v4.media.session.PlaybackStateCompat
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
@@ -17,7 +16,6 @@ import com.fcaronte.aabrowser.adblock.PopupGuard
 import com.fcaronte.aabrowser.web.PageBridge
 import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
-import org.json.JSONObject
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
@@ -56,109 +54,20 @@ internal class BrowserBridge(
     override fun hostOfPage(): String? = pageHost.get()
     override val guardAttempts: PopupGuard.Attempts get() = popupAttempts
 
-    @JavascriptInterface
-    @Suppress("unused")
-    fun onVideoStarted(time: Float) {
-        AppLog.d("BrowserScreenBridge", "onVideoStarted time=$time, tabId=$tabId, isTabActive=${currentIsTabActive()}")
-        @Suppress("DEPRECATION")
-        mediaSessionManager?.updatePlaybackState(
-            PlaybackStateCompat.STATE_PLAYING,
-            (time * 1000).toLong(),
-            1.0f,
-            isPlaybackStart = true
-        )
+    override val mediaSession: MediaSessionManager? get() = mediaSessionManager
+    override val logTag: String get() = "BrowserScreenBridge"
+    override fun logDetail(): String = ", tabId=$tabId, isTabActive=${currentIsTabActive()}"
+    override fun onViewThread(block: () -> Unit) {
+        webView.post(block)
     }
 
-    @JavascriptInterface
-    @Suppress("unused")
-    fun onMediaTimeUpdate(time: Float, speed: Float, isPlaying: Boolean) {
-        AppLog.d("BrowserScreenBridge", "onMediaTimeUpdate time=$time, speed=$speed, isPlaying=$isPlaying, tabId=$tabId")
-        // Il punto d'ascolto si aggiorna ogni ~5 s: l'URL della pagina può essere noto solo dopo il primo avvio
-        if (isPlaying) rememberResumePoint(context, tabId, true, time, lifecycleOwner.lifecycle.currentState, 5000L)
-        @Suppress("DEPRECATION")
-        mediaSessionManager?.updatePlaybackState(
-            if (isPlaying) {
-                PlaybackStateCompat.STATE_PLAYING
-            } else {
-                PlaybackStateCompat.STATE_PAUSED
-            },
-            (time * 1000).toLong(),
-            speed
-        )
+    // Il punto d'ascolto della pagina (per riprendere dopo che l'auto si è spenta)
+    override fun rememberPlayback(isPlaying: Boolean, time: Float, minIntervalMs: Long) {
+        rememberResumePoint(context, tabId, isPlaying, time, lifecycleOwner.lifecycle.currentState, minIntervalMs)
     }
 
-    @JavascriptInterface
-    @Suppress("unused")
-    fun onMediaStatusChanged(isPlaying: Boolean, time: Float, speed: Float) {
-        AppLog.d("BrowserScreenBridge", "onMediaStatusChanged isPlaying=$isPlaying, time=$time, speed=$speed, tabId=$tabId")
-        rememberResumePoint(context, tabId, isPlaying, time, lifecycleOwner.lifecycle.currentState)
-        @Suppress("DEPRECATION")
-        mediaSessionManager?.updatePlaybackState(
-            if (isPlaying) {
-                PlaybackStateCompat.STATE_PLAYING
-            } else {
-                PlaybackStateCompat.STATE_PAUSED
-            },
-            (time * 1000).toLong(),
-            speed,
-            isPlaybackStart = isPlaying
-        )
-    }
-
-    @JavascriptInterface
-    @Suppress("unused")
-    fun updateMediaMetadata(
-        title: String,
-        artist: String,
-        albumArtUrl: String,
-        duration: Float,
-    ) {
-        AppLog.d("BrowserScreenBridge", "updateMediaMetadata title='$title', artist='$artist', duration=$duration, tabId=$tabId")
-        mediaSessionManager?.updateMetadata(
-            title,
-            artist,
-            albumArtUrl,
-            (duration * 1000).toLong()
-        )
-    }
-
-    @JavascriptInterface
-    @Suppress("unused")
-    fun recMediaStatus(jsonStr: String) {
-        try {
-            val json = JSONObject(jsonStr)
-            val title = json.optString("track", "")
-            val artist = json.optString("artist", "")
-            val position = json.optLong("position", 0L)
-            val duration = json.optLong("duration", 0L)
-            val isPlaying = json.optBoolean("playing", false)
-
-            var coverUrl = json.optString("cover", "")
-            // Trucco upscaling: forza la risoluzione alta della cover di Spotify
-            coverUrl = coverUrl.replace("00004851", "0000b273")
-
-            AppLog.d("SpotifyDebug", "recMediaStatus -> $title - $artist (Playing: $isPlaying, Cover: $coverUrl)")
-            android.util.Log.i("SpotifyState", "playing=$isPlaying position=${position / 1000}s duration=${duration / 1000}s src=${json.optString("src")}")
-
-            val lowerTitle = title.lowercase()
-            val ignoredTitles = listOf("buonasera", "buongiorno", "buon pomeriggio", "good evening", "good morning", "spotify", "home", "search", "cerca")
-            if (title.isNotEmpty() && !ignoredTitles.any { lowerTitle.contains(it) }) {
-                mediaSessionManager?.updateMetadata(title, artist, coverUrl, duration)
-                mediaSessionManager?.updatePlaybackState(
-                    if (isPlaying) PlaybackStateCompat.STATE_PLAYING
-                    else PlaybackStateCompat.STATE_PAUSED,
-                    position,
-                    1.0f
-                )
-            }
-        } catch (e: Exception) {
-            AppLog.e("SpotifyBridge", "Error parsing media status", e)
-        }
-    }
-
-    @JavascriptInterface
-    @Suppress("unused")
-    fun onMetadataUpdated(title: String, faviconUrl: String, currentUrl: String) {
+    // Titolo e icona della pagina sulla sua scheda
+    override fun onPageMetadata(title: String, faviconUrl: String, currentUrl: String) {
         webView.post {
             TabManager.updateTabTitle(tabId, title)
             val isInvalidFavicon = faviconUrl.isBlank() ||
@@ -225,14 +134,6 @@ internal class BrowserBridge(
             AppLog.d("##BrowserScreen", "AdBlock request, YouTube enabled: ${isYouTubeAdBlockEnabled()}")
             val currentUrl = webViewReference()?.url ?: ""
             WebViewScriptRouter.injectYouTubeAdBlockIfNeeded(webViewReference(), currentUrl, isYouTubeAdBlockEnabled(), isTabActive)
-        }
-    }
-
-    @JavascriptInterface
-    @Suppress("unused")
-    fun updateMediaCapabilities(canSeek: Boolean, canSkipNext: Boolean, canSkipPrevious: Boolean) {
-        webView.post {
-            mediaSessionManager?.setPlaybackCapabilities(canSeek, canSkipNext, canSkipPrevious)
         }
     }
 

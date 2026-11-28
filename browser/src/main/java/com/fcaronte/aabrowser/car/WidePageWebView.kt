@@ -19,7 +19,6 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Message
 import android.os.SystemClock
-import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
 import android.view.View
 import android.webkit.CookieManager
@@ -38,6 +37,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.smartphone.VirtualApps
@@ -62,7 +62,6 @@ import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
 import com.fcaronte.aabrowser.web.YouTubeManager
-import org.json.JSONObject
 import java.io.ByteArrayInputStream
 
 /** The WebView of a page of the Wide (settings, clients, bridge, downloads, popups); [secondary] is the second page of the two-page split. */
@@ -153,96 +152,8 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             override fun hostOfPage(): String? = pageHost
             override val guardAttempts: PopupGuard.Attempts get() = popupAttempts
 
-            @JavascriptInterface
-            @Suppress("unused")
-            fun onVideoStarted(time: Float) {
-                AppLog.d("WideScreenBridge", "onVideoStarted time=$time")
-                @Suppress("DEPRECATION")
-                msm.updatePlaybackState(
-                    PlaybackStateCompat.STATE_PLAYING,
-                    (time * 1000).toLong(),
-                    1.0f,
-                    isPlaybackStart = true
-                )
-            }
-
-            @JavascriptInterface
-            @Suppress("unused")
-            fun onMediaTimeUpdate(time: Float, speed: Float, isPlaying: Boolean) {
-                AppLog.d("WideScreenBridge", "onMediaTimeUpdate time=$time, speed=$speed, isPlaying=$isPlaying")
-                @Suppress("DEPRECATION")
-                msm.updatePlaybackState(
-                    if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED,
-                    (time * 1000).toLong(),
-                    speed
-                )
-            }
-
-            @JavascriptInterface
-            @Suppress("unused")
-            fun onMediaStatusChanged(isPlaying: Boolean, time: Float, speed: Float) {
-                AppLog.d("WideScreenBridge", "onMediaStatusChanged isPlaying=$isPlaying, time=$time, speed=$speed")
-                @Suppress("DEPRECATION")
-                msm.updatePlaybackState(
-                    if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED,
-                    (time * 1000).toLong(),
-                    speed,
-                    isPlaybackStart = isPlaying
-                )
-            }
-
-            @JavascriptInterface
-            @Suppress("unused")
-            fun updateMediaMetadata(title: String, artist: String, albumArtUrl: String, duration: Float) {
-                AppLog.d("WideScreenBridge", "updateMediaMetadata title='$title', artist='$artist', duration=$duration")
-                msm.updateMetadata(
-                    title,
-                    artist,
-                    albumArtUrl,
-                    (duration * 1000).toLong()
-                )
-            }
-
-            @JavascriptInterface
-            @Suppress("unused")
-            fun recMediaStatus(jsonStr: String) {
-                try {
-                    val json = JSONObject(jsonStr)
-                    val title = json.optString("track", "")
-                    val artist = json.optString("artist", "")
-                    val position = json.optLong("position", 0L)
-                    val duration = json.optLong("duration", 0L)
-                    val isPlaying = json.optBoolean("playing", false)
-
-                    var coverUrl = json.optString("cover", "")
-                    coverUrl = coverUrl.replace("00004851", "0000b273")
-                    android.util.Log.i("SpotifyState", "playing=$isPlaying position=${position / 1000}s duration=${duration / 1000}s src=${json.optString("src")}")
-
-                    val lowerTitle = title.lowercase()
-                    val ignoredTitles = listOf("buonasera", "buongiorno", "buon pomeriggio", "good evening", "good morning", "spotify", "home", "search", "cerca")
-                    if (title.isNotEmpty() && !ignoredTitles.any { lowerTitle.contains(it) }) {
-                        msm.updateMetadata(title, artist, coverUrl, duration)
-                        msm.updatePlaybackState(
-                            if (isPlaying) PlaybackStateCompat.STATE_PLAYING
-                            else PlaybackStateCompat.STATE_PAUSED,
-                            position,
-                            1.0f
-                        )
-                    }
-                } catch (e: Exception) {
-                    AppLog.e("WideScreenBridge", "Error parsing media status", e)
-                }
-            }
-
-            @JavascriptInterface
-            @Suppress("unused")
-            fun updateMediaCapabilities(canSeek: Boolean, canSkipNext: Boolean, canSkipPrevious: Boolean) {
-                msm.setPlaybackCapabilities(canSeek, canSkipNext, canSkipPrevious)
-            }
-
-            @JavascriptInterface
-            @Suppress("unused")
-            fun onMetadataUpdated(title: String, faviconUrl: String, currentUrl: String) {}
+            override val mediaSession: MediaSessionManager? get() = msm
+            override val logTag: String get() = "WideScreenBridge"
 
             // DAZN: al clic su un evento passa alla modalità desktop
             @JavascriptInterface

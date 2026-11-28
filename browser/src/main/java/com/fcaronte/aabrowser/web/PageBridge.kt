@@ -1,19 +1,26 @@
 package com.fcaronte.aabrowser.web
 
 import android.content.Context
+import android.support.v4.media.session.PlaybackStateCompat
 import android.webkit.JavascriptInterface
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.adblock.PopupGuard
+import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.smartphone.VirtualAppAudio
 import com.fcaronte.aabrowser.utils.AppLog
+import org.json.JSONObject
 
 /**
  * The part of the `AndroidBridge` that a Main tab ([com.fcaronte.aabrowser.ui.BrowserBridge]) and a page of the Wide answer in the
- * same way: the two screens only differ in where the page host, the contexts and the pop-up record come from, and those are the
- * four members below. Every method is reachable from any page and any frame, so a check added here is added to both screens.
+ * same way. What differs between the two screens comes in through the abstract members (where the page host, the contexts, the
+ * pop-up record and the player session come from) and the small `open` ones (what the Main does besides: tab title, resume point).
+ * Every method is reachable from any page and any frame, so a check added here is added to both screens.
+ *
+ * The methods are final on purpose: an overriding method does not keep the `@JavascriptInterface` annotation, and a page could no
+ * longer call it. What a screen does differently goes in the `open` functions, never in an override of a bridge method.
  */
 internal abstract class PageBridge {
     /** The context given to the services (DAZN proxy, settings, the check of another app playing). */
@@ -27,6 +34,126 @@ internal abstract class PageBridge {
 
     /** The last window opened by a script in this page (see [PopupGuard]). */
     protected abstract val guardAttempts: PopupGuard.Attempts
+
+    /** The session of the Android Auto player that this page feeds; null when this tab has none. */
+    protected abstract val mediaSession: MediaSessionManager?
+
+    /** The tag of the log lines of the media reports. */
+    protected abstract val logTag: String
+
+    /** What a log line of a media report adds at its end (the Main says which tab). */
+    protected open fun logDetail(): String = ""
+
+    /** Runs [block] on the thread of the page's view: the Main's tabs post it, the Wide is already there. */
+    protected open fun onViewThread(block: () -> Unit) = block()
+
+    /** The page says it plays or stops: the Main keeps the resume point of the page, the Wide does not. */
+    protected open fun rememberPlayback(isPlaying: Boolean, time: Float, minIntervalMs: Long) {}
+
+    /** The page says its title and icon: the Main shows them on its tab, the Wide does not. */
+    protected open fun onPageMetadata(title: String, faviconUrl: String, currentUrl: String) {}
+
+    @JavascriptInterface
+    @Suppress("unused")
+    fun onVideoStarted(time: Float) {
+        AppLog.d(logTag, "onVideoStarted time=$time${logDetail()}")
+        @Suppress("DEPRECATION")
+        mediaSession?.updatePlaybackState(
+            PlaybackStateCompat.STATE_PLAYING,
+            (time * 1000).toLong(),
+            1.0f,
+            isPlaybackStart = true
+        )
+    }
+
+    @JavascriptInterface
+    @Suppress("unused")
+    fun onMediaTimeUpdate(time: Float, speed: Float, isPlaying: Boolean) {
+        AppLog.d(logTag, "onMediaTimeUpdate time=$time, speed=$speed, isPlaying=$isPlaying${logDetail()}")
+        // Il punto d'ascolto si aggiorna ogni ~5 s: l'URL della pagina può essere noto solo dopo il primo avvio
+        if (isPlaying) rememberPlayback(true, time, 5000L)
+        @Suppress("DEPRECATION")
+        mediaSession?.updatePlaybackState(
+            if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED,
+            (time * 1000).toLong(),
+            speed
+        )
+    }
+
+    @JavascriptInterface
+    @Suppress("unused")
+    fun onMediaStatusChanged(isPlaying: Boolean, time: Float, speed: Float) {
+        AppLog.d(logTag, "onMediaStatusChanged isPlaying=$isPlaying, time=$time, speed=$speed${logDetail()}")
+        rememberPlayback(isPlaying, time, 0L)
+        @Suppress("DEPRECATION")
+        mediaSession?.updatePlaybackState(
+            if (isPlaying) PlaybackStateCompat.STATE_PLAYING else PlaybackStateCompat.STATE_PAUSED,
+            (time * 1000).toLong(),
+            speed,
+            isPlaybackStart = isPlaying
+        )
+    }
+
+    @JavascriptInterface
+    @Suppress("unused")
+    fun updateMediaMetadata(title: String, artist: String, albumArtUrl: String, duration: Float) {
+        AppLog.d(logTag, "updateMediaMetadata title='$title', artist='$artist', duration=$duration${logDetail()}")
+        mediaSession?.updateMetadata(
+            title,
+            artist,
+            albumArtUrl,
+            (duration * 1000).toLong()
+        )
+    }
+
+    // Spotify: lo script di SpotifyManager riferisce brano, artista, posizione e stato letti dalla pagina
+    @JavascriptInterface
+    @Suppress("unused")
+    fun recMediaStatus(jsonStr: String) {
+        try {
+            val json = JSONObject(jsonStr)
+            val title = json.optString("track", "")
+            val artist = json.optString("artist", "")
+            val position = json.optLong("position", 0L)
+            val duration = json.optLong("duration", 0L)
+            val isPlaying = json.optBoolean("playing", false)
+
+            var coverUrl = json.optString("cover", "")
+            // Trucco upscaling: forza la risoluzione alta della cover di Spotify
+            coverUrl = coverUrl.replace("00004851", "0000b273")
+
+            AppLog.d("SpotifyDebug", "recMediaStatus -> $title - $artist (Playing: $isPlaying, Cover: $coverUrl)")
+            android.util.Log.i("SpotifyState", "playing=$isPlaying position=${position / 1000}s duration=${duration / 1000}s src=${json.optString("src")}")
+
+            val lowerTitle = title.lowercase()
+            val ignoredTitles = listOf("buonasera", "buongiorno", "buon pomeriggio", "good evening", "good morning", "spotify", "home", "search", "cerca")
+            if (title.isNotEmpty() && !ignoredTitles.any { lowerTitle.contains(it) }) {
+                mediaSession?.updateMetadata(title, artist, coverUrl, duration)
+                mediaSession?.updatePlaybackState(
+                    if (isPlaying) PlaybackStateCompat.STATE_PLAYING
+                    else PlaybackStateCompat.STATE_PAUSED,
+                    position,
+                    1.0f
+                )
+            }
+        } catch (e: Exception) {
+            AppLog.e("SpotifyBridge", "Error parsing media status", e)
+        }
+    }
+
+    @JavascriptInterface
+    @Suppress("unused")
+    fun updateMediaCapabilities(canSeek: Boolean, canSkipNext: Boolean, canSkipPrevious: Boolean) {
+        onViewThread {
+            mediaSession?.setPlaybackCapabilities(canSeek, canSkipNext, canSkipPrevious)
+        }
+    }
+
+    @JavascriptInterface
+    @Suppress("unused")
+    fun onMetadataUpdated(title: String, faviconUrl: String, currentUrl: String) {
+        onPageMetadata(title, faviconUrl, currentUrl)
+    }
 
     // DAZN: chiamate di autenticazione/playback fatte lato app (thread del ponte, bloccante)
     @JavascriptInterface
