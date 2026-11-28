@@ -9,7 +9,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.drawable.GradientDrawable
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.net.Uri
@@ -19,7 +18,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.SpeechRecognizer
-import android.text.TextUtils
 import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
@@ -29,7 +27,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
 import android.webkit.WebView
-import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -1076,130 +1073,15 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     // Popup compatto (tastiera e microfono). Misure in dp: in pixel fissi sugli schermi grandi e
                     // ad alta densità (14") i tasti venivano piccoli. Un tocco fuori dalla scheda lo chiude subito
                     val dp = ctx.resources.displayMetrics.density
-                    val popupOverlay = FrameLayout(ctx).apply {
-                        layoutParams = FrameLayout.LayoutParams(-1, -1)
-                        visibility = View.GONE
-                        setBackgroundColor("#CC000000".toColorInt()) // Sfondo più scuro per contrasto
-                        setOnClickListener {
-                            handler.removeCallbacks(hidePopupRunnable)
-                            visibility = View.GONE
-                            isInputPopupVisible = false
-                        }
-                    }
-                    popupOverlayReference = popupOverlay
+                    val popupOverlay = buildInputPopup(ctx, dp)
 
-                    val inputCard = LinearLayout(ctx).apply {
-                        orientation = LinearLayout.HORIZONTAL
-                        val pad = (12 * dp).toInt()
-                        setPadding(pad, pad, pad, pad)
-                        gravity = Gravity.CENTER
-                        background = GradientDrawable().apply {
-                            setColor("#202124".toColorInt())
-                            cornerRadius = 16 * dp
-                            setStroke(1, "#44464A".toColorInt())
-                        }
-                    }
-
-                    val btnStyle = { btn: Button, color: String ->
-                        btn.textSize = 22f
-                        btn.setTextColor(Color.WHITE)
-                        btn.background = GradientDrawable().apply {
-                            setColor(color.toColorInt())
-                            cornerRadius = 12 * dp
-                        }
-                        btn.minWidth = (72 * dp).toInt()
-                        btn.minHeight = (56 * dp).toInt()
-                        btn.setPadding((20 * dp).toInt(), (10 * dp).toInt(), (20 * dp).toInt(), (10 * dp).toInt())
-                    }
-
-                    val btnKeyboard = Button(ctx).apply {
-                        text = "⌨️"
-                        btnStyle(this, "#3B82F6") // Blue Material
-                        setOnClickListener {
-                            handler.removeCallbacks(hidePopupRunnable)
-                            popupOverlay.visibility = View.GONE
-                            isInputPopupVisible = false
-                            openFieldInput()
-                        }
-                    }
-
-                    val btnMic = Button(ctx).apply {
-                        text = "🎤"
-                        btnStyle(this, "#EF4444")
-                        setOnClickListener {
-                            handler.removeCallbacks(hidePopupRunnable)
-                            // Qui ora passi correttamente il riferimento al bottone
-                            startVoiceListening(ctx, webView, this)
-                        }
-                    }
-
-                    inputCard.addView(btnKeyboard, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = (16 * dp).toInt() })
-                    inputCard.addView(btnMic, LinearLayout.LayoutParams(-2, -2))
-
-                    val cardLp = FrameLayout.LayoutParams(-2, -2).apply {
-                        gravity = Gravity.CENTER
-                    }
-                    popupOverlay.addView(inputCard, cardLp)
-
-                    // Comando vocale in ascolto: in alto nell'area libera, con quello che si sta capendo.
-                    // Non riceve tocchi (vanno sempre alla pagina); il microfono lo chiude di nuovo
-                    val voiceCard = LinearLayout(ctx).apply {
-                        orientation = LinearLayout.VERTICAL
-                        gravity = Gravity.CENTER_HORIZONTAL
-                        visibility = View.GONE
-                        val pad = (12 * dp).toInt()
-                        setPadding(pad * 2, pad, pad * 2, pad)
-                        background = GradientDrawable().apply {
-                            setColor("#E6202124".toColorInt())
-                            cornerRadius = 16 * dp
-                            setStroke(1, "#44464A".toColorInt())
-                        }
-                    }
-                    val voiceTitle = TextView(ctx).apply {
-                        text = "🎤 ${strings.getString(R.string.voice_listening)}"
-                        textSize = 20f
-                        setTextColor(Color.WHITE)
-                        gravity = Gravity.CENTER
-                    }
-                    val voiceDetail = TextView(ctx).apply {
-                        textSize = 16f
-                        setTextColor("#BDC1C6".toColorInt())
-                        gravity = Gravity.CENTER
-                    }
-                    voiceCard.addView(voiceTitle, LinearLayout.LayoutParams(-1, -2))
-                    voiceCard.addView(voiceDetail, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (4 * dp).toInt() })
-                    voiceCardReference = voiceCard
-                    voiceDetailReference = voiceDetail
+                    val voiceCard = buildVoiceCard(ctx, dp)
 
                     val keyboard = WidePassengerKeyboard(ctx, strings)
                     keyboard.onVisibilityChanged = { visible -> closeKeyboardOnBack.isEnabled = visible }
                     passengerKeyboard = keyboard
 
-                    // Auto in movimento senza la Modalità passeggero: copre pagina e sidebar, spiega come sbloccare
-                    val driveLock = FrameLayout(ctx).apply {
-                        visibility = View.GONE
-                        setBackgroundColor("#101010".toColorInt())
-                        isClickable = true
-                    }
-                    val driveLockCard = LinearLayout(ctx).apply {
-                        orientation = LinearLayout.VERTICAL
-                        gravity = Gravity.CENTER_HORIZONTAL
-                    }
-                    driveLockCard.addView(TextView(ctx).apply {
-                        text = "🚗 ${strings.getString(R.string.drive_lock_title)}"
-                        textSize = 24f
-                        setTextColor(Color.WHITE)
-                        gravity = Gravity.CENTER
-                    }, LinearLayout.LayoutParams(-1, -2))
-                    driveLockCard.addView(TextView(ctx).apply {
-                        text = strings.getString(R.string.drive_lock_message)
-                        textSize = 18f
-                        setTextColor("#BDC1C6".toColorInt())
-                        gravity = Gravity.CENTER
-                    }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (12 * dp).toInt() })
-                    driveLock.addView(driveLockCard, FrameLayout.LayoutParams(-2, -2))
-                    driveLockReference = driveLock
-                    driveLockCardReference = driveLockCard
+                    val driveLock = buildDriveLock(ctx, dp)
 
 
                     val wv = buildPageWebView(ctx, false, popupOverlay)
@@ -1224,48 +1106,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     sidebarContainerReference = sidebarContainer
                     fillDock(sidebarContainer)
 
-                    // Il codice QR della pagina (tasto Condividi): una scheda al centro; un tocco o Indietro la chiudono
-                    val qrOverlay = FrameLayout(ctx).apply {
-                        visibility = View.GONE
-                        setBackgroundColor("#99000000".toColorInt())
-                        isClickable = true
-                        setOnClickListener { hideShareCode() }
-                    }
-                    val qrCard = LinearLayout(ctx).apply {
-                        orientation = LinearLayout.VERTICAL
-                        gravity = Gravity.CENTER_HORIZONTAL
-                        val pad = (20 * dp).toInt()
-                        setPadding(pad, pad, pad, pad)
-                        background = GradientDrawable().apply {
-                            setColor("#202124".toColorInt())
-                            cornerRadius = 20 * dp
-                            setStroke(1, "#44464A".toColorInt())
-                        }
-                    }
-                    qrCard.addView(TextView(ctx).apply {
-                        text = strings.getString(R.string.qr_code_title)
-                        textSize = 20f
-                        setTextColor(Color.WHITE)
-                        gravity = Gravity.CENTER
-                    }, LinearLayout.LayoutParams(-2, -2))
-                    val qrImage = ImageView(ctx).apply {
-                        setBackgroundColor(Color.WHITE)
-                        scaleType = ImageView.ScaleType.FIT_CENTER
-                        contentDescription = strings.getString(R.string.qr_code_label)
-                    }
-                    qrCard.addView(qrImage, LinearLayout.LayoutParams(160, 160).apply { topMargin = (14 * dp).toInt() })
-                    val qrUrl = TextView(ctx).apply {
-                        textSize = 14f
-                        setTextColor("#BDC1C6".toColorInt())
-                        gravity = Gravity.CENTER
-                        maxLines = 1
-                        ellipsize = TextUtils.TruncateAt.MIDDLE
-                    }
-                    qrCard.addView(qrUrl, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (10 * dp).toInt() })
-                    qrOverlay.addView(qrCard, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-                    qrOverlayReference = qrOverlay
-                    qrImageReference = qrImage
-                    qrUrlReference = qrUrl
+                    val qrOverlay = buildQrOverlay(ctx, dp)
 
                     frame.addView(
                         wv,
@@ -1294,35 +1135,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     // L'ascolto dei comandi vocali resta visibile anche sopra la copertura in movimento
                     frame.addView(voiceCard, FrameLayout.LayoutParams(-1, -2).apply { gravity = Gravity.TOP })
                     // La scheda della ricerca scritta con la tastiera Bluetooth (showBtSearch)
-                    val btSearch = LinearLayout(ctx).apply {
-                        orientation = LinearLayout.VERTICAL
-                        gravity = Gravity.CENTER_HORIZONTAL
-                        visibility = View.GONE
-                        val pad = (16 * dp).toInt()
-                        setPadding(pad * 2, pad, pad * 2, pad)
-                        minimumWidth = (360 * dp).toInt()
-                        background = GradientDrawable().apply {
-                            setColor("#F0202124".toColorInt())
-                            cornerRadius = 16 * dp
-                            setStroke(1, "#44464A".toColorInt())
-                        }
-                    }
-                    val btSearchTitle = TextView(ctx).apply {
-                        textSize = 16f
-                        setTextColor("#BDC1C6".toColorInt())
-                        gravity = Gravity.CENTER
-                    }
-                    val btSearchLine = TextView(ctx).apply {
-                        textSize = 26f
-                        setTextColor(Color.WHITE)
-                        gravity = Gravity.CENTER
-                        setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt())
-                    }
-                    btSearch.addView(btSearchTitle, LinearLayout.LayoutParams(-1, -2))
-                    btSearch.addView(btSearchLine, LinearLayout.LayoutParams(-1, -2))
-                    btSearchCard = btSearch
-                    btSearchTitleView = btSearchTitle
-                    btSearchLineView = btSearchLine
+                    val btSearch = buildBtSearch(ctx, dp)
                     frame.addView(btSearch, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
                     // Il puntatore del mouse Bluetooth, sopra a tutto: non prende tocchi, si sposta con translationX/Y
                     val btCursor = BtCursorView(ctx, 24 * dp)
