@@ -7,7 +7,6 @@
     <string name="notification_title">CarWeb running</string>
     <string name="notification_text">Tap to stop</string>
 
-    <string name="settings_name">Settings</string>
     <string name="service_name">CarWeb Media</string>
     <string name="open_readme">Open README</string>
     <string name="open_readme_desc">Read the app documentation on GitHub</string>

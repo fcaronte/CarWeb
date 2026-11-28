@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
@@ -157,6 +158,7 @@ class BtInputActivity : ComponentActivity() {
     }
 
     // I tasti della tastiera vanno all'auto, tranne quelli del telefono (Indietro, volume, multimedia: BtInput.forwardable)
+    @SuppressLint("RestrictedApi") // super.dispatchKeyEvent: falso positivo noto di androidx.core
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (BtInputRouter.onKey(event)) return true
         return super.dispatchKeyEvent(event)

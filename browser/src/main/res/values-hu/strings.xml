@@ -6,7 +6,6 @@
     <string name="notification_title">A CarWeb fut</string>
     <string name="notification_text">Koppintson a leállításhoz</string>
 
-    <string name="settings_name">Beállítások</string>
     <string name="service_name">CarWeb Media</string>
     <string name="open_readme">README megnyitása</string>
     <string name="open_readme_desc">Az alkalmazás dokumentációjának megtekintése a GitHubon</string>

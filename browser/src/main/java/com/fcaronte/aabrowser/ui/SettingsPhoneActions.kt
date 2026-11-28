@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.fcaronte.aabrowser.BtInputActivity
@@ -99,6 +100,8 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
     }
 
     // Modalità diretta: il certificato e la chiave (PEM), due file scelti insieme
+    val certDoneText = stringResource(R.string.direct_cert_done)
+    val certBadText = stringResource(R.string.direct_cert_bad)
     val certificateFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
         scope.launch {
@@ -106,8 +109,8 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
                 runCatching {
                     val texts = uris.take(4).map { uri -> context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }.orEmpty() }
                     DirectCertificate.importFiles(context, texts)
-                    context.getString(R.string.direct_cert_done)
-                }.getOrElse { context.getString(R.string.direct_cert_bad) }
+                    certDoneText
+                }.getOrElse { certBadText }
             }
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
             refresh()

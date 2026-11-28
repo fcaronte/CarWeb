@@ -25,6 +25,7 @@
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <!-- Modalità diretta wireless: Bluetooth verso l'autoradio e la sua rete Wi-Fi -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
@@ -125,11 +126,6 @@
         <activity
             android:name=".WelcomeActivity"
             android:exported="false">
-        </activity>
-
-        <activity
-            android:name=".SettingsActivity"
-            android:label="@string/settings_name">
         </activity>
 
         <!-- Schermata di attesa del telefono con un'app sullo schermo dell'auto (nera, scorri per sbloccare). Esportata

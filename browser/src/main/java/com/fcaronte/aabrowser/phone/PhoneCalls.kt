@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.phone
 
+import android.annotation.SuppressLint
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -131,6 +132,7 @@ object PhoneCalls {
     }
 
     /** Chiama [target]: solo cifre, più, asterisco e cancelletto. */
+    @SuppressLint("MissingPermission") // CALL_PHONE è controllato (granted) prima di arrivare a placeCall
     fun call(context: Context, target: String): Boolean {
         val clean = target.filter { it.isDigit() || it in "+*#" }
         if (clean.isEmpty() || clean.length > 32 || !granted(context, Manifest.permission.CALL_PHONE)) return false

@@ -11,7 +11,7 @@ import android.util.Log
 
 /** Audio capture helpers of the shell service (audio policy, REMOTE_SUBMIX, the fake shell app info). */
 
-@SuppressLint("NewApi", "MissingPermission")
+@SuppressLint("NewApi", "MissingPermission", "WrongConstant") // 8 = REMOTE_SUBMIX, nascosta nell'SDK
 internal fun VirtualDisplayService.startSubmixCapture(sampleRate: Int, channels: Int): ParcelFileDescriptor? = try {
     val fake = object : android.content.ContextWrapper(systemContext()) {
         override fun getPackageName() = "com.android.shell"

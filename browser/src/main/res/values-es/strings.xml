@@ -6,7 +6,6 @@
     <string name="notification_title">CarWeb ejecutándose</string>
     <string name="notification_text">Toca para detener</string>
 
-    <string name="settings_name">Ajustes</string>
     <string name="service_name">CarWeb Media</string>
     <string name="open_readme">Abrir README</string>
     <string name="open_readme_desc">Lee la documentación de la aplicación en GitHub</string>

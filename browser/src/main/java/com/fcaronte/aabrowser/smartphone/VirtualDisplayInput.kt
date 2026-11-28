@@ -132,6 +132,7 @@ internal fun VirtualDisplayService.connectAutomation(): UiAutomation {
     return automation
 }
 
+@SuppressLint("PrivateApi", "SoonBlockedPrivateApi") // gira nel processo della shell (Shizuku), come connectAutomation
 internal fun VirtualDisplayService.disconnectAutomation(automation: UiAutomation?) {
     automation ?: return
     try {

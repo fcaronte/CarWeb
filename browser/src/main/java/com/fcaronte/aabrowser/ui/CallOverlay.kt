@@ -233,7 +233,7 @@ fun HomeClock(modifier: Modifier = Modifier, showWeather: Boolean = true) {
         }
     }
     val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(now.value)
-    val date = java.text.SimpleDateFormat("EEEE d MMMM", java.util.Locale.getDefault()).format(now.value)
+    val date = java.text.SimpleDateFormat("EEEE d MMMM", androidx.compose.ui.text.intl.Locale.current.platformLocale).format(now.value)
         .replaceFirstChar { it.titlecase() }
     Row(modifier = modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

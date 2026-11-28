@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.pages
 
+import android.annotation.SuppressLint
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -98,6 +99,8 @@ object SettingsApi {
         return response(html.toByteArray(Charsets.UTF_8), "text/html", 200, "OK")
     }
 
+    // Gira sul thread di lavoro di shouldInterceptRequest (qui anche il QR, che è lavoro da thread di lavoro)
+    @SuppressLint("ThreadConstraint")
     fun handle(context: Context, path: String, url: Uri): WebResourceResponse? = when (path) {
         "/api/settings/get" -> json(snapshot(context, withCache = true))
         "/api/settings/set" -> {

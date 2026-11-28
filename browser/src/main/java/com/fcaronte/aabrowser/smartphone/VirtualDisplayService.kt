@@ -100,6 +100,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     }
 
     @Synchronized
+    @SuppressLint("WrongConstant") // i flag del display (anche quelli nascosti: TRUSTED, decorazioni) sono scelti qui
     override fun createDisplay(
         surface: Surface?, width: Int, height: Int, dpi: Int, keyboardOnDisplay: Boolean, secure: Boolean
     ): String {

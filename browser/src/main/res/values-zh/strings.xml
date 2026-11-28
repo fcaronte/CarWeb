@@ -6,7 +6,6 @@
     <string name="notification_title">CarWeb 正在运行</string>
     <string name="notification_text">点击停止</string>
 
-    <string name="settings_name">设置</string>
     <string name="service_name">CarWeb Media</string>
     <string name="open_readme">打开 README</string>
     <string name="open_readme_desc">在 GitHub 上阅读应用文档</string>
