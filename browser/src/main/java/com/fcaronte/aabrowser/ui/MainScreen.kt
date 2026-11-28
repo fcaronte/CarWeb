@@ -57,7 +57,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
-import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -72,12 +71,10 @@ import com.fcaronte.aabrowser.settings.TabBarMode
 import com.fcaronte.aabrowser.settings.ThemeMode
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
-import com.fcaronte.aabrowser.adblock.AdBlockHost
 import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.settings.AutoOpenFavorite
 import com.fcaronte.aabrowser.input.BtInput
-import com.fcaronte.aabrowser.web.DesktopModeSites
 import com.fcaronte.aabrowser.input.DrivingState
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.pages.LocalPlayer
@@ -85,7 +82,6 @@ import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 import com.fcaronte.aabrowser.voice.VoiceCommands
-import com.fcaronte.aabrowser.web.WebViewScriptRouter
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -845,69 +841,16 @@ fun MainScreen(
                             val homeUrlRes = stringResource(AppSettings.effectiveSearchEngine.homeUrlRes)
                             val baseUrlRes = stringResource(AppSettings.effectiveSearchEngine.baseUrlRes)
 
-                            // Scudo dell'AdBlock per il sito della scheda attiva (barra schede e menu), come nella Wide:
-                            // null = niente sito (pagina locale), true = sito in whitelist (AdBlock spento)
-                            val adBlockSite = activeTab?.url
-                                ?.takeIf { UrlUtils.isWebUrl(it) && !LocalPlayer.isPlayerUrl(it) }
-                                ?.let { AdBlockHost.siteKey(it.toUri().host) }
-                            val whitelistVersion by AdBlockHost.whitelistVersion
-                            val adBlockOff = remember(adBlockSite, whitelistVersion) {
-                                adBlockSite?.let { AdBlockHost.isWhitelisted(it) }
-                            }
-                            val adBlockOffMsg = adBlockSite?.let { stringResource(R.string.adblock_site_off, it) }
-                            val adBlockOnMsg = adBlockSite?.let { stringResource(R.string.adblock_site_on, it) }
-                            val toggleAdBlock: () -> Unit = {
-                                adBlockSite?.let { site ->
-                                    val disable = !AdBlockHost.isWhitelisted(site)
-                                    if (disable) AdBlockHost.addToWhitelist(site) else AdBlockHost.removeFromWhitelist(site)
-                                    feedbackMessage = if (disable) adBlockOffMsg else adBlockOnMsg
-                                    reloadTrigger++
-                                }
-                                onInteraction()
-                            }
-                            val desktopModeSite = activeTab?.url
-                                ?.takeIf {
-                                    UrlUtils.isWebUrl(it) &&
-                                            !LocalPlayer.isPlayerUrl(it) &&
-                                            !WebViewScriptRouter.isDesktopRequired(it)
-                                }
-                                ?.let { DesktopModeSites.siteKey(it.toUri().host) }
-                            val desktopModeSitesVersion by DesktopModeSites.version
-                            val desktopModeOn = remember(
-                                activeTab?.url,
-                                activeTab?.desktopModeOverride,
-                                desktopModeSitesVersion
-                            ) {
-                                desktopModeSite?.let {
-                                    DesktopModeSites.isEnabledForUrl(
-                                        activeTab?.url,
-                                        activeTab?.desktopModeOverride
-                                    )
-                                }
-                            }
-                            val desktopModeOffMsg =
-                                desktopModeSite?.let { stringResource(R.string.desktop_mode_site_off, it) }
-                            val desktopModeOnMsg =
-                                desktopModeSite?.let { stringResource(R.string.desktop_mode_site_on, it) }
-                            val desktopModeRequiredMsg = stringResource(R.string.desktop_mode_required_notice)
-
-                            val toggleDesktopMode: () -> Unit = {
-                                val site = desktopModeSite
-                                val isEnabled = desktopModeOn
-                                val activeUrl = activeTab?.url
-                                if (activeUrl != null && WebViewScriptRouter.isDesktopRequired(activeUrl)) {
-                                    feedbackMessage = desktopModeRequiredMsg
-                                } else if (site != null && isEnabled != null) {
-                                    val enable = !isEnabled
-                                    // Senza scelta per il sito vale il preferito della scheda, altrimenti mobile
-                                    DesktopModeSites.setOverride(
-                                        context, site, enable,
-                                        baseline = activeTab?.desktopModeOverride ?: false
-                                    )
-                                    feedbackMessage = if (enable) desktopModeOnMsg else desktopModeOffMsg
-                                }
-                                onInteraction()
-                            }
+                            val siteToggles = rememberSiteToggles(
+                                activeTab = activeTab,
+                                showFeedback = { feedbackMessage = it },
+                                reloadPage = { reloadTrigger++ },
+                                onInteraction = { onInteraction() },
+                            )
+                            val adBlockOff = siteToggles.adBlockOff
+                            val toggleAdBlock = siteToggles.toggleAdBlock
+                            val desktopModeOn = siteToggles.desktopModeOn
+                            val toggleDesktopMode = siteToggles.toggleDesktopMode
 
                             if (isTabBarVisible) {
                                 PersistentTabBar(
