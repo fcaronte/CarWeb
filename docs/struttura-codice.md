@@ -10,8 +10,9 @@ Nessun comportamento cambiato: solo codice spostato in file per argomento (compi
 | `smartphone/VirtualDisplayService.kt` | `VirtualDisplayAudio`, `VirtualDisplayInput` |
 | `voice/VoiceCommands.kt` (1440 righe) | `VoicePhrases` (le frasi di tutte le lingue), `VoiceAliases` |
 | `pages/SettingsApi.kt` | `SettingsSchemaJson` (lo schema come JSON) |
-| `ui/BrowserScreen.kt` (1913 righe) | `BrowserBridge` (l'`AndroidBridge` della scheda), `BrowserChromeClient`, `BrowserWebViewClient` (classi con le dipendenze passate come parametri e piccole funzioni per lo stato del composable), `BrowserTabSetup` (impostazioni, tema e script di avvio della WebView) |
-| `ui/MainScreen.kt` | `MainVoicePlan` (esecuzione dei comandi vocali sulle schede) |
+| `ui/BrowserScreen.kt` (1913 righe) | `BrowserBridge` (l'`AndroidBridge` della scheda), `BrowserChromeClient`, `BrowserWebViewClient` (classi con le dipendenze passate come parametri e piccole funzioni per lo stato del composable), `BrowserTabSetup` (impostazioni, tema e script di avvio della WebView), `BrowserPopupWindow`, `BrowserDictation` |
+| `ui/MainScreen.kt` (1275 righe) | `MainVoicePlan` (esecuzione dei comandi vocali sulle schede), `MainStartup` (prima schermata all'avvio), `SiteToggles` (scudo AdBlock e scelta desktop/mobile) |
+| `pages/LocalPlayer.kt` | `RangeSupport` (range dei file serviti, con test) |
 
 Come sono fatte le estensioni: `internal fun WideScreen.nome()` in un file a parte; i membri privati della classe che servono sono diventati `internal`. Per una nuova funzione della Wide mettila nel file del suo argomento.
 
