@@ -799,7 +799,9 @@ object AppSettings {
     }
 
     fun setYouTubeSpeed(context: Context, speed: Float) {
-        saveFloat(context, "youtube_playback_speed", speed)
+        // Lo chiama il ponte JavaScript: una pagina qualunque non deve salvare un valore assurdo (NaN, infinito, enorme)
+        if (!speed.isFinite()) return
+        saveFloat(context, "youtube_playback_speed", speed.coerceIn(0.25f, 16f))
     }
 
     fun clearCache(context: Context) {
