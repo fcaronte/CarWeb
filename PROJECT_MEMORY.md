@@ -1,5 +1,33 @@
 # PROJECT MEMORY - AABrowser
 
+## 0. ISTRUZIONI PER LA SESSIONE SUL PC (Android Studio + emulatore) — LEGGERE PER PRIMA (28/11/2026)
+
+Chi legge: Claude Code sul PC dell'utente, con l'emulatore Android (Pixel 10a, Android 17). Il codice è stato scritto e riordinato sul server SENZA poterlo provare su un dispositivo: il tuo compito è **provare e correggere, non inventare lavoro**.
+
+**Obiettivo (solo questo)**: uno *smoke test* breve delle parti che il riordino ha toccato, poi correggere solo quello che non funziona. Niente nuovi test automatici, niente pagine di test nell'app, niente nuovi file di prova da committare, niente altro refactoring (quello è rimandato, vedi sezione 4). Se una prova ti sembra lunga, salta alla successiva: meglio 8 controlli di un minuto che uno solo di venti.
+
+**Come provare**: installa la build debug sull'emulatore, guarda lo schermo (screenshot) e il registro (`adb logcat`, tag `AABrowser`, `PageResume`, `VoiceCommand`, `SpotifyState`, `SpotifyFill`, `DirectMode`). Per aprire una pagina qualunque basta scrivere l'indirizzo nella ricerca; per i campi di testo si può usare un indirizzo `data:` con un piccolo modulo HTML (non salvarlo nel progetto).
+
+**Lista da fare, in quest'ordine, un segno per ognuna (funziona / non funziona / non verificabile qui)**:
+1. L'app parte (nessun crash), la Main mostra la home e un preferito si apre in una scheda. *(MainStartup, BrowserTabSetup)*
+2. Due schede: cambiare scheda, chiuderne una, tasto Indietro. Un sito con video: l'audio e la barra del player non si rompono. *(BrowserWebViewClient, BrowserBridge)*
+3. Un popup (esempio: «Accedi con Google» su un sito) si apre in una finestra sopra la scheda e si chiude con Chiudi. *(BrowserPopupWindow, BrowserChromeClient)*
+4. Un campo di testo di una pagina: appare il riquadro tastiera/microfono; il microfono apre la scheda «In ascolto…» con il microfono e la scritta fissi al centro dello schermo; chiusa senza parlare non resta niente. *(BrowserDictation, VoiceListeningPopup)*
+5. Impostazioni (dal menu): le sezioni si aprono, un interruttore e un − / + salvano; nella sezione Modalità diretta ci sono «Riconosci le auto da sola» e «Auto ricordate». *(SettingsApi, SettingsSchemaJson)*
+6. Scudo AdBlock e tasto desktop/mobile del sito nella barra delle schede o nel menu rotondo: cambiano e mostrano il messaggio. *(SiteToggles)*
+7. Pagine affiancate (dal gestore schede o dal menu): due siti uno accanto all'altro, tocco su un lato, chiusura. *(MainScreen, TabManager)*
+8. Comando vocale scritto: non si può parlare all'emulatore, quindi solo controllare che il tasto microfono apra la scheda e si chiuda senza crash. *(MainVoicePlan)*
+Le parti che NON si possono provare sull'emulatore (non perderci tempo): modalità diretta con un'autoradio, Bluetooth dell'auto, microfono dell'auto, app del telefono sullo schermo dell'auto (Shizuku), Android Auto e la Wide (servono il DHU o l'auto).
+
+**Già noto, NON è un errore**:
+- Su uno schermo stretto (un telefono) il secondo pannello delle pagine affiancate è largo il 50% invece del 35% scelto: è la regola della larghezza minima (barra 44 dp + 240 dp, dentro il 50%), nata per le app del telefono. Sulla Main in auto e sulla Wide si vede il 35%. Se la vuoi cambiare per le pagine web (senza la barra), chiedilo all'utente prima.
+- `./gradlew :browser:lintDebug` ha errori che c'erano già (costanti, API riflesse, un plurale in hindi): non toccarli ora.
+- Il TLS del modulo `aap/` accetta il certificato dell'autoradio: è il comportamento di AARE.
+
+**Se trovi un errore**: leggi il codice della classe indicata, correggi il minimo, un commit per ogni correzione con il nome della classe nel messaggio (es. «BrowserBridge: …»), prova di nuovo. I commit del riordino sono uno per passo: `git log --oneline` e, se un passo è la causa, `git revert <commit>` è lecito. Spiega all'utente in italiano cosa hai visto e cosa hai cambiato, in poche righe.
+
+**Regole**: rispondi in italiano; commit e push solo quando l'utente lo chiede; push solo su Gitea (`git push gitea main`), mai su GitHub; i testi dell'app vanno nelle 11 lingue; il file dell'APK di prova si chiama solo `CarWeb-v2.9.apk`; finita la sessione, scrivi in «Recent Updates» (sezione 1) cosa hai provato e cosa hai corretto, in tre o quattro righe, e tieni questo file sotto i 100k caratteri (il vecchio va in `PROJECT_MEMORY_ARCHIVE.md`).
+
 ## 1. Current Status
 - **Version / Milestone**: 2.9 is released (tag `2.9`, `versionCode 21` / `versionName "2.9"`). Everything after it is the future version 3 (direct mode, phone and messages in the car, Spotify voice, the code refactor): 89+ commits on `main` and Gitea (never on GitHub before the release). The APK built for tests keeps the name `CarWeb-v2.9.apk` (only that file in `CarWeb-release/`). In-app notes of version 3 (`assets/whatsnew/<version>/`) and the bilingual GitHub notes are NOT written yet: the content is listed in the chat of 28/11/2026 (direct mode, phone and messages, clock and weather on the home, Spotify, vertical split of the Wide, known cars and reconnection). Must say: the driver must not use Passenger mode; direct mode is new and untried in many cars; GPL-3.0-or-later.
 - **Recent Updates**:
