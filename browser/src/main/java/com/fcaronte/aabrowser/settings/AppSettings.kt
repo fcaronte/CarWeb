@@ -49,6 +49,8 @@ enum class SearchEngine(val baseUrlRes: Int, val homeUrlRes: Int) {
 
 object AppSettings {
     private const val PREFS_NAME = "aa_browser_settings"
+    /** Auto della modalità diretta (indirizzi Bluetooth): solo di questo telefono, fuori da ogni backup. */
+    private const val CARS_PREFS = "direct_cars"
 
     // Se false segue il sistema, se true forza la modalità manuale (ThemeMode)
     private val _forceTheme = mutableStateOf(false)
@@ -185,6 +187,12 @@ object AppSettings {
     val phoneHideText: State<Boolean> = _phoneHideText
     private val _directWirelessDevice = mutableStateOf("")
     val directWirelessDevice: State<String> = _directWirelessDevice
+    private val _directWirelessLearn = mutableStateOf(true)
+    val directWirelessLearn: State<Boolean> = _directWirelessLearn
+    private val _directKnownCars = mutableStateOf("")
+    val directKnownCars: State<String> = _directKnownCars
+    private val _directIgnoredCars = mutableStateOf("")
+    val directIgnoredCars: State<String> = _directIgnoredCars
     private val _directHandshake = mutableStateOf("auto")
     val directHandshake: State<String> = _directHandshake
     private val _directCertAuto = mutableStateOf(false)
@@ -349,7 +357,17 @@ object AppSettings {
         _homeClock.value = prefs.getBoolean("home_clock", false)
         _directClock.value = prefs.getString("direct_clock", "top_end") ?: "top_end"
         _directAvOffsetMs.intValue = prefs.getInt("direct_av_offset", 0).coerceIn(-400, 600)
-        _directWirelessDevice.value = prefs.getString("direct_wireless_device", "") ?: ""
+        // Le auto (indirizzi Bluetooth di questo telefono) stanno in un file a parte, fuori da ogni backup; la scelta salvata
+        // dalle versioni prima si sposta lì la prima volta
+        val cars = context.getSharedPreferences(CARS_PREFS, Context.MODE_PRIVATE)
+        _directWirelessDevice.value = cars.getString("device", null) ?: prefs.getString("direct_wireless_device", "") ?: ""
+        if (prefs.contains("direct_wireless_device")) {
+            cars.edit { putString("device", _directWirelessDevice.value) }
+            prefs.edit { remove("direct_wireless_device") }
+        }
+        _directWirelessLearn.value = prefs.getBoolean("direct_wireless_learn", true)
+        _directKnownCars.value = cars.getString("known", "") ?: ""
+        _directIgnoredCars.value = cars.getString("ignored", "") ?: ""
         _phoneHideText.value = prefs.getBoolean("phone_hide_text", false)
         _phoneVoiceConfirm.value = prefs.getBoolean("phone_voice_confirm", true)
         _phoneAutoRead.value = prefs.getBoolean("phone_auto_read", false)
@@ -526,7 +544,19 @@ object AppSettings {
 
     fun setDirectWirelessDevice(context: Context, address: String) {
         _directWirelessDevice.value = address
-        saveString(context, "direct_wireless_device", address)
+        context.getSharedPreferences(CARS_PREFS, Context.MODE_PRIVATE).edit { putString("device", address) }
+    }
+
+    fun setDirectWirelessLearn(context: Context, enabled: Boolean) {
+        _directWirelessLearn.value = enabled
+        saveBoolean(context, "direct_wireless_learn", enabled)
+    }
+
+    /** Le auto ricordate («indirizzo<TAB>nome» una per riga) e quelle da non ricordare più (un indirizzo per riga). */
+    fun setDirectCars(context: Context, known: String, ignored: String) {
+        _directKnownCars.value = known
+        _directIgnoredCars.value = ignored
+        context.getSharedPreferences(CARS_PREFS, Context.MODE_PRIVATE).edit { putString("known", known); putString("ignored", ignored) }
     }
 
     fun setDirectHandshake(context: Context, value: String) {

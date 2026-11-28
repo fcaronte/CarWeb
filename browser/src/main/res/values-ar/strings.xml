@@ -736,4 +736,8 @@
     </plurals>
     <string name="phone_say_voice_plain">رسالة صوتية</string>
     <string name="virtual_split_fraction_stacked">اللوحة الثانية مع الشاشة العمودية: %1$d%%</string>
+    <string name="direct_wireless_learn_label">التعرف على السيارات تلقائيًا</string>
+    <string name="direct_wireless_learn_desc">عندما تتصل سيارة مقترنة تدعم Android Auto اللاسلكي عبر Bluetooth، يتصل CarWeb بها ويتذكرها. السيارات التي تنساها لا تُضاف مجددًا من تلقاء نفسها.</string>
+    <string name="direct_known_cars_label">السيارات المحفوظة</string>
+    <string name="direct_known_cars_none">المس سيارة لنسيانها</string>
 </resources>

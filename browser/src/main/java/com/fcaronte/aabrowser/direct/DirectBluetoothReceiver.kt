@@ -20,11 +20,12 @@ class DirectBluetoothReceiver : BroadcastReceiver() {
         if (intent.action != BluetoothDevice.ACTION_ACL_CONNECTED) return
         AppSettings.init(context.applicationContext)
         if (!AppSettings.directMode.value) return
-        val chosen = AppSettings.directWirelessDevice.value
-        if (chosen.isEmpty()) return
         val device = IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) ?: return
-        if (!device.address.equals(chosen, ignoreCase = true)) return
-        Log.i("DirectMode", "the chosen head unit connected over Bluetooth: starting the wireless link")
+        val offers = runCatching { com.fcaronte.aabrowser.direct.wireless.WirelessConnector.isHeadUnit(device) }.getOrDefault(false)
+        if (!DirectCars.shouldConnect(device.address, offers)) return
+        val chosen = device.address
+        DirectCars.setPending(chosen)
+        Log.i("DirectMode", "a known or new head unit connected over Bluetooth: starting the wireless link")
         // Con Shizuku la shell apre una schermata visibile (trasparente) che avvia il collegamento: un servizio avviato da lì può
         // avere il tipo «microfono», uno avviato dallo sfondo no, e senza il riconoscimento vocale dà errore (permessi).
         if (ShizukuManager.status(context) == ShizukuManager.Status.READY) {

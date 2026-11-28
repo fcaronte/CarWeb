@@ -728,4 +728,8 @@
     </plurals>
     <string name="phone_say_voice_plain">वॉइस संदेश</string>
     <string name="virtual_split_fraction_stacked">खड़ी स्क्रीन पर दूसरा पैनल: %1$d%%</string>
+    <string name="direct_wireless_learn_label">कारों को अपने आप पहचानें</string>
+    <string name="direct_wireless_learn_desc">जब वायरलेस Android Auto वाली जोड़ी गई कार ब्लूटूथ से जुड़ती है, CarWeb उससे जुड़ जाता है और उसे याद रखता है। भुलाई गई कारें अपने आप दोबारा नहीं जुड़तीं।</string>
+    <string name="direct_known_cars_label">याद रखी गई कारें</string>
+    <string name="direct_known_cars_none">भूलने के लिए कार पर टैप करें</string>
 </resources>

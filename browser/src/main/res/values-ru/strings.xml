@@ -732,4 +732,8 @@
     </plurals>
     <string name="phone_say_voice_plain">Голосовое сообщение</string>
     <string name="virtual_split_fraction_stacked">Вторая панель на вертикальном экране: %1$d%%</string>
+    <string name="direct_wireless_learn_label">Узнавать машины сама</string>
+    <string name="direct_wireless_learn_desc">Когда сопряжённая машина с беспроводным Android Auto подключается по Bluetooth, CarWeb подключается к ней и запоминает её. Забытые машины сами не добавляются снова.</string>
+    <string name="direct_known_cars_label">Запомненные машины</string>
+    <string name="direct_known_cars_none">Нажмите на машину, чтобы забыть её</string>
 </resources>

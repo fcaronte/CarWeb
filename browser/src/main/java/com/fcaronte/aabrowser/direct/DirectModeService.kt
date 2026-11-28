@@ -88,6 +88,7 @@ class DirectModeService : Service() {
         if (wirelessRunning) return
         wirelessRunning = true
         Thread({
+            var connected = false
             try {
                 val adapter = getSystemService(BluetoothManager::class.java)?.adapter
                 val device = adapter?.getRemoteDevice(address)
@@ -104,7 +105,10 @@ class DirectModeService : Service() {
                     attempt++
                     try {
                         val transport = connector.connectBlocking(device)
-                        begin(transport)
+                        DirectCars.remember(this, address, runCatching { device.name }.getOrNull())
+                        connected = true
+                        reconnectRounds = 0
+                        begin(transport, address)
                         return@Thread
                     } catch (error: WirelessPermissionException) {
                         AppLog.w(TAG, "wireless: missing permissions ${error.missing.map { it.substringAfterLast('.') }}")
@@ -116,8 +120,13 @@ class DirectModeService : Service() {
                 }
             } finally {
                 wirelessRunning = false
-                // Tre tentativi falliti e nessuna sessione: niente da tenere acceso
-                if (current == null && !AppSettings.directDevServer.value) stopSelf()
+                if (!connected && reconnectRounds > 0 && !stopRequested) {
+                    // Era una riconnessione dopo una caduta e i tre tentativi sono falliti: altro giro, con l'attesa più lunga
+                    scheduleReconnect(address)
+                } else if (current == null && !AppSettings.directDevServer.value) {
+                    // Tre tentativi falliti e nessuna sessione: niente da tenere acceso
+                    stopSelf()
+                }
             }
         }, "carweb-direct-wireless").start()
     }
@@ -140,11 +149,56 @@ class DirectModeService : Service() {
         begin(transport)
     }
 
+    /** L'auto wireless della sessione in corso (null con il cavo o la prova da PC): serve a riconnettere se il collegamento cade. */
+    @Volatile
+    private var sessionWireless: String? = null
+
+    @Volatile
+    private var reconnectRounds = 0
+
+    /**
+     * Il collegamento è caduto (Wi-Fi o Bluetooth) senza che l'abbiamo chiuso noi: si riprova con attese crescenti (10, 20, 40,
+     * 60, 60 s). Si smette se il Bluetooth dell'auto non è più collegato (auto spenta: al prossimo collegamento riparte da sé),
+     * se la modalità diretta è spenta o se l'utente ha toccato «Disconnetti».
+     */
+    private fun scheduleReconnect(address: String) {
+        if (stopRequested || !AppSettings.directMode.value || wirelessRunning) return
+        if (reconnectRounds >= RECONNECT_WAITS_S.size) {
+            AppLog.i(TAG, "wireless: reconnection given up after $reconnectRounds rounds")
+            stopSelf()
+            return
+        }
+        val wait = RECONNECT_WAITS_S[reconnectRounds++]
+        Thread({
+            try {
+                Thread.sleep(wait * 1000L)
+            } catch (_: InterruptedException) {
+                return@Thread
+            }
+            if (stopRequested || !AppSettings.directMode.value || current != null) return@Thread
+            val device = runCatching { getSystemService(BluetoothManager::class.java)?.adapter?.getRemoteDevice(address) }.getOrNull()
+            val btUp = device != null && WirelessConnector.isConnected(device)
+            if (!btUp) {
+                AppLog.i(TAG, "wireless: the car's Bluetooth is not connected, no reconnection (next Bluetooth connection starts it)")
+                if (!wirelessRunning && current == null && !AppSettings.directDevServer.value) stopSelf()
+                return@Thread
+            }
+            AppLog.i(TAG, "wireless: reconnecting (round $reconnectRounds)")
+            connectWireless(address)
+        }, "carweb-direct-reconnect").start()
+    }
+
     @Synchronized
-    private fun begin(transport: net.prototux.aare.aap.Transport) {
+    private fun begin(transport: net.prototux.aare.aap.Transport, wirelessAddress: String? = null) {
         current?.stop()
+        sessionWireless = wirelessAddress
         DirectSession(this, transport, identity()) { ended ->
             if (current === ended) current = null
+            val dropped = sessionWireless
+            if (dropped != null && current == null && !stopRequested) {
+                scheduleReconnect(dropped)
+                return@DirectSession
+            }
             // Finita la sessione, il servizio e la sua notifica non servono più: si riavvia da sé al prossimo collegamento
             // (cavo, Bluetooth, tasto rapido). Non con la prova da PC o un collegamento wireless ancora in corso
             if (current == null && !wirelessRunning && !AppSettings.directDevServer.value) stopSelf()
@@ -240,6 +294,7 @@ class DirectModeService : Service() {
         const val EXTRA_WIRELESS = "wireless_address"
         const val ACTION_STOP = "com.fcaronte.aabrowser.direct.STOP"
         private const val WIRELESS_ATTEMPTS = 3
+        private val RECONNECT_WAITS_S = intArrayOf(10, 20, 40, 60, 60)
 
         /** Avvia il collegamento wireless con [address]. Vero se il servizio è partito (Android può rifiutarlo dallo sfondo). */
         fun connectWireless(context: Context, address: String): Boolean {

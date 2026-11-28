@@ -15,7 +15,7 @@ class DirectConnectActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppSettings.init(applicationContext)
-        val chosen = AppSettings.directWirelessDevice.value
+        val chosen = DirectCars.target().orEmpty()
         if (!AppSettings.directMode.value || chosen.isEmpty()) {
             Log.i("DirectMode", "connect shortcut: direct mode off or no head unit chosen")
         } else {

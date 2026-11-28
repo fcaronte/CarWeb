@@ -728,4 +728,8 @@
     </plurals>
     <string name="phone_say_voice_plain">Hangüzenet</string>
     <string name="virtual_split_fraction_stacked">Második panel álló képernyőn: %1$d%%</string>
+    <string name="direct_wireless_learn_label">Autók automatikus felismerése</string>
+    <string name="direct_wireless_learn_desc">Ha egy párosított, vezeték nélküli Android Autót kínáló autó Bluetoothon csatlakozik, a CarWeb csatlakozik hozzá és megjegyzi. Az elfelejtett autókat nem veszi fel újra magától.</string>
+    <string name="direct_known_cars_label">Megjegyzett autók</string>
+    <string name="direct_known_cars_none">Érintsen meg egy autót az elfelejtéséhez</string>
 </resources>

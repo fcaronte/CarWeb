@@ -738,4 +738,8 @@
     </plurals>
     <string name="phone_say_voice_plain">Voice message</string>
     <string name="virtual_split_fraction_stacked">Second panel when the screen is tall: %1$d%%</string>
+    <string name="direct_wireless_learn_label">Recognise cars by itself</string>
+    <string name="direct_wireless_learn_desc">When a paired car that offers wireless Android Auto connects over Bluetooth, CarWeb connects to it and remembers it. Cars you forget are not added again by themselves.</string>
+    <string name="direct_known_cars_label">Remembered cars</string>
+    <string name="direct_known_cars_none">Tap a car to forget it</string>
 </resources>

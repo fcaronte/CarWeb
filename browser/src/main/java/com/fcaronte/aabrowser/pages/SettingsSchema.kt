@@ -490,6 +490,8 @@ internal object SettingsSchema {
                 listOf(
                     Heading(R.string.direct_wireless_title, R.string.direct_wireless_desc),
                     Choice("direct_wireless_device", R.string.direct_wireless_device, optionsData = "direct_bt_devices"),
+                    Switch("direct_wireless_learn", R.string.direct_wireless_learn_label, R.string.direct_wireless_learn_desc),
+                    Choice("direct_known_cars", R.string.direct_known_cars_label, optionsData = "direct_known_cars_list"),
                     Choice(
                         "direct_handshake", R.string.direct_handshake_label, R.string.direct_handshake_desc,
                         options = listOf(

@@ -727,4 +727,8 @@
     </plurals>
     <string name="phone_say_voice_plain">语音消息</string>
     <string name="virtual_split_fraction_stacked">竖屏时第二个面板：%1$d%%</string>
+    <string name="direct_wireless_learn_label">自动识别车辆</string>
+    <string name="direct_wireless_learn_desc">当已配对且支持无线 Android Auto 的车辆通过蓝牙连接时，CarWeb 会连接并记住它。被忘记的车辆不会再自动添加。</string>
+    <string name="direct_known_cars_label">已记住的车辆</string>
+    <string name="direct_known_cars_none">点按车辆即可忘记</string>
 </resources>

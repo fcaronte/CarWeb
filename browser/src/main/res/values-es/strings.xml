@@ -729,4 +729,8 @@
     </plurals>
     <string name="phone_say_voice_plain">Mensaje de voz</string>
     <string name="virtual_split_fraction_stacked">Segundo panel con la pantalla vertical: %1$d%%</string>
+    <string name="direct_wireless_learn_label">Reconocer coches automáticamente</string>
+    <string name="direct_wireless_learn_desc">Cuando un coche emparejado con Android Auto inalámbrico se conecta por Bluetooth, CarWeb se conecta y lo recuerda. Los coches olvidados no se añaden de nuevo solos.</string>
+    <string name="direct_known_cars_label">Coches recordados</string>
+    <string name="direct_known_cars_none">Toca un coche para olvidarlo</string>
 </resources>

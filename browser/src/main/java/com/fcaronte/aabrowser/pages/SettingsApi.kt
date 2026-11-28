@@ -26,17 +26,6 @@ import com.fcaronte.aabrowser.settings.TabBarAction
 import com.fcaronte.aabrowser.settings.TabBarMode
 import com.fcaronte.aabrowser.settings.ThemeMode
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
-import com.fcaronte.aabrowser.pages.SettingsSchema.Actions
-import com.fcaronte.aabrowser.pages.SettingsSchema.Buttons
-import com.fcaronte.aabrowser.pages.SettingsSchema.Checks
-import com.fcaronte.aabrowser.pages.SettingsSchema.Choice
-import com.fcaronte.aabrowser.pages.SettingsSchema.Cond
-import com.fcaronte.aabrowser.pages.SettingsSchema.Group
-import com.fcaronte.aabrowser.pages.SettingsSchema.Heading
-import com.fcaronte.aabrowser.pages.SettingsSchema.Items
-import com.fcaronte.aabrowser.pages.SettingsSchema.Row
-import com.fcaronte.aabrowser.pages.SettingsSchema.Stepper
-import com.fcaronte.aabrowser.pages.SettingsSchema.Switch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
@@ -269,6 +258,12 @@ object SettingsApi {
         flag("direct_dev_server", { AppSettings.directDevServer.value }) { c, v -> AppSettings.setDirectDevServer(c, v); com.fcaronte.aabrowser.direct.DirectModeService.apply(c) }
         pick("direct_wireless_device", { AppSettings.directWirelessDevice.value }) { c, v ->
             if (v.isEmpty() || btDevices(c).any { it.first.equals(v, ignoreCase = true) }) { AppSettings.setDirectWirelessDevice(c, v); true } else false
+        }
+        flag("direct_wireless_learn", { AppSettings.directWirelessLearn.value }) { c, v -> AppSettings.setDirectWirelessLearn(c, v) }
+        // Scegliere un'auto della lista la fa dimenticare (il valore torna sempre vuoto)
+        pick("direct_known_cars", { "" }) { c, v ->
+            if (v.isEmpty()) true
+            else if (com.fcaronte.aabrowser.direct.DirectCars.isKnown(v)) { com.fcaronte.aabrowser.direct.DirectCars.forget(c, v); true } else false
         }
         pick("direct_handshake", { AppSettings.directHandshake.value }) { c, v ->
             if (v in listOf("auto", "builtin", "adapter")) { AppSettings.setDirectHandshake(c, v); true } else false
@@ -522,7 +517,7 @@ object SettingsApi {
         return JSONObject()
             .put("strings", strings(app))
             .put("theme", LocalPlayer.themeCss(app))
-            .put("sections", sections(app, debug))
+            .put("sections", SettingsSchemaJson.sections(app, debug))
             .put("values", values(context, app))
             .put("data", data(context, app, withCache))
             .put("footer", footer(app))
@@ -666,6 +661,9 @@ object SettingsApi {
     /** Gli elenchi che la pagina disegna: [withCache] = la dimensione della cache si legge dal disco, solo quando serve. */
     private val datasets: Map<String, (Context, Context, Boolean) -> JSONArray> = mapOf(
         "auto_open_options" to { c, _, _ -> options(autoOpenOptions(c)) },
+        "direct_known_cars_list" to { _, app, _ ->
+            options(listOf("" to app.getString(R.string.direct_known_cars_none)) + com.fcaronte.aabrowser.direct.DirectCars.known().map { it.address to it.name })
+        },
         "direct_bt_devices" to { c, app, _ -> options(listOf("" to app.getString(R.string.direct_wireless_none)) + btDevices(c)) },
         "wide_sidebar_size_options" to { _, _, _ -> options(AppSettings.wideSidebarSizes.map { it.toString() to "$it%" }) },
         "youtube_quality_options" to { _, _, _ -> options(AppSettings.youtubeQualityOptions) },
@@ -751,135 +749,6 @@ object SettingsApi {
     // Lo schema come JSON, con i testi nella lingua dell'app
     // ------------------------------------------------------------------
 
-    private fun sections(app: Context, debug: Boolean): JSONArray {
-        fun text(res: Int): String? = if (res == 0) null else app.getString(res)
-
-        fun put(target: JSONObject, name: String, value: Any?) {
-            if (value != null) target.put(name, value)
-        }
-
-        fun conds(list: List<Cond>): JSONArray = JSONArray().apply {
-            list.forEach { put(condition(it)) }
-        }
-
-        fun row(row: Row): JSONObject {
-            val json = JSONObject()
-            if (row.showIf.isNotEmpty()) json.put("showIf", conds(row.showIf))
-            when (row) {
-                is Switch -> {
-                    json.put("type", "switch").put("key", row.key).put("label", app.getString(row.label))
-                    put(json, "desc", text(row.desc))
-                    put(json, "descOn", text(row.descOn))
-                    put(json, "descOff", text(row.descOff))
-                    row.confirm?.let {
-                        json.put(
-                            "confirm",
-                            JSONObject().put("title", app.getString(it.title)).put("message", app.getString(it.message))
-                                .put("ok", app.getString(it.ok)).put("cancel", app.getString(it.cancel))
-                        )
-                    }
-                    row.blockedIf?.let { json.put("blocked", condition(it)) }
-                    put(json, "blockedDesc", text(row.blockedDesc))
-                }
-                is Choice -> {
-                    json.put("type", "choice").put("key", row.key).put("label", app.getString(row.label)).put("buttons", row.buttons)
-                    put(json, "desc", text(row.desc))
-                    if (row.optionsData != null) json.put("optionsData", row.optionsData)
-                    else json.put(
-                        "options",
-                        JSONArray().apply {
-                            row.options.forEach { put(JSONArray().put(it.value).put(it.text ?: app.getString(it.label))) }
-                        }
-                    )
-                    row.ask?.let {
-                        json.put(
-                            "ask",
-                            JSONObject().put("value", it.value).put("unless", it.unlessKey).put("nat", it.nat)
-                                .put("notPhone", app.getString(it.notPhone))
-                        )
-                    }
-                }
-                is Stepper -> {
-                    json.put("type", "stepper").put("key", row.key).put("min", row.min).put("max", row.max).put("step", row.step)
-                        .put("unit", row.unit)
-                    put(json, "label", text(row.label))
-                    put(json, "desc", text(row.desc))
-                    put(json, "format", text(row.format))
-                    put(json, "maxKey", row.maxKey)
-                }
-                is Buttons -> {
-                    json.put("type", "buttons").put("hideWithoutPhone", row.hideWithoutPhone)
-                    put(json, "label", text(row.label))
-                    put(json, "desc", text(row.desc))
-                    put(json, "descKey", row.descKey)
-                    put(json, "phoneNote", text(row.phoneNote))
-                    json.put(
-                        "buttons",
-                        JSONArray().apply {
-                            row.buttons.forEach { button ->
-                                val b = JSONObject().put("text", app.getString(button.text))
-                                    .put("outline", button.outline).put("confirmTap", button.confirmTap)
-                                put(b, "act", button.act)
-                                put(b, "nat", button.nat)
-                                put(b, "link", button.link)
-                                put(b, "notPhone", text(button.notPhone))
-                                put(b)
-                            }
-                        }
-                    )
-                }
-                is Heading -> {
-                    json.put("type", "heading").put("label", app.getString(row.label))
-                    put(json, "desc", text(row.desc))
-                }
-                is Group -> {
-                    json.put("type", "group").put("id", row.id).put("label", app.getString(row.label))
-                        .put("desc", app.getString(row.desc)).put("summary", app.getString(row.summary))
-                        .put("summaryKey", row.summaryKey)
-                        .put("rows", JSONArray().apply { row.rows.forEach { put(row(it)) } })
-                }
-                is Actions -> json.put("type", "actions").put("key", row.key)
-                is Items -> {
-                    json.put("type", "items").put("data", row.data).put("act", row.act)
-                    put(json, "scope", row.scope)
-                    put(json, "empty", text(row.empty))
-                    put(json, "listLabel", text(row.listLabel))
-                }
-                is Checks -> {
-                    json.put("type", "checks").put("data", row.data).put("act", row.act)
-                        .put("label", app.getString(row.label)).put("desc", app.getString(row.desc))
-                        .put("button", app.getString(row.button)).put("refresh", app.getString(row.refresh))
-                }
-            }
-            return json
-        }
-
-        return JSONArray().apply {
-            SettingsSchema.sections(debug).forEach { section ->
-                put(
-                    JSONObject().put("id", section.id).put("title", app.getString(section.title)).put("plain", section.plain)
-                        .put(
-                            "cards",
-                            JSONArray().apply {
-                                section.cards.forEach { card ->
-                                    val c = JSONObject().put("rows", JSONArray().apply { card.rows.forEach { put(row(it)) } })
-                                    card.id?.let { c.put("id", it) }
-                                    if (card.showIf.isNotEmpty()) c.put("showIf", conds(card.showIf))
-                                    put(c)
-                                }
-                            }
-                        )
-                )
-            }
-        }
-    }
-
-    private fun condition(cond: Cond): JSONObject {
-        val json = JSONObject().put("k", cond.key)
-        cond.eq?.let { json.put("eq", it) }
-        cond.ne?.let { json.put("ne", it) }
-        return json
-    }
 
     private fun json(body: JSONObject): WebResourceResponse =
         response(body.toString().toByteArray(Charsets.UTF_8), "application/json", 200, "OK")

@@ -728,4 +728,8 @@
     </plurals>
     <string name="phone_say_voice_plain">Sprachnachricht</string>
     <string name="virtual_split_fraction_stacked">Zweites Fenster bei hochkantem Bildschirm: %1$d%%</string>
+    <string name="direct_wireless_learn_label">Autos selbst erkennen</string>
+    <string name="direct_wireless_learn_desc">Verbindet sich ein gekoppeltes Auto mit drahtlosem Android Auto per Bluetooth, verbindet CarWeb sich und merkt es sich. Vergessene Autos werden nicht von selbst wieder hinzugefügt.</string>
+    <string name="direct_known_cars_label">Gemerkte Autos</string>
+    <string name="direct_known_cars_none">Auto antippen, um es zu vergessen</string>
 </resources>
