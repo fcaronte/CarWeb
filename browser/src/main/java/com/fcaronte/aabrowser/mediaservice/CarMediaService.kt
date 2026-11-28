@@ -1,12 +1,10 @@
 package com.fcaronte.aabrowser.mediaservice
 
 import android.app.ActivityOptions
-import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -41,16 +39,14 @@ import com.fcaronte.aabrowser.utils.fetchWeather
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
-import kotlin.time.Duration.Companion.milliseconds
 
 @Suppress("DEPRECATION")
 class CarMediaService : MediaBrowserServiceCompat() {
-    private var mCarmedianotificationmanager: CarMediaNotificationManager? = null
-    private var mMediasessioncompat: MediaSessionCompat? = null
-    private var mMediacontrollercompat: MediaControllerCompat? = null
+    internal var mCarmedianotificationmanager: CarMediaNotificationManager? = null
+    internal var mMediasessioncompat: MediaSessionCompat? = null
+    internal var mMediacontrollercompat: MediaControllerCompat? = null
     private lateinit var audioManager: AudioManager
     private var focusRequest: AudioFocusRequest? = null
 
@@ -63,8 +59,8 @@ class CarMediaService : MediaBrowserServiceCompat() {
     private var notifiedActions = -1L
 
     val serviceScope = CoroutineScope(Dispatchers.Main)
-    private var weatherCheckJob: Job? = null
-    private val settingsPreferences by lazy {
+    internal var weatherCheckJob: Job? = null
+    internal val settingsPreferences by lazy {
         getSharedPreferences("aa_browser_settings", MODE_PRIVATE)
     }
     // Meteo acceso o spento dalle impostazioni: spento toglie subito scheda e notifica
@@ -105,7 +101,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
         else if (!connected && wasConnected == true) onCarDisconnected()
     }
 
-    private fun isInCar(): Boolean = wasConnectedToCar == true
+    internal fun isInCar(): Boolean = wasConnectedToCar == true
 
     /** Collegamento all'auto (anche col servizio appena creato in auto): se non sta suonando niente si torna al meteo. */
     private fun onNewCarConnection() {
@@ -174,7 +170,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
     }
 
     // Player vuoto: Android Auto non mostra schede vuote
-    private fun clearPlayer() {
+    internal fun clearPlayer() {
         setSessionMetadata(MediaMetadataCompat.Builder().build())
         publishPlaybackState(
             PlaybackStateCompat.Builder()
@@ -183,7 +179,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
         )
     }
 
-    private fun isPlayingState(state: Int): Boolean =
+    internal fun isPlayingState(state: Int): Boolean =
         state == PlaybackStateCompat.STATE_PLAYING || state == PlaybackStateCompat.STATE_BUFFERING
 
     private fun registerNetworkCallback() {
@@ -252,97 +248,6 @@ class CarMediaService : MediaBrowserServiceCompat() {
         carConnectionType = CarConnection(this).type.also { it.observeForever(carConnectionObserver) }
         checkAndUpdateWeatherMetadata()
         updateNotification()
-    }
-
-    private fun isWeatherEnabled(): Boolean = settingsPreferences.getBoolean("weather_widget_enabled", false)
-
-    // Player col meteo: in pausa (Android Auto mostra la scheda senza far partire audio), col ▶ che lo aggiorna e il
-    // tasto 🎤 dei comandi vocali. ⏮ ⏭ non servono: i tasti al volante non arrivano alla scheda mostrata ma all'ultima
-    // app che ha riprodotto audio, e il meteo apposta non ne riproduce (toglierebbe l'audio alla radio). I tocchi sulla
-    // scheda invece arrivano sempre, quindi il 🎤 funziona anche quando in AABrowser non ha ancora suonato niente.
-    // Solo sul meteo: con una pagina Android Auto lo metterebbe al posto dei suoi ±10 s, e lì va il doppio tocco
-    private fun weatherPlaybackState(): PlaybackStateCompat = PlaybackStateCompat.Builder()
-        .setState(PlaybackStateCompat.STATE_PAUSED, 0, 1.0f)
-        .setActions(WEATHER_ACTIONS)
-        .addCustomAction(
-            PlaybackStateCompat.CustomAction.Builder(
-                VOICE_CUSTOM_ACTION,
-                getString(R.string.voice_command_button),
-                R.drawable.ic_voice_command
-            ).build()
-        )
-        .build()
-
-    fun checkAndUpdateWeatherMetadata() {
-        val prefs = getSharedPreferences("aa_browser_settings", MODE_PRIVATE)
-        val weatherEnabled = prefs.getBoolean("weather_widget_enabled", false)
-        val currentState = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
-        val inCar = isInCar()
-        val isWeatherMode = weatherEnabled && inCar && (showingWeather || currentState == PlaybackStateCompat.STATE_NONE) && !isUserPaused
-
-        AppLog.d(TAG, "checkAndUpdateWeatherMetadata: weatherEnabled=$weatherEnabled, inCar=$inCar, showingWeather=$showingWeather, isUserPaused=$isUserPaused, isWeatherMode=$isWeatherMode")
-
-        if (isWeatherMode) {
-            // Il player ora mostra il meteo: il caricamento qui sotto lo mette in pausa (non più "nessuno"), e il meteo
-            // arrivato si mostra solo se showingWeather è vero
-            showingWeather = true
-            // Mostra subito uno stato di caricamento per dare feedback all'utente
-            val loadingTitle = getString(R.string.weather_loading)
-            val loadingMetadata = MediaMetadataCompat.Builder()
-                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, loadingTitle)
-                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, getString(R.string.app_name))
-                .build()
-            setSessionMetadata(loadingMetadata)
-            // Già coi tasti mentre carica: se la posizione tarda il player restava senza ⏮ (niente doppio tocco)
-            publishPlaybackState(weatherPlaybackState())
-
-            weatherCheckJob?.cancel()
-            weatherCheckJob = serviceScope.launch {
-                var weather: com.fcaronte.aabrowser.utils.WeatherData? = null
-                val delays = listOf(0L, 3000L, 6000L, 10000L, 15000L, 20000L)
-                for (delayTime in delays) {
-                    if (delayTime > 0) {
-                        delay(delayTime.milliseconds)
-                    }
-                    AppLog.d(TAG, "Starting background weather fetch for CarMediaService (attempt delay ${delayTime}ms)...")
-                    weather = fetchWeather(applicationContext)
-                    if (weather != null) break
-                }
-
-                if (weather != null && mMediasessioncompat != null) {
-                    val currentPlayState = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
-                    val stillWeatherNode = (showingWeather || currentPlayState == PlaybackStateCompat.STATE_NONE) &&
-                            !isUserPaused && isInCar() && isWeatherEnabled()
-
-                    if (stillWeatherNode) {
-                        showingWeather = true
-                        val titleStr = "${weather.temperature.toInt()}°C • ${weather.description}"
-                        val artistStr = weather.locationName
-
-                        val metadata = MediaMetadataCompat.Builder()
-                            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, titleStr)
-                            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, artistStr)
-                            .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, titleStr)
-                            .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, artistStr)
-                            .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, weather.bitmap)
-                            .putBitmap(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON, weather.bitmap)
-                            .build()
-                        setSessionMetadata(metadata)
-
-                        publishPlaybackState(weatherPlaybackState())
-
-                        updateNotification()
-                        AppLog.d(TAG, "CarMediaService metadata & state updated with weather: $titleStr at $artistStr (STATE_PAUSED)")
-                    }
-                }
-            }
-        } else if ((showingWeather || currentState == PlaybackStateCompat.STATE_NONE) && !isPlayingState(currentState)) {
-            // Meteo spento o fuori dall'auto: player vuoto e niente notifica. Prima la notifica restava (staccata
-            // dal servizio ma visibile)
-            weatherCheckJob?.cancel()
-            clearPlayer()
-            removeNotification()
-        }
     }
 
     fun requestAudioFocus(): Boolean {
@@ -574,7 +479,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
 
     // Ogni stato pubblicato dichiara anche la ricerca vocale: senza, l'Assistente (e Gemini) non manda
     // "metti … su AABrowser" all'app
-    private fun publishPlaybackState(state: PlaybackStateCompat) {
+    internal fun publishPlaybackState(state: PlaybackStateCompat) {
         applyPlayerCardTarget()
         val withVoiceSearch = PlaybackStateCompat.Builder(state)
             .setActions(state.actions or VOICE_SEARCH_ACTIONS)
@@ -585,64 +490,17 @@ class CarMediaService : MediaBrowserServiceCompat() {
     // Microfono dei comandi vocali in ascolto (anche col doppio tocco su ⏮ e l'app dietro): in auto il player mostra
     // "🎤 In ascolto…" e sotto quello che si sta capendo. I metadati che arrivano intanto (pagine, meteo) si tengono da
     // parte e tornano alla fine
-    private var voiceListening = false
-    private var metadataUnderVoice: MediaMetadataCompat? = null
+    internal var voiceListening = false
+    internal var metadataUnderVoice: MediaMetadataCompat? = null
 
     /** I metadati di quello che suona: mentre si ascolta un comando vocale quelli tenuti da parte. */
     private fun playerMetadata(): MediaMetadataCompat? =
         if (voiceListening) metadataUnderVoice else mMediacontrollercompat?.metadata
 
     /** Metadati del player, tranne mentre si ascolta un comando vocale: allora restano da parte fino alla fine. */
-    private fun setSessionMetadata(metadata: MediaMetadataCompat) {
+    internal fun setSessionMetadata(metadata: MediaMetadataCompat) {
         applyPlayerCardTarget()
         if (voiceListening) metadataUnderVoice = metadata else mMediasessioncompat?.setMetadata(metadata)
-    }
-
-    // Toglie "In ascolto…" e rimette i metadati tenuti da parte. false = non era in ascolto
-    private fun endVoiceOverlay(): Boolean {
-        if (!voiceListening) return false
-        voiceListening = false
-        mMediasessioncompat?.setMetadata(metadataUnderVoice ?: MediaMetadataCompat.Builder().build())
-        metadataUnderVoice = null
-        return true
-    }
-
-    private fun applyVoiceListening(listening: Boolean, text: String?) {
-        if (!listening) {
-            if (endVoiceOverlay()) updateNotification()
-            return
-        }
-        // Solo in auto: sul telefono l'ascolto si vede già nell'app
-        if (!voiceListening && !isInCar()) return
-        val starting = !voiceListening
-        if (starting) {
-            metadataUnderVoice = mMediacontrollercompat?.metadata
-            voiceListening = true
-        }
-        val title = "🎤 " + getString(R.string.voice_listening)
-        val subtitle = text?.takeIf { it.isNotBlank() } ?: getString(R.string.voice_command_button)
-        mMediasessioncompat?.setMetadata(
-            MediaMetadataCompat.Builder()
-                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
-                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, subtitle)
-                .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, title)
-                .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, subtitle)
-                .build()
-        )
-        // La notifica solo all'inizio: il testo capito cambia più volte al secondo e Android scarta le notifiche
-        // troppo fitte (Android Auto legge la sessione, non la notifica)
-        if (starting) updateNotification()
-    }
-
-    /** Comando vocale senza nessuna schermata aperta: Android Auto mostra l'avviso, lo stato resta com'è. */
-    private fun showVoiceCommandNeedsApp() {
-        val current = mMediacontrollercompat?.playbackState
-        val builder = current?.let { PlaybackStateCompat.Builder(it) }
-            ?: PlaybackStateCompat.Builder().setState(PlaybackStateCompat.STATE_NONE, 0, 1.0f)
-        publishPlaybackState(
-            builder.setErrorMessage(PlaybackStateCompat.ERROR_CODE_APP_ERROR, getString(R.string.voice_command_open_app))
-                .build()
-        )
     }
 
     private fun broadcastPlaybackAction(action: Long) {
@@ -866,72 +724,28 @@ class CarMediaService : MediaBrowserServiceCompat() {
         }
     }
 
-    // Notifica del player; null se non c'è niente da mostrare (nessuna pagina col player e niente meteo)
-    private fun playerNotification(): Notification? {
-        val state = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
-        if (state == PlaybackStateCompat.STATE_NONE || state == PlaybackStateCompat.STATE_STOPPED) return null
-        if (mCarmedianotificationmanager == null || mMediacontrollercompat == null) return null
-        return mCarmedianotificationmanager!!.getNotification(
-            mMediacontrollercompat!!.metadata,
-            mMediacontrollercompat?.playbackState,
-            sessionToken
-        )
-    }
-
-    private fun updateNotification() {
-        val notification = playerNotification()
-        val currentTitle = mMediacontrollercompat?.metadata?.getString(MediaMetadataCompat.METADATA_KEY_TITLE)
-        val currentState = mMediacontrollercompat?.playbackState?.state
-        AppLog.d(TAG, "updateNotification: state=$currentState, title='$currentTitle'")
-        if (notification == null) {
-            removeNotification()
-            return
-        }
-        // startForeground pubblica già la notifica: pubblicarla due volte raddoppiava gli invii, e oltre circa
-        // cinque al secondo Android li scarta
-        if (!startForegroundWith(notification)) mCarmedianotificationmanager?.notify(notification)
-    }
-
-    private fun startForegroundWith(notification: Notification): Boolean {
-        return try {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
-            true
-        } catch (e: Exception) {
-            AppLog.e(TAG, "Error in startForeground: ${e.message}", e)
-            false
-        }
-    }
-
-    // La notifica del servizio in primo piano si toglie con stopForeground: cancel() da solo la lascia
-    private fun removeNotification() {
-        try {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-        } catch (_: Exception) {}
-        mCarmedianotificationmanager?.cancel()
-    }
-
     fun stateChanged(playbackStateCompat: PlaybackStateCompat): Boolean {
         if (mMediacontrollercompat?.playbackState == null) return false
         return mMediacontrollercompat!!.playbackState.state != playbackStateCompat.state
     }
 
     companion object {
-        private const val TAG = "CarMediaService"
+        const val TAG = "CarMediaService"
         private const val PLAYBACK_STATE_COMPAT = "PlaybackStateCompat"
         private const val MEDIA_METADATA_COMPAT = "MediaMetadataCompat"
         private const val PLAYBACK_ACTION = "PlaybackAction"
         private const val PLAYER_CARD_OPENS_MAIN = "player_card_opens_main"
         private const val EXTRA_BROWSE_SERVICE = "android.media.session.BROWSE_SERVICE"
         // Stesso id di CarMediaNotificationManager
-        private const val NOTIFICATION_ID = 600
+        const val NOTIFICATION_ID = 600
         private const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
         private const val VOICE_SEARCH_ACTIONS = PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH
-        private const val VOICE_CUSTOM_ACTION = "com.fcaronte.aabrowser.VOICE_COMMAND"
+        const val VOICE_CUSTOM_ACTION = "com.fcaronte.aabrowser.VOICE_COMMAND"
         // Due tocchi su ⏮ entro questo tempo = comando vocale (il primo da solo va al precedente dopo l'attesa)
         private const val DOUBLE_TAP_MS = 400L
         private const val KEY_SEEK_MS = 10_000L
         private const val KEY_SEEK_SUM_MS = 2_000L
-        private const val WEATHER_ACTIONS = PlaybackStateCompat.ACTION_PLAY or PlaybackStateCompat.ACTION_PAUSE
+        const val WEATHER_ACTIONS = PlaybackStateCompat.ACTION_PLAY or PlaybackStateCompat.ACTION_PAUSE
 
         private var runningService: WeakReference<CarMediaService>? = null
 

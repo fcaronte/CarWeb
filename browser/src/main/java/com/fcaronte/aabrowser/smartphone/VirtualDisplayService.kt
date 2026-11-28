@@ -1,6 +1,5 @@
 package com.fcaronte.aabrowser.smartphone
 
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.ActivityOptions
@@ -31,7 +30,6 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.accessibility.AccessibilityWindowInfo
 import androidx.annotation.Keep
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
@@ -56,9 +54,9 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     @Keep
     constructor() : this(null)
 
-    private val context: Context = ShellContext(base ?: systemContext())
+    internal val context: Context = ShellContext(base ?: systemContext())
 
-    private class Entry(
+    internal class Entry(
         val display: VirtualDisplay,
         var surface: Surface?,
         var width: Int,
@@ -68,7 +66,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         val keyboardOnDisplay: Boolean
     )
 
-    private val entries = HashMap<Int, Entry>()
+    internal val entries = HashMap<Int, Entry>()
     private var displayManager: DisplayManager? = null
 
     // Evento di input: i metodi si cercano una volta sola
@@ -76,7 +74,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     private var injectMethod: Method? = null
     private var setDisplayIdMethod: Method? = null
 
-    private var a11yThread: HandlerThread? = null
+    internal var a11yThread: HandlerThread? = null
     private val a11yLock = Any()
     private var phoneLock: PowerManager.WakeLock? = null
     private var phoneManager: PowerManager? = null
@@ -252,9 +250,9 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
 
     // ------------------------------------------------------------------ audio
 
-    private class Capture(val policy: Any?, val audioManager: Any?, val record: android.media.AudioRecord, val thread: Thread, val running: java.util.concurrent.atomic.AtomicBoolean)
+    internal class Capture(val policy: Any?, val audioManager: Any?, val record: android.media.AudioRecord, val thread: Thread, val running: java.util.concurrent.atomic.AtomicBoolean)
 
-    private val captures = HashMap<Int, Capture>()
+    internal val captures = HashMap<Int, Capture>()
     private val audioLooper by lazy { android.os.HandlerThread("carweb-audio-policy").apply { start() }.looper }
 
     /**
@@ -352,82 +350,10 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     }
 
     @Volatile
-    private var lastAudioError = ""
-
-    @SuppressLint("NewApi", "MissingPermission")
-    private fun startSubmixCapture(sampleRate: Int, channels: Int): ParcelFileDescriptor? = try {
-        val fake = object : android.content.ContextWrapper(systemContext()) {
-            override fun getPackageName() = "com.android.shell"
-            override fun getOpPackageName() = "com.android.shell"
-            override fun getAttributionSource(): android.content.AttributionSource =
-                android.content.AttributionSource.Builder(android.os.Process.myUid()).setPackageName("com.android.shell").build()
-        }
-        val format = android.media.AudioFormat.Builder()
-            .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
-            .setSampleRate(sampleRate)
-            .setChannelMask(if (channels == 2) android.media.AudioFormat.CHANNEL_IN_STEREO else android.media.AudioFormat.CHANNEL_IN_MONO)
-            .build()
-        val chunk = ByteArray(sampleRate * channels * 2 / 50)
-        val record = android.media.AudioRecord.Builder()
-            .setContext(fake)
-            .setAudioSource(8) // REMOTE_SUBMIX
-            .setAudioFormat(format)
-            .setBufferSizeInBytes(chunk.size * 10)
-            .build()
-        val pipe = ParcelFileDescriptor.createPipe()
-        val out = ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])
-        val running = java.util.concurrent.atomic.AtomicBoolean(true)
-        val thread = Thread({
-            try {
-                record.startRecording()
-                while (running.get()) {
-                    val read = record.read(chunk, 0, chunk.size)
-                    if (read <= 0) continue
-                    out.write(chunk, 0, read)
-                }
-            } catch (error: Throwable) {
-                Log.i(TAG, "submix capture ended: ${error.javaClass.simpleName}")
-            } finally {
-                running.set(false)
-                runCatching { out.close() }
-                runCatching { record.stop() }
-            }
-        }, "carweb-submix-capture")
-        captures[0] = Capture(null, null, record, thread, running)
-        thread.start()
-        Log.i(TAG, "submix capture started ${sampleRate}Hz x$channels")
-        lastAudioError += " | submix capture started"
-        pipe[0]
-    } catch (error: Throwable) {
-        lastAudioError += " | submix: ${error.javaClass.simpleName}: ${error.message}".take(200)
-        null
-    }
+    internal var lastAudioError = ""
 
     @Volatile
-    private var appInfoFilled = "no"
-
-    /**
-     * Nel processo della shell non c'è un'app: ActivityThread.currentOpPackageName() è null e AudioRecord non si crea
-     * («Failed to build AudioRecord»). Come fa scrcpy, si mette nel processo un'app finta con il pacchetto della shell.
-     */
-    @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
-    private fun fillShellAppInfo() {
-        if (appInfoFilled == "yes") return
-        try {
-            val threadClass = Class.forName("android.app.ActivityThread")
-            val thread = threadClass.getMethod("currentActivityThread").invoke(null)
-                ?: threadClass.getMethod("systemMain").invoke(null)
-            val dataClass = Class.forName("android.app.ActivityThread\$AppBindData")
-            val constructor = dataClass.getDeclaredConstructor().apply { isAccessible = true }
-            val data = constructor.newInstance()
-            val info = android.content.pm.ApplicationInfo().apply { packageName = "com.android.shell" }
-            dataClass.getDeclaredField("appInfo").apply { isAccessible = true }.set(data, info)
-            threadClass.getDeclaredField("mBoundApplication").apply { isAccessible = true }.set(thread, data)
-            appInfoFilled = "yes"
-        } catch (error: Throwable) {
-            appInfoFilled = "failed ${error.javaClass.simpleName}"
-        }
-    }
+    internal var appInfoFilled = "no"
 
     override fun audioError(): String = lastAudioError
 
@@ -473,23 +399,6 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     override fun stopAudioCapture(kind: Int): String {
         stopCapture(kind)
         return "OK"
-    }
-
-    private fun unregisterPolicy(audioManager: Any?, policy: Any?) {
-        if (audioManager == null || policy == null) return
-        runCatching {
-            android.media.AudioManager::class.java
-                .getMethod("unregisterAudioPolicy", Class.forName("android.media.audiopolicy.AudioPolicy"))
-                .invoke(audioManager, policy)
-        }
-    }
-
-    private fun stopCapture(kind: Int) {
-        val capture = captures.remove(kind) ?: return
-        capture.running.set(false)
-        unregisterPolicy(capture.audioManager, capture.policy)
-        runCatching { capture.record.release() }
-        Log.i(TAG, "audio capture $kind stopped")
     }
 
     /** La schermata Home (il launcher del telefono) sul display: solo se è nato con le decorazioni di sistema. */
@@ -594,7 +503,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     }
 
     @SuppressLint("PrivateApi")
-    private fun inject(event: InputEvent, displayId: Int) {
+    internal fun inject(event: InputEvent, displayId: Int) {
         try {
             if (injectMethod == null) {
                 // injectInputEvent sta in InputManagerGlobal da Android 14, prima in InputManager
@@ -618,86 +527,11 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
 
     /** IWindowManager dal ServiceManager: WindowManagerGlobal su Android 17 vuole una memoria condivisa che qui non c'è. */
     @SuppressLint("PrivateApi")
-    private fun windowManager(): Any {
+    internal fun windowManager(): Any {
         val binder = Class.forName("android.os.ServiceManager")
             .getMethod("getService", String::class.java).invoke(null, Context.WINDOW_SERVICE)
         return Class.forName("android.view.IWindowManager\$Stub")
             .getMethod("asInterface", IBinder::class.java).invoke(null, binder)!!
-    }
-
-    /**
-     * Il display non ruota mai per un'app: un'app solo verticale lo girava (270°) e la superficie orizzontale
-     * dell'auto mostrava il display rimpicciolito in una colonna, con i tocchi nei posti sbagliati. Così l'app resta
-     * dritta, a tutta altezza, in una colonna al centro. Ognuna delle tre impostazioni basta su Android 14; tutte
-     * sono facoltative (servono SET_ORIENTATION, che la shell ha).
-     */
-    private fun keepOrientation(displayId: Int): String {
-        val wm = try {
-            windowManager()
-        } catch (error: Throwable) {
-            Log.i(TAG, "orientation: no window manager: ${describe(error)}")
-            return "no-window-manager"
-        }
-        val int = Int::class.javaPrimitiveType
-        val boolean = Boolean::class.javaPrimitiveType
-        val applied = StringBuilder()
-        for (method in wm.javaClass.methods) {
-            val p = method.parameterTypes
-            try {
-                when (method.name) {
-                    // Android 12+: (displayId, ignore)
-                    "setIgnoreOrientationRequest" -> if (p.size == 2 && p[0] == int && p[1] == boolean) {
-                        method.invoke(wm, displayId, true)
-                        applied.append("ignore-requests ")
-                    }
-                    // Android 10+: (displayId, FIXED_TO_USER_ROTATION_ENABLED = 2)
-                    "setFixedToUserRotation" -> if (p.size == 2 && p[0] == int && p[1] == int) {
-                        method.invoke(wm, displayId, 2)
-                        applied.append("fixed-to-user ")
-                    }
-                    // (displayId, rotation), su 14+ anche il chiamante
-                    "freezeDisplayRotation" -> when {
-                        p.size == 2 && p[0] == int && p[1] == int -> {
-                            method.invoke(wm, displayId, 0)
-                            applied.append("rotation-0 ")
-                        }
-                        p.size == 3 && p[0] == int && p[1] == int && p[2] == String::class.java -> {
-                            method.invoke(wm, displayId, 0, "CarWeb")
-                            applied.append("rotation-0 ")
-                        }
-                    }
-                }
-            } catch (error: Throwable) {
-                Log.i(TAG, "orientation ${method.name}: ${describe(error)}")
-                applied.append("${method.name}-failed ")
-            }
-        }
-        return applied.toString().trim().ifEmpty { "nothing" }
-    }
-
-    /**
-     * Dove si apre la tastiera del display (criterio IME, come `scrcpy --display-ime-policy`): LOCAL sul display stesso
-     * (l'auto), FALLBACK_DISPLAY sullo schermo del telefono. Serve un display fidato; se è rifiutato il display funziona
-     * lo stesso e la tastiera resta sul telefono.
-     */
-    private fun applyKeyboardPolicy(displayId: Int, onDisplay: Boolean): String {
-        val entry = entries[displayId] ?: return "no-display"
-        if (entry.flags and TRUSTED == 0) return "not-trusted"
-        return try {
-            val wm = windowManager()
-            val int = Int::class.javaPrimitiveType
-            if (Build.VERSION.SDK_INT >= 31) {
-                // DISPLAY_IME_POLICY_LOCAL = 0, DISPLAY_IME_POLICY_FALLBACK_DISPLAY = 1
-                wm.javaClass.getMethod("setDisplayImePolicy", int, int).invoke(wm, displayId, if (onDisplay) 0 else 1)
-            } else {
-                wm.javaClass.getMethod("setShouldShowIme", int, Boolean::class.javaPrimitiveType).invoke(wm, displayId, onDisplay)
-            }
-            Log.i(TAG, "keyboard of display $displayId opens ${if (onDisplay) "on it" else "on the phone"}")
-            if (onDisplay) "on-display" else "on-phone"
-        } catch (error: Throwable) {
-            Log.i(TAG, "keyboard stays on the phone: ${describe(error)}")
-            "refused"
-        }
     }
 
     /**
@@ -748,82 +582,6 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             }
         }
     }
-
-    private fun hasKeyboard(windows: List<AccessibilityWindowInfo>?): Boolean =
-        windows?.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } == true
-
-    /** Il campo di testo con il focus di input nelle finestre del display, dalla più in alto. */
-    private fun focusedField(windows: List<AccessibilityWindowInfo>?): AccessibilityNodeInfo? {
-        windows ?: return null
-        for (window in windows) {
-            val root = window.root ?: continue
-            val focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-            if (focused != null && focused.isEditable) return focused
-        }
-        return null
-    }
-
-    @SuppressLint("PrivateApi", "SoonBlockedPrivateApi")
-    private fun connectAutomation(): UiAutomation {
-        val thread = a11yThread ?: HandlerThread("carweb-a11y").also {
-            it.start()
-            a11yThread = it
-        }
-        val connectionClass = Class.forName("android.app.IUiAutomationConnection")
-        val connection = Class.forName("android.app.UiAutomationConnection").getDeclaredConstructor().newInstance()
-        val automation: UiAutomation = try {
-            // (Looper, connessione): da Android 7 a 17, sul nostro thread
-            UiAutomation::class.java.getDeclaredConstructor(Looper::class.java, connectionClass)
-                .apply { isAccessible = true }.newInstance(thread.looper, connection)
-        } catch (_: NoSuchMethodException) {
-            UiAutomation::class.java.getDeclaredConstructor(Context::class.java, connectionClass)
-                .apply { isAccessible = true }.newInstance(context, connection)
-        }
-        UiAutomation::class.java.getDeclaredMethod("connect", Int::class.javaPrimitiveType)
-            .apply { isAccessible = true }
-            .invoke(automation, UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
-        val info = automation.serviceInfo
-        info.flags = info.flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
-                AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
-        automation.serviceInfo = info
-        return automation
-    }
-
-    private fun disconnectAutomation(automation: UiAutomation?) {
-        automation ?: return
-        try {
-            UiAutomation::class.java.getDeclaredMethod("disconnect").apply { isAccessible = true }.invoke(automation)
-        } catch (error: Throwable) {
-            Log.i(TAG, "accessibility disconnect: ${describe(error)}")
-        }
-    }
-
-    /** Un tocco di dito nel punto (x, y) in pixel del display. */
-    private fun tap(displayId: Int, x: Int, y: Int) {
-        val entry = synchronized(this) { entries[displayId] } ?: return
-        val properties = arrayOf(MotionEvent.PointerProperties().apply {
-            id = 0
-            toolType = MotionEvent.TOOL_TYPE_FINGER
-        })
-        val coords = arrayOf(MotionEvent.PointerCoords().apply {
-            this.x = x.coerceIn(0, entry.width - 1).toFloat()
-            this.y = y.coerceIn(0, entry.height - 1).toFloat()
-            pressure = 1f
-            size = 1f
-        })
-        val downTime = SystemClock.uptimeMillis()
-        for (action in intArrayOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
-            val event = MotionEvent.obtain(
-                downTime, SystemClock.uptimeMillis(), action, 1, properties, coords,
-                0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0
-            )
-            inject(event, displayId)
-            event.recycle()
-            if (action == MotionEvent.ACTION_DOWN) SystemClock.sleep(60)
-        }
-    }
-
-    // ------------------------------------------------------------------ telefono
 
     /** 1 = il display divide il gruppo del telefono (se il telefono dorme il display si ferma), 0 = ha il suo, -1 = non si sa. */
     @Synchronized
@@ -951,7 +709,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             ActivityManager::class.java.getMethod("getService").invoke(null)!!
         }
 
-    private fun describe(error: Throwable): String {
+    internal fun describe(error: Throwable): String {
         val actual = if (error is InvocationTargetException && error.cause != null) error.cause!! else error
         return "${actual.javaClass.simpleName}: ${actual.message.orEmpty()}"
     }
@@ -973,7 +731,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     }
 
     companion object {
-        private const val TAG = "CarWebDisplayService"
+        const val TAG = "CarWebDisplayService"
         private const val SHELL = "com.android.shell"
         private const val ANDROID_AUTO = "com.google.android.projection.gearhead"
         private const val MAX_SIDE = 8192
@@ -983,7 +741,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         private const val PRESENTATION = 1 shl 1
         private const val OWN_CONTENT_ONLY = 1 shl 3
         private const val SUPPORTS_TOUCH = 1 shl 6
-        private const val TRUSTED = 1 shl 10
+        const val TRUSTED = 1 shl 10
         private const val OWN_DISPLAY_GROUP = 1 shl 11
         private const val ALWAYS_UNLOCKED = 1 shl 12
         private const val SHOW_SYSTEM_DECORATIONS = 1 shl 9
@@ -997,7 +755,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         private const val BASE = PUBLIC or PRESENTATION or OWN_CONTENT_ONLY or SUPPORTS_TOUCH
 
         @SuppressLint("PrivateApi")
-        private fun systemContext(): Context {
+        fun systemContext(): Context {
             val threadClass = Class.forName("android.app.ActivityThread")
             val thread = threadClass.getMethod("currentActivityThread").invoke(null)
                 ?: threadClass.getMethod("systemMain").invoke(null)
