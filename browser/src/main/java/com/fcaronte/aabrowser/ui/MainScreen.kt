@@ -72,13 +72,10 @@ import com.fcaronte.aabrowser.settings.ThemeMode
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
 import com.fcaronte.aabrowser.settings.AppLocale
-import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.settings.AutoOpenFavorite
 import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.input.DrivingState
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.pages.LocalPlayer
-import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 import com.fcaronte.aabrowser.voice.VoiceCommands
@@ -221,88 +218,10 @@ fun MainScreen(
     }
 
     LaunchedEffect(Unit) {
-        // Aspetta che i preferiti siano caricati dal repository
-        var attempts = 0
-        while (favoritesViewModel.favorites.isEmpty() && attempts < 20) {
-            delay(100.milliseconds)
-            attempts++
-        }
-
-        val autoOpenId = AppSettings.autoOpenFavoriteId.value
-        val isPreloadEnabled = AppSettings.preloadFavorites.value
-        val preloadLimit = AppSettings.preloadFavoritesCount.value
-
-        // 1. Se il precaricamento è attivo e non ci sono tab, precarichiamo i preferiti
-        if (TabManager.tabs.isEmpty() && isPreloadEnabled && favoritesViewModel.favorites.isNotEmpty()) {
-            TabManager.preloadFavorites(favoritesViewModel.favorites, preloadLimit)
-        }
-
-        // 2. Se è impostato un preferito come pagina iniziale, ci assicuriamo che sia aperto e attivo. Può essere anche
-        // un'app del telefono con la stella (indirizzo app://pacchetto): la sua scheda si apre come dalla home
-        val autoOpenApp = AutoOpenFavorite.appToOpenAtStart(context, autoOpenId)
-        if (autoOpenId != null && !commandOpenedPage && (favoritesViewModel.favorites.isNotEmpty() || autoOpenApp != null)) {
-            val favorite = favoritesViewModel.favorites.find { it.id == autoOpenId }
-            if (autoOpenApp != null) {
-                if (VirtualApps.isAvailable(context, autoOpenApp)) {
-                    TabManager.openOrSwitchTo(
-                        url = VirtualApps.urlFor(autoOpenApp),
-                        title = VirtualApps.label(context, autoOpenApp)
-                    )
-                    currentScreen = Screen.Browser
-                } else {
-                    // Disinstallata dopo la scelta: come un preferito che non c'è più
-                    currentScreen = if (TabManager.activeTab != null) Screen.Browser else Screen.Dashboard
-                }
-            } else if (favorite != null) {
-                val targetIndex = TabManager.findTabIndexByUrlOrHost(favorite.url)
-                if (targetIndex != -1) {
-                    TabManager.switchTab(targetIndex)
-                } else {
-                    // Se non era tra i precaricati, lo aggiungiamo e lo attiviamo
-                    TabManager.addTab(
-                        url = favorite.url,
-                        title = favorite.name,
-                        faviconUrl = favorite.faviconUrl,
-                        desktopModeOverride = favorite.isDesktopMode,
-                        mobileZoomOverride = favorite.mobileZoom,
-                        desktopZoomOverride = favorite.desktopZoom
-                    )
-                    TabManager.switchTab(TabManager.tabs.lastIndex)
-                }
-                currentScreen = Screen.Browser
-            } else {
-                currentScreen = if (TabManager.activeTab != null) Screen.Browser else Screen.Dashboard
-            }
-        } else if (TabManager.tabs.isNotEmpty()) {
-            currentScreen = if (TabManager.activeTab != null) Screen.Browser else Screen.Dashboard
-        } else {
-            currentScreen = Screen.Dashboard
-        }
-
-        // 3. "Riapri ultima pagina": il video di YouTube che suonava quando l'auto si è staccata riparte dal punto in cui era
-        val resumeUrl = AppSettings.mainResumeUrl.value
-        AppLog.d("ResumePoint", "start: option=${AppSettings.autoplayMedia.value}, saved=${resumeUrl.isNotEmpty()}, commandOpened=$commandOpenedPage")
-        if (AppSettings.autoplayMedia.value && resumeUrl.isNotEmpty() && !commandOpenedPage &&
-            VoiceCommandRouter.isResumable(resumeUrl)
-        ) {
-            val mediaSection = VoiceCommands.mediaSectionOf(resumeUrl)
-            if (mediaSection != null) {
-                // Radio, TV, Podcast, Media: la pagina chiede all'app "riprendi" (come "metti la radio") e riparte da sola
-                MediaVoice.submit(VoiceCommands.Plan.Media(mediaSection, play = true), VoiceCommandRouter.Target.MAIN)
-            } else if (VoiceCommands.isYouTubeUrl(resumeUrl)) {
-                VoiceCommandRouter.requestAutoplay(VoiceCommandRouter.Target.MAIN)
-            }
-            VoiceCommandRouter.requestResume(VoiceCommandRouter.Target.MAIN, resumeUrl)
-            // Le schede restano in memoria finché il processo vive: quella già aperta sullo stesso sito si sostituisce.
-            // Non è l'utente che la chiude: il punto di ripresa resta
-            val old = TabManager.findTabIndexByUrlOrHost(resumeUrl)
-            if (old != -1) {
-                detachResumePoint(TabManager.tabs[old].id)
-                TabManager.closeTab(old)
-            }
-            TabManager.addTab(url = resumeUrl, title = android.net.Uri.parse(resumeUrl).host ?: "")
-            currentScreen = Screen.Browser
-        }
+        runMainStartup(
+            context,
+            MainStartupHost(favoritesViewModel, { commandOpenedPage }) { currentScreen = it },
+        )
     }
 
     val themeMode by AppSettings.themeMode
