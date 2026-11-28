@@ -65,7 +65,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fcaronte.aabrowser.CarInputManager
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.mediaservice.CarMediaService
-import com.fcaronte.aabrowser.mediaservice.MediaFocusManager
 import com.fcaronte.aabrowser.model.FavoritesViewModel
 import com.fcaronte.aabrowser.model.TabManager
 import com.fcaronte.aabrowser.settings.AppSettings
@@ -381,118 +380,25 @@ fun MainScreen(
     }
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Comandi vocali: tasto microfono (barra delle schede e menu) e "Ok Google, metti … su AABrowser".
-    // Il comando diventa un piano (VoiceCommands, uguale per la Wide) e qui si esegue con le schede
-    fun runVoiceCommand(command: VoiceCommands.Command) {
-        val currentUrl = TabManager.activeTab?.url?.takeIf { currentScreen == Screen.Browser }
-        val searchBase = localizedContext.getString(AppSettings.effectiveSearchEngine.baseUrlRes)
-        val plan = VoiceCommands.plan(
-            command,
-            currentUrl,
-            favoritesViewModel.favorites.toList(),
-            webSearchUrl = { query -> UrlUtils.normalizeInput(query, searchBase) },
-            playerOwned = MediaFocusManager.getActiveSource() != null
+    // Comandi vocali: il comando diventa un piano (VoiceCommands, uguale per la Wide, vedi MainVoicePlan) e si esegue con le schede
+    fun runVoiceCommand(command: VoiceCommands.Command) = runMainVoiceCommand(
+        command,
+        MainVoiceHost(
+            context = context,
+            localizedContext = localizedContext,
+            lifecycleOwner = lifecycleOwner,
+            favoritesViewModel = favoritesViewModel,
+            bringToFront = bringToFront,
+            isAutomotive = isAutomotive,
+            goBack = goBack,
+            onInteraction = { onInteraction() },
+            readScreen = { currentScreen },
+            writeScreen = { currentScreen = it },
+            writeFeedback = { feedbackMessage = it },
+            markPageOpened = { commandOpenedPage = true },
+            reloadPage = { reloadTrigger++ },
         )
-        AppLog.d(VoiceCommandRouter.DEBUG_TAG, "Main executes $command -> ${plan::class.simpleName}")
-        android.util.Log.i("VoiceCommand", "Main runs ${command::class.simpleName} -> ${plan::class.simpleName}, state=${lifecycleOwner.lifecycle.currentState}")
-        // Con la Main dietro (tasto 🎤 del player, doppio tocco su ⏮, assistente) l'interfaccia è ferma e la pagina
-        // non si carica finché non torna davanti: Android Auto la riporta in primo piano. I comandi del player vanno
-        // anche così
-        if (plan !is VoiceCommands.Plan.Player && !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            AppLog.d("MainScreen", "Voice command with the Main behind: bringing it to front")
-            bringToFront?.invoke()
-        }
-        when (plan) {
-            is VoiceCommands.Plan.Load -> {
-                commandOpenedPage = true
-                val favorite = plan.favorite
-                when {
-                    favorite != null -> TabManager.openOrSwitchTo(
-                        url = favorite.url,
-                        title = favorite.name,
-                        faviconUrl = favorite.faviconUrl,
-                        desktopModeOverride = favorite.isDesktopMode,
-                        mobileZoomOverride = favorite.mobileZoom,
-                        desktopZoomOverride = favorite.desktopZoom
-                    )
-
-                    // YouTube e YouTube Music (anche un video condiviso dal telefono): nella scheda che c'è già, così
-                    // non se ne aprono di nuove a ogni comando
-                    plan.kind == VoiceCommands.LoadKind.YOUTUBE || plan.kind == VoiceCommands.LoadKind.YOUTUBE_MUSIC ||
-                            (plan.kind == VoiceCommands.LoadKind.LINK && VoiceCommands.isYouTubeUrl(plan.url)) ||
-                            // Spotify: la ricerca nella scheda di Spotify che c'è già (non una nuova a ogni comando)
-                            VoiceCommands.needsSearchFill(plan.url) -> {
-                        val index = TabManager.findTabIndexByUrlOrHost(plan.url)
-                        if (index == -1) {
-                            TabManager.addTab(url = plan.url, title = plan.label, setActive = true)
-                        } else {
-                            val tab = TabManager.tabs[index]
-                            TabManager.switchTab(index)
-                            if (tab.url == plan.url) reloadTrigger++ else TabManager.updateTabUrl(tab.id, plan.url)
-                        }
-                    }
-
-                    else -> TabManager.addTab(url = plan.url, title = plan.label, setActive = true)
-                }
-                if (plan.playFirst) VoiceCommandRouter.requestPlayFirstResult(VoiceCommandRouter.Target.MAIN)
-                if (VoiceCommands.needsSearchFill(plan.url)) VoiceCommandRouter.requestSearchFill(VoiceCommandRouter.Target.MAIN, plan.label, plan.spotifyPlay)
-                if (plan.autoplay) VoiceCommandRouter.requestAutoplay(VoiceCommandRouter.Target.MAIN)
-                currentScreen = Screen.Browser
-                feedbackMessage = when (plan.kind) {
-                    VoiceCommands.LoadKind.YOUTUBE -> localizedContext.getString(R.string.voice_command_youtube, plan.label)
-                    VoiceCommands.LoadKind.YOUTUBE_MUSIC ->
-                        localizedContext.getString(R.string.voice_command_youtube_music, plan.label)
-                    VoiceCommands.LoadKind.SEARCH -> localizedContext.getString(R.string.voice_command_search, plan.label)
-                    VoiceCommands.LoadKind.SITE ->
-                        localizedContext.getString(R.string.voice_command_site, plan.siteName.orEmpty(), plan.label)
-                    VoiceCommands.LoadKind.PAGE -> localizedContext.getString(R.string.voice_command_open, plan.label)
-                    // Sul telefono si vede da sé cosa si è aperto
-                    VoiceCommands.LoadKind.LINK ->
-                        if (isAutomotive) localizedContext.getString(R.string.share_to_car_opened, plan.label) else null
-                }
-            }
-
-            // Indicazioni di Google Maps nel browser (la Main non può avviare il navigatore di Android Auto)
-            is VoiceCommands.Plan.Navigate -> {
-                TabManager.addTab(
-                    url = VoiceCommands.mapsDirectionsUrl(plan.destination),
-                    title = plan.destination,
-                    setActive = true
-                )
-                currentScreen = Screen.Browser
-                feedbackMessage = localizedContext.getString(R.string.voice_command_navigate, plan.destination)
-            }
-
-            // Telefono e messaggi: risponde a voce e, per rispondere a un messaggio, apre la pagina con la bozza
-            is VoiceCommands.Plan.Phone -> com.fcaronte.aabrowser.phone.PhoneVoice.run(context, plan.action, plan.who) {
-                TabManager.openOrSwitchTo(
-                    url = LocalPlayer.BASE_URL + "messages",
-                    title = localizedContext.getString(R.string.phone_messages)
-                )
-                currentScreen = Screen.Browser
-            }
-
-            VoiceCommands.Plan.Back ->
-                if (currentScreen == Screen.Browser) goBack()
-                else if (TabManager.activeTab != null) currentScreen = Screen.Browser
-
-            // Media, TV e Radio: la scheda di quella pagina; la richiesta la prende la pagina (MediaVoice, BrowserScreen)
-            is VoiceCommands.Plan.Media -> {
-                MediaVoice.submit(plan, VoiceCommandRouter.Target.MAIN)
-                TabManager.openOrSwitchTo(
-                    url = VoiceCommands.mediaSectionUrl(plan.section),
-                    title = MediaVoice.title(localizedContext, plan.section)
-                )
-                currentScreen = Screen.Browser
-                MediaVoice.message(localizedContext, plan)?.let { feedbackMessage = it }
-            }
-
-            VoiceCommands.Plan.Reload -> if (currentScreen == Screen.Browser) reloadTrigger++
-            VoiceCommands.Plan.Home -> currentScreen = Screen.Dashboard
-            is VoiceCommands.Plan.Player -> CarMediaService.sendPlayerCommand(plan.action)
-        }
-        onInteraction()
-    }
+    )
 
     val currentRunVoiceCommand by rememberUpdatedState<(VoiceCommands.Command) -> Unit> { runVoiceCommand(it) }
     val voiceExecutor = remember { VoiceCommandRouter.Executor { command -> currentRunVoiceCommand(command) } }
