@@ -464,9 +464,9 @@ internal object SettingsSchema {
                             Btn(R.string.phone_test_ringing, act = "phone_test_ringing", outline = true),
                             Btn(R.string.phone_test_call, act = "phone_test_call", outline = true),
                             Btn(R.string.phone_test_end, act = "phone_test_end", outline = true),
+                            Btn(R.string.phone_test_confirm, act = "phone_test_confirm", outline = true),
                         )
                     ),
-                    Buttons(buttons = listOf(Btn(R.string.phone_test_confirm, act = "phone_test_confirm", outline = true))),
                 ),
                 showIf = listOf(on("direct_mode"))
             ),
