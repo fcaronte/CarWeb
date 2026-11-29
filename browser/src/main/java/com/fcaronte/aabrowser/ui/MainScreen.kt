@@ -235,6 +235,16 @@ fun MainScreen(
         }
     }
 
+    // Tasto rapido «Impostazioni» (pressione prolungata sull'icona dell'app): apre le Impostazioni appena pronta,
+    // anche con l'app già aperta (il tick cambia a ogni richiesta, pure ripetuta)
+    val settingsShortcutTick by MainSettingsShortcut.tick
+    LaunchedEffect(settingsShortcutTick) {
+        if (settingsShortcutTick > 0 && MainSettingsShortcut.consume()) {
+            previousScreen = Screen.Dashboard
+            currentScreen = Screen.Settings
+        }
+    }
+
     val themeMode by AppSettings.themeMode
     val forceTheme by AppSettings.forceTheme
     val forceEnglish by AppSettings.forceEnglish

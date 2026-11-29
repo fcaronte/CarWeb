@@ -24,4 +24,17 @@
             android:targetClass="com.fcaronte.aabrowser.direct.DirectConnectActivity"
             android:targetPackage="com.fcaronte.aabrowser" />
     </shortcut>
+    <shortcut
+        android:shortcutId="open_settings"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_settings"
+        android:shortcutShortLabel="@string/settings_shortcut"
+        android:shortcutLongLabel="@string/settings_shortcut_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.fcaronte.aabrowser.MainActivity"
+            android:targetPackage="com.fcaronte.aabrowser">
+            <extra android:name="com.fcaronte.aabrowser.OPEN_SETTINGS" android:value="true" />
+        </intent>
+    </shortcut>
 </shortcuts>

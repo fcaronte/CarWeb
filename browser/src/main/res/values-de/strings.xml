@@ -685,6 +685,8 @@
     <string name="phone_say_voice_failed">Ich kann die Sprachnachricht nicht abspielen. Shizuku wird benötigt, um die Datei zu lesen</string>
     <string name="direct_connect_shortcut">Mit Auto verbinden</string>
     <string name="direct_connect_shortcut_long">CarWeb jetzt mit dem Auto verbinden</string>
+    <string name="settings_shortcut">Einstellungen</string>
+    <string name="settings_shortcut_long">CarWeb-Einstellungen öffnen</string>
     <string name="direct_keep_awake_label">Telefon während der Verbindung wach halten</string>
     <string name="direct_keep_awake_desc">Schaltet den Telefonbildschirm ein und hält ihn (schwarz) an, solange das Auto verbunden ist, mit Shizuku. Standardmäßig aus: Die Verbindung funktioniert normalerweise auch bei gesperrtem Telefon. Nur aktivieren, wenn der Autobildschirm einfriert, sobald das Telefon in den Ruhezustand geht.</string>
     <string name="direct_car_mic_label">Automikrofon für Sprache verwenden</string>

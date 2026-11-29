@@ -685,6 +685,8 @@
     <string name="phone_say_voice_failed">मैं वॉइस मैसेज नहीं चला सकता। फ़ाइल पढ़ने के लिए Shizuku चाहिए</string>
     <string name="direct_connect_shortcut">कार से जोड़ें</string>
     <string name="direct_connect_shortcut_long">CarWeb को अभी कार से जोड़ें</string>
+    <string name="settings_shortcut">सेटिंग्स</string>
+    <string name="settings_shortcut_long">CarWeb की सेटिंग खोलें</string>
     <string name="direct_keep_awake_label">कनेक्ट रहने तक फ़ोन को जागा रखें</string>
     <string name="direct_keep_awake_desc">Shizuku से, कार जुड़े रहने तक फ़ोन की स्क्रीन चालू (काली स्क्रीन) रखता है। डिफ़ॉल्ट रूप से बंद: आम तौर पर कनेक्शन लॉक फ़ोन के साथ भी काम करता है। इसे तभी चालू करें जब फ़ोन के स्टैंडबाय में जाने पर कार की स्क्रीन अटक जाए।</string>
     <string name="direct_car_mic_label">आवाज़ के लिए कार का माइक्रोफ़ोन इस्तेमाल करें</string>

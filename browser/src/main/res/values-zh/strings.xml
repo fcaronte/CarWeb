@@ -684,6 +684,8 @@
     <string name="phone_say_voice_failed">无法播放语音消息。读取文件需要 Shizuku</string>
     <string name="direct_connect_shortcut">连接汽车</string>
     <string name="direct_connect_shortcut_long">立即将 CarWeb 连接到汽车</string>
+    <string name="settings_shortcut">设置</string>
+    <string name="settings_shortcut_long">打开 CarWeb 设置</string>
     <string name="direct_keep_awake_label">连接期间保持手机唤醒</string>
     <string name="direct_keep_awake_desc">通过 Shizuku，在汽车连接期间点亮手机屏幕并保持常亮（黑屏）。默认关闭：通常手机锁屏时连接也能正常工作。仅当手机进入待机后车机屏幕卡住时才开启。</string>
     <string name="direct_car_mic_label">使用车载麦克风进行语音</string>

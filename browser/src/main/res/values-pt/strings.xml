@@ -686,6 +686,8 @@
     <string name="phone_say_voice_failed">Não consigo reproduzir a mensagem de voz. É preciso o Shizuku para ler o ficheiro</string>
     <string name="direct_connect_shortcut">Ligar ao carro</string>
     <string name="direct_connect_shortcut_long">Ligar o CarWeb ao carro agora</string>
+    <string name="settings_shortcut">Definições</string>
+    <string name="settings_shortcut_long">Abrir as definições do CarWeb</string>
     <string name="direct_keep_awake_label">Manter o telemóvel acordado enquanto ligado</string>
     <string name="direct_keep_awake_desc">Liga o ecrã do telemóvel e mantém-no ligado (ecrã preto) enquanto o carro está ligado, com o Shizuku. Desligado por predefinição: a ligação normalmente funciona com o telemóvel bloqueado. Ative só se o ecrã do carro congelar quando o telemóvel entra em suspensão.</string>
     <string name="direct_car_mic_label">Usar o microfone do carro para a voz</string>

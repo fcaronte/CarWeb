@@ -55,6 +55,12 @@ class MainActivity : ComponentActivity() {
             scheduleMoveToBack()
         }
 
+        // Tasto rapido «Impostazioni» (pressione prolungata sull'icona dell'app): l'extra dello shortcut è
+        // sempre una stringa, quindi si controlla la presenza (hasExtra), non getBooleanExtra
+        if (intent?.hasExtra(EXTRA_OPEN_SETTINGS) == true) {
+            com.fcaronte.aabrowser.ui.MainSettingsShortcut.request()
+        }
+
         checkAndRequestAppPermissions()
     }
 
@@ -67,6 +73,9 @@ class MainActivity : ComponentActivity() {
             // La Main era già aperta: la sua ripresa non parte da sola, la si chiede
             com.fcaronte.aabrowser.ui.MainResume.request()
             scheduleMoveToBack()
+        }
+        if (intent.hasExtra(EXTRA_OPEN_SETTINGS)) {
+            com.fcaronte.aabrowser.ui.MainSettingsShortcut.request()
         }
     }
 
@@ -187,6 +196,9 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** Alla riconnessione, con "Riproduzione automatica media": apri e rimanda subito dietro. */
         const val EXTRA_RESUME_BEHIND = "com.fcaronte.aabrowser.RESUME_BEHIND"
+
+        /** Tasto rapido «Impostazioni» (pressione prolungata sull'icona dell'app, [R.xml.shortcuts]). */
+        const val EXTRA_OPEN_SETTINGS = "com.fcaronte.aabrowser.OPEN_SETTINGS"
 
         private const val RESUME_TAG = "ResumePoint"
         private const val RESUME_BEHIND_MAX_MS = 25_000L

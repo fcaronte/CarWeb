@@ -685,6 +685,8 @@
     <string name="phone_say_voice_failed">Nem tudom lejátszani a hangüzenetet. A fájl olvasásához Shizuku kell</string>
     <string name="direct_connect_shortcut">Autó csatlakoztatása</string>
     <string name="direct_connect_shortcut_long">A CarWeb csatlakoztatása az autóhoz most</string>
+    <string name="settings_shortcut">Beállítások</string>
+    <string name="settings_shortcut_long">A CarWeb beállításainak megnyitása</string>
     <string name="direct_keep_awake_label">A telefon ébren tartása csatlakozás közben</string>
     <string name="direct_keep_awake_desc">Bekapcsolja a telefon képernyőjét és bekapcsolva tartja (fekete képernyő), amíg az autó csatlakoztatva van, Shizukuval. Alapból kikapcsolva: a kapcsolat általában zárolt telefonnal is működik. Csak akkor kapcsold be, ha az autó képernyője lefagy, amikor a telefon alvó módba lép.</string>
     <string name="direct_car_mic_label">Az autó mikrofonjának használata hanghoz</string>

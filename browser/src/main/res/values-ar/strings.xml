@@ -689,6 +689,8 @@
     <string name="phone_say_voice_failed">لا يمكنني تشغيل الرسالة الصوتية. يلزم Shizuku لقراءة الملف</string>
     <string name="direct_connect_shortcut">اتصال بالسيارة</string>
     <string name="direct_connect_shortcut_long">وصل CarWeb بالسيارة الآن</string>
+    <string name="settings_shortcut">الإعدادات</string>
+    <string name="settings_shortcut_long">فتح إعدادات CarWeb</string>
     <string name="direct_keep_awake_label">إبقاء الهاتف مستيقظًا أثناء الاتصال</string>
     <string name="direct_keep_awake_desc">يشغّل شاشة الهاتف ويُبقيها مضاءة (شاشة سوداء) طالما السيارة متصلة، عبر Shizuku. معطّل افتراضيًا: يعمل الاتصال عادةً والهاتف مقفل. فعّله فقط إذا تجمّدت شاشة السيارة عند دخول الهاتف في وضع السكون.</string>
     <string name="direct_car_mic_label">استخدام ميكروفون السيارة للصوت</string>
