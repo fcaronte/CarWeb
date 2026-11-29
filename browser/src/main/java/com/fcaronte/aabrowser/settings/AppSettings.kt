@@ -122,6 +122,9 @@ object AppSettings {
     private val _mainDock = mutableStateOf(false)
     val mainDock: State<Boolean> = _mainDock
 
+    // Dove l'utente ha lasciato il tasto di navigazione: «larghezza|altezza|angolo|x|y» (vale solo con la stessa misura dello schermo)
+    private val _fabPosition = mutableStateOf("")
+    val fabPosition: State<String> = _fabPosition
     private val _fabLocation = mutableStateOf(FABLocation.BOTTOM_RIGHT)
     val fabLocation: State<FABLocation> = _fabLocation
 
@@ -134,6 +137,12 @@ object AppSettings {
     private val _lastUrl = mutableStateOf("")
     val lastUrl: State<String> = _lastUrl
 
+    private val _wideLastWasHome = mutableStateOf(false)
+    val wideLastWasHome: State<Boolean> = _wideLastWasHome
+    private val _resumeApp = mutableStateOf("")
+    val resumeApp: State<String> = _resumeApp
+    private val _wideResumeUrl = mutableStateOf("")
+    val wideResumeUrl: State<String> = _wideResumeUrl
     private val _wideLastUrl = mutableStateOf("")
     val wideLastUrl: State<String> = _wideLastUrl
 
@@ -159,6 +168,8 @@ object AppSettings {
     private val _uiScale = mutableFloatStateOf(1.0f)
     val uiScale: State<Float> = _uiScale
 
+    private val _splitStartApp = mutableStateOf("")
+    val splitStartApp: State<String> = _splitStartApp
     private val _autoOpenFavoriteId = mutableStateOf<String?>(null)
     val autoOpenFavoriteId: State<String?> = _autoOpenFavoriteId
 
@@ -205,6 +216,18 @@ object AppSettings {
     val homeClock: State<Boolean> = _homeClock
     private val _directClock = mutableStateOf("top_end")
     val directClock: State<String> = _directClock
+
+    // Risoluzione del video verso l'autoradio: "auto" (quella che preferisce l'autoradio), "highest", "lowest" o "1280x720"
+    private val _directCodec = mutableStateOf("h264")
+    val directCodec: State<String> = _directCodec
+    private val _directFpsLimit = mutableStateOf("auto")
+    val directFpsLimit: State<String> = _directFpsLimit
+    private val _directResolution = mutableStateOf("auto")
+    val directResolution: State<String> = _directResolution
+
+    // Densità (DPI) del display della modalità diretta, in % di quella che dà l'autoradio: più alta = tutto più grande. Solo diretta
+    private val _directDpiPercent = mutableIntStateOf(100)
+    val directDpiPercent: State<Int> = _directDpiPercent
     private val _directAvOffsetMs = mutableIntStateOf(0)
     val directAvOffsetMs: State<Int> = _directAvOffsetMs
     private val _directTestPage = mutableStateOf(false)
@@ -218,11 +241,17 @@ object AppSettings {
     private val _virtualStandby = mutableStateOf(true)
     val virtualStandby: State<Boolean> = _virtualStandby
 
+    // Schermata di attesa tutta nera e alla luminosità minima, senza scritte: il telefono sembra spento
+    private val _virtualStandbyDark = mutableStateOf(false)
+    val virtualStandbyDark: State<Boolean> = _virtualStandbyDark
+
     // Altre App (Shizuku) acceso: spento sparisce la pagina, le sue app dai preferiti e i controlli di Shizuku
     private val _virtualAppsEnabled = mutableStateOf(true)
     val virtualAppsEnabled: State<Boolean> = _virtualAppsEnabled
 
     // La dimensione delle app sullo schermo virtuale in percentuale (la densità del display: più alta = app più grandi)
+    private val _virtualAppScaleSplit = mutableIntStateOf(100)
+    val virtualAppScaleSplit: State<Int> = _virtualAppScaleSplit
     private val _virtualAppScale = mutableIntStateOf(100)
     val virtualAppScale: State<Int> = _virtualAppScale
 
@@ -330,6 +359,10 @@ object AppSettings {
         _desktopScale.floatValue = prefs.getFloat("desktop_scale", 1.0f)
         _lastUrl.value = prefs.getString("last_url", "") ?: ""
         _wideLastUrl.value = prefs.getString("wide_last_url", "") ?: ""
+        _wideResumeUrl.value = prefs.getString("wide_resume_url", "") ?: ""
+        _fabPosition.value = prefs.getString("fab_position", "") ?: ""
+        _resumeApp.value = prefs.getString("resume_app", "") ?: ""
+        _wideLastWasHome.value = prefs.getBoolean("wide_last_was_home", false)
         _mainResumeUrl.value = prefs.getString("main_resume_url", "") ?: ""
         _dashboardThreeColumns.value = prefs.getBoolean("dashboard_three_columns", false)
         _openDashboardOnNewTab.value = prefs.getBoolean("open_dashboard_on_new_tab", false)
@@ -340,6 +373,7 @@ object AppSettings {
         )
         _uiScale.floatValue = prefs.getFloat("ui_scale", 1.0f)
         _autoOpenFavoriteId.value = prefs.getString("auto_open_favorite_id", null)
+        _splitStartApp.value = prefs.getString("split_start_app", "") ?: ""
         _persistentNavigation.value = prefs.getBoolean("persistent_navigation", false)
         _tabBarMode.value = TabBarMode.valueOf(
             prefs.getString("tab_bar_mode", TabBarMode.OFF.name) ?: TabBarMode.OFF.name
@@ -347,6 +381,7 @@ object AppSettings {
         _tabBarActions.value = TabBarAction.parse(prefs.getString("tab_bar_actions", null))
         _tabBarVisibleCount.intValue = prefs.getInt("tab_bar_visible", TabBarAction.MAX_VISIBLE).coerceIn(1, TabBarAction.MAX_VISIBLE)
         _virtualStandby.value = prefs.getBoolean("virtual_standby", true)
+        _virtualStandbyDark.value = prefs.getBoolean("virtual_standby_dark", false)
         _virtualSystemApps.value = prefs.getBoolean("virtual_system_apps", false)
         _directMode.value = prefs.getBoolean("direct_mode", false)
         _directDevServer.value = prefs.getBoolean("direct_dev_server", false)
@@ -356,6 +391,10 @@ object AppSettings {
         _directCarMic.value = prefs.getBoolean("direct_car_mic", true)
         _homeClock.value = prefs.getBoolean("home_clock", false)
         _directClock.value = prefs.getString("direct_clock", "top_end") ?: "top_end"
+        _directResolution.value = prefs.getString("direct_resolution", "auto") ?: "auto"
+        _directFpsLimit.value = prefs.getString("direct_fps_limit", "auto") ?: "auto"
+        _directCodec.value = prefs.getString("direct_codec", "h264") ?: "h264"
+        _directDpiPercent.intValue = prefs.getInt("direct_dpi_percent", 100).coerceIn(50, 200)
         _directAvOffsetMs.intValue = prefs.getInt("direct_av_offset", 0).coerceIn(-400, 600)
         // Le auto (indirizzi Bluetooth di questo telefono) stanno in un file a parte, fuori da ogni backup; la scelta salvata
         // dalle versioni prima si sposta lì la prima volta
@@ -374,6 +413,7 @@ object AppSettings {
         _directHandshake.value = prefs.getString("direct_handshake", "auto") ?: "auto"
         _virtualAppsEnabled.value = prefs.getBoolean("virtual_apps_enabled", true)
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
+        _virtualAppScaleSplit.intValue = prefs.getInt("virtual_app_scale_split", 100).coerceIn(50, 200)
         _virtualSplitEnabled.value = prefs.getBoolean("virtual_split_enabled", false)
         _virtualSplitFraction.intValue = VirtualSplit.clampPercent(prefs.getInt("virtual_split_fraction", VirtualSplit.DEFAULT_PERCENT))
         _virtualSplitFractionStacked.intValue = VirtualSplit.clampStackedPercent(prefs.getInt("virtual_split_fraction_stacked", VirtualSplit.STACKED_DEFAULT_PERCENT))
@@ -569,6 +609,26 @@ object AppSettings {
         saveInt(context, "direct_av_offset", _directAvOffsetMs.intValue)
     }
 
+    fun setDirectDpiPercent(context: Context, value: Int) {
+        _directDpiPercent.intValue = value.coerceIn(50, 200)
+        saveInt(context, "direct_dpi_percent", _directDpiPercent.intValue)
+    }
+
+    fun setDirectCodec(context: Context, value: String) {
+        _directCodec.value = value
+        saveString(context, "direct_codec", value)
+    }
+
+    fun setDirectFpsLimit(context: Context, value: String) {
+        _directFpsLimit.value = value
+        saveString(context, "direct_fps_limit", value)
+    }
+
+    fun setDirectResolution(context: Context, value: String) {
+        _directResolution.value = value
+        saveString(context, "direct_resolution", value)
+    }
+
     fun setDirectClock(context: Context, value: String) {
         _directClock.value = value
         saveString(context, "direct_clock", value)
@@ -614,6 +674,11 @@ object AppSettings {
         saveBoolean(context, "virtual_standby", enabled)
     }
 
+    fun setVirtualStandbyDark(context: Context, enabled: Boolean) {
+        _virtualStandbyDark.value = enabled
+        saveBoolean(context, "virtual_standby_dark", enabled)
+    }
+
     fun setVirtualSplitEnabled(context: Context, enabled: Boolean) {
         _virtualSplitEnabled.value = enabled
         saveBoolean(context, "virtual_split_enabled", enabled)
@@ -640,6 +705,12 @@ object AppSettings {
         val value = BtInput.clampSpeed(percent)
         _btPointerSpeed.intValue = value
         saveInt(context, "bt_pointer_speed", value)
+    }
+
+    fun setVirtualAppScaleSplit(context: Context, percent: Int) {
+        val value = percent.coerceIn(50, 200)
+        _virtualAppScaleSplit.intValue = value
+        saveInt(context, "virtual_app_scale_split", value)
     }
 
     fun setVirtualAppScale(context: Context, percent: Int) {
@@ -733,10 +804,44 @@ object AppSettings {
         saveString(context, "last_url", url)
     }
 
+    // Un solo punto di ripresa alla volta, della Main o della Wide: chi lo scrive o lo cancella toglie anche quello dell'altra, se no
+    // la pagina chiusa da una riappariva dall'altra (l'avvio della Main legge il suo e, se vuoto, quello della Wide)
     fun setMainResumeUrl(context: Context, url: String) {
+        if (_wideResumeUrl.value.isNotEmpty()) {
+            _wideResumeUrl.value = ""
+            saveString(context, "wide_resume_url", "")
+        }
         if (_mainResumeUrl.value == url) return
         _mainResumeUrl.value = url
         saveString(context, "main_resume_url", url)
+    }
+
+    fun setFabPosition(context: Context, value: String) {
+        if (_fabPosition.value == value) return
+        _fabPosition.value = value
+        saveString(context, "fab_position", value)
+    }
+
+    fun setWideLastWasHome(context: Context, home: Boolean) {
+        if (_wideLastWasHome.value == home) return
+        _wideLastWasHome.value = home
+        saveBoolean(context, "wide_last_was_home", home)
+    }
+
+    fun setResumeApp(context: Context, packageName: String) {
+        if (_resumeApp.value == packageName) return
+        _resumeApp.value = packageName
+        saveString(context, "resume_app", packageName)
+    }
+
+    fun setWideResumeUrl(context: Context, url: String) {
+        if (_mainResumeUrl.value.isNotEmpty()) {
+            _mainResumeUrl.value = ""
+            saveString(context, "main_resume_url", "")
+        }
+        if (_wideResumeUrl.value == url) return
+        _wideResumeUrl.value = url
+        saveString(context, "wide_resume_url", url)
     }
 
     fun setWideLastUrl(context: Context, url: String) {
@@ -775,6 +880,12 @@ object AppSettings {
     fun setUiScale(context: Context, scale: Float) {
         _uiScale.floatValue = scale
         saveFloat(context, "ui_scale", scale)
+    }
+
+    /** L'app (indirizzo `app://pacchetto`) che si apre in schermo diviso accanto al browser all'avvio sull'auto; vuoto = nessuna. */
+    fun setSplitStartApp(context: Context, value: String) {
+        _splitStartApp.value = value
+        saveString(context, "split_start_app", value)
     }
 
     fun setAutoOpenFavoriteId(context: Context, id: String?) {

@@ -28,12 +28,18 @@ object VirtualAppAudio {
     private val handoff = AudioHandoff()
     private var users = 0
     private var audioManager: AudioManager? = null
+    private var appContext: Context? = null
     private var callback: AudioManager.AudioPlaybackCallback? = null
 
     private val tick = object : Runnable {
         override fun run() {
             val now = SystemClock.elapsedRealtime()
             handoff.onBrowser(CarMediaService.isBrowserPlaying(), now)
+            val manager = audioManager
+            val app = appContext
+            if (manager != null && app != null) {
+                VirtualAppResume.tick(app, mediaPlayers(manager.activePlaybackConfigurations) > 0, CarMediaService.isBrowserPlaying(), now)
+            }
             if (handoff.tick(now) == AudioHandoff.Action.RESUME_BROWSER) {
                 Log.i(TAG, "the app stopped: the browser that was playing resumes")
                 CarMediaService.sendPlayerCommand(VoiceCommands.PlayerAction.PLAY)
@@ -67,6 +73,7 @@ object VirtualAppAudio {
     private fun start(context: Context) {
         val manager = context.getSystemService(AudioManager::class.java) ?: return
         audioManager = manager
+        appContext = context
         handoff.reset(mediaPlayers(manager.activePlaybackConfigurations), CarMediaService.isBrowserPlaying())
         val observer = object : AudioManager.AudioPlaybackCallback() {
             override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>) {

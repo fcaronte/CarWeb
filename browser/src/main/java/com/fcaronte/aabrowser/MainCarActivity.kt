@@ -73,6 +73,8 @@ class MainCarActivity : CarActivity(), LifecycleOwner, ViewModelStoreOwner,
         setTheme(R.style.AppTheme)
         super.onCreate(bundle)
         running = WeakReference(this)
+        // La ripresa in una finestra nascosta (senza Shizuku) lascia il posto a questa Main
+        com.fcaronte.aabrowser.mediaservice.ResumeHost.handOverToRealMain()
 
         // Controlla permessi critici
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -195,6 +197,7 @@ class MainCarActivity : CarActivity(), LifecycleOwner, ViewModelStoreOwner,
         Log.d(PageResumeCheck.TAG, "Main in the car: resume")
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         BtInputRouter.register(btTarget)
+        com.fcaronte.aabrowser.direct.CarStats.start(this, "Main")
         AppSettings.enableWeatherByDefaultIfLocationGranted(this)
         updateSystemUi(true)
     }
@@ -202,6 +205,7 @@ class MainCarActivity : CarActivity(), LifecycleOwner, ViewModelStoreOwner,
     override fun onPause() {
         Log.d(PageResumeCheck.TAG, "Main in the car: pause")
         BtInputRouter.unregister(btTarget)
+        com.fcaronte.aabrowser.direct.CarStats.stop("Main")
         btTarget.release()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
         super.onPause()

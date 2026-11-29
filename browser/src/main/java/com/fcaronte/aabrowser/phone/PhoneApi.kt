@@ -82,7 +82,7 @@ object PhoneApi {
             MessageSpeaker.stop()
             json(JSONObject().put("ok", true))
         }
-        "/api/phone/voicenote" -> voiceNote(context, url.getQueryParameter("id"), url.getQueryParameter("op"))
+        "/api/phone/voicenote" -> voiceNote(context, url.getQueryParameter("id"), url.getQueryParameter("op"), url.getQueryParameter("at")?.toLongOrNull())
         "/api/phone/reply" -> reply(context, url.getQueryParameter("id"), url.getQueryParameter("text"))
         "/api/phone/dictate" -> dictate(context, url.getQueryParameter("op"))
         "/api/phone/draft" -> draft(url.getQueryParameter("op"))
@@ -121,7 +121,11 @@ object PhoneApi {
         val hide = AppSettings.phoneHideText.value
         val messages = JSONArray()
         c.messages.forEach { m ->
-            messages.put(JSONObject().put("from", m.sender).put("text", if (hide) "" else m.text).put("time", m.time))
+            messages.put(
+                JSONObject().put("from", m.sender).put("text", if (hide) "" else m.text).put("time", m.time)
+                    // Un messaggio vocale di WhatsApp: la pagina mostra il suo tasto per ascoltarlo
+                    .put("voice", c.isWhatsApp && m.isVoice && !hide)
+            )
         }
         return json(
             JSONObject().put("id", c.id).put("app", c.appLabel).put("title", c.title).put("canReply", c.canReply)
@@ -142,14 +146,16 @@ object PhoneApi {
     }
 
     // Ascolta il vocale WhatsApp della conversazione (file letto con Shizuku); op=stop ferma. Con il testo nascosto no.
-    private fun voiceNote(context: Context, id: String?, op: String?): WebResourceResponse {
+    private fun voiceNote(context: Context, id: String?, op: String?, at: Long?): WebResourceResponse {
         if (op == "stop") {
             VoiceNotePlayer.stop()
             return json(JSONObject().put("ok", true))
         }
         val c = id?.let(MessageStore::find) ?: return status(404, "Not Found")
-        if (AppSettings.phoneHideText.value || !c.hasVoiceNote) return json(JSONObject().put("ok", false))
-        VoiceNotePlayer.play(context, c)
+        // Un messaggio vocale preciso (la sua ora) oppure, senza, l'ultimo della conversazione
+        val voiceMessage = if (at != null) c.messages.firstOrNull { it.time == at && it.isVoice } else null
+        if (AppSettings.phoneHideText.value || !c.isWhatsApp || (voiceMessage == null && !c.hasVoiceNote)) return json(JSONObject().put("ok", false))
+        VoiceNotePlayer.play(context, c, messageTime = voiceMessage?.time)
         return json(JSONObject().put("ok", true))
     }
 

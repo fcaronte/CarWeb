@@ -6,4 +6,29 @@ import androidx.compose.runtime.mutableStateOf
 /** C'è una sessione in modalità diretta in corso (CarWeb è lo schermo dell'auto, senza Android Auto). */
 object DirectState {
     val active = mutableStateOf(false)
+
+    /** Quando è finita l'ultima sessione (orologio di sistema, ms; 0 = mai): una pausa che arriva subito dopo non è dell'utente. */
+    @Volatile
+    var endedAt = 0L
+
+    /** H.265 non è partito in questa esecuzione dell'app (codificatore o autoradio): si resta su H.264 fino al riavvio. */
+    @Volatile var hevcFailed = false
+
+    /** Finita da poco: la pagina che suonava smette perché sparisce la finestra, non perché l'utente ha messo in pausa. */
+    fun endedRecently(withinMs: Long = 30_000L): Boolean =
+        endedAt != 0L && android.os.SystemClock.elapsedRealtime() - endedAt < withinMs
+
+    /** Lo ha messo la sessione in corso: chiede all'autoradio di mostrare la sua schermata (lo stereo) senza chiudere il collegamento. */
+    @Volatile
+    var leaveToHeadUnit: (() -> Unit)? = null
+
+    /**
+     * «Esci» con la modalità diretta: come in Android Auto si torna alla schermata dell'autoradio e il telefono resta collegato, così
+     * l'utente riapre «Android Auto» dall'autoradio quando vuole. Vero se c'era una sessione a cui chiederlo.
+     */
+    fun leave(): Boolean {
+        val action = leaveToHeadUnit ?: return false
+        action()
+        return true
+    }
 }

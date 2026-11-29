@@ -65,7 +65,7 @@
     <string name="selected_favorite_label">المفضلة المحددة</string>
     <string name="auto_open_none">بلا (فتح لوحة التحكم)</string>
     <string name="autoplay_label">تشغيل الوسائط تلقائياً</string>
-    <string name="autoplay_desc">السماح بتشغيل الصوت والفيديو فوراً عند فتح علامات التبويب</string>
+    <string name="autoplay_desc">السماح بتشغيل الصوت والفيديو فوراً عند فتح علامات التبويب. يستأنف أيضًا ما كان يُشغَّل عند إعادة اتصال السيارة.</string>
     <string name="weather_widget_label">أداة الطقس في شريط المشغل</string>
     <string name="weather_widget_desc">عرض الطقس ودرجة الحرارة في شريط المشغل عندما يكون التشغيل متوقفاً</string>
     <string name="weather_clear">صافٍ</string>
@@ -540,6 +540,8 @@
     <string name="vapp_enabled_desc">يعرض صفحة «تطبيقات أخرى» وتطبيقات الهاتف على شاشة السيارة. يحتاج إلى Shizuku. أوقفه إن لم تكن تستخدمه.</string>
     <string name="vapp_standby_label">شاشة توقف الهاتف</string>
     <string name="vapp_standby_desc">ما دام تطبيق من الهاتف على شاشة السيارة، يبقى الهاتف مضاءً لكنه يعرض شاشة سوداء «CarWeb نشط» (اسحب لإلغاء القفل)، ويعرضها من جديد عندما تتوقف عن استخدامه.</string>
+    <string name="vapp_standby_dark_label">يبدو مطفأً</string>
+    <string name="vapp_standby_dark_desc">شاشة الانتظار سوداء تمامًا بأقل سطوع وبدون نص، فيبدو الهاتف مطفأً. اسحب للأعلى لاستعادة الهاتف.</string>
     <string name="vapp_system_label">إظهار تطبيقات النظام</string>
     <string name="vapp_system_desc">تعرض صفحة التطبيقات الأخرى أيضًا التطبيقات المثبّتة مسبقًا على الهاتف (الإعدادات والكاميرا والهاتف…). تظهر المفضلات والتطبيقات التي ثبّتّها دائمًا.</string>
     <string name="settings_category_direct">الوضع المباشر (تجريبي)</string>
@@ -610,7 +612,7 @@
     <string name="phone_no_speech">التعرف على الكلام غير متاح على هذا الهاتف</string>
     <string name="settings_category_phone">الهاتف والرسائل</string>
     <string name="phone_settings_intro">تُقرأ رسائل تطبيقاتك (WhatsApp وSignal والرسائل النصية…) من إشعاراتها وتظهر في صفحة الهاتف والرسائل، مع القراءة بصوت عالٍ والرد بالصوت أو بلوحة المفاتيح. لا يُحفظ شيء ولا يُرسل إلى أي مكان، والنص لا يدخل السجل أبدًا.</string>
-    <string name="phone_access_open">السماح بالوصول إلى الإشعارات</string>
+    <string name="phone_access_open">الوصول إلى الإشعارات</string>
     <string name="phone_access_on">الوصول إلى الإشعارات مسموح</string>
     <string name="phone_access_off">الوصول إلى الإشعارات غير مسموح بعد</string>
     <string name="phone_hide_text_label">إخفاء نص الرسائل</string>
@@ -698,6 +700,13 @@
     <string name="phone_favorite_add">إضافة إلى المفضلة</string>
     <string name="phone_favorite_remove">إزالة من المفضلة</string>
     <string name="direct_notification_stop">قطع الاتصال</string>
+    <string name="direct_dpi_label">حجم كل شيء (DPI)</string>
+    <string name="direct_dpi_desc">في الوضع المباشر فقط: يضبط الكثافة التي تحددها وحدة السيارة. الأعلى = كل شيء أكبر (مفيد إن لم تعرض الوحدة دقة أعلى)؛ الأقل = يتسع محتوى أكثر. يسري عند الاتصال التالي.</string>
+    <string name="direct_resolution_label">دقة الفيديو</string>
+    <string name="direct_resolution_desc">دقة الصورة المرسلة إلى وحدة السيارة. الأعلى أكثر وضوحًا لكنها أثقل على الهاتف والاتصال؛ والأقل أخف. يمكن استخدام الأحجام التي تعرضها الوحدة فقط، وإلا يسري اختيارها. يسري عند الاتصال التالي.</string>
+    <string name="direct_resolution_auto">تلقائي (وحدة السيارة)</string>
+    <string name="direct_resolution_highest">الأعلى المتاحة</string>
+    <string name="direct_resolution_lowest">الأدنى المتاحة</string>
     <string name="direct_clock_label">ساعة على شاشة السيارة</string>
     <string name="direct_clock_desc">الوضع المباشر لا يحتوي على شريط Android Auto: يمكن لـ CarWeb رسم ساعة صغيرة.</string>
     <string name="direct_clock_off">إيقاف</string>
@@ -739,4 +748,18 @@
     <string name="direct_wireless_learn_desc">عندما تتصل سيارة مقترنة تدعم Android Auto اللاسلكي عبر Bluetooth، يتصل CarWeb بها ويتذكرها. السيارات التي تنساها لا تُضاف مجددًا من تلقاء نفسها.</string>
     <string name="direct_known_cars_label">السيارات المحفوظة</string>
     <string name="direct_known_cars_none">المس سيارة لنسيانها</string>
+    <string name="phone_say_offer_reply">هل تريد الرد على %1$s؟</string>
+    <string name="phone_say_offer_listen">هل تريد الاستماع إلى الرسالة الصوتية؟</string>
+    <string name="direct_fps_label">عدد إطارات الفيديو في الثانية</string>
+    <string name="direct_fps_desc">الحد الأقصى للإطارات في الثانية المرسلة إلى جهاز السيارة. إطارات أقل تعني جهدًا أقل للهاتف (يسخن أقل)؛ 30 تكفي لصفحات الويب. يسري من الاتصال التالي.</string>
+    <string name="direct_fps_auto">حسب جهاز السيارة</string>
+    <string name="direct_codec_label">ترميز الفيديو</string>
+    <string name="direct_codec_desc">يعمل H.264 في كل مكان. يستخدم H.265 نطاقًا أقل ولا يُستخدم إلا إذا عرضه جهاز السيارة وكان الهاتف قادرًا على ترميزه، وإلا يبقى H.264. قد لا تدعمه كل السيارات: إذا بقيت الصورة سوداء فارجع إلى H.264. يسري من الاتصال التالي.</string>
+    <string name="direct_codec_h265">H.265 (إذا دعمته السيارة)</string>
+    <string name="vapp_scale_split_label">حجم التطبيق في الشاشة المقسمة</string>
+    <string name="vapp_scale_split_desc">ينطبق فقط على التطبيق المجاور للمتصفح. الأصغر يعرض مزيدًا من التطبيق في اللوحة الضيقة (مثل Waze ذي اللافتات الضخمة). ينطبق على التطبيقات المفتوحة من الآن.</string>
+    <string name="direct_aa_notifications">الوصول إلى الإشعارات (Android Auto)</string>
+    <string name="split_start_label">تطبيق في الشاشة المقسمة عند البدء</string>
+    <string name="split_start_desc">يفتح التطبيق المختار بجانب المتصفح عند تشغيل CarWeb في السيارة (مثل الملاحة). يتطلب Shizuku وإعدادات الشاشة المقسمة أدناه.</string>
+    <string name="split_start_app_label">التطبيق المراد فتحه</string>
 </resources>

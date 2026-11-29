@@ -19,6 +19,9 @@ object MediaFocusManager {
 
     interface MediaClient {
         val source: Source
+
+        /** La scheda di questa pagina (Main): la stessa scheda può avere due pagine, sul telefono e sull'auto. */
+        val tabKey: String? get() = null
         fun pauseMedia()
         fun onFocusLost()
         fun onFocusGained()
@@ -60,7 +63,10 @@ object MediaFocusManager {
             previousClientLostAt = SystemClock.elapsedRealtime()
             // Sgancia la riproduzione precedente: niente più aggiornamenti verso il player e media in pausa
             prevClient.onFocusLost()
-            prevClient.pauseMedia()
+            // Un'altra pagina della STESSA scheda (telefono e auto, stesso account): non si mette in pausa, il suo stato è lo specchio
+            // dell'altra e la pausa varrebbe anche per la pagina che sta suonando (Spotify). Il player passa e basta
+            val samePage = prevClient.tabKey != null && prevClient.tabKey == client.tabKey
+            if (!samePage) prevClient.pauseMedia()
         }
 
         AppLog.d(TAG, "Media focus GRANTED to ${client.source}")
@@ -84,4 +90,8 @@ object MediaFocusManager {
 
     @Synchronized
     fun getActiveSource(): Source? = activeClient?.source
+
+    /** Il client che ha il player adesso (per chi deve capire se un altro report viene dalla stessa scheda). */
+    @Synchronized
+    fun activeClient(): MediaClient? = activeClient
 }

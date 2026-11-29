@@ -22,6 +22,10 @@ internal class DirectVideo(
     private val height: Int,
     private val frameRate: Int,
     private val bitRate: Int,
+    /** Tetto ai fotogrammi che vanno al codificatore (0 = nessuno): il display virtuale ne produce a 60 Hz comunque. */
+    private val maxFps: Int = 0,
+    /** H.265 (HEVC) al posto di H.264. */
+    private val hevc: Boolean = false,
     private val onConfig: (ByteArray) -> Unit,
     private val onFrame: (data: ByteArray, ptsUs: Long, key: Boolean) -> Unit,
 ) {
@@ -29,29 +33,34 @@ internal class DirectVideo(
     private var thread: Thread? = null
     private val running = AtomicBoolean(false)
 
+    /** Fotogrammi e byte usciti dal codificatore dall'avvio, per le statistiche ([DirectStats]). */
+    val framesOut = java.util.concurrent.atomic.AtomicLong()
+    val bytesOut = java.util.concurrent.atomic.AtomicLong()
+
     /** Superficie su cui disegna il display virtuale; vale dopo [start]. */
     var inputSurface: Surface? = null
         private set
 
     fun start() {
-        val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height).apply {
+        val format = MediaFormat.createVideoFormat(if (hevc) MediaFormat.MIMETYPE_VIDEO_HEVC else MediaFormat.MIMETYPE_VIDEO_AVC, width, height).apply {
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
             setInteger(MediaFormat.KEY_BIT_RATE, bitRate)
             setInteger(MediaFormat.KEY_FRAME_RATE, frameRate)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
-            setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline)
+            if (maxFps > 0) setFloat("max-fps-to-encoder", maxFps.toFloat())
+            setInteger(MediaFormat.KEY_PROFILE, if (hevc) MediaCodecInfo.CodecProfileLevel.HEVCProfileMain else MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline)
             // Alcuni codificatori ignorano queste due: le autoradio vogliono SPS/PPS prima di ogni fotogramma chiave
             setInteger("prepend-sps-pps-to-idr-frames", 1)
             setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, 100_000L)
         }
-        val created = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+        val created = MediaCodec.createEncoderByType(if (hevc) MediaFormat.MIMETYPE_VIDEO_HEVC else MediaFormat.MIMETYPE_VIDEO_AVC)
         created.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         inputSurface = created.createInputSurface()
         created.start()
         codec = created
         running.set(true)
         thread = Thread({ drain(created) }, "carweb-direct-video").also { it.start() }
-        Log.i(TAG, "encoder ${width}x$height@$frameRate $bitRate bit/s")
+        Log.i(TAG, "encoder ${if (hevc) "H.265" else "H.264"} ${width}x$height@$frameRate $bitRate bit/s")
     }
 
     /** L'autoradio ha perso fotogrammi o il progetto torna visibile: il prossimo fotogramma deve essere chiave. */
@@ -101,7 +110,10 @@ internal class DirectVideo(
                     buffer.get(data)
                     when {
                         info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0 -> onConfig(data)
-                        else -> onFrame(data, info.presentationTimeUs, info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0)
+                        else -> {
+                            framesOut.incrementAndGet(); bytesOut.addAndGet(info.size.toLong())
+                            onFrame(data, info.presentationTimeUs, info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0)
+                        }
                     }
                 }
             } finally {
@@ -115,5 +127,16 @@ internal class DirectVideo(
 
     companion object {
         private const val TAG = "DirectVideo"
+
+        /** Codificatori video del telefono, per il registro e per scegliere H.265: «H.264 (hardware), H.265 (software)». */
+        fun encoders(): String = try {
+            val list = android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).codecInfos.filter { it.isEncoder }
+            listOf("H.264" to MediaFormat.MIMETYPE_VIDEO_AVC, "H.265" to MediaFormat.MIMETYPE_VIDEO_HEVC).mapNotNull { (name, mime) ->
+                val found = list.filter { info -> info.supportedTypes.any { it.equals(mime, true) } }
+                if (found.isEmpty()) null else "$name (${if (found.any { it.isHardwareAccelerated }) "hardware" else "software"})"
+            }.joinToString().ifEmpty { "none" }
+        } catch (_: Exception) {
+            "unknown"
+        }
     }
 }

@@ -30,7 +30,7 @@ object TabManager {
     val activeTab: TabState?
         get() = if (activeTabIndex in tabs.indices) tabs[activeTabIndex] else null
 
-    // Due pagine web affiancate nello schermo diviso della Main: la scheda attiva e la sua compagna. Vale finché la scheda
+    // Due schede affiancate (pagine web o app del telefono) nello schermo diviso della Main: la scheda attiva e la sua compagna. Vale finché la scheda
     // attiva è una delle due; chiudendo una delle due, o passando a una terza scheda, la coppia finisce
     private var sideBySide by mutableStateOf<Pair<String, String>?>(null)
 
@@ -43,7 +43,7 @@ object TabManager {
             pair.second -> pair.first
             else -> return null
         }
-        val ok = tabs.any { it.id == partner } && tabs.none { VirtualApps.isAppUrl(it.url) && it.id in pair.toList() }
+        val ok = tabs.any { it.id == partner }
         return partner.takeIf { ok }
     }
 
@@ -51,7 +51,6 @@ object TabManager {
     fun toggleSideBySide(index: Int) {
         val target = tabs.getOrNull(index) ?: return
         val active = activeTab ?: return
-        if (VirtualApps.isAppUrl(target.url) || VirtualApps.isAppUrl(active.url)) return
         val pair = sideBySide
         if (pair != null && target.id in pair.toList()) {
             sideBySide = null

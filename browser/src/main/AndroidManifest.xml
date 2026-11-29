@@ -180,10 +180,11 @@
         </service>
 
         <!-- Modalità diretta: tiene la connessione con l'autoradio (server di sviluppo, USB e wireless nelle tappe dopo) -->
+        <!-- Esportata perché la shell di Shizuku (uid 2000) la apre al collegamento Bluetooth: con exported=false rifiutava (SecurityException, registro del 29/11/2026). Fa solo una cosa: collegare l'autoradio già scelta, e solo con la modalità diretta accesa -->
         <!-- Collega ora l'autoradio wireless: tasto rapido dell'icona e, con Shizuku, avvio dalla shell al collegamento Bluetooth -->
         <activity
             android:name=".direct.DirectConnectActivity"
-            android:exported="false"
+            android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:taskAffinity=""

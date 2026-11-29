@@ -248,11 +248,19 @@ fun BrowserScreen(
     val context = LocalContext.current
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val voicePrompt = stringResource(R.string.voice_prompt)
+    // Questa BrowserScreen è quella dell'auto (Main in auto, anche in modalità diretta), non quella del telefono
+    val inCarScreen = carInputManager != null || LocalActivity.current == null
+    val hiddenHostScreen = inCarScreen && LocalActivity.current == null && !com.fcaronte.aabrowser.direct.DirectState.active.value
 
     // Ogni scheda ha il suo collegamento al player di Android Auto: lo controlla l'ultima che avvia un media
     val mediaSessionManager = remember(tabId) {
         if (AppSettings.mediaPlayerEnabled.value) {
-            MediaSessionManager(context.applicationContext, MediaFocusManager.Source.MAIN_APP)
+            MediaSessionManager(context.applicationContext, MediaFocusManager.Source.MAIN_APP).also {
+                it.tabKey = tabId
+                it.isCarPage = inCarScreen
+                // La Main nascosta della ripresa senza Shizuku: sull'auto, senza attività e senza sessione diretta
+                it.isHiddenHost = hiddenHostScreen
+            }
         } else {
             null
         }
@@ -500,6 +508,12 @@ fun BrowserScreen(
     }
 
     // Effetto separato per la pulizia definitiva quando la scheda viene rimossa dalla composizione
+    // La pagina dell'auto di questa scheda esiste finché questa composizione c'è (la pagina del telefono, se c'è, non decide)
+    DisposableEffect(tabId) {
+        if (inCarScreen) MediaSessionManager.setCarTab(tabId, true)
+        onDispose { MediaSessionManager.setCarTab(tabId, false) }
+    }
+
     DisposableEffect(tabId) {
         onDispose {
             // Scheda chiusa dall'utente (non più in TabManager): il video che ricordava non va riaperto al viaggio dopo.
@@ -756,6 +770,7 @@ fun BrowserScreen(
                             lastRenderCrashAt = lastRenderCrashAt,
                             isAppDark = isAppDark,
                             isTabActive = isTabActive,
+                            inCar = carInputManager != null || activity == null,
                             actualDisplayScale = actualDisplayScale,
                             actualDesktopScale = actualDesktopScale,
                             currentIsTabActive = { currentIsTabActive },
@@ -965,7 +980,9 @@ internal fun rememberResumePoint(
     val now = android.os.SystemClock.uptimeMillis()
     if (minIntervalMs > 0 && now - lastResumeSaveAt < minIntervalMs) return
     val pageUrl = liveTabUrls[tabId] ?: TabManager.tabs.firstOrNull { it.id == tabId }?.url ?: return
-    if (!VoiceCommandRouter.isResumable(pageUrl)) {
+    // Gli altri siti si ricordano solo se la pagina ha preso davvero il player (una riproduzione vera, non un'anteprima muta)
+    val realPlayback = com.fcaronte.aabrowser.mediaservice.MediaFocusManager.getActiveSource() != null
+    if (!VoiceCommandRouter.isResumable(pageUrl) && !(realPlayback && VoiceCommandRouter.isResumableSite(pageUrl))) {
         AppLog.d("ResumePoint", "not resumable: playing=$isPlaying, host=${android.net.Uri.parse(pageUrl).host}, watch=${pageUrl.contains("/watch")}")
         return
     }
@@ -985,7 +1002,12 @@ internal fun rememberResumePoint(
         }
         resumeSavedByTab[tabId] = saved
         AppSettings.setMainResumeUrl(context, saved)
-    } else if (state.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+        // Un solo punto di ripresa alla volta: l'ultimo che ha suonato (una pagina, non più un'app del telefono)
+        com.fcaronte.aabrowser.smartphone.VirtualAppResume.forget(context)
+    } else if (state.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) &&
+        !com.fcaronte.aabrowser.direct.DirectState.endedRecently()
+    ) {
+        // (una pausa arrivata subito dopo la fine del collegamento diretto è la finestra che sparisce, non l'utente)
         resumeSavedByTab.remove(tabId)
         AppSettings.setMainResumeUrl(context, "")
     }
@@ -1001,10 +1023,38 @@ internal fun detachResumePoint(tabId: String) {
 
 /** Scheda chiusa dall'utente: se era lei a suonare, il viaggio dopo non la riapre. */
 private fun forgetResumePoint(context: Context, tabId: String) {
-    liveTabUrls.remove(tabId)
-    val saved = resumeSavedByTab.remove(tabId) ?: return
+    val closedUrl = liveTabUrls.remove(tabId)
+    val saved = resumeSavedByTab.remove(tabId)
+    if (saved == null) {
+        // La scheda non aveva scritto il punto in questa esecuzione (l'ha riaperta la ripresa, o è di un viaggio prima) ma è la
+        // pagina che il punto ricorda: chiuderla vuol dire non volerla più (log del 29/11/2026: YouTube si riapriva a ogni avvio
+        // anche chiudendo tutte le schede, perché il punto salvato restava)
+        val remembered = AppSettings.mainResumeUrl.value.ifEmpty { AppSettings.wideResumeUrl.value }
+        if (closedUrl != null && remembered.isNotEmpty() && sameResumeTarget(closedUrl, remembered)) {
+            android.util.Log.i("ResumePoint", "tab of the remembered page closed: forgotten")
+            AppSettings.setMainResumeUrl(context, "")
+        }
+        return
+    }
     // Un'altra scheda ha già scritto un punto più nuovo: quello resta
     if (AppSettings.mainResumeUrl.value != saved) return
-    AppLog.d("ResumePoint", "tab closed: forgotten")
+    android.util.Log.i("ResumePoint", "tab closed: forgotten")
     AppSettings.setMainResumeUrl(context, "")
+}
+
+/** Stessa pagina del punto di ripresa: lo stesso video di YouTube (parametro v) o, per gli altri, lo stesso sito (senza m./www.). */
+private fun sameResumeTarget(pageUrl: String, resumeUrl: String): Boolean = try {
+    val a = android.net.Uri.parse(pageUrl)
+    val b = android.net.Uri.parse(resumeUrl)
+    val siteA = com.fcaronte.aabrowser.web.DesktopModeSites.siteKey(a.host).orEmpty()
+    val siteB = com.fcaronte.aabrowser.web.DesktopModeSites.siteKey(b.host).orEmpty()
+    if (siteA.isEmpty() || siteA != siteB) false
+    else if (VoiceCommands.isYouTubeUrl(pageUrl) && VoiceCommands.isYouTubeUrl(resumeUrl)) {
+        val va = a.getQueryParameter("v")
+        val vb = b.getQueryParameter("v")
+        // Senza il video nell'indirizzo (home o ricerca di YouTube) basta lo stesso sito: il punto era di un video di quel sito
+        va == null || vb == null || va == vb
+    } else true
+} catch (_: Exception) {
+    false
 }

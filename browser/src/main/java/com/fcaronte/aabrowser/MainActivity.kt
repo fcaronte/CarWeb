@@ -1,6 +1,7 @@
 package com.fcaronte.aabrowser
 
 import android.Manifest
+import android.app.KeyguardManager
 import android.app.SearchManager
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -8,8 +9,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.util.Log
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -46,7 +50,7 @@ class MainActivity : ComponentActivity() {
         // Prova: alla riconnessione il servizio multimediale apre questa schermata sullo schermo del telefono
         // (la stessa WebView che già suona in background) e la rimanda subito dietro. Android 10+ può rifiutare
         // un avvio dallo sfondo: il rifiuto resta nel log di sistema, qui si vede solo se l'apertura è arrivata
-        if (intent?.getBooleanExtra(EXTRA_RESUME_BEHIND, false) == true) {
+        if (intent?.getBooleanExtra(EXTRA_RESUME_BEHIND, false) == true || com.fcaronte.aabrowser.ui.MainResume.consumeBehind()) {
             Log.i(RESUME_TAG, "Phone screen opened for the media resume: sending it behind")
             scheduleMoveToBack()
         }
@@ -58,18 +62,64 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleVoiceSearch(intent)
-        if (intent.getBooleanExtra(EXTRA_RESUME_BEHIND, false)) {
+        if (intent.getBooleanExtra(EXTRA_RESUME_BEHIND, false) || com.fcaronte.aabrowser.ui.MainResume.consumeBehind()) {
             Log.i(RESUME_TAG, "Phone screen brought up for the media resume: sending it behind")
+            // La Main era già aperta: la sua ripresa non parte da sola, la si chiede
+            com.fcaronte.aabrowser.ui.MainResume.request()
             scheduleMoveToBack()
         }
     }
 
-    // Dopo il primo disegno: prima la pagina si carica, poi la schermata torna dov'era
+    private var resumeBehindStartedAt = 0L
+    private var resumeBehindRunning = false
+
+    /**
+     * La Main si apre sul telefono solo per riprendere ciò che suonava (alla riconnessione con Android Auto), poi torna dietro. Prima
+     * tornava dietro subito (nel log: 35 ms dopo): ferma, la Compose non disegna e la pagina non viene nemmeno creata, quindi la
+     * ripresa partiva solo aprendo l'app. Ora resta finché non suona (al massimo [RESUME_BEHIND_MAX_MS]). Se il telefono è bloccato o a
+     * schermo spento si mostra sopra il blocco con la luminosità al minimo (quasi nera); se lo si sta usando non si tocca niente.
+     */
     private fun scheduleMoveToBack() {
-        Handler(Looper.getMainLooper()).post {
-            val moved = moveTaskToBack(true)
-            Log.i(RESUME_TAG, "Phone screen sent behind: $moved")
+        val now = SystemClock.elapsedRealtime()
+        resumeBehindStartedAt = now
+        if (resumeBehindRunning) return
+        resumeBehindRunning = true
+        val power = getSystemService(PowerManager::class.java)
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        val dark = power?.isInteractive == false || keyguard?.isKeyguardLocked == true
+        if (dark) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            window.attributes = window.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_OFF }
         }
+        Log.i(RESUME_TAG, "Phone screen kept for the media resume (locked or off=$dark)")
+        val handler = Handler(Looper.getMainLooper())
+        var playingSince = 0L
+        handler.postDelayed(object : Runnable {
+            override fun run() {
+                val t = SystemClock.elapsedRealtime()
+                if (com.fcaronte.aabrowser.mediaservice.CarMediaService.isBrowserPlaying()) {
+                    if (playingSince == 0L) playingSince = t
+                } else {
+                    playingSince = 0L
+                }
+                val playing = playingSince != 0L && t - playingSince >= 1500L
+                if (!playing && t - resumeBehindStartedAt < RESUME_BEHIND_MAX_MS) {
+                    handler.postDelayed(this, 500L)
+                    return
+                }
+                if (dark) {
+                    setShowWhenLocked(false)
+                    setTurnScreenOn(false)
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    window.attributes = window.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
+                }
+                resumeBehindRunning = false
+                val moved = moveTaskToBack(true)
+                Log.i(RESUME_TAG, "Phone screen sent behind: $moved (playing=$playing)")
+            }
+        }, 1000L)
     }
 
     // "Ok Google, metti … su AABrowser" sul telefono, sui sistemi che aprono l'app con l'intent invece di usare la
@@ -82,6 +132,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         AppSettings.enableWeatherByDefaultIfLocationGranted(this)
+        // Riportata avanti dalla shell (un'app già aperta riceve solo il suo task davanti, senza un nuovo intento): ripresa e ritorno dietro
+        if (com.fcaronte.aabrowser.ui.MainResume.consumeBehind()) {
+            Log.i(RESUME_TAG, "Phone screen brought to the front by the shell for the media resume")
+            com.fcaronte.aabrowser.ui.MainResume.request()
+            scheduleMoveToBack()
+        }
     }
 
     @Deprecated("Deprecated in Java")
@@ -133,6 +189,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_RESUME_BEHIND = "com.fcaronte.aabrowser.RESUME_BEHIND"
 
         private const val RESUME_TAG = "ResumePoint"
+        private const val RESUME_BEHIND_MAX_MS = 25_000L
     }
 
 }

@@ -390,8 +390,17 @@ object AdBlockJavascript {
         function adSpeed(video) {
             const t = window.aabAdTrace;
             if (!t) return 16.0;
-            if (t.normal) return 1.0;
+            if (t.normal || t.clock) return 1.0;
             const now = Date.now();
+            // Annuncio che a 16x dovrebbe già essere finito (durata / 16, con margine) e non lo è: lo chiude l'orologio, non il
+            // filmato (visto nel registro del 29/11/2026: un annuncio di 10 s girava in cerchio a 16x per 13 s, sempre lo stesso
+            // pezzo). Accelerare non serve a niente e si vede solo che si ripete: velocità normale per il resto
+            const dur = video.duration;
+            if (isFinite(dur) && dur > 0 && now - t.start > dur * 1000 / 16 + 2500) {
+                t.clock = true; // niente salto alla fine: il filmato gira in cerchio e il salto lo farebbe solo ripartire
+                console.log('AABrowser AdBlock: the ad outlasts its length at 16x (timed by the clock), normal speed for the rest of this ad');
+                return 1.0;
+            }
             if (now - t.start < 2000) {
                 t.checkAt = now;
                 t.checkMedia = video.currentTime;
@@ -409,6 +418,35 @@ object AdBlockJavascript {
                 }
             }
             return 16.0;
+        }
+
+        // Avviso sopra il player mentre l'app lavora sulla pubblicità: durante il caricamento lo schermo resta nero e sembra bloccato.
+        // Solo DOM e textContent (Trusted Types), non prende tocchi, sta dentro il player così si vede anche a schermo intero
+        const AD_NOTICE = {
+            it: 'Salto la pubblicità…', en: 'Skipping the ad…', de: 'Werbung wird übersprungen…', fr: 'Je passe la publicité…',
+            es: 'Saltando el anuncio…', pt: 'A saltar o anúncio…', ru: 'Пропускаю рекламу…', ar: 'جارٍ تخطي الإعلان…',
+            hi: 'विज्ञापन छोड़ा जा रहा है…', hu: 'Hirdetés átugrása…', zh: '正在跳过广告…'
+        };
+        function adNoticeText() {
+            const l = (document.documentElement.lang || navigator.language || 'en').toLowerCase().slice(0, 2);
+            return AD_NOTICE[l] || AD_NOTICE.en;
+        }
+        function showAdNotice(player) {
+            if (!player) return;
+            let el = document.getElementById('aab-ad-notice');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'aab-ad-notice';
+                el.setAttribute('style', 'position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2147483647;' +
+                    'background:rgba(0,0,0,0.75);color:#fff;font:600 14px sans-serif;padding:6px 14px;border-radius:16px;' +
+                    'pointer-events:none;white-space:nowrap;');
+                el.textContent = adNoticeText();
+            }
+            if (el.parentNode !== player) player.appendChild(el);
+        }
+        function hideAdNotice() {
+            const el = document.getElementById('aab-ad-notice');
+            if (el && el.parentNode) el.parentNode.removeChild(el);
         }
 
         // Controllo della pubblicità: lo chiamano l'observer (subito), gli eventi di navigazione e il giro ogni 500 ms
@@ -479,13 +517,29 @@ object AdBlockJavascript {
                 }
                 video.playbackRate = adSpeed(video);
                 traceAd(video);
+                showAdNotice(player);
 
                 // Pubblicità lunghe non saltabili: anche a 16x durano minuti, o si fermano a caricare perché il
                 // buffer non tiene il passo. Il video della pubblicità va alla fine e YouTube passa a quello vero.
                 // Solo se lo dice il player stesso (classe letta adesso), mai su un video che non è pubblicità
                 const classAd = player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting'));
                 const adDuration = video.duration;
-                if (classAd && isFinite(adDuration) && adDuration > 1 && video.currentTime < adDuration - 1) {
+                // Salto solo se serve: annuncio lungo (oltre 60 s, a 16x durerebbe troppo) o fermo a caricare (adSpeed è tornata a 1x).
+                // Quelli brevi vanno al 16x e si vedono scorrere: il salto subito alla fine lasciava lo schermo nero
+                const t0 = window.aabAdTrace;
+                // Un annuncio che ricomincia da capo (la posizione torna indietro di oltre 2 s) è già stato visto tutto: YouTube non lo
+                // chiude (registro del 29/11/2026: 15 s di filmato che giravano da oltre 50 s a velocità normale). Si porta alla fine
+                // così «finisce» davvero; solo dopo il primo giro, quindi niente schermo nero subito
+                if (t0) {
+                    const cur = video.currentTime;
+                    if (t0.prev !== undefined && cur < t0.prev - 2 && !t0.looped) {
+                        t0.looped = true;
+                        console.log('AABrowser AdBlock: the ad video starts over (looping), jumping to its end');
+                    }
+                    t0.prev = cur;
+                }
+                const needsJump = adDuration > 60 || (t0 && (t0.normal || t0.looped));
+                if (classAd && needsJump && isFinite(adDuration) && adDuration > 1 && video.currentTime < adDuration - 1) {
                     try { video.currentTime = adDuration - 0.1; } catch (e) {}
                 }
 
@@ -506,6 +560,7 @@ object AdBlockJavascript {
                 if (window.aabIsAdPlaying) {
                     window.aabIsAdPlaying = false;
                     endAdTrace();
+                    hideAdNotice();
 
                     // Ritardo di assestamento per permettere a YouTube di ripristinare il timing del video principale
                     // ed evitare il salto a inizio video o il disalignamento della seekbar.

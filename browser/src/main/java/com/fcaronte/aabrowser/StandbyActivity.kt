@@ -73,7 +73,11 @@ class StandbyActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // Luminosità bassa, qualunque sia quella scelta dall'utente: sullo schermo OLED i pixel neri non consumano. Non al
         // minimo di Android (BRIGHTNESS_OVERRIDE_OFF): su molti telefoni è quasi buio e la scritta non si legge
-        window.attributes = window.attributes.apply { screenBrightness = STANDBY_BRIGHTNESS }
+        // Opzione «schermo spento»: nero pieno, luminosità al minimo di Android e nessuna scritta (si sblocca scorrendo)
+        val dark = com.fcaronte.aabrowser.settings.AppSettings.virtualStandbyDark.value
+        window.attributes = window.attributes.apply {
+            screenBrightness = if (dark) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_OFF else STANDBY_BRIGHTNESS
+        }
         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -108,6 +112,7 @@ class StandbyActivity : ComponentActivity() {
             addView(label(strings.getString(R.string.standby_hint), 18f, HINT_COLOR, top = 6), wrap)
         }
         column = content
+        if (dark) content.visibility = View.GONE
         pulse = ObjectAnimator.ofFloat(arrow, View.ALPHA, 0.3f, 1f).apply {
             duration = 1400
             repeatMode = ValueAnimator.REVERSE

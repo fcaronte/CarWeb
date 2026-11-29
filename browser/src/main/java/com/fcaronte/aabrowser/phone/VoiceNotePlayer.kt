@@ -31,14 +31,17 @@ object VoiceNotePlayer {
     enum class Result { PLAYING, NOT_FOUND, FAILED }
 
     /** Riproduce il vocale della conversazione; [onResult] sul thread principale (una volta, all'avvio o al fallimento). */
-    fun play(context: Context, conversation: MessageStore.Conversation, onResult: (Result) -> Unit = {}) {
+    fun play(context: Context, conversation: MessageStore.Conversation, messageTime: Long? = null, onResult: (Result) -> Unit = {}) {
         val app = context.applicationContext
         stop()
         val id = ++generation
-        // Un po' prima della notifica: il file può essere stato scritto un attimo prima
-        val since = (conversation.messages.lastOrNull()?.time ?: System.currentTimeMillis()) - 60_000L
+        // L'ora del messaggio (quello toccato, o l'ultimo): la shell sceglie il file più vicino a quell'ora
+        val since = messageTime ?: conversation.messages.lastOrNull()?.time ?: System.currentTimeMillis()
         Log.i(TAG, "voice note: looking for the file")
-        attempt(app, conversation.app, since, id, 0, onResult)
+        // Il messaggio vocale finto delle Impostazioni (Prova): legge una registrazione di prova (Download/voice_message_test.m4a)
+        // con lo stesso percorso di quelli veri (Shizuku + lettore), senza cercare in WhatsApp
+        val pkg = if (conversation.key == "test") "carweb.test" else conversation.app
+        attempt(app, pkg, since, id, 0, onResult)
     }
 
     private fun attempt(app: Context, pkg: String, since: Long, id: Int, n: Int, onResult: (Result) -> Unit) {
@@ -73,6 +76,7 @@ object VoiceNotePlayer {
             p.start()
             player = p
             playing = true
+            SpeechDucking.begin(app)
             onResult(Result.PLAYING)
         } catch (e: Exception) {
             AppLog.e(TAG, "voice note playback failed", e)
@@ -85,6 +89,7 @@ object VoiceNotePlayer {
 
     fun stop() {
         generation++
+        if (playing) SpeechDucking.end()
         playing = false
         player?.let {
             runCatching { it.stop() }

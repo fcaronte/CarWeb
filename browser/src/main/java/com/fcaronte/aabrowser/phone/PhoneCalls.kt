@@ -55,56 +55,195 @@ object PhoneCalls {
     private var number = ""
     private var registered = false
 
+    private var startLogs = 0
+
+    // L'ascolto dello stato del telefono: tenuto qui perché il sistema ne ha solo un riferimento debole
+    private var keepCallback: Any? = null
+    private var keepNumberListener: Any? = null
+
     /** Comincia ad ascoltare lo stato del telefono (serve READ_PHONE_STATE; il numero chiede anche READ_CALL_LOG). */
     @Synchronized
     fun start(context: Context) {
-        if (registered || !granted(context, Manifest.permission.READ_PHONE_STATE)) return
+        if (startLogs < 4) {
+            startLogs++
+            Log.i("PhoneCalls", "start: listener registered=$registered, READ_PHONE_STATE=${granted(context, Manifest.permission.READ_PHONE_STATE)}")
+        }
+        watchAudioMode(context.applicationContext)
+        if (registered) return
         val app = context.applicationContext
         appContext = app
+        if (!granted(context, Manifest.permission.READ_PHONE_STATE)) {
+            // Senza il permesso lo stato vero non c'è: la chiamata si riconosce dal modo audio del sistema (squilla, in chiamata),
+            // che non chiede permessi; il numero lo sa solo chi ha chiamato da qui
+            Log.i("PhoneCalls", "no READ_PHONE_STATE: the call state comes from the audio mode")
+            watchAudioMode(app)
+            return
+        }
         val telephony = app.getSystemService(TelephonyManager::class.java) ?: return
         try {
+            // Il sistema tiene l'ascolto solo con un riferimento debole: senza tenerlo qui, dopo un po' il garbage collector lo porta via
+            // e le chiamate non arrivano più (visto: una chiamata vera, nessun avviso)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                telephony.registerTelephonyCallback(app.mainExecutor, object : TelephonyCallback(), TelephonyCallback.CallStateListener {
+                val callback = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
                     override fun onCallStateChanged(callState: Int) = update(callState, "")
-                })
+                }
+                keepCallback = callback
+                telephony.registerTelephonyCallback(app.mainExecutor, callback)
+                // Il numero di chi chiama lo porta solo l'ascolto vecchio (con il permesso del registro chiamate): si registra anche
+                // quello, solo per il numero
+                if (granted(app, Manifest.permission.READ_CALL_LOG)) {
+                    @Suppress("DEPRECATION")
+                    val numberListener = object : PhoneStateListener() {
+                        @Deprecated("Deprecated in Java")
+                        override fun onCallStateChanged(callState: Int, phoneNumber: String?) {
+                            if (!phoneNumber.isNullOrEmpty() && callState != TelephonyManager.CALL_STATE_IDLE) {
+                                number = phoneNumber
+                                publish()
+                            }
+                        }
+                    }
+                    keepNumberListener = numberListener
+                    runCatching {
+                        @Suppress("DEPRECATION")
+                        telephony.listen(numberListener, PhoneStateListener.LISTEN_CALL_STATE)
+                    }
+                }
             } else {
                 @Suppress("DEPRECATION")
-                telephony.listen(object : PhoneStateListener() {
+                val listener = object : PhoneStateListener() {
                     @Deprecated("Deprecated in Java")
                     override fun onCallStateChanged(callState: Int, phoneNumber: String?) = update(callState, phoneNumber.orEmpty())
-                }, PhoneStateListener.LISTEN_CALL_STATE)
+                }
+                keepCallback = listener
+                @Suppress("DEPRECATION")
+                telephony.listen(listener, PhoneStateListener.LISTEN_CALL_STATE)
             }
             registered = true
+            Log.i("PhoneCalls", "listening to the call state")
         } catch (error: Exception) {
             Log.w("PhoneCalls", "cannot listen to the call state: ${error.javaClass.simpleName}")
+            watchAudioMode(app)
         }
     }
 
+    private var watching = false
+    private var lastMode = -1
+    private var modeCalls = 0
+    private var idleCalls = 0
+    @Volatile
+    private var simulated = false
+
+    /**
+     * Ogni secondo il modo audio del sistema (squilla, in chiamata), che non chiede permessi. Serve da riserva: senza il permesso o se
+     * il sistema non avvisa (visto: una chiamata arrivata con la modalità diretta e nessun avviso), la chiamata si riconosce da qui;
+     * con lo stato vero attivo vale quello, e il modo audio lo corregge solo se dice «in chiamata» per due controlli di fila mentre
+     * lo stato dice «libero». Il modo si scrive nel registro quando cambia (solo un numero).
+     */
+    private fun watchAudioMode(app: Context) {
+        if (watching) return
+        val audio = app.getSystemService(android.media.AudioManager::class.java) ?: return
+        watching = true
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        handler.post(object : Runnable {
+            override fun run() {
+                val mode = audio.mode
+                if (mode != lastMode) {
+                    lastMode = mode
+                    Log.i("PhoneCalls", "audio mode $mode (state $state, listener registered=$registered)")
+                }
+                val wanted = when (mode) {
+                    android.media.AudioManager.MODE_RINGTONE -> State.RINGING
+                    android.media.AudioManager.MODE_IN_CALL -> State.OFFHOOK
+                    else -> State.IDLE
+                }
+                if (!registered) {
+                    if (wanted != state && !simulated) update(stateCode(wanted), "")
+                    modeCalls = 0
+                } else if (wanted != State.IDLE && state == State.IDLE) {
+                    idleCalls = 0
+                    if (++modeCalls >= 2) {
+                        Log.i("PhoneCalls", "the system did not tell the call state: using the audio mode")
+                        update(stateCode(wanted), "")
+                        modeCalls = 0
+                    }
+                } else if (wanted == State.IDLE && state != State.IDLE && !simulated) {
+                    // Lo stato dice «in chiamata» (o squilla) ma l'audio è tornato normale da qualche secondo: la chiamata è finita e
+                    // il sistema non l'ha detto (visto: chiusa dal telefono, la striscia «In chiamata» restava sull'auto)
+                    modeCalls = 0
+                    if (++idleCalls >= 4) {
+                        Log.i("PhoneCalls", "the audio mode is normal again: the call is over")
+                        update(TelephonyManager.CALL_STATE_IDLE, "")
+                        idleCalls = 0
+                    }
+                } else {
+                    modeCalls = 0
+                    idleCalls = 0
+                }
+                handler.postDelayed(this, 1000)
+            }
+        })
+    }
+
+    private fun stateCode(state: State): Int = when (state) {
+        State.RINGING -> TelephonyManager.CALL_STATE_RINGING
+        State.OFFHOOK -> TelephonyManager.CALL_STATE_OFFHOOK
+        State.IDLE -> TelephonyManager.CALL_STATE_IDLE
+    }
+
     private fun update(callState: Int, incoming: String) {
+        simulated = false
+        val before = state
         state = when (callState) {
             TelephonyManager.CALL_STATE_RINGING -> State.RINGING
             TelephonyManager.CALL_STATE_OFFHOOK -> State.OFFHOOK
             else -> State.IDLE
         }
         if (incoming.isNotEmpty()) number = incoming
-        if (state == State.IDLE) number = ""
+        if (state == State.IDLE) { number = ""; hint = "" }
+        if (before == State.IDLE && state != State.IDLE) callStartedAt = android.os.SystemClock.elapsedRealtime()
+        if (state != before) Log.i("PhoneCalls", "call state: $before -> $state")
         if (state == State.OFFHOOK) { if (offhookSince == 0L) offhookSince = android.os.SystemClock.elapsedRealtime() } else offhookSince = 0L
         publish()
     }
 
     /** Una chiamata finta (Impostazioni > Prova): [callState] è IDLE, RINGING o OFFHOOK; solo la scheda sull'auto, niente chiamata vera. */
     fun simulate(callState: State, number: String, name: String) {
+        simulated = callState != State.IDLE
         state = callState
         this.number = if (callState == State.IDLE) "" else number
         offhookSince = if (callState == State.OFFHOOK) android.os.SystemClock.elapsedRealtime() else 0L
         live.value = Status(callState, this.number, if (callState == State.IDLE) "" else name)
     }
 
+    /**
+     * Il nome di chi chiama, letto dalla notifica di chiamata dell'app telefono (il titolo): da Android 12 lo stato della chiamata
+     * non porta più il numero, e il nome arriva così anche senza i permessi della rubrica e del registro chiamate. Serve l'accesso
+     * alle notifiche (lo stesso dei messaggi). Si dimentica a chiamata finita; mai nel registro.
+     */
+    fun noteCallNotification(title: String) {
+        val clean = title.trim()
+        if (clean.isEmpty()) return
+        hint = clean
+        hintAt = android.os.SystemClock.elapsedRealtime()
+        if (state != State.IDLE) publish()
+    }
+
+    @Volatile
+    private var hint = ""
+
+    // Quando è arrivato il nome e quando è cominciata la chiamata: la notifica può arrivare un attimo prima dello stato; una più vecchia
+    // (una chiamata persa di prima) non vale
+    @Volatile
+    private var hintAt = 0L
+    @Volatile
+    private var callStartedAt = 0L
+
     private fun publish() {
         val app = appContext
         val n = number
-        val name = if (app != null && n.isNotEmpty() && granted(app, Manifest.permission.READ_CONTACTS)) nameOf(app, n) else ""
-        live.value = Status(state, n, name)
+        val fromContacts = if (app != null && n.isNotEmpty() && granted(app, Manifest.permission.READ_CONTACTS)) nameOf(app, n) else ""
+        val valid = hint.isNotEmpty() && hintAt >= callStartedAt - 10_000L
+        live.value = Status(state, n, fromContacts.ifBlank { if (valid) hint else "" })
     }
 
     fun status(context: Context): Status {

@@ -65,7 +65,7 @@
     <string name="selected_favorite_label">Ausgewählter Favorit</string>
     <string name="auto_open_none">Keiner (Dashboard öffnen)</string>
     <string name="autoplay_label">Medien automatisch abspielen</string>
-    <string name="autoplay_desc">Audio und Video beim Öffnen von Tabs sofort starten lassen</string>
+    <string name="autoplay_desc">Audio und Video beim Öffnen von Tabs sofort starten lassen. Setzt außerdem die Wiedergabe fort, wenn sich das Auto erneut verbindet.</string>
     <string name="weather_widget_label">Wetter-Widget in der Player-Leiste</string>
     <string name="weather_widget_desc">Wetter und Temperatur in der Player-Leiste anzeigen, wenn die Wiedergabe inaktiv ist</string>
     <string name="weather_clear">Klar</string>
@@ -536,6 +536,8 @@
     <string name="vapp_enabled_desc">Zeigt die Seite „Andere Apps“ und die Apps des Telefons auf dem Display des Autos. Benötigt Shizuku. Ausschalten, wenn Sie es nicht nutzen.</string>
     <string name="vapp_standby_label">Bildschirmschoner am Telefon</string>
     <string name="vapp_standby_desc">Solange eine App des Telefons auf dem Autobildschirm läuft, bleibt das Telefon an, zeigt aber einen schwarzen Bildschirm „CarWeb ist aktiv“ (zum Entsperren wischen) und zeigt ihn wieder, wenn du das Telefon nicht mehr benutzt.</string>
+    <string name="vapp_standby_dark_label">Wie ausgeschaltet</string>
+    <string name="vapp_standby_dark_desc">Der Standby-Bildschirm ist komplett schwarz, mit minimaler Helligkeit und ohne Text, das Telefon wirkt ausgeschaltet. Zum Entsperren nach oben wischen.</string>
     <string name="vapp_system_label">Systemanwendungen anzeigen</string>
     <string name="vapp_system_desc">Die Seite „Weitere Apps“ listet auch die vorinstallierten Apps des Telefons auf (Einstellungen, Kamera, Telefon …). Favoriten und selbst installierte Apps werden immer angezeigt.</string>
     <string name="settings_category_direct">Direktmodus (experimentell)</string>
@@ -606,7 +608,7 @@
     <string name="phone_no_speech">Spracherkennung ist auf diesem Telefon nicht verfügbar</string>
     <string name="settings_category_phone">Telefon und Nachrichten</string>
     <string name="phone_settings_intro">Die Nachrichten Ihrer Messenger-Apps (WhatsApp, Signal, SMS …) werden aus deren Benachrichtigungen gelesen und auf der Seite Telefon und Nachrichten angezeigt, mit Vorlesen und Antwort per Sprache oder Tastatur. Nichts wird gespeichert oder irgendwohin gesendet, und der Text kommt nie ins Protokoll.</string>
-    <string name="phone_access_open">Zugriff auf Benachrichtigungen erlauben</string>
+    <string name="phone_access_open">Zugriff auf Benachrichtigungen</string>
     <string name="phone_access_on">Zugriff auf Benachrichtigungen ist erlaubt</string>
     <string name="phone_access_off">Zugriff auf Benachrichtigungen ist noch nicht erlaubt</string>
     <string name="phone_hide_text_label">Text der Nachrichten ausblenden</string>
@@ -694,6 +696,13 @@
     <string name="phone_favorite_add">Zu Favoriten hinzufügen</string>
     <string name="phone_favorite_remove">Aus Favoriten entfernen</string>
     <string name="direct_notification_stop">Trennen</string>
+    <string name="direct_dpi_label">Größe von allem (DPI)</string>
+    <string name="direct_dpi_desc">Nur im Direktmodus: skaliert die vom Autoradio vorgegebene Dichte. Höher = alles größer (nützlich, wenn das Autoradio keine höhere Auflösung anbietet); niedriger = mehr Inhalt passt. Gilt ab der nächsten Verbindung.</string>
+    <string name="direct_resolution_label">Videoauflösung</string>
+    <string name="direct_resolution_desc">Auflösung des an das Autoradio gesendeten Bildes. Höher ist schärfer, belastet aber Telefon und Verbindung stärker; niedriger ist leichter. Es können nur die vom Autoradio angebotenen Größen genutzt werden, sonst gilt dessen Wahl. Gilt ab der nächsten Verbindung.</string>
+    <string name="direct_resolution_auto">Automatisch (Autoradio)</string>
+    <string name="direct_resolution_highest">Höchste verfügbare</string>
+    <string name="direct_resolution_lowest">Niedrigste verfügbare</string>
     <string name="direct_clock_label">Uhr auf dem Autobildschirm</string>
     <string name="direct_clock_desc">Der direkte Modus hat keine Android-Auto-Leiste: CarWeb kann eine kleine Uhr zeichnen.</string>
     <string name="direct_clock_off">Aus</string>
@@ -731,4 +740,18 @@
     <string name="direct_wireless_learn_desc">Verbindet sich ein gekoppeltes Auto mit drahtlosem Android Auto per Bluetooth, verbindet CarWeb sich und merkt es sich. Vergessene Autos werden nicht von selbst wieder hinzugefügt.</string>
     <string name="direct_known_cars_label">Gemerkte Autos</string>
     <string name="direct_known_cars_none">Auto antippen, um es zu vergessen</string>
+    <string name="phone_say_offer_reply">Möchten Sie %1$s antworten?</string>
+    <string name="phone_say_offer_listen">Möchten Sie die Sprachnachricht anhören?</string>
+    <string name="direct_fps_label">Bildrate des Videos</string>
+    <string name="direct_fps_desc">Maximale Bilder pro Sekunde zum Autoradio. Weniger Bilder bedeuten weniger Arbeit für das Telefon (es wird weniger warm); 30 reichen für Webseiten. Gilt ab der nächsten Verbindung.</string>
+    <string name="direct_fps_auto">Vorgabe des Autoradios</string>
+    <string name="direct_codec_label">Video-Codec</string>
+    <string name="direct_codec_desc">H.264 funktioniert überall. H.265 braucht weniger Bandbreite und wird nur verwendet, wenn das Autoradio es anbietet und das Telefon es kodieren kann; sonst bleibt es bei H.264. Nicht jedes Auto unterstützt es: bleibt das Bild schwarz, zurück zu H.264. Gilt ab der nächsten Verbindung.</string>
+    <string name="direct_codec_h265">H.265 (wenn das Auto es unterstützt)</string>
+    <string name="vapp_scale_split_label">Größe der App im geteilten Bildschirm</string>
+    <string name="vapp_scale_split_desc">Gilt nur für die App neben dem Browser. Kleiner zeigt mehr von der App im schmalen Bereich (zum Beispiel Waze mit riesigen Bannern). Gilt für ab jetzt geöffnete Apps.</string>
+    <string name="direct_aa_notifications">Benachrichtigungszugriff (Android Auto)</string>
+    <string name="split_start_label">App im geteilten Bildschirm beim Start</string>
+    <string name="split_start_desc">Öffnet beim Start in Auto die gewählte App neben dem Browser (zum Beispiel die Navigation). Braucht Shizuku und die Einstellungen des geteilten Bildschirms unten.</string>
+    <string name="split_start_app_label">App zum Öffnen</string>
 </resources>

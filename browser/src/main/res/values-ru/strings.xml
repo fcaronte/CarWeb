@@ -65,7 +65,7 @@
     <string name="selected_favorite_label">Выбранное избранное</string>
     <string name="auto_open_none">Нет (открывать панель)</string>
     <string name="autoplay_label">Автовоспроизведение медиа</string>
-    <string name="autoplay_desc">Разрешить автоматический запуск аудио и видео при открытии вкладок</string>
+    <string name="autoplay_desc">Разрешить автоматический запуск аудио и видео при открытии вкладок. Также возобновляет воспроизведение при повторном подключении к автомобилю.</string>
     <string name="weather_widget_label">Виджет погоды в панели плеера</string>
     <string name="weather_widget_desc">Показывать погоду и температуру в панели плеера при остановке воспроизведения</string>
     <string name="weather_clear">Ясно</string>
@@ -538,6 +538,8 @@
     <string name="vapp_enabled_desc">Показывает страницу «Другие приложения» и приложения телефона на экране автомобиля. Нужен Shizuku. Выключите, если не пользуетесь.</string>
     <string name="vapp_standby_label">Заставка на телефоне</string>
     <string name="vapp_standby_desc">Пока приложение телефона на экране автомобиля, телефон остаётся включённым, но показывает чёрный экран «CarWeb активен» (проведите, чтобы разблокировать), и снова показывает его, когда вы перестаёте пользоваться телефоном.</string>
+    <string name="vapp_standby_dark_label">Как выключенный</string>
+    <string name="vapp_standby_dark_desc">Экран ожидания полностью чёрный, с минимальной яркостью и без текста: телефон выглядит выключенным. Проведите вверх, чтобы вернуть телефон.</string>
     <string name="vapp_system_label">Показывать системные приложения</string>
     <string name="vapp_system_desc">На странице «Другие приложения» будут и предустановленные приложения телефона (настройки, камера, телефон…). Избранное и установленные вами приложения показываются всегда.</string>
     <string name="settings_category_direct">Прямой режим (экспериментальный)</string>
@@ -608,7 +610,7 @@
     <string name="phone_no_speech">Распознавание речи недоступно на этом телефоне</string>
     <string name="settings_category_phone">Телефон и сообщения</string>
     <string name="phone_settings_intro">Сообщения ваших приложений (WhatsApp, Signal, SMS…) читаются из их уведомлений и показываются на странице «Телефон и сообщения», с чтением вслух и ответом голосом или с клавиатуры. Ничего не сохраняется и не отправляется, текст никогда не попадает в журнал.</string>
-    <string name="phone_access_open">Разрешить доступ к уведомлениям</string>
+    <string name="phone_access_open">Доступ к уведомлениям</string>
     <string name="phone_access_on">Доступ к уведомлениям разрешён</string>
     <string name="phone_access_off">Доступ к уведомлениям ещё не разрешён</string>
     <string name="phone_hide_text_label">Скрывать текст сообщений</string>
@@ -696,6 +698,13 @@
     <string name="phone_favorite_add">Добавить в избранное</string>
     <string name="phone_favorite_remove">Убрать из избранного</string>
     <string name="direct_notification_stop">Отключить</string>
+    <string name="direct_dpi_label">Размер всего (DPI)</string>
+    <string name="direct_dpi_desc">Только в прямом режиме: изменяет плотность, заданную магнитолой. Выше — всё крупнее (полезно, если магнитола не предлагает большее разрешение); ниже — помещается больше. Применяется при следующем подключении.</string>
+    <string name="direct_resolution_label">Разрешение видео</string>
+    <string name="direct_resolution_desc">Разрешение изображения, отправляемого в магнитолу. Выше — чётче, но больше нагрузка на телефон и канал; ниже — легче. Можно использовать только размеры, которые предлагает магнитола, иначе действует её выбор. Применяется при следующем подключении.</string>
+    <string name="direct_resolution_auto">Авто (магнитола)</string>
+    <string name="direct_resolution_highest">Самое высокое доступное</string>
+    <string name="direct_resolution_lowest">Самое низкое доступное</string>
     <string name="direct_clock_label">Часы на экране автомобиля</string>
     <string name="direct_clock_desc">В прямом режиме нет панели Android Auto: CarWeb может нарисовать небольшие часы.</string>
     <string name="direct_clock_off">Выкл.</string>
@@ -735,4 +744,18 @@
     <string name="direct_wireless_learn_desc">Когда сопряжённая машина с беспроводным Android Auto подключается по Bluetooth, CarWeb подключается к ней и запоминает её. Забытые машины сами не добавляются снова.</string>
     <string name="direct_known_cars_label">Запомненные машины</string>
     <string name="direct_known_cars_none">Нажмите на машину, чтобы забыть её</string>
+    <string name="phone_say_offer_reply">Ответить %1$s?</string>
+    <string name="phone_say_offer_listen">Прослушать голосовое сообщение?</string>
+    <string name="direct_fps_label">Частота кадров видео</string>
+    <string name="direct_fps_desc">Максимум кадров в секунду, отправляемых на магнитолу. Меньше кадров — меньше нагрузка на телефон (он меньше греется); для веб-страниц хватает 30. Действует со следующего подключения.</string>
+    <string name="direct_fps_auto">Как у магнитолы</string>
+    <string name="direct_codec_label">Видеокодек</string>
+    <string name="direct_codec_desc">H.264 работает везде. H.265 занимает меньше канала и используется, только если магнитола его предлагает, а телефон умеет кодировать; иначе остаётся H.264. Работает не во всех автомобилях: если картинка остаётся чёрной, вернитесь к H.264. Действует со следующего подключения.</string>
+    <string name="direct_codec_h265">H.265 (если автомобиль поддерживает)</string>
+    <string name="vapp_scale_split_label">Размер приложения в разделённом экране</string>
+    <string name="vapp_scale_split_desc">Действует только для приложения рядом с браузером. Меньше — больше содержимого в узкой панели (например, Waze с огромными баннерами). Действует для приложений, открытых с этого момента.</string>
+    <string name="direct_aa_notifications">Доступ к уведомлениям (Android Auto)</string>
+    <string name="split_start_label">Приложение в разделённом экране при запуске</string>
+    <string name="split_start_desc">Открывает выбранное приложение рядом с браузером, когда CarWeb запускается в автомобиле (например, навигатор). Нужны Shizuku и настройки разделённого экрана ниже.</string>
+    <string name="split_start_app_label">Приложение для запуска</string>
 </resources>

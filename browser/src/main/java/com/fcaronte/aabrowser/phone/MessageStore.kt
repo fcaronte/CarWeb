@@ -62,6 +62,9 @@ object MessageStore {
     ) {
         val canReply: Boolean get() = reply != null
 
+        /** WhatsApp (anche Business): i suoi vocali si possono ascoltare. */
+        val isWhatsApp: Boolean get() = app == "com.whatsapp" || app == "com.whatsapp.w4b"
+
         /** L'ultimo messaggio è un vocale di WhatsApp: si può ascoltare (serve Shizuku per leggere il file). */
         val hasVoiceNote: Boolean
             get() = (app == "com.whatsapp" || app == "com.whatsapp.w4b") && messages.lastOrNull()?.isVoice == true
@@ -131,8 +134,8 @@ object MessageStore {
         // non devono comparire come nuovi né essere letti a voce
         val fresh = System.currentTimeMillis() - sbn.postTime < FRESH_MS
         if (isNew && fresh) {
-            PhoneVoice.autoRead(context, conversation)
             val last = conversation.messages.last()
+            if (!last.fromMe) PhoneVoice.autoRead(context, conversation)
             // Solo la forma del testo (mai il contenuto): serve a capire come WhatsApp scrive i vocali
             android.util.Log.i(
                 "MessageStore",
@@ -155,10 +158,16 @@ object MessageStore {
 
         val extras = notification.extras
         val messages = if (style != null) {
+            val me = style.user
             style.messages.takeLast(MAX_MESSAGES).mapNotNull { message ->
                 val text = message.text?.toString()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 val name = message.person?.name?.toString().orEmpty()
-                Msg(name, text, message.timestamp, fromMe = false)
+                // Dopo una risposta l'app aggiorna la notifica con il messaggio dell'utente (la persona è quella del suo stile):
+                // non è un messaggio arrivato, né da leggere a voce né da mostrare nel riquadro
+                val key = message.person?.key
+                val mine = (key != null && key == me.key) ||
+                    (name.isNotBlank() && name == me.name?.toString().orEmpty())
+                Msg(name, text, message.timestamp, fromMe = mine)
             }
         } else {
             val text = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString()

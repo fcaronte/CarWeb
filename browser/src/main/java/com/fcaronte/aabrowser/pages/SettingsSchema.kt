@@ -297,10 +297,23 @@ internal object SettingsSchema {
                 listOf(
                     Switch("virtual_system_apps", R.string.vapp_system_label, R.string.vapp_system_desc),
                     Switch("virtual_standby", R.string.vapp_standby_label, R.string.vapp_standby_desc),
+                    Switch("virtual_standby_dark", R.string.vapp_standby_dark_label, R.string.vapp_standby_dark_desc, showIf = listOf(on("virtual_standby"))),
                     Choice(
                         "virtual_app_scale", R.string.vapp_scale_label, R.string.vapp_scale_desc,
                         options = listOf(70, 85, 100, 125, 150).map { Option(it.toString(), text = "$it%") },
                         buttons = true
+                    ),
+                    // Dimensione a parte per l'app nello schermo diviso (il pannello è stretto: più piccola = più spazio per l'app)
+                    Choice(
+                        "virtual_app_scale_split", R.string.vapp_scale_split_label, R.string.vapp_scale_split_desc,
+                        options = listOf(50, 60, 70, 85, 100).map { Option(it.toString(), text = "$it%") },
+                        buttons = true
+                    ),
+                    // Un'app che si apre da sola in schermo diviso all'avvio sull'auto (per esempio il navigatore)
+                    Switch("split_start_enabled", R.string.split_start_label, R.string.split_start_desc, showIf = listOf(on("split_start_has_options"))),
+                    Choice(
+                        "split_start_app", R.string.split_start_app_label,
+                        optionsData = "split_start_options", showIf = listOf(on("split_start_enabled"), on("split_start_has_options"))
                     ),
                     // Schermo diviso con il browser e pagine affiancate: la larghezza del pannello laterale (l'app o la seconda pagina) e il lato si scelgono qui (niente trascinamento)
                     Switch("virtual_split_enabled", R.string.vapp_split, R.string.vapp_split_desc),
@@ -468,6 +481,33 @@ internal object SettingsSchema {
                     ),
                     Switch("direct_cert_auto", R.string.direct_cert_auto_label, R.string.direct_cert_auto_desc),
                     Choice(
+                        "direct_codec", R.string.direct_codec_label, R.string.direct_codec_desc,
+                        options = listOf(
+                            Option("h264", text = "H.264"),
+                            Option("h265", R.string.direct_codec_h265),
+                        ),
+                    ),
+                    Choice(
+                        "direct_fps_limit", R.string.direct_fps_label, R.string.direct_fps_desc,
+                        options = listOf(
+                            Option("auto", R.string.direct_fps_auto),
+                            Option("30", text = "30"),
+                        ),
+                    ),
+                    Choice(
+                        "direct_resolution", R.string.direct_resolution_label, R.string.direct_resolution_desc,
+                        options = listOf(
+                            Option("auto", R.string.direct_resolution_auto),
+                            Option("highest", R.string.direct_resolution_highest),
+                            Option("lowest", R.string.direct_resolution_lowest),
+                            Option("800x480", text = "800 × 480"),
+                            Option("1280x720", text = "1280 × 720"),
+                            Option("1920x1080", text = "1920 × 1080"),
+                            Option("2560x1440", text = "2560 × 1440"),
+                        ),
+                    ),
+                    Stepper("direct_dpi_percent", 50, 200, 5, label = R.string.direct_dpi_label, desc = R.string.direct_dpi_desc, unit = "%"),
+                    Choice(
                         "direct_clock", R.string.direct_clock_label, R.string.direct_clock_desc,
                         options = listOf(
                             Option("off", R.string.direct_clock_off),
@@ -517,6 +557,7 @@ internal object SettingsSchema {
                         label = R.string.direct_aa_title, descKey = "direct_aa_info",
                         buttons = listOf(
                             Btn(R.string.direct_aa_open, nat = "direct_aa_settings", notPhone = R.string.not_available_in_car),
+                            Btn(R.string.direct_aa_notifications, nat = "phone_notification_access", notPhone = R.string.not_available_in_car),
                             Btn(R.string.direct_aa_disable, act = "direct_aa_disable", outline = true, confirmTap = true),
                             Btn(R.string.direct_aa_enable, act = "direct_aa_enable", outline = true),
                         ),

@@ -118,7 +118,8 @@ class VirtualAppSession(
         this.height = height
         this.baseDpi = dpi
         // La dimensione scelta dall'utente per le app sullo schermo virtuale (Impostazioni): la densità sale o scende
-        val scale = AppSettings.virtualAppScale.value
+        // Nello schermo diviso vale la sua dimensione (più piccola dà all'app più dp nel pannello stretto), altrimenti quella normale
+        val scale = if (splitMode) AppSettings.virtualAppScaleSplit.value else AppSettings.virtualAppScale.value
         val scaled = (dpi * scale / 100).coerceIn(60, 1000)
         // Nello schermo diviso il pannello è stretto: la densità scende quanto serve perché l'app veda almeno la larghezza di
         // un telefono (VirtualSplit.density) e si impagini come su un telefono
@@ -310,6 +311,7 @@ class VirtualAppSession(
                 updateInUse()
                 stateListener?.invoke()
                 startBlackWatch()
+                VirtualAppResume.onRunning(this)
             } else {
                 fail(Problem(Kind.FAILED, message))
             }
@@ -398,6 +400,7 @@ class VirtualAppSession(
         if (now != inUse) {
             inUse = now
             inUseListener?.invoke(now)
+            VirtualAppResume.setInFront(packageName, now)
         }
         val needsPhone = now && sharesPhoneGroup
         if (needsPhone != powered) {

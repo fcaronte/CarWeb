@@ -66,7 +66,7 @@
     <string name="selected_favorite_label">Preferito selezionato</string>
     <string name="auto_open_none">Nessuno (Apri Dashboard)</string>
     <string name="autoplay_label">Riproduzione automatica media</string>
-    <string name="autoplay_desc">Consente l\'avvio immediato di audio e video all\'apertura delle schede</string>
+    <string name="autoplay_desc">Consente l\'avvio immediato di audio e video all\'apertura delle schede. Riprende anche ciò che suonava quando l\'auto si ricollega.</string>
     <string name="weather_widget_label">Widget Meteo nella Barra del Player</string>
     <string name="weather_widget_desc">Mostra meteo e temperatura nella barra del player quando la riproduzione è inattiva</string>
     <string name="weather_clear">Sereno</string>
@@ -495,6 +495,8 @@
     <string name="vapp_enabled_desc">Mostra la pagina Altre App e le app del telefono sullo schermo dell’auto. Serve Shizuku. Spegnila se non la usi: spariscono la pagina, il suo preferito e i controlli di Shizuku.</string>
     <string name="vapp_standby_label">Salvaschermo telefono</string>
     <string name="vapp_standby_desc">Mentre un\'app del telefono è sullo schermo dell\'auto, il telefono resta acceso ma mostra una schermata nera “CarWeb attivo” (scorri per sbloccare), e la rimostra quando non lo usi più.</string>
+    <string name="vapp_standby_dark_label">Aspetto da spento</string>
+    <string name="vapp_standby_dark_desc">La schermata di attesa è completamente nera, alla luminosità minima e senza scritte: il telefono sembra spento. Scorri verso l\'alto per riavere il telefono.</string>
     <string name="vapp_system_label">Mostra le app di sistema</string>
     <string name="vapp_system_desc">La pagina Altre App elenca anche le app preinstallate nel telefono (impostazioni, fotocamera, telefono…). I preferiti e le app installate da te si vedono sempre.</string>
     <string name="settings_category_direct">Modalità diretta (sperimentale)</string>
@@ -503,7 +505,7 @@
     <string name="direct_mode_label">Modalità diretta</string>
     <string name="direct_mode_desc">Accende la modalità diretta. Spenta di serie.</string>
     <string name="direct_dev_label">Server di sviluppo</string>
-    <string name="direct_dev_desc">Ascolta su un socket locale (@carweb_hu) per una autoradio sul computer: adb forward tcp:5277 localabstract:carweb_hu, poi collega il Desktop Head Unit a localhost:5277.</string>
+    <string name="direct_dev_desc">Ascolta su un socket locale (@carweb_hu) per una autoradio sul computer: adb forward tcp:5277 localabstract:carweb_hu, poi collega il Desktop Head Unit a localhost:5277. Ascolta anche solo su questo telefono (127.0.0.1:5277): una app autoradio sullo stesso telefono, in modalità «self», si collega senza computer.</string>
     <string name="direct_test_label">Pagina di prova al posto della Main</string>
     <string name="direct_test_desc">Mostra una pagina con bersagli da toccare invece della Main di CarWeb: serve a distinguere i problemi del collegamento da quelli della Main. Vale dalla prossima connessione.</string>
     <string name="direct_cert_title">Certificato del telefono</string>
@@ -565,7 +567,7 @@
     <string name="phone_no_speech">Il riconoscimento vocale non è disponibile su questo telefono</string>
     <string name="settings_category_phone">Telefono e messaggi</string>
     <string name="phone_settings_intro">I messaggi delle tue app (WhatsApp, Signal, SMS…) si leggono dalle loro notifiche e compaiono nella pagina Telefono e messaggi, con lettura a voce e risposta dettata o con la tastiera. Non si salva e non si manda niente da nessuna parte, e il testo non va mai nel registro.</string>
-    <string name="phone_access_open">Consenti l\'accesso alle notifiche</string>
+    <string name="phone_access_open">Accesso alle notifiche</string>
     <string name="phone_access_on">L\'accesso alle notifiche è consentito</string>
     <string name="phone_access_off">L\'accesso alle notifiche non è ancora consentito</string>
     <string name="phone_hide_text_label">Nascondi il testo dei messaggi</string>
@@ -653,6 +655,13 @@
     <string name="phone_favorite_add">Aggiungi ai preferiti</string>
     <string name="phone_favorite_remove">Togli dai preferiti</string>
     <string name="direct_notification_stop">Disconnetti</string>
+    <string name="direct_dpi_label">Dimensione di tutto (DPI)</string>
+    <string name="direct_dpi_desc">Solo in modalità diretta: moltiplica la densità data dall\'autoradio. Più alta = tutto più grande (utile se l\'autoradio non offre una risoluzione maggiore); più bassa = entra più contenuto. Vale dal prossimo collegamento.</string>
+    <string name="direct_resolution_label">Risoluzione del video</string>
+    <string name="direct_resolution_desc">Risoluzione dell\'immagine inviata all\'autoradio. Più alta = più nitida ma più impegnativa per il telefono e il collegamento; più bassa = più leggera. Si possono usare solo le misure che l\'autoradio offre, altrimenti vale la sua scelta. Vale dal prossimo collegamento.</string>
+    <string name="direct_resolution_auto">Automatica (autoradio)</string>
+    <string name="direct_resolution_highest">La più alta disponibile</string>
+    <string name="direct_resolution_lowest">La più bassa disponibile</string>
     <string name="direct_clock_label">Orologio sullo schermo dell\'auto</string>
     <string name="direct_clock_desc">La modalità diretta non ha la barra di Android Auto: CarWeb può disegnare un piccolo orologio.</string>
     <string name="direct_clock_off">Spento</string>
@@ -690,4 +699,18 @@
     <string name="direct_wireless_learn_desc">Quando si collega in Bluetooth un\'auto abbinata che offre Android Auto wireless, CarWeb si collega e la ricorda. Le auto dimenticate non si aggiungono più da sole.</string>
     <string name="direct_known_cars_label">Auto ricordate</string>
     <string name="direct_known_cars_none">Tocca un\'auto per dimenticarla</string>
+    <string name="phone_say_offer_reply">Vuoi rispondere a %1$s?</string>
+    <string name="phone_say_offer_listen">Vuoi ascoltare il vocale?</string>
+    <string name="direct_fps_label">Fotogrammi al secondo del video</string>
+    <string name="direct_fps_desc">Massimo di fotogrammi al secondo mandati all\'autoradio. Meno fotogrammi sono meno lavoro per il telefono (scalda meno); 30 bastano per le pagine web. Vale dal collegamento successivo.</string>
+    <string name="direct_fps_auto">Quella dell\'autoradio</string>
+    <string name="direct_codec_label">Codec del video</string>
+    <string name="direct_codec_desc">H.264 funziona dappertutto. H.265 usa meno banda e si usa solo se l\'autoradio lo offre e il telefono sa codificarlo, altrimenti resta H.264. Può non andare su tutte le auto: se l\'immagine resta nera, torna a H.264. Vale dal collegamento successivo.</string>
+    <string name="direct_codec_h265">H.265 (se l\'auto lo supporta)</string>
+    <string name="vapp_scale_split_label">Dimensione dell\'app nello schermo diviso</string>
+    <string name="vapp_scale_split_desc">Vale solo per l\'app accanto al browser. Più piccola mostra più cose dell\'app nel pannello stretto (per esempio Waze con i banner enormi). Vale per le app aperte da ora.</string>
+    <string name="direct_aa_notifications">Accesso alle notifiche (Android Auto)</string>
+    <string name="split_start_label">App in schermo diviso all\'avvio</string>
+    <string name="split_start_desc">Apre l\'app scelta accanto al browser quando CarWeb parte in auto (per esempio il navigatore). Serve Shizuku e valgono le impostazioni dello schermo diviso qui sotto.</string>
+    <string name="split_start_app_label">App da aprire</string>
 </resources>

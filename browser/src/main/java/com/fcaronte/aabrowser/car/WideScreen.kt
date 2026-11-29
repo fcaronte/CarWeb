@@ -222,7 +222,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             return AppLocale.wrap(carContext).also { stringsCache = Configuration(config) to it }
         }
     internal fun savedUrl(): String = AppSettings.wideLastUrl.value
-    internal fun saveUrl(url: String) = AppSettings.setWideLastUrl(carContext, url)
+    internal fun saveUrl(url: String) {
+        AppSettings.setWideLastUrl(carContext, url)
+        AppSettings.setWideLastWasHome(carContext, false)
+    }
 
     private var virtualDisplay: VirtualDisplay? = null
     private var presentation: Presentation? = null
@@ -578,14 +581,17 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
             override fun onResume(owner: LifecycleOwner) {
                 isWideResumed = true
+                com.fcaronte.aabrowser.direct.CarStats.start(carContext, "Wide")
             }
 
             override fun onPause(owner: LifecycleOwner) {
                 isWideResumed = false
+                com.fcaronte.aabrowser.direct.CarStats.stop("Wide")
             }
 
             override fun onDestroy(owner: LifecycleOwner) {
                 isWideResumed = false
+                com.fcaronte.aabrowser.direct.CarStats.stop("Wide")
                 BtInputRouter.unregister(btTarget)
                 VoiceCommandRouter.unregister(VoiceCommandRouter.Target.WIDE, voiceExecutor)
                 DrivingState.removeListener(driveStateListener)

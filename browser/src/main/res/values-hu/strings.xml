@@ -65,7 +65,7 @@
     <string name="selected_favorite_label">Kiválasztott kedvenc</string>
     <string name="auto_open_none">Nincs (Műszerfal megnyitása)</string>
     <string name="autoplay_label">Média automatikus lejátszása</string>
-    <string name="autoplay_desc">Hang és videó azonnali indításának engedélyezése lapok megnyitásakor</string>
+    <string name="autoplay_desc">Hang és videó azonnali indításának engedélyezése lapok megnyitásakor. Az autó újracsatlakozásakor folytatja az utoljára játszottat is.</string>
     <string name="weather_widget_label">Időjárás widget a lejátszó sávban</string>
     <string name="weather_widget_desc">Időjárás és hőmérséklet megjelenítése a lejátszó sávban, ha a lejátszás nem aktív</string>
     <string name="weather_clear">Derült</string>
@@ -536,6 +536,8 @@
     <string name="vapp_enabled_desc">Megjeleníti az Egyéb appok oldalt és a telefon appjait az autó kijelzőjén. Shizuku szükséges. Ha nem használja, kapcsolja ki.</string>
     <string name="vapp_standby_label">Telefon képernyővédő</string>
     <string name="vapp_standby_desc">Amíg egy telefonos alkalmazás az autó képernyőjén van, a telefon ébren marad, de fekete „A CarWeb aktív” képernyőt mutat (húzd el a feloldáshoz), és újra megmutatja, ha nem használod.</string>
+    <string name="vapp_standby_dark_label">Kikapcsoltnak látszik</string>
+    <string name="vapp_standby_dark_desc">A készenléti képernyő teljesen fekete, a legalacsonyabb fényerővel és szöveg nélkül, így a telefon kikapcsoltnak tűnik. Húzza felfelé az ujját a telefon visszaszerzéséhez.</string>
     <string name="vapp_system_label">Rendszeralkalmazások megjelenítése</string>
     <string name="vapp_system_desc">A Más alkalmazások oldalon a telefon előre telepített alkalmazásai is megjelennek (beállítások, kamera, telefon…). A kedvencek és a saját telepítésű alkalmazások mindig látszanak.</string>
     <string name="settings_category_direct">Közvetlen mód (kísérleti)</string>
@@ -606,7 +608,7 @@
     <string name="phone_no_speech">A beszédfelismerés nem érhető el ezen a telefonon</string>
     <string name="settings_category_phone">Telefon és üzenetek</string>
     <string name="phone_settings_intro">Az üzenetküldő alkalmazásaid (WhatsApp, Signal, SMS…) üzenetei az értesítéseikből olvashatók, és a Telefon és üzenetek oldalon jelennek meg, felolvasással és hangos vagy billentyűzetes válasszal. Semmit nem ment és nem küld sehova, a szöveg soha nem kerül a naplóba.</string>
-    <string name="phone_access_open">Értesítések elérésének engedélyezése</string>
+    <string name="phone_access_open">Értesítések elérése</string>
     <string name="phone_access_on">Az értesítések elérése engedélyezve van</string>
     <string name="phone_access_off">Az értesítések elérése még nincs engedélyezve</string>
     <string name="phone_hide_text_label">Az üzenetek szövegének elrejtése</string>
@@ -694,6 +696,13 @@
     <string name="phone_favorite_add">Hozzáadás a kedvencekhez</string>
     <string name="phone_favorite_remove">Eltávolítás a kedvencek közül</string>
     <string name="direct_notification_stop">Leválasztás</string>
+    <string name="direct_dpi_label">Minden mérete (DPI)</string>
+    <string name="direct_dpi_desc">Csak közvetlen módban: a fejegység által megadott sűrűséget skálázza. Magasabb = minden nagyobb (hasznos, ha a fejegység nem kínál nagyobb felbontást); alacsonyabb = több tartalom fér el. A következő csatlakozáskor lép érvénybe.</string>
+    <string name="direct_resolution_label">Videó felbontása</string>
+    <string name="direct_resolution_desc">A fejegységnek küldött kép felbontása. A magasabb élesebb, de jobban terheli a telefont és a kapcsolatot; az alacsonyabb könnyebb. Csak a fejegység által kínált méretek használhatók, különben az ő választása él. A következő csatlakozáskor lép érvénybe.</string>
+    <string name="direct_resolution_auto">Automatikus (fejegység)</string>
+    <string name="direct_resolution_highest">Legmagasabb elérhető</string>
+    <string name="direct_resolution_lowest">Legalacsonyabb elérhető</string>
     <string name="direct_clock_label">Óra az autó képernyőjén</string>
     <string name="direct_clock_desc">A közvetlen módban nincs Android Auto sáv: a CarWeb rajzolhat egy kis órát.</string>
     <string name="direct_clock_off">Ki</string>
@@ -731,4 +740,18 @@
     <string name="direct_wireless_learn_desc">Ha egy párosított, vezeték nélküli Android Autót kínáló autó Bluetoothon csatlakozik, a CarWeb csatlakozik hozzá és megjegyzi. Az elfelejtett autókat nem veszi fel újra magától.</string>
     <string name="direct_known_cars_label">Megjegyzett autók</string>
     <string name="direct_known_cars_none">Érintsen meg egy autót az elfelejtéséhez</string>
+    <string name="phone_say_offer_reply">Szeretnél válaszolni neki: %1$s?</string>
+    <string name="phone_say_offer_listen">Meghallgatod a hangüzenetet?</string>
+    <string name="direct_fps_label">A videó képkockasebessége</string>
+    <string name="direct_fps_desc">A fejegységnek küldött képkockák maximális száma másodpercenként. Kevesebb képkocka kevesebb munka a telefonnak (kevésbé melegszik); weboldalakhoz elég a 30. A következő csatlakozástól érvényes.</string>
+    <string name="direct_fps_auto">A fejegységé</string>
+    <string name="direct_codec_label">Videókodek</string>
+    <string name="direct_codec_desc">A H.264 mindenhol működik. A H.265 kevesebb sávszélességet használ, és csak akkor kerül sor rá, ha a fejegység kínálja és a telefon tudja kódolni; különben H.264 marad. Nem minden autóban megy: ha a kép fekete marad, térj vissza a H.264-re. A következő csatlakozástól érvényes.</string>
+    <string name="direct_codec_h265">H.265 (ha az autó támogatja)</string>
+    <string name="vapp_scale_split_label">Az alkalmazás mérete osztott képernyőn</string>
+    <string name="vapp_scale_split_desc">Csak a böngésző melletti alkalmazásra vonatkozik. Kisebb érték többet mutat az alkalmazásból a keskeny panelen (például a hatalmas szalagokkal rendelkező Waze). A mostantól megnyitott alkalmazásokra érvényes.</string>
+    <string name="direct_aa_notifications">Értesítéshozzáférés (Android Auto)</string>
+    <string name="split_start_label">Alkalmazás osztott képernyőn induláskor</string>
+    <string name="split_start_desc">A kiválasztott alkalmazást a böngésző mellett nyitja meg, amikor a CarWeb elindul az autóban (például a navigáció). Shizuku és az alábbi osztott képernyő beállítások szükségesek.</string>
+    <string name="split_start_app_label">Megnyitandó alkalmazás</string>
 </resources>

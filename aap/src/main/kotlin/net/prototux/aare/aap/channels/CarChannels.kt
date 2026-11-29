@@ -44,6 +44,8 @@ class InputChannel(service: Service, private val listener: Listener) : ServiceCh
     }
 
     val keycodes: List<Int> = service.inputSourceService.keycodesSupportedList
+    /** Tutti i touchscreen dichiarati dall'autoradio, per il registro (CarWeb). */
+    val touchscreens = service.inputSourceService.touchscreenList
     // The main touch panel: a car with a cluster/second screen lists that one as is_secondary.
     val touchScreen = service.inputSourceService.touchscreenList.firstOrNull { !it.isSecondary }
         ?: service.inputSourceService.touchscreenList.firstOrNull()

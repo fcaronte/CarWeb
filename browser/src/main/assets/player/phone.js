@@ -123,6 +123,22 @@
                 li.append(from);
             }
             li.append(document.createTextNode(m.text || (S.hidden || '')));
+            // Un messaggio vocale: il suo tasto per ascoltarlo (la sua ora dice quale file; un altro tocco lo ferma)
+            if (m.voice) {
+                const play = document.createElement('button');
+                play.className = 'bubble-play';
+                play.type = 'button';
+                play.textContent = voiceAt === m.time ? '■' : '▶';
+                play.setAttribute('aria-label', S.voiceNote || 'Voice message');
+                play.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    const stop = voiceAt === m.time;
+                    voiceAt = stop ? 0 : m.time;
+                    play.textContent = stop ? '▶' : '■';
+                    fetch(api('/api/phone/voicenote', stop ? { op: 'stop' } : { id: current, at: m.time })).catch(() => {});
+                });
+                li.append(play);
+            }
             return li;
         }));
         if (stick) bubbles.scrollTop = bubbles.scrollHeight;
@@ -234,6 +250,7 @@
         if (current) fetch(api('/api/phone/speak', { id: current })).catch(() => {});
     });
     let voicePlaying = false;
+    let voiceAt = 0; // l'ora del messaggio vocale che suona dal suo tasto (0 = nessuno)
     byId('voiceBar').addEventListener('click', () => {
         if (!current) return;
         voicePlaying = !voicePlaying;
@@ -375,7 +392,15 @@
     async function refreshRecents() {
         try {
             const data = await getJson('/api/phone/recents');
-            const rows = data.recents.map((r) => entryRow(r.name || r.number, timeText(r.time) + (r.type === 3 ? ' · ' + (S.calls_missed || '') : ''),
+            // Chiamate di fila con la stessa persona: una riga sola con il numero di volte (×4); vale l'ultima (la più recente)
+            const groups = [];
+            data.recents.forEach((r) => {
+                const last = groups[groups.length - 1];
+                if (last && last.r.number === r.number) last.count += 1;
+                else groups.push({ r: r, count: 1 });
+            });
+            const rows = groups.map(({ r, count }) => entryRow(r.name || r.number,
+                timeText(r.time) + (r.type === 3 ? ' · ' + (S.calls_missed || '') : '') + (count > 1 ? ' · ×' + count : ''),
                 () => placeCall(r.number), r.type === 3, { name: r.name, number: r.number, c: r.c }));
             byId('recents').replaceChildren(...rows);
             if (!rows.length) showNotice(callsNotice, S.calls_no_recent);
@@ -384,21 +409,43 @@
 
     // Tastiera numerica: ogni tasto aggiunge una cifra; il campo cerca per nome (lettere) o per numero e, con le sole cifre, anche i
     // nomi le cui lettere stanno su quei tasti
-    const KEYS = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['⌫', ''], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['+', ''],
-        ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['#', ''], ['*', ''], ['0', '+'], ['', ''], ['', '']];
-    byId('keypad').replaceChildren(...KEYS.filter((k) => k[0]).map(([key, letters]) => {
+    const KEYS = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['⌫', ''], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['', ''],
+        ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['', ''], ['*', ''], ['0', '+'], ['#', ''], ['', '']];
+    byId('keypad').replaceChildren(...KEYS.map(([key, letters]) => {
+        // Un posto vuoto resta vuoto (il # sta accanto allo 0, non in fondo alla riga di 7 8 9)
+        if (!key) {
+            const spacer = document.createElement('span');
+            spacer.setAttribute('aria-hidden', 'true');
+            return spacer;
+        }
         const button = document.createElement('button');
         button.className = 'key' + (key === '⌫' ? ' erase' : '');
         button.append(document.createTextNode(key));
-        if (letters && key !== '0') {
+        if (letters) {
             const small = document.createElement('small');
             small.textContent = letters;
             button.append(small);
         }
-        button.addEventListener('click', () => {
-            callSearch.value = key === '⌫' ? callSearch.value.slice(0, -1) : callSearch.value + key;
+        const press = (text) => {
+            callSearch.value = text === '⌫' ? callSearch.value.slice(0, -1) : callSearch.value + text;
             callSearch.dispatchEvent(new Event('input'));
-        });
+        };
+        if (key === '0') {
+            // Pressione lunga sullo 0 = «+» (come sui telefoni); il tocco breve resta «0»
+            let timer = 0;
+            let longDone = false;
+            const cancel = () => clearTimeout(timer);
+            button.addEventListener('pointerdown', () => {
+                longDone = false;
+                cancel();
+                timer = setTimeout(() => { longDone = true; press('+'); }, 500);
+            });
+            ['pointerup', 'pointerleave', 'pointercancel'].forEach((name) => button.addEventListener(name, cancel));
+            button.addEventListener('contextmenu', (event) => event.preventDefault());
+            button.addEventListener('click', () => { if (longDone) longDone = false; else press('0'); });
+            return button;
+        }
+        button.addEventListener('click', () => press(key));
         return button;
     }));
 

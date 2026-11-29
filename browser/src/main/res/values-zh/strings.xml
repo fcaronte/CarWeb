@@ -65,7 +65,7 @@
     <string name="selected_favorite_label">选定的收藏</string>
     <string name="auto_open_none">无 (打开仪表盘)</string>
     <string name="autoplay_label">媒体自动播放</string>
-    <string name="autoplay_desc">允许打开标签页时立即开始播放音视频</string>
+    <string name="autoplay_desc">允许打开标签页时立即开始播放音视频。汽车重新连接时也会继续播放之前的内容。</string>
     <string name="weather_widget_label">播放栏天气小部件</string>
     <string name="weather_widget_desc">在播放不活跃时在播放栏显示天气和温度</string>
     <string name="weather_clear">晴</string>
@@ -535,6 +535,8 @@
     <string name="vapp_enabled_desc">在车机屏幕上显示“其他应用”页面和手机应用。需要 Shizuku。不用的话请关闭。</string>
     <string name="vapp_standby_label">手机屏保</string>
     <string name="vapp_standby_desc">手机应用显示在车机屏幕上时，手机保持唤醒，但显示黑色的“CarWeb 运行中”画面（滑动解锁），不再使用手机时会再次显示该画面。</string>
+    <string name="vapp_standby_dark_label">看起来像已关机</string>
+    <string name="vapp_standby_dark_desc">待机屏幕完全黑色、亮度最低且没有文字，手机看起来像是关机了。向上滑动即可取回手机。</string>
     <string name="vapp_system_label">显示系统应用</string>
     <string name="vapp_system_desc">“其他应用”页面还会列出手机自带的应用（设置、相机、电话等）。收藏的应用和你自己安装的应用始终显示。</string>
     <string name="settings_category_direct">直连模式（实验性）</string>
@@ -605,7 +607,7 @@
     <string name="phone_no_speech">此手机不支持语音识别</string>
     <string name="settings_category_phone">电话和消息</string>
     <string name="phone_settings_intro">你的聊天应用（WhatsApp、Signal、短信等）的消息从它们的通知中读取，显示在“电话和消息”页面，可朗读，也可用语音或键盘回复。不会保存，也不会发送到任何地方，文字也绝不会进入日志。</string>
-    <string name="phone_access_open">允许访问通知</string>
+    <string name="phone_access_open">访问通知</string>
     <string name="phone_access_on">已允许访问通知</string>
     <string name="phone_access_off">尚未允许访问通知</string>
     <string name="phone_hide_text_label">隐藏消息内容</string>
@@ -693,6 +695,13 @@
     <string name="phone_favorite_add">添加到收藏</string>
     <string name="phone_favorite_remove">从收藏中移除</string>
     <string name="direct_notification_stop">断开连接</string>
+    <string name="direct_dpi_label">整体大小 (DPI)</string>
+    <string name="direct_dpi_desc">仅直连模式：按比例调整车机给出的密度。越高一切越大（车机不提供更高分辨率时有用）；越低可显示更多内容。下次连接时生效。</string>
+    <string name="direct_resolution_label">视频分辨率</string>
+    <string name="direct_resolution_desc">发送到车机的画面分辨率。越高越清晰，但对手机和连接的要求更高；越低越轻。只能使用车机提供的尺寸，否则采用车机自己的选择。下次连接时生效。</string>
+    <string name="direct_resolution_auto">自动（车机）</string>
+    <string name="direct_resolution_highest">可用的最高分辨率</string>
+    <string name="direct_resolution_lowest">可用的最低分辨率</string>
     <string name="direct_clock_label">车机屏幕上的时钟</string>
     <string name="direct_clock_desc">直连模式没有 Android Auto 状态栏：CarWeb 可以显示一个小时钟。</string>
     <string name="direct_clock_off">关闭</string>
@@ -730,4 +739,18 @@
     <string name="direct_wireless_learn_desc">当已配对且支持无线 Android Auto 的车辆通过蓝牙连接时，CarWeb 会连接并记住它。被忘记的车辆不会再自动添加。</string>
     <string name="direct_known_cars_label">已记住的车辆</string>
     <string name="direct_known_cars_none">点按车辆即可忘记</string>
+    <string name="phone_say_offer_reply">要回复 %1$s 吗？</string>
+    <string name="phone_say_offer_listen">要收听语音消息吗？</string>
+    <string name="direct_fps_label">视频帧率</string>
+    <string name="direct_fps_desc">发送到车机的每秒最大帧数。帧数越少，手机负担越小（发热更少）；网页用 30 就够了。下次连接起生效。</string>
+    <string name="direct_fps_auto">车机默认</string>
+    <string name="direct_codec_label">视频编码</string>
+    <string name="direct_codec_desc">H.264 到处可用。H.265 占用带宽更少，仅在车机提供且手机能编码时使用，否则仍用 H.264。并非所有车都支持：如果画面一直黑屏，请改回 H.264。下次连接起生效。</string>
+    <string name="direct_codec_h265">H.265（车机支持时）</string>
+    <string name="vapp_scale_split_label">分屏时应用的大小</string>
+    <string name="vapp_scale_split_desc">仅适用于浏览器旁边的应用。数值越小，窄面板中显示的内容越多（例如横幅巨大的 Waze）。对此后打开的应用生效。</string>
+    <string name="direct_aa_notifications">通知访问权限（Android Auto）</string>
+    <string name="split_start_label">启动时分屏打开应用</string>
+    <string name="split_start_desc">CarWeb 在车内启动时，在浏览器旁打开所选应用（例如导航）。需要 Shizuku 以及下方的分屏设置。</string>
+    <string name="split_start_app_label">要打开的应用</string>
 </resources>

@@ -249,6 +249,22 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         "ERROR:${describe(error)}"
     }
 
+    @Synchronized
+    override fun allowNotificationListener(component: String): String = try {
+        // Solo un servizio di Android Auto, mai una riga data dall'app. Niente shell: ProcessBuilder passa il nome com'è, e le classi
+        // interne hanno un «$» nel nome (il primo controllo lo rifiutava: «component not allowed»)
+        require(component.startsWith("$ANDROID_AUTO/") && component.none { it.isWhitespace() }) { "component not allowed" }
+        val command = arrayOf("cmd", "notification", "allow_listener", component)
+        val process = ProcessBuilder(*command).redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }.trim().take(200)
+        val code = process.waitFor()
+        Log.i(TAG, "allow_listener android auto -> $code $output")
+        if (code == 0) "OK" else "ERROR:cmd exit $code: $output"
+    } catch (error: Throwable) {
+        Log.w(TAG, "allowNotificationListener failed", error)
+        "ERROR:${describe(error)}"
+    }
+
     // ------------------------------------------------------------------ audio
 
     internal class Capture(val policy: Any?, val audioManager: Any?, val record: android.media.AudioRecord, val thread: Thread, val running: java.util.concurrent.atomic.AtomicBoolean)
@@ -359,6 +375,20 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     override fun audioError(): String = lastAudioError
 
     override fun openVoiceNote(appPackage: String, sinceMs: Long): ParcelFileDescriptor? {
+        // Prova (Impostazioni > Prova > Messaggio vocale finto): una registrazione di prova messa a mano in Download
+        if (appPackage == "carweb.test") {
+            val test = java.io.File("/sdcard/Download/voice_message_test.m4a")
+            if (!test.isFile || test.length() == 0L) {
+                lastAudioError = "test voice note missing: put voice_message_test.m4a in the Download folder of the phone"
+                return null
+            }
+            return try {
+                ParcelFileDescriptor.open(test, ParcelFileDescriptor.MODE_READ_ONLY)
+            } catch (error: Exception) {
+                lastAudioError = "test voice note not opened: ${error.javaClass.simpleName}"
+                null
+            }
+        }
         if (appPackage != "com.whatsapp" && appPackage != "com.whatsapp.w4b") return null
         val business = appPackage.endsWith("w4b")
         val name = if (business) "WhatsApp Business" else "WhatsApp"
@@ -376,8 +406,11 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             weeks?.forEach { week ->
                 (if (week.isDirectory) week.listFiles() else arrayOf(week))?.forEach { file ->
                     files++
-                    if (file.isFile && file.length() > 0 && file.lastModified() >= sinceMs &&
-                        (best == null || file.lastModified() > best!!.lastModified())
+                    // [sinceMs] è l'ora del messaggio: vale il file più vicino a quell'ora (da 90 s prima a 10 minuti dopo, il vocale può
+                    // scaricarsi più tardi della notifica), così ogni messaggio vocale della conversazione ha il suo
+                    val delta = file.lastModified() - sinceMs
+                    if (file.isFile && file.length() > 0 && delta >= -90_000L && delta <= 600_000L &&
+                        (best == null || Math.abs(delta) < Math.abs(best!!.lastModified() - sinceMs))
                     ) best = file
                 }
             }

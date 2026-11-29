@@ -72,6 +72,15 @@ class MediaSessionManager(
     // non può prendersi il player e viene messa in pausa
     var canTakeFocus: () -> Boolean = { true }
 
+    // La scheda di questa WebView (Main): la stessa scheda può avere due pagine, sul telefono e sull'auto
+    override var tabKey: String? = null
+
+    // Questa pagina è quella della Main sull'auto (la Main del telefono ha un'altra pagina della stessa scheda, che non decide niente)
+    var isCarPage = false
+
+    // La Main nascosta della ripresa senza Shizuku (ResumeHost): quando parte la pagina della Main vera, questa si chiude
+    var isHiddenHost = false
+
     // Titolo provvisorio (es. titolo della pagina) da mostrare finché la pagina non invia i metadati
     var fallbackTitle: () -> String? = { null }
 
@@ -277,11 +286,17 @@ class MediaSessionManager(
      * [isPlaybackStart] = true quando la chiamata arriva da un vero avvio della riproduzione
      * (evento "play" della pagina) e non da un aggiornamento periodico della posizione.
      */
+    /** Questa WebView ha il player di Android Auto (per il registro e per chi decide se fidarsi di uno stato). */
+    fun isOwner(): Boolean = MediaFocusManager.isFocusOwner(this)
+
     fun updatePlaybackState(
         state: Int,
         position: Long,
         speed: Float = 1.0f,
-        isPlaybackStart: Boolean = false
+        isPlaybackStart: Boolean = false,
+        // false per Spotify: lo stato di una pagina che non ha il player può essere solo lo specchio di un'altra scheda dello
+        // stesso account, e metterla in pausa ferma la riproduzione vera
+        pauseIfUnwanted: Boolean = true
     ) {
         runOnMain {
             AppLog.d(TAG, "updatePlaybackState ($source): state=$state, pos=$position, speed=$speed, start=$isPlaybackStart, isFocusOwner=${MediaFocusManager.isFocusOwner(this)}")
@@ -293,9 +308,26 @@ class MediaSessionManager(
             lastPosition = position
             lastSpeed = speed
 
+            // Passaggio al volo: la pagina della Main vera suona, la finestra nascosta può chiudersi
+            if (isPlaying && !isHiddenHost && ResumeHost.handOverPending) ResumeHost.realMainPlays()
+
             if (!MediaFocusManager.isFocusOwner(this)) {
                 // Una pausa di chi non ha il player non cambia nulla
                 if (!isPlaying) return@runOnMain
+
+                // La stessa scheda ha anche la pagina dell'auto: quella è la pagina che conta. Questa (del telefono) non prende il player
+                // e non viene messa in pausa: i due stati sono lo stesso (visto con Spotify: le due pagine si mettevano in pausa a vicenda)
+                if (!isCarPage && tabKey != null && synchronized(carTabKeys) { tabKey in carTabKeys }) return@runOnMain
+
+                // Spotify: la stessa scheda aperta in due posti (telefono e auto) con lo stesso account. Se l'altra pagina ha già il player
+                // e suona, questo è solo lo specchio del suo stato: prendere il player la metterebbe in pausa, e la pausa vale per l'account
+                if (!pauseIfUnwanted) {
+                    val owner = MediaFocusManager.activeClient() as? MediaSessionManager
+                    if (owner != null && owner !== this && tabKey != null && owner.tabKey == tabKey && isPlayingState(owner.lastState)) {
+                        AppLog.d(TAG, "Spotify report of ${tabKey} ignored: the other page of the same tab owns the player and plays")
+                        return@runOnMain
+                    }
+                }
 
                 // Riproduzione appena avviata qui: il player passa a questa WebView e la precedente
                 // viene messa in pausa (onFocusGained ha già inviato metadati e stato)
@@ -306,7 +338,7 @@ class MediaSessionManager(
 
                 // Riproduzione che non può avere il player (scheda in background, aggiornamento
                 // arrivato in ritardo da una pagina già sganciata): la fermiamo per non avere due audio
-                pauseUnwantedPlayback()
+                if (pauseIfUnwanted) pauseUnwantedPlayback()
                 return@runOnMain
             }
 
@@ -590,6 +622,13 @@ class MediaSessionManager(
     }
 
     companion object {
+        /** Le schede che hanno la loro pagina sull'auto adesso (la Main in auto, anche in modalità diretta). */
+        internal val carTabKeys = HashSet<String>()
+
+        fun setCarTab(tabKey: String, present: Boolean) {
+            synchronized(carTabKeys) { if (present) carTabKeys.add(tabKey) else carTabKeys.remove(tabKey) }
+        }
+
         private const val TAG = "MediaSessionManager"
         private const val PLAYING_PUBLISH_DELAY_MS = 500L
         private const val UNWANTED_PAUSE_INTERVAL_MS = 1000L

@@ -40,6 +40,8 @@ import net.prototux.aare.aap.cert.SelfSignedCertificate
 class DirectModeService : Service() {
     private var server: LocalServerSocket? = null
     private var acceptThread: Thread? = null
+    private var tcpServer: java.net.ServerSocket? = null
+    private var tcpThread: Thread? = null
     private var current: DirectSession? = null
     private val selfSigned: PhoneIdentity by lazy {
         // Un certificato nostro, come il «telefono» da scrivania di AARE: va bene per le autoradio di prova
@@ -275,6 +277,35 @@ class DirectModeService : Service() {
                 begin(LocalSocketTransport(client))
             }
         }, "carweb-direct-accept").also { it.start() }
+        startLoopbackServer()
+    }
+
+    /**
+     * Anche su TCP, ma solo da questo telefono (127.0.0.1, porta 5277: quella che usano le autoradio da prova): una app che fa da
+     * autoradio sullo stesso telefono, in modalità «self», si collega qui senza PC e senza adb. Fa parte del server di sviluppo
+     * (opzione spenta di serie). Se la porta è occupata (il server di Android Auto usa la stessa) si salta, resta il socket locale.
+     */
+    private fun startLoopbackServer() {
+        if (tcpThread != null) return
+        val socket = try {
+            java.net.ServerSocket(LOOPBACK_PORT, 1, java.net.InetAddress.getByName("127.0.0.1"))
+        } catch (error: Exception) {
+            android.util.Log.i(TAG, "loopback head-unit server not started: ${error.javaClass.simpleName} ${error.message}")
+            return
+        }
+        tcpServer = socket
+        tcpThread = Thread({
+            android.util.Log.i(TAG, "development head-unit server also on 127.0.0.1:$LOOPBACK_PORT (this phone only)")
+            while (true) {
+                val client = try {
+                    socket.accept()
+                } catch (_: Exception) {
+                    break
+                }
+                android.util.Log.i(TAG, "head unit connected (loopback)")
+                begin(net.prototux.aare.aap.SocketTransport(client))
+            }
+        }, "carweb-direct-loopback").also { it.start() }
     }
 
     @Synchronized
@@ -283,6 +314,9 @@ class DirectModeService : Service() {
         current = null
         runCatching { server?.close() }
         server = null
+        runCatching { tcpServer?.close() }
+        tcpServer = null
+        tcpThread = null
         acceptThread = null
     }
 
@@ -291,6 +325,7 @@ class DirectModeService : Service() {
         private const val CHANNEL = "direct_mode"
         private const val NOTIFICATION_ID = 7310
         const val SOCKET_NAME = "carweb_hu"
+        const val LOOPBACK_PORT = 5277
 
         const val EXTRA_WIRELESS = "wireless_address"
         const val ACTION_STOP = "com.fcaronte.aabrowser.direct.STOP"

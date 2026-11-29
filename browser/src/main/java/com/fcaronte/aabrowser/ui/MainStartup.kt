@@ -19,6 +19,7 @@ internal class MainStartupHost(
     val favoritesViewModel: FavoritesViewModel,
     private val readCommandOpenedPage: () -> Boolean,
     private val writeScreen: (Screen) -> Unit,
+    val inCar: Boolean = false,
 ) {
     val commandOpenedPage: Boolean get() = readCommandOpenedPage()
     var currentScreen: Screen
@@ -90,11 +91,47 @@ internal suspend fun runMainStartup(context: Context, host: MainStartupHost) {
         host.currentScreen = Screen.Dashboard
     }
 
+    // 3. Schermo diviso all'avvio sull'auto: l'app scelta (per esempio il navigatore) si apre accanto al browser
+    if (host.inCar && !host.commandOpenedPage) {
+        com.fcaronte.aabrowser.settings.AutoOpenFavorite.splitAppToStart(context)?.let { pkg ->
+            android.util.Log.i("SplitStart", "Main: opening the chosen app in split view")
+            AppSettings.setVirtualSplitEnabled(context, true)
+            TabManager.openOrSwitchTo(url = VirtualApps.urlFor(pkg), title = VirtualApps.label(context, pkg))
+            host.currentScreen = Screen.Browser
+        }
+    }
+
+    runMainResume(context, host)
+}
+
+/**
+ * La ripresa automatica della Main: l'app del telefono che suonava sull'auto, o la pagina che suonava (YouTube dal punto, Spotify,
+ * CarWeb Media, un altro sito). Parte all'avvio e, con la Main del telefono già aperta, quando [MainResume] la richiede (la Main
+ * rimandata dietro alla riconnessione con Android Auto).
+ */
+internal fun runMainResume(context: Context, host: MainStartupHost) {
+    // 2b. L'app del telefono che suonava sullo schermo dell'auto (con Shizuku): si riapre e si prova a premere play
+    if (host.inCar && !host.commandOpenedPage && com.fcaronte.aabrowser.voice.ResumeGate.mayResume(true)) {
+        com.fcaronte.aabrowser.smartphone.VirtualAppResume.toOpenAtStart(context)?.takeIf { com.fcaronte.aabrowser.voice.ResumeGate.claim() }?.let { pkg ->
+            com.fcaronte.aabrowser.smartphone.VirtualAppResume.pendingPlay = pkg
+            TabManager.openOrSwitchTo(
+                url = com.fcaronte.aabrowser.smartphone.VirtualApps.urlFor(pkg),
+                title = com.fcaronte.aabrowser.smartphone.VirtualApps.label(context, pkg)
+            )
+            host.currentScreen = Screen.Browser
+            return
+        }
+    }
+
     // 3. "Riapri ultima pagina": il video di YouTube che suonava quando l'auto si è staccata riparte dal punto in cui era
-    val resumeUrl = AppSettings.mainResumeUrl.value
-    AppLog.d("ResumePoint", "start: option=${AppSettings.autoplayMedia.value}, saved=${resumeUrl.isNotEmpty()}, commandOpened=${host.commandOpenedPage}")
+    // (la Main ricorda la sua pagina; se suonava la Wide, la pagina della Wide: la Main del telefono, rimandata dietro alla
+    // riconnessione, la riprende in sottofondo e in auto resta il player di Android Auto)
+    val resumeUrl = AppSettings.mainResumeUrl.value.ifEmpty { AppSettings.wideResumeUrl.value }
+    android.util.Log.i("ResumePoint", "start: option=${AppSettings.autoplayMedia.value}, saved=${resumeUrl.isNotEmpty()}, commandOpened=${host.commandOpenedPage}")
     if (AppSettings.autoplayMedia.value && resumeUrl.isNotEmpty() && !host.commandOpenedPage &&
-        VoiceCommandRouter.isResumable(resumeUrl)
+        VoiceCommandRouter.isResumableSite(resumeUrl) &&
+        // Una sola schermata per collegamento, e sul telefono mai mentre l'auto ha la sessione diretta
+        com.fcaronte.aabrowser.voice.ResumeGate.mayResume(host.inCar) && com.fcaronte.aabrowser.voice.ResumeGate.claim()
     ) {
         val mediaSection = VoiceCommands.mediaSectionOf(resumeUrl)
         if (mediaSection != null) {
@@ -107,6 +144,13 @@ internal suspend fun runMainStartup(context: Context, host: MainStartupHost) {
         // Le schede restano in memoria finché il processo vive: quella già aperta sullo stesso sito si sostituisce.
         // Non è l'utente che la chiude: il punto di ripresa resta
         val old = TabManager.findTabIndexByUrlOrHost(resumeUrl)
+        // Passaggio al volo dalla finestra nascosta: la scheda resta (la sua pagina suona ancora lì), la pagina vera la carica da sé;
+        // la nascosta si chiude quando questa suona. YouTube riparte dal punto in cui è la nascosta, non da quello di allora
+        if (old != -1 && com.fcaronte.aabrowser.mediaservice.ResumeHost.handOverPending) {
+            TabManager.switchTab(old)
+            host.currentScreen = Screen.Browser
+            return
+        }
         if (old != -1) {
             detachResumePoint(TabManager.tabs[old].id)
             TabManager.closeTab(old)

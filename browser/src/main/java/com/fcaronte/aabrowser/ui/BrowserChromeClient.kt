@@ -118,6 +118,10 @@ internal class BrowserChromeClient(
     override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
         if (consoleMessage != null) {
             val msg = consoleMessage.message()
+            // Diagnosi dell'AdBlock e del video: righe senza indirizzi, scritte anche in rilascio
+            if (msg.startsWith("AABrowser AdBlock:") || msg.startsWith("AABrowser: ad ") || msg.startsWith("AABrowser: after ad")) {
+                android.util.Log.i("AdBlockJs", msg.take(300))
+            }
             if (msg.contains("SpotifyDebug", ignoreCase = true) || msg.contains("Spotify", ignoreCase = true)) {
                 AppLog.d("SpotifyDebug", "JS Console: $msg")
             }

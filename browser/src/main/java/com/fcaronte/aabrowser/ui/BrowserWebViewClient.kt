@@ -4,6 +4,7 @@ import androidx.compose.runtime.setValue
 import com.fcaronte.aabrowser.web.DesktopSpoofScripts
 import com.fcaronte.aabrowser.web.MediaCommandScripts
 import com.fcaronte.aabrowser.web.SpotifyScripts
+import com.fcaronte.aabrowser.web.SpotifyResumer
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
@@ -32,6 +33,7 @@ import com.fcaronte.aabrowser.web.SitePermissionPrompts
 import com.fcaronte.aabrowser.web.SslErrorPrompts
 import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.player.MediaVoice
+import com.fcaronte.aabrowser.voice.ResumeGate
 import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
@@ -60,6 +62,7 @@ internal class BrowserWebViewClient(
     private val lastRenderCrashAt: AtomicLong,
     private val isAppDark: Boolean,
     private val isTabActive: Boolean,
+    private val inCar: Boolean,
     private val actualDisplayScale: Float,
     private val actualDesktopScale: Float,
     private val currentIsTabActive: () -> Boolean,
@@ -112,7 +115,7 @@ internal class BrowserWebViewClient(
             voiceAutoplay = true
         }
         // Ripresa all'apertura della Main (video di YouTube, YouTube Music, Spotify): niente tocco richiesto
-        if (currentIsTabActive() && VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.MAIN, url)) {
+        if (currentIsTabActive() && ResumeGate.mayResume(inCar) && VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.MAIN, url)) {
             voiceAutoplay = true
         }
         // Le pagine di CarWeb Media partono solo se glielo si chiede (tocco o comando vocale)
@@ -303,7 +306,16 @@ internal class BrowserWebViewClient(
                 ) {
                     // La pagina di CarWeb Media riprende da sola (MediaVoice): niente tasto play premuto da fuori
                     VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.MAIN)
-                } else if (currentIsTabActive() && VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.MAIN, url)) {
+                } else if (currentIsTabActive() && ResumeGate.mayResume(inCar) &&
+                    runCatching { java.net.URI(url).host }.getOrNull() == "open.spotify.com" &&
+                    VoiceCommandRouter.takeResume(VoiceCommandRouter.Target.MAIN, url)
+                ) {
+                    // Spotify: l'audio parte solo con un tocco vero sul tasto play della barra (un click da script non basta)
+                    SpotifyResumer.start(webView, if (inCar) "car" else "phone") { synthetic -> syntheticTap.set(synthetic) }
+                    webView.postDelayed({ VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.MAIN) }, 16000)
+                } else if (currentIsTabActive() && ResumeGate.mayResume(inCar) &&
+                    VoiceCommandRouter.takeResume(VoiceCommandRouter.Target.MAIN, url)
+                ) {
                     webView.settings.mediaPlaybackRequiresUserGesture = false
                     val script = MediaCommandScripts.PLAY_SCRIPT.trimIndent()
                     webView.postDelayed({ webView.evaluateJavascript(script, null) }, 3000)

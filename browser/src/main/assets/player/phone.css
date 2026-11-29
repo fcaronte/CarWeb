@@ -270,6 +270,9 @@ body.phone-page {
 }
 
 .key {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
     min-height: 52px;
     border-radius: 14px;
     background: var(--panel);
@@ -455,4 +458,20 @@ li.entry .conv-top {
 .phone-page .icon-button {
     width: 40px;
     height: 40px;
+}
+
+/* Il tasto per ascoltare un messaggio vocale, dentro la bolla */
+.bubble-play {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    margin-left: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-text, #fff);
+    font-size: 18px;
+    font-weight: 700;
+    vertical-align: middle;
 }

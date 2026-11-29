@@ -19,10 +19,14 @@ object MessageSpeaker {
     private var pendingDone: (() -> Unit)? = null
     private val doneCallbacks = HashMap<String, () -> Unit>()
     private var counter = 0
+    // Le frasi che stanno parlando (una nuova sostituisce la vecchia): finché ce n'è una l'audio degli altri resta abbassato
+    private val speaking = HashSet<String>()
+    private var appContext: Context? = null
 
     /** Dice [text]; [onDone] parte (sul thread principale) quando ha finito o se non si può parlare. */
     fun speak(context: Context, text: String, onDone: (() -> Unit)? = null) {
         val app = context.applicationContext
+        appContext = app
         main.post {
             val engine = tts
             if (engine != null && ready) {
@@ -64,14 +68,25 @@ object MessageSpeaker {
     private fun say(engine: TextToSpeech, text: String, onDone: (() -> Unit)?) {
         val id = "carweb-message-${counter++}"
         if (onDone != null) doneCallbacks[id] = onDone
+        speaking.clear()
+        speaking.add(id)
+        appContext?.let { SpeechDucking.begin(it) }
         if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) finished(id)
     }
 
     private fun finished(id: String?) {
-        main.post { id?.let { doneCallbacks.remove(it) }?.invoke() }
+        main.post {
+            id?.let { speaking.remove(it) }
+            if (speaking.isEmpty()) SpeechDucking.end()
+            id?.let { doneCallbacks.remove(it) }?.invoke()
+        }
     }
 
     fun stop() {
-        main.post { tts?.stop() }
+        main.post {
+            tts?.stop()
+            speaking.clear()
+            SpeechDucking.end()
+        }
     }
 }

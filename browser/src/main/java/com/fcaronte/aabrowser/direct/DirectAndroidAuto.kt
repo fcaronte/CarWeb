@@ -35,6 +35,28 @@ object DirectAndroidAuto {
         false
     }
 
+    /**
+     * Riattiva l'accesso alle notifiche di Android Auto (si perde quando l'app è disattivata). Il servizio si cerca tra quelli
+     * dell'app (`NotificationListenerService`), il nome non è scritto qui; serve Shizuku. Il risultato va nel registro.
+     */
+    fun allowNotifications(context: Context) {
+        val app = context.applicationContext
+        val service = try {
+            app.packageManager.queryIntentServices(
+                Intent("android.service.notification.NotificationListenerService").setPackage(PACKAGE), 0
+            ).firstOrNull()?.serviceInfo
+        } catch (_: Exception) {
+            null
+        }
+        if (service == null) {
+            android.util.Log.i("DirectMode", "Android Auto notification access: no listener service found")
+            return
+        }
+        ShizukuAppBridge.allowNotificationListener(app, "$PACKAGE/${service.name}") { ok, reason ->
+            android.util.Log.i("DirectMode", "Android Auto notification access re-granted=$ok ${if (ok) "" else reason}")
+        }
+    }
+
     private const val PREFS = "direct_aa"
     private const val KEY_DISABLED_BY_US = "disabled_by_us"
 
@@ -69,6 +91,7 @@ object DirectAndroidAuto {
         }
         setEnabled(app, true) { ok, reason ->
             android.util.Log.i("DirectMode", "direct mode off: Android Auto re-enabled=$ok ${if (ok) "" else reason}")
+            if (ok) allowNotifications(app)
         }
     }
 }

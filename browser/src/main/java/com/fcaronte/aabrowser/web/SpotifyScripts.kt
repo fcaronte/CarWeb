@@ -148,4 +148,49 @@ object SpotifyScripts {
     const val SPOTIFY_COMMAND_STATE_SCRIPT = "(function(){var m=window.__aabCmd;window.__aabCmd=null;return m||'none';})()"
 
     const val SPOTIFY_STATE_SCRIPT = "(function(){return window.__aabSpotify||'no state (the page was reloaded or the script did not run)';})()"
+
+    /**
+     * Ripresa alla riconnessione: il lettore di Spotify, ricaricato, mostra l'ultimo brano in pausa nella barra in basso. Lo script
+     * trova il suo tasto play (per nome o, nella barra compatta, dal disegno: un triangolo = pausa in corso da riprendere) e lascia
+     * in `window.__aabSpotifyTap` il punto da toccare: l'audio parte solo con un tocco vero ([SpotifyTap]), non con un click da script.
+     * Risponde con cosa ha trovato (per il registro).
+     */
+    const val RESUME_TAP_SCRIPT = """
+        (function(){
+          try {
+            var bar = document.querySelector('[data-testid="floating-now-playing-bar"]') || document.querySelector('[data-testid="now-playing-bar"]');
+            if (!bar) return 'no bar';
+            var buttons = Array.prototype.slice.call(bar.querySelectorAll('button')).filter(function(b){ return b.querySelector('svg'); });
+            var play = null, state = 'unknown';
+            buttons.forEach(function(b){
+              var label = (b.getAttribute('aria-label') || '').toLowerCase();
+              if (/^(play|riproduci|reproducir|reproduzir|lire|abspielen|воспроизвести)/.test(label)) { play = b; state = 'paused (label)'; }
+              else if (/^(pause|pausa|pausar|pauser|pausieren|пауза)/.test(label)) { state = 'playing (label)'; }
+            });
+            if (!play && state === 'unknown') {
+              var icon = buttons.filter(function(b){ return !b.getAttribute('aria-label') && !b.getAttribute('data-testid'); }).pop();
+              if (icon) {
+                var d = Array.prototype.slice.call(icon.querySelectorAll('path')).map(function(p){ return p.getAttribute('d') || ''; }).join(' ');
+                var pauseShape = icon.querySelectorAll('rect').length >= 2 || (d.match(/z/gi) || []).length >= 2;
+                if (pauseShape) state = 'playing (icon)'; else { play = icon; state = 'paused (icon)'; }
+              }
+            }
+            if (!play) return 'nothing to tap: ' + state;
+            var r = play.getBoundingClientRect();
+            window.__aabSpotifyTap = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            return 'tap on the play button: ' + state;
+          } catch (e) { return 'error ' + e; }
+        })()
+    """
+
+    /**
+     * La stessa ricerca del tasto play di [RESUME_TAP_SCRIPT], ma lo preme da script (`click()`): con la schermata del telefono
+     * dietro (la ripresa in sottofondo alla riconnessione) un tocco vero non arriva alla pagina, mentre il click del tasto play
+     * della barra fa partire l'audio (visto nel log: «play: clicked [Play] in the bar», poi l'audio verso l'auto). Il tocco vero
+     * resta la seconda prova, se la pagina è ancora in pausa.
+     */
+    val RESUME_CLICK_SCRIPT: String = RESUME_TAP_SCRIPT.replace(
+        "window.__aabSpotifyTap = { x: r.left + r.width / 2, y: r.top + r.height / 2 };\n            return 'tap on the play button: ' + state;",
+        "play.click();\n            return 'clicked the play button: ' + state;"
+    )
 }

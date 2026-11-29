@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package com.fcaronte.aabrowser.car
+
+import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.utils.AppLog
+import com.fcaronte.aabrowser.player.MediaVoice
+import com.fcaronte.aabrowser.voice.VoiceCommandRouter
+import com.fcaronte.aabrowser.voice.VoiceCommands
+import com.fcaronte.aabrowser.web.MediaCommandScripts
+import com.fcaronte.aabrowser.web.SpotifyScripts
+import com.fcaronte.aabrowser.web.SpotifyTap
+import com.fcaronte.aabrowser.smartphone.VirtualAppResume
+
+/**
+ * Ripresa automatica nella Wide (opzione «Riproduzione automatica media», come nella Main): si ricorda cosa suonava e, alla prossima
+ * apertura della Wide (l'auto che si ricollega), si riapre e riparte da solo. Una pausa con la Wide davanti vuol dire che l'utente ha
+ * smesso: si dimentica; una pausa arrivata mentre la Wide va dietro o si chiude (auto staccata) no. Vale per i video di YouTube (dal
+ * punto raggiunto), Spotify e le pagine di CarWeb Media (stazione, canale, episodio, brano).
+ */
+internal fun WideScreen.rememberWideResume(isPlaying: Boolean, time: Float) {
+    if (!AppSettings.autoplayMedia.value) return
+    val view = webView ?: return
+    view.post {
+        val pageUrl = view.url ?: return@post
+        // Gli altri siti si ricordano solo se la pagina ha preso davvero il player (una riproduzione vera, non un'anteprima muta)
+        val realPlayback = com.fcaronte.aabrowser.mediaservice.MediaFocusManager.getActiveSource() != null
+        if (!VoiceCommandRouter.isResumable(pageUrl) && !(realPlayback && VoiceCommandRouter.isResumableSite(pageUrl))) return@post
+        if (isPlaying) {
+            val section = VoiceCommands.mediaSectionOf(pageUrl)
+            val saved = if (section != null) {
+                VoiceCommands.mediaSectionUrl(section)
+            } else if (VoiceCommands.isYouTubeUrl(pageUrl)) {
+                val base = pageUrl.replace(Regex("([?&])t=[^&]*"), "$1").trimEnd('&', '?')
+                "$base${if (base.contains('?')) "&" else "?"}t=${time.toInt()}s"
+            } else {
+                pageUrl
+            }
+            AppSettings.setWideResumeUrl(carContext, saved)
+            com.fcaronte.aabrowser.smartphone.VirtualAppResume.forget(carContext)
+        } else if (WideScreen.isWideResumed && !com.fcaronte.aabrowser.direct.DirectState.endedRecently()) {
+            AppSettings.setWideResumeUrl(carContext, "")
+        }
+    }
+}
+
+/**
+ * All'apertura della Wide con la ripresa accesa: vero se ha riaperto la pagina che suonava (e la pagina parte da sola, vedi
+ * [WideScreen.continueResume]). Solo a Wide nuova: una superficie ricreata riapre dov'era (`lastUrl`) e non riprende.
+ */
+internal fun WideScreen.startResume(): Boolean {
+    val resumeUrl = AppSettings.wideResumeUrl.value
+    AppLog.d("ResumePoint", "wide start: option=${AppSettings.autoplayMedia.value}, saved=${resumeUrl.isNotEmpty()}")
+    // Un'app del telefono che suonava: si riapre sullo schermo (e si prova a premere play)
+    VirtualAppResume.toOpenAtStart(carContext)?.takeIf { com.fcaronte.aabrowser.voice.ResumeGate.claim() }?.let { pkg ->
+        VirtualAppResume.pendingPlay = pkg
+        showHome()
+        openVirtualApp(pkg)
+        return true
+    }
+    if (!AppSettings.autoplayMedia.value || resumeUrl.isEmpty() || !VoiceCommandRouter.isResumableSite(resumeUrl)) return false
+    // Una sola schermata per collegamento: se la Main del telefono (dietro) l'ha già ripresa, la Wide non la ripete
+    if (!com.fcaronte.aabrowser.voice.ResumeGate.claim()) {
+        android.util.Log.i("ResumePoint", "wide: the resume was already done by another screen")
+        return false
+    }
+    val section = VoiceCommands.mediaSectionOf(resumeUrl)
+    if (section != null) {
+        // Radio, TV, Podcast, Media: la pagina chiede all'app «riprendi» (come «metti la radio») e riparte da sola
+        MediaVoice.submit(VoiceCommands.Plan.Media(section, play = true), VoiceCommandRouter.Target.WIDE)
+    } else if (VoiceCommands.isYouTubeUrl(resumeUrl)) {
+        VoiceCommandRouter.requestAutoplay(VoiceCommandRouter.Target.WIDE)
+    }
+    VoiceCommandRouter.requestResume(VoiceCommandRouter.Target.WIDE, resumeUrl)
+    loadUrl(resumeUrl)
+    return true
+}
+
+/** Pagina finita di caricare mentre la Wide sta riprendendo: fa partire la riproduzione (Spotify con un tocco vero). */
+internal fun WideScreen.continueResume(view: android.webkit.WebView, url: String) {
+    if (!VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.WIDE, url)) return
+    if (com.fcaronte.aabrowser.pages.LocalPlayer.isPlayerUrl(url)) {
+        // La pagina di CarWeb Media riprende da sola (MediaVoice)
+        VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.WIDE)
+        return
+    }
+    view.settings.mediaPlaybackRequiresUserGesture = false
+    if (runCatching { java.net.URI(url).host }.getOrNull() == "open.spotify.com") {
+        com.fcaronte.aabrowser.web.SpotifyResumer.start(view, "wide") { }
+        view.postDelayed({ VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.WIDE) }, 16000)
+        return
+    }
+    val script = MediaCommandScripts.PLAY_SCRIPT.trimIndent()
+    view.postDelayed({ view.evaluateJavascript(script, null) }, 3000)
+    view.postDelayed({
+        view.evaluateJavascript(script, null)
+        VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.WIDE)
+    }, 7000)
+}

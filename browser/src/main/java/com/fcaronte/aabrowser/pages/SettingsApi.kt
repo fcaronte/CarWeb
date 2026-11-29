@@ -199,6 +199,20 @@ object SettingsApi {
         put("auto_open_favorite", Setting({ AppSettings.autoOpenFavoriteId.value.orEmpty() }) { c, v ->
             if (autoOpenOptions(c).any { it.first == v }) { AppSettings.setAutoOpenFavoriteId(c, v); OK } else null
         })
+        // Schermo diviso all'avvio sull'auto: acceso sceglie la prima app dell'elenco, spento nessuna
+        put("split_start_enabled", Setting({ flagText(AppSettings.splitStartApp.value.isNotEmpty()) }) { c, v ->
+            when (parseFlag(v)) {
+                true -> {
+                    if (AppSettings.splitStartApp.value.isNotEmpty()) OK
+                    else AutoOpenFavorite.splitOptions(c).firstOrNull()?.let { AppSettings.setSplitStartApp(c, it.first); OK }
+                }
+                false -> { AppSettings.setSplitStartApp(c, ""); OK }
+                null -> null
+            }
+        })
+        put("split_start_app", Setting({ AppSettings.splitStartApp.value }) { c, v ->
+            if (AutoOpenFavorite.splitOptions(c).any { it.first == v }) { AppSettings.setSplitStartApp(c, v); OK } else null
+        })
         number("audio_boost", 0..15, 1, { AppSettings.audioBoostDb.value.roundToInt() }) { c, n -> AppSettings.setAudioBoostDb(c, n.toFloat()) }
         flag("autoplay", { AppSettings.autoplayMedia.value }) { c, v -> AppSettings.setAutoplayMedia(c, v) }
         // Il lettore multimediale e il meteo si applicano al riavvio dell'app: la pagina lo chiede dove può (telefono)
@@ -273,6 +287,16 @@ object SettingsApi {
         }
         flag("direct_cert_auto", { AppSettings.directCertAuto.value }) { c, v -> AppSettings.setDirectCertAuto(c, v); if (v) DirectCertificate.autoRenewIfDue(c, force = true) }
         number("direct_av_offset", -400..600, 10, { AppSettings.directAvOffsetMs.value }) { c, n -> AppSettings.setDirectAvOffsetMs(c, n) }
+        number("direct_dpi_percent", 50..200, 5, { AppSettings.directDpiPercent.value }) { c, n -> AppSettings.setDirectDpiPercent(c, n) }
+        pick("direct_codec", { AppSettings.directCodec.value }) { c, v ->
+            if (v == "h264" || v == "h265") { AppSettings.setDirectCodec(c, v); true } else false
+        }
+        pick("direct_fps_limit", { AppSettings.directFpsLimit.value }) { c, v ->
+            if (v == "auto" || v == "30") { AppSettings.setDirectFpsLimit(c, v); true } else false
+        }
+        pick("direct_resolution", { AppSettings.directResolution.value }) { c, v ->
+            if (v in listOf("auto", "highest", "lowest", "800x480", "1280x720", "1920x1080", "2560x1440")) { AppSettings.setDirectResolution(c, v); true } else false
+        }
         pick("direct_clock", { AppSettings.directClock.value }) { c, v ->
             if (v in listOf("off", "top_end", "top_start", "top_center", "bottom_center", "bottom_start", "bottom_end")) { AppSettings.setDirectClock(c, v); true } else false
         }
@@ -283,10 +307,14 @@ object SettingsApi {
         flag("phone_auto_read", { AppSettings.phoneAutoRead.value }) { c, v -> AppSettings.setPhoneAutoRead(c, v) }
         flag("phone_hide_text", { AppSettings.phoneHideText.value }) { c, v -> AppSettings.setPhoneHideText(c, v) }
         flag("direct_test_page", { AppSettings.directTestPage.value }) { c, v -> AppSettings.setDirectTestPage(c, v) }
+        flag("virtual_standby_dark", { AppSettings.virtualStandbyDark.value }) { c, v -> AppSettings.setVirtualStandbyDark(c, v) }
         flag("virtual_system_apps", { AppSettings.virtualSystemApps.value }) { c, v -> AppSettings.setVirtualSystemApps(c, v) }
         flag("virtual_standby", { AppSettings.virtualStandby.value }) { c, v -> AppSettings.setVirtualStandby(c, v) }
         pick("virtual_app_scale", { AppSettings.virtualAppScale.value.toString() }) { c, v ->
             v.toIntOrNull()?.takeIf { it in VIRTUAL_APP_SCALES }?.let { AppSettings.setVirtualAppScale(c, it) } != null
+        }
+        pick("virtual_app_scale_split", { AppSettings.virtualAppScaleSplit.value.toString() }) { c, v ->
+            v.toIntOrNull()?.takeIf { it in listOf(50, 60, 70, 85, 100) }?.let { AppSettings.setVirtualAppScaleSplit(c, it) } != null
         }
         flag("virtual_split_enabled", { AppSettings.virtualSplitEnabled.value }) { c, v -> AppSettings.setVirtualSplitEnabled(c, v) }
         number(
@@ -443,6 +471,7 @@ object SettingsApi {
                     var message = ""
                     DirectAndroidAuto.setEnabled(context, enable) { ok, reason ->
                         message = if (ok) app.getString(R.string.direct_aa_done) else reason
+                        if (ok && enable) DirectAndroidAuto.allowNotifications(context)
                         done.countDown()
                     }
                     done.await(8, java.util.concurrent.TimeUnit.SECONDS)
@@ -563,6 +592,7 @@ object SettingsApi {
         "tab_bar_has_choice" to { _, _ -> flagText(AppSettings.tabBarActions.value.size > 1) },
         "sidebar_actions_count" to { _, _ -> AppSettings.sidebarActions.value.size.toString() },
         "has_whats_new" to { _, app -> flagText(WhatsNew.latest(app) != null) },
+        "split_start_has_options" to { c, _ -> flagText(AutoOpenFavorite.splitOptions(c).isNotEmpty()) },
         "auto_open_has_options" to { c, _ -> flagText(autoOpenOptions(c).isNotEmpty()) },
         "adblock_custom_url" to { _, _ -> AdBlockSettings.customListUrl.value },
         "adblock_custom_set" to { _, _ -> flagText(AdBlockSettings.customListUrl.value.isNotBlank()) },
@@ -663,6 +693,7 @@ object SettingsApi {
 
     /** Gli elenchi che la pagina disegna: [withCache] = la dimensione della cache si legge dal disco, solo quando serve. */
     private val datasets: Map<String, (Context, Context, Boolean) -> JSONArray> = mapOf(
+        "split_start_options" to { c, _, _ -> options(AutoOpenFavorite.splitOptions(c)) },
         "auto_open_options" to { c, _, _ -> options(autoOpenOptions(c)) },
         "direct_known_cars_list" to { _, app, _ ->
             options(listOf("" to app.getString(R.string.direct_known_cars_none)) + com.fcaronte.aabrowser.direct.DirectCars.known().map { it.address to it.name })

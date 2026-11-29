@@ -251,8 +251,22 @@ internal fun WideScreen.loadInitial() {
         return
     }
 
+    // Wide nuova con la ripresa automatica accesa: riapre e fa ripartire quello che suonava (se c'è)
+    if (startResume()) return
+
+    // Schermo diviso all'avvio: l'app scelta si apre accanto alla pagina (la home, o l'ultima pagina)
+    com.fcaronte.aabrowser.settings.AutoOpenFavorite.splitAppToStart(carContext)?.let { pkg ->
+        android.util.Log.i("SplitStart", "Wide: opening the chosen app in split view")
+        AppSettings.setVirtualSplitEnabled(carContext, true)
+        val saved = savedUrl()
+        if (reopenEnabled() && saved.isNotEmpty() && !AppSettings.wideLastWasHome.value) loadUrl(saved) else showHome()
+        openVirtualApp(pkg)
+        return
+    }
+
     val saved = savedUrl()
-    if (reopenEnabled() && saved.isNotEmpty()) loadUrl(saved) else showHome()
+    // «Riapri l'ultima pagina»: se l'ultima cosa vista era la home si riparte dalla home (la pagina di prima resta nel tasto Riprendi)
+    if (reopenEnabled() && saved.isNotEmpty() && !AppSettings.wideLastWasHome.value) loadUrl(saved) else showHome()
 }
 
 /**

@@ -66,7 +66,7 @@
     <string name="selected_favorite_label">Selected Favorite</string>
     <string name="auto_open_none">None (Open Dashboard)</string>
     <string name="autoplay_label">Autoplay media</string>
-    <string name="autoplay_desc">Allow audio and video to start immediately when opening tabs</string>
+    <string name="autoplay_desc">Allow audio and video to start immediately when opening tabs. Also resumes what was playing when the car reconnects.</string>
     <string name="weather_widget_label">Weather Widget in Player Bar</string>
     <string name="weather_widget_desc">Show weather and temperature in player bar when playback is inactive</string>
     <string name="weather_clear">Clear</string>
@@ -544,6 +544,8 @@
     <string name="vapp_enabled_desc">Shows the Other Apps page and the phone apps on the car screen. Needs Shizuku. Turn it off if you do not use it: the page, its favourite and the Shizuku checks go away.</string>
     <string name="vapp_standby_label">Phone screensaver</string>
     <string name="vapp_standby_desc">While a phone app is on the car screen, the phone stays awake but shows a black “CarWeb is active” screen (swipe to unlock), and shows it again when you stop using the phone.</string>
+    <string name="vapp_standby_dark_label">Looks switched off</string>
+    <string name="vapp_standby_dark_desc">The standby screen is completely black, at the lowest brightness and with no text, so the phone looks off. Swipe up to get the phone back.</string>
     <string name="vapp_system_label">Show system apps</string>
     <string name="vapp_system_desc">The Other Apps page also lists the apps that came with the phone (settings, camera, dialer…). Your favorites and the apps you installed are always shown.</string>
     <string name="settings_category_direct">Direct mode (experimental)</string>
@@ -552,7 +554,7 @@
     <string name="direct_mode_label">Direct mode</string>
     <string name="direct_mode_desc">Turns the direct mode on. Off by default.</string>
     <string name="direct_dev_label">Development server</string>
-    <string name="direct_dev_desc">Listens on a local socket (@carweb_hu) for a head unit on a computer: adb forward tcp:5277 localabstract:carweb_hu, then connect the Desktop Head Unit to localhost:5277.</string>
+    <string name="direct_dev_desc">Listens on a local socket (@carweb_hu) for a head unit on a computer: adb forward tcp:5277 localabstract:carweb_hu, then connect the Desktop Head Unit to localhost:5277. Also listens on this phone only (127.0.0.1:5277), so a head unit app on the same phone in \"self\" mode can connect without a computer.</string>
     <string name="direct_test_label">Test page instead of the Main</string>
     <string name="direct_test_desc">Shows a page with targets to touch instead of the CarWeb Main: it tells connection problems apart from Main problems. Takes effect at the next connection.</string>
     <string name="direct_cert_title">Phone certificate</string>
@@ -614,7 +616,7 @@
     <string name="phone_no_speech">Speech recognition is not available on this phone</string>
     <string name="settings_category_phone">Phone and messages</string>
     <string name="phone_settings_intro">The messages of your messaging apps (WhatsApp, Signal, SMS…) are read from their notifications and shown in the Phone and messages page, with reading aloud and replies by voice or keyboard. Nothing is saved or sent anywhere, and the text never goes in the log.</string>
-    <string name="phone_access_open">Allow notification access</string>
+    <string name="phone_access_open">Notification access</string>
     <string name="phone_access_on">Notification access is allowed</string>
     <string name="phone_access_off">Notification access is not allowed yet</string>
     <string name="phone_hide_text_label">Hide the text of messages</string>
@@ -704,6 +706,13 @@
     <string name="phone_favorite_add">Add to favorites</string>
     <string name="phone_favorite_remove">Remove from favorites</string>
     <string name="direct_notification_stop">Disconnect</string>
+    <string name="direct_dpi_label">Size of everything (DPI)</string>
+    <string name="direct_dpi_desc">Only in direct mode: scales the density given by the head unit. Higher = everything bigger (useful if the head unit does not offer a higher resolution); lower = more content fits. Takes effect at the next connection.</string>
+    <string name="direct_resolution_label">Video resolution</string>
+    <string name="direct_resolution_desc">Resolution of the image sent to the head unit. Higher is sharper but needs more from the phone and the link; lower is lighter. Only the sizes the head unit offers can be used, otherwise its own choice applies. Takes effect at the next connection.</string>
+    <string name="direct_resolution_auto">Automatic (head unit)</string>
+    <string name="direct_resolution_highest">Highest available</string>
+    <string name="direct_resolution_lowest">Lowest available</string>
     <string name="direct_clock_label">Clock on the car screen</string>
     <string name="direct_clock_desc">Direct mode has no Android Auto bar, so CarWeb can draw a small clock.</string>
     <string name="direct_clock_off">Off</string>
@@ -741,4 +750,18 @@
     <string name="direct_wireless_learn_desc">When a paired car that offers wireless Android Auto connects over Bluetooth, CarWeb connects to it and remembers it. Cars you forget are not added again by themselves.</string>
     <string name="direct_known_cars_label">Remembered cars</string>
     <string name="direct_known_cars_none">Tap a car to forget it</string>
+    <string name="phone_say_offer_reply">Do you want to reply to %1$s?</string>
+    <string name="phone_say_offer_listen">Do you want to listen to the voice message?</string>
+    <string name="direct_fps_label">Frame rate of the video</string>
+    <string name="direct_fps_desc">Maximum frames per second sent to the head unit. Fewer frames mean less work for the phone (it heats less); 30 is enough for web pages. Applies from the next connection.</string>
+    <string name="direct_fps_auto">Head unit setting</string>
+    <string name="direct_codec_label">Video codec</string>
+    <string name="direct_codec_desc">H.264 works everywhere. H.265 uses less bandwidth and is used only if the head unit offers it and the phone can encode it; otherwise H.264 is used. It may not be supported by every car: if the picture stays black, go back to H.264. Applies from the next connection.</string>
+    <string name="direct_codec_h265">H.265 (if the car supports it)</string>
+    <string name="vapp_scale_split_label">Size of the app in split screen</string>
+    <string name="vapp_scale_split_desc">Applies only to the app next to the browser. Smaller shows more of the app in the narrow panel (for example Waze with huge banners). Applies to apps opened from now on.</string>
+    <string name="direct_aa_notifications">Notification access (Android Auto)</string>
+    <string name="split_start_label">App in split view at start</string>
+    <string name="split_start_desc">Opens the chosen app next to the browser when CarWeb starts in the car (for example the navigator). Needs Shizuku and the split view settings below.</string>
+    <string name="split_start_app_label">App to open</string>
 </resources>

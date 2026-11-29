@@ -16,6 +16,11 @@ internal class DirectTouch(
     private val panelHeight: Int,
     private val displayWidth: Int,
     private val displayHeight: Int,
+    // Margini che l'autoradio copre ai lati del video (width_margin / 2, height_margin / 2): con un margine i tocchi arrivano nelle
+    // coordinate del riquadro visibile, da 0, e non del video intero (prova in verticale, 29/11/2026: 720x1280 con margine 129,
+    // gli angoli davano x 19 e 572, il centro 296): si sommano al margine, senza scala
+    private val offsetX: Int = 0,
+    private val offsetY: Int = 0,
 ) {
     private var downTime = 0L
 
@@ -41,8 +46,8 @@ internal class DirectTouch(
         }
         val coords = Array(pointers.size) { i ->
             MotionEvent.PointerCoords().apply {
-                x = scale(pointers[i].x, panelWidth, displayWidth)
-                y = scale(pointers[i].y, panelHeight, displayHeight)
+                x = place(pointers[i].x, panelWidth, displayWidth, offsetX)
+                y = place(pointers[i].y, panelHeight, displayHeight, offsetY)
                 pressure = 1f
                 size = 1f
             }
@@ -58,6 +63,9 @@ internal class DirectTouch(
             InputDevice.SOURCE_TOUCHSCREEN, 0
         )
     }
+
+    private fun place(value: Int, from: Int, to: Int, offset: Int): Float =
+        if (offset > 0) (value + offset).toFloat().coerceIn(0f, (to - 1).toFloat()) else scale(value, from, to)
 
     private fun scale(value: Int, from: Int, to: Int): Float {
         if (from <= 0) return value.toFloat()

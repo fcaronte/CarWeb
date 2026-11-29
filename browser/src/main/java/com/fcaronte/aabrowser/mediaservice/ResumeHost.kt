@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package com.fcaronte.aabrowser.mediaservice
+
+import android.content.Context
+import android.graphics.PixelFormat
+import android.media.ImageReader
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.Looper
+import android.util.Log
+import com.fcaronte.aabrowser.direct.DirectProjection
+import com.fcaronte.aabrowser.voice.ResumeGate
+
+/**
+ * La ripresa automatica in sottofondo SENZA Shizuku e senza aprire nessuna attività (da Android 15 un'app non può aprirne una dallo
+ * sfondo): la Main gira in una finestra nascosta su un display virtuale dell'app stessa, come fanno la modalità diretta e la Wide,
+ * che non chiede permessi. Fa la sua ripresa (`runMainResume`) e la pagina suona: in auto si vede il player di Android Auto.
+ *
+ * Il display disegna su un `ImageReader` che si svuota di continuo. Finisce da sola se dopo [START_TIMEOUT_MS] niente suona, quando
+ * l'auto si stacca, o quando si apre la Main vera sull'auto (o parte una sessione diretta): allora la pagina si riprende da lì
+ * (`ResumeGate.reset()`), con un piccolo stacco. Dal thread principale. NON provata su un telefono.
+ */
+internal object ResumeHost {
+    private const val TAG = "ResumeHost"
+    private const val WIDTH = 800
+    private const val HEIGHT = 480
+    private const val DPI = 160
+    private const val START_TIMEOUT_MS = 45_000L
+    private val main = Handler(Looper.getMainLooper())
+    private var projection: DirectProjection? = null
+    private var reader: ImageReader? = null
+    private var readerThread: HandlerThread? = null
+    private var startedAt = 0L
+
+    private val timeout = object : Runnable {
+        override fun run() {
+            if (projection == null) return
+            if (CarMediaService.isBrowserPlaying()) {
+                // Suona: resta finché l'auto è collegata (lo ferma onCarDisconnected o la Main vera)
+                return
+            }
+            stop("nothing plays after ${START_TIMEOUT_MS / 1000} s")
+        }
+    }
+
+    val isRunning: Boolean get() = projection != null
+
+    /** Si è aperta la Main vera e la finestra nascosta suona ancora: finché la pagina vera non parte non si chiude (passaggio al volo). */
+    @Volatile
+    var handOverPending = false
+        private set
+
+    /** Vero se la finestra nascosta è partita. */
+    fun start(context: Context): Boolean {
+        if (projection != null) return true
+        return try {
+            val thread = HandlerThread("carweb-resume-host").also { it.start() }
+            val images = ImageReader.newInstance(WIDTH, HEIGHT, PixelFormat.RGBA_8888, 2)
+            images.setOnImageAvailableListener({ source ->
+                runCatching { source.acquireLatestImage()?.close() }
+            }, Handler(thread.looper))
+            val host = DirectProjection(context)
+            host.show(images.surface, WIDTH, HEIGHT, DPI)
+            if (!host.isShown) {
+                host.release()
+                images.close()
+                thread.quitSafely()
+                return false
+            }
+            readerThread = thread
+            reader = images
+            projection = host
+            startedAt = android.os.SystemClock.elapsedRealtime()
+            main.removeCallbacks(timeout)
+            main.postDelayed(timeout, START_TIMEOUT_MS)
+            Log.i(TAG, "started: the Main runs in a hidden window for the media resume")
+            true
+        } catch (error: Throwable) {
+            Log.w(TAG, "not started: ${error.javaClass.simpleName} ${error.message}")
+            stop("failed")
+            false
+        }
+    }
+
+    /** Chiude la finestra nascosta. */
+    fun stop(reason: String) {
+        main.removeCallbacks(timeout)
+        handOverPending = false
+        val host = projection ?: return
+        projection = null
+        runCatching { host.release() }
+        runCatching { reader?.close() }
+        reader = null
+        runCatching { readerThread?.quitSafely() }
+        readerThread = null
+        Log.i(TAG, "stopped: $reason")
+    }
+
+    /**
+     * Si apre la Main vera sull'auto mentre la finestra nascosta suona: NON si chiude subito (la pagina vera avrebbe un vuoto, specie
+     * con Spotify, finché si ricarica). La Main vera carica la sua pagina e ne fa la ripresa ([ResumeGate.reset]); appena quella suona
+     * ([realMainPlays]) la nascosta si chiude. Se non succede, si chiude comunque dopo [HAND_OVER_TIMEOUT_MS].
+     */
+    fun handOverToRealMain() {
+        if (projection == null) return
+        handOverPending = true
+        ResumeGate.reset()
+        Log.i(TAG, "the real Main opened: the hidden window plays on until the real page does")
+        main.postDelayed({ if (handOverPending) stop("the hand over timed out") }, HAND_OVER_TIMEOUT_MS)
+    }
+
+    /** La pagina della Main vera ha cominciato a suonare: la nascosta ha finito. */
+    fun realMainPlays() {
+        if (!handOverPending) return
+        main.postDelayed({ stop("the real page took over") }, 400L)
+    }
+
+    private const val HAND_OVER_TIMEOUT_MS = 30_000L
+}

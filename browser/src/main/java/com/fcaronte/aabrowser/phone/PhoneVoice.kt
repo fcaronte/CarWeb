@@ -118,15 +118,51 @@ object PhoneVoice {
             return
         }
         val last = conversation.messages.last()
-        say(app, strings.getString(R.string.phone_say_message_from, conversation.title, MessageStore.spoken(app, last)))
+        say(app, strings.getString(R.string.phone_say_message_from, conversation.title, MessageStore.spoken(app, last))) {
+            offerNext(app, strings, conversation, openPage)
+        }
     }
 
     /** Dal messaggio nuovo (opzione «leggi i messaggi appena arrivano», spenta di serie). */
     fun autoRead(context: Context, conversation: MessageStore.Conversation) {
         if (!AppSettings.phoneAutoRead.value || AppSettings.phoneHideText.value) return
         if (PhoneCalls.status(context).state != PhoneCalls.State.IDLE) return
+        val app = context.applicationContext
         val strings = AppLocale.wrap(context)
-        say(context.applicationContext, strings.getString(R.string.phone_say_message_from, conversation.title, MessageStore.spoken(context, conversation.messages.last())))
+        say(app, strings.getString(R.string.phone_say_message_from, conversation.title, MessageStore.spoken(context, conversation.messages.last()))) {
+            offerNext(app, strings, conversation) {}
+        }
+    }
+
+    /**
+     * Dopo aver letto un messaggio la voce propone cosa fare: un vocale di WhatsApp si può ascoltare («Vuoi ascoltare il vocale?»,
+     * serve Shizuku per leggere il file), altrimenti, se l'app lo permette, si può rispondere con la dettatura («Vuoi rispondere a …?»).
+     * Sono domande: niente parte senza un sì, detto o toccato.
+     */
+    private fun offerNext(app: Context, strings: Context, conversation: MessageStore.Conversation, openPage: () -> Unit) {
+        val last = conversation.messages.lastOrNull() ?: return
+        if (last.fromMe || PhoneCalls.status(app).state != PhoneCalls.State.IDLE) return
+        if (conversation.hasVoiceNote &&
+            com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) == com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY
+        ) {
+            val question = strings.getString(R.string.phone_say_offer_listen)
+            ask(question)
+            say(app, question) {
+                confirm(app) { yes ->
+                    if (yes) voiceNote(app, strings, conversation.title, openPage)
+                }
+            }
+            return
+        }
+        if (conversation.canReply) {
+            val question = strings.getString(R.string.phone_say_offer_reply, conversation.title)
+            ask(question)
+            say(app, question) {
+                confirm(app) { yes ->
+                    if (yes) replyTo(app, strings, conversation, openPage)
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ rispondere
@@ -137,6 +173,11 @@ object PhoneVoice {
             say(app, strings.getString(R.string.phone_say_not_found, who))
             return
         }
+        replyTo(app, strings, conversation, openPage)
+    }
+
+    /** La risposta dettata a una conversazione: detta la bozza, conferma (opzione) e invio con l'azione della notifica. */
+    private fun replyTo(app: Context, strings: Context, conversation: MessageStore.Conversation, openPage: () -> Unit) {
         if (!conversation.canReply) {
             say(app, strings.getString(R.string.phone_say_cannot_reply, conversation.title))
             return

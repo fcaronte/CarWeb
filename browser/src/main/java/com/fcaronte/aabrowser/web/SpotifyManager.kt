@@ -375,7 +375,9 @@ object SpotifyManager {
                             isPlaying = false;
                         }
                     } else if (title && title.length > 0) {
-                        isPlaying = true;
+                        // Nessun segno dello stato (né tasti, né elemento audio, né stato dichiarato): non si dice «suona». Con «suona»
+                        // di serie la pagina appena ricaricata (ripresa alla riconnessione) veniva messa in pausa come un avvio non voluto
+                        isPlaying = false;
                     }
                 }
 

@@ -31,4 +31,18 @@ object AutoOpenFavorite {
      * deve far aprire CarWeb dentro CarWeb a ogni avvio).
      */
     fun appToOpenAtStart(context: Context, id: String?): String? = appPackage(id)?.takeIf { it != context.packageName }
+
+    /** Le scelte di «schermo diviso all'avvio»: solo le app (indirizzo e nome), come [options] senza i siti. */
+    fun splitOptions(context: Context): List<Pair<String, String>> = options(context, emptyList())
+
+    /**
+     * L'app da aprire in schermo diviso all'avvio sull'auto: la scelta salvata, se è ancora installata, non è CarWeb e Shizuku è
+     * pronto (senza, la scheda dell'app resterebbe con un errore: meglio lasciare l'avvio normale).
+     */
+    fun splitAppToStart(context: Context): String? {
+        val pkg = appToOpenAtStart(context, AppSettings.splitStartApp.value.ifEmpty { null }) ?: return null
+        if (!VirtualApps.isAvailable(context, pkg)) return null
+        if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(context) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) return null
+        return pkg
+    }
 }

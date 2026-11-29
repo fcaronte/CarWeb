@@ -135,17 +135,25 @@ internal abstract class PageBridge {
             coverUrl = coverUrl.replace("00004851", "0000b273")
 
             AppLog.d("SpotifyDebug", "recMediaStatus -> $title - $artist (Playing: $isPlaying, Cover: $coverUrl)")
-            android.util.Log.i("SpotifyState", "playing=$isPlaying position=${position / 1000}s duration=${duration / 1000}s src=${json.optString("src")}")
+            android.util.Log.i(
+                "SpotifyState",
+                "playing=$isPlaying position=${position / 1000}s duration=${duration / 1000}s src=${json.optString("src")} " +
+                    "client=${System.identityHashCode(mediaSession).toString(16)} owner=${mediaSession?.isOwner()}${logDetail()}"
+            )
 
             val lowerTitle = title.lowercase()
             val ignoredTitles = listOf("buonasera", "buongiorno", "buon pomeriggio", "good evening", "good morning", "spotify", "home", "search", "cerca")
             if (title.isNotEmpty() && !ignoredTitles.any { lowerTitle.contains(it) }) {
                 mediaSession?.updateMetadata(title, artist, coverUrl, duration)
+                // Spotify non ha un elemento audio che le pagine vedano: il punto d'ascolto (per riprendere alla riconnessione)
+                // si salva da qui, come per YouTube e per CarWeb Media
+                rememberPlayback(isPlaying, position / 1000f, if (isPlaying) 5000L else 0L)
                 mediaSession?.updatePlaybackState(
                     if (isPlaying) PlaybackStateCompat.STATE_PLAYING
                     else PlaybackStateCompat.STATE_PAUSED,
                     position,
-                    1.0f
+                    1.0f,
+                    pauseIfUnwanted = false
                 )
             }
         } catch (e: Exception) {

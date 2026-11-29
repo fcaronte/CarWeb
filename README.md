@@ -231,7 +231,9 @@ of those sessions.
 * **Compatibility & Installation via KingInstaller:**
   * **Samsung & Pixel:** Works directly without requiring Shizuku.
   * **Other devices:** Works using Shizuku integration in KingInstaller.
-  * **Note for Xiaomi / POCO / Redmi:** On recent devices from the Xiaomi, POCO, and Redmi family running MIUI or HyperOS, strict manufacturer customizations block alternative installation methods. On these devices, the Shizuku method does not work, making Root permissions the only working method.
+  * **Xiaomi / POCO / Redmi:** Works fine. It is not certain whether it needs Shizuku in KingInstaller or not: try both ways.
+  * **Vivo:** Reports say it does not work. Not tested by the author.
+  * **Direct mode (next update):** it does not use KingInstaller or the Android Auto "unlocking", because it takes the place of Android Auto and talks to the car's head unit itself, so it should work on any phone, Vivo included (not yet tried on those brands). For now **Shizuku is required** for direct mode (it carries the sound to the car and the phone apps); removing that requirement is a possible future step.
 * **Important:** Remember to enable **"Unknown sources"** in the Android Auto developer options on your phone.
 * **Testing:** Primarily tested on a **Samsung S24 Ultra**.
 
@@ -509,7 +511,9 @@ sono nati da quelle sessioni.
 * **Compatibilità & Installazione tramite KingInstaller:**
   * **Samsung & Pixel:** Funziona direttamente senza necessità di Shizuku.
   * **Altri dispositivi:** Funziona tramite l'integrazione con Shizuku in KingInstaller.
-  * **Nota per Xiaomi / POCO / Redmi:** Sui dispositivi recenti della famiglia Xiaomi, POCO e Redmi con MIUI o HyperOS, le rigide personalizzazioni del produttore bloccano i metodi di installazione alternativi. Su questi dispositivi il metodo Shizuku non funziona, rendendo i permessi di Root l'unico metodo realmente funzionante.
+  * **Xiaomi / POCO / Redmi:** Funziona senza problemi. Non è certo se serva o no Shizuku in KingInstaller: provare entrambi i modi.
+  * **Vivo:** Le segnalazioni dicono che non funziona. Non testato dall'autore.
+  * **Modalità diretta (prossimo aggiornamento):** non usa KingInstaller né lo "sblocco" di Android Auto, perché prende il posto di Android Auto e parla da sola con l'autoradio: dovrebbe funzionare su qualunque telefono, Vivo compreso (non ancora provata su queste marche). Per ora **Shizuku è obbligatorio** per la modalità diretta (porta il suono in auto e le app del telefono); toglierlo è un passo possibile in futuro.
 * **Importante:** Ricordarsi di abilitare le **"Origini sconosciute"** nelle impostazioni sviluppatore di Android Auto sul telefono.
 * **Test:** Testata principalmente su **Samsung S24 Ultra**.
 

@@ -65,7 +65,7 @@
     <string name="selected_favorite_label">Favori sélectionné</string>
     <string name="auto_open_none">Aucun (Ouvrir le tableau de bord)</string>
     <string name="autoplay_label">Lecture automatique des médias</string>
-    <string name="autoplay_desc">Permettre au son et aux vidéos de démarrer immédiatement lors de l\'ouverture des onglets</string>
+    <string name="autoplay_desc">Permettre au son et aux vidéos de démarrer immédiatement lors de l\'ouverture des onglets. Reprend aussi la lecture en cours à la reconnexion de la voiture.</string>
     <string name="weather_widget_label">Widget météo dans la barre du lecteur</string>
     <string name="weather_widget_desc">Afficher la météo et la température dans la barre du lecteur lorsque la lecture est inactive</string>
     <string name="weather_clear">Dégagé</string>
@@ -537,6 +537,8 @@
     <string name="vapp_enabled_desc">Affiche la page Autres applis et les applis du téléphone sur l’écran de la voiture. Nécessite Shizuku. Désactivez-la si vous ne l’utilisez pas.</string>
     <string name="vapp_standby_label">Économiseur d\'écran du téléphone</string>
     <string name="vapp_standby_desc">Tant qu\'une appli du téléphone est sur l\'écran de la voiture, le téléphone reste allumé mais affiche un écran noir « CarWeb est actif » (balayez pour déverrouiller), et le réaffiche quand vous ne l\'utilisez plus.</string>
+    <string name="vapp_standby_dark_label">Apparence éteinte</string>
+    <string name="vapp_standby_dark_desc">L\'écran de veille est entièrement noir, à la luminosité minimale et sans texte : le téléphone semble éteint. Balayez vers le haut pour le récupérer.</string>
     <string name="vapp_system_label">Afficher les applications système</string>
     <string name="vapp_system_desc">La page Autres applications liste aussi les applications préinstallées du téléphone (réglages, appareil photo, téléphone…). Les favoris et les applications que vous avez installées s\'affichent toujours.</string>
     <string name="settings_category_direct">Mode direct (expérimental)</string>
@@ -607,7 +609,7 @@
     <string name="phone_no_speech">La reconnaissance vocale n\'est pas disponible sur ce téléphone</string>
     <string name="settings_category_phone">Téléphone et messages</string>
     <string name="phone_settings_intro">Les messages de vos applications (WhatsApp, Signal, SMS…) sont lus à partir de leurs notifications et affichés dans la page Téléphone et messages, avec lecture à voix haute et réponse dictée ou au clavier. Rien n\'est enregistré ni envoyé ailleurs, et le texte ne va jamais dans le journal.</string>
-    <string name="phone_access_open">Autoriser l\'accès aux notifications</string>
+    <string name="phone_access_open">Accès aux notifications</string>
     <string name="phone_access_on">L\'accès aux notifications est autorisé</string>
     <string name="phone_access_off">L\'accès aux notifications n\'est pas encore autorisé</string>
     <string name="phone_hide_text_label">Masquer le texte des messages</string>
@@ -695,6 +697,13 @@
     <string name="phone_favorite_add">Ajouter aux favoris</string>
     <string name="phone_favorite_remove">Retirer des favoris</string>
     <string name="direct_notification_stop">Déconnecter</string>
+    <string name="direct_dpi_label">Taille de tout (DPI)</string>
+    <string name="direct_dpi_desc">Uniquement en mode direct : modifie la densité donnée par l\'autoradio. Plus haut = tout est plus grand (utile si l\'autoradio n\'offre pas de résolution supérieure) ; plus bas = plus de contenu. Effet à la prochaine connexion.</string>
+    <string name="direct_resolution_label">Résolution vidéo</string>
+    <string name="direct_resolution_desc">Résolution de l\'image envoyée à l\'autoradio. Plus haute = plus nette mais plus exigeante pour le téléphone et la liaison ; plus basse = plus légère. Seules les tailles proposées par l\'autoradio sont utilisables, sinon son choix s\'applique. Effet à la prochaine connexion.</string>
+    <string name="direct_resolution_auto">Automatique (autoradio)</string>
+    <string name="direct_resolution_highest">La plus haute disponible</string>
+    <string name="direct_resolution_lowest">La plus basse disponible</string>
     <string name="direct_clock_label">Horloge sur l\'écran de la voiture</string>
     <string name="direct_clock_desc">Le mode direct n\'a pas la barre d\'Android Auto : CarWeb peut dessiner une petite horloge.</string>
     <string name="direct_clock_off">Désactivée</string>
@@ -732,4 +741,18 @@
     <string name="direct_wireless_learn_desc">Quand une voiture associée proposant Android Auto sans fil se connecte en Bluetooth, CarWeb s\'y connecte et la mémorise. Les voitures oubliées ne sont pas rajoutées toutes seules.</string>
     <string name="direct_known_cars_label">Voitures mémorisées</string>
     <string name="direct_known_cars_none">Touchez une voiture pour l\'oublier</string>
+    <string name="phone_say_offer_reply">Voulez-vous répondre à %1$s ?</string>
+    <string name="phone_say_offer_listen">Voulez-vous écouter le message vocal ?</string>
+    <string name="direct_fps_label">Images par seconde de la vidéo</string>
+    <string name="direct_fps_desc">Maximum d\'images par seconde envoyées à l\'autoradio. Moins d\'images, c\'est moins de travail pour le téléphone (il chauffe moins) ; 30 suffisent pour les pages web. Valable à la prochaine connexion.</string>
+    <string name="direct_fps_auto">Celle de l\'autoradio</string>
+    <string name="direct_codec_label">Codec vidéo</string>
+    <string name="direct_codec_desc">H.264 fonctionne partout. H.265 utilise moins de bande passante et n\'est utilisé que si l\'autoradio le propose et que le téléphone sait l\'encoder ; sinon on reste en H.264. Il peut ne pas marcher sur toutes les voitures : si l\'image reste noire, revenez à H.264. Valable à la prochaine connexion.</string>
+    <string name="direct_codec_h265">H.265 (si la voiture le gère)</string>
+    <string name="vapp_scale_split_label">Taille de l\'appli en écran partagé</string>
+    <string name="vapp_scale_split_desc">Ne vaut que pour l\'appli à côté du navigateur. Plus petit montre plus de l\'appli dans le panneau étroit (par exemple Waze aux bandeaux énormes). Valable pour les applis ouvertes à partir de maintenant.</string>
+    <string name="direct_aa_notifications">Accès aux notifications (Android Auto)</string>
+    <string name="split_start_label">Appli en écran partagé au démarrage</string>
+    <string name="split_start_desc">Ouvre l\'appli choisie à côté du navigateur quand CarWeb démarre dans la voiture (par exemple le GPS). Nécessite Shizuku et les réglages de l\'écran partagé ci-dessous.</string>
+    <string name="split_start_app_label">Appli à ouvrir</string>
 </resources>

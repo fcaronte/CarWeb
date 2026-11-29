@@ -103,8 +103,7 @@ fun TabManagerScreen(
                 TabCard(
                     tab = tab,
                     isActive = index == TabManager.activeTabIndex,
-                    sideBySideAllowed = !VirtualApps.isAppUrl(tab.url) &&
-                        (index != TabManager.activeTabIndex || TabManager.isSideBySide(tab.id)),
+                    sideBySideAllowed = index != TabManager.activeTabIndex || TabManager.isSideBySide(tab.id),
                     sideBySide = TabManager.isSideBySide(tab.id),
                     onSideBySide = { onSideBySide(index) },
                     onClick = { onTabSelected(index) },

@@ -150,6 +150,7 @@ fun NavigationOverlay(
     }
 
     val fabLocation by AppSettings.fabLocation
+    val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val tabBarMode by AppSettings.tabBarMode
 
     val baseAlignment = when (fabLocation) {
@@ -190,6 +191,19 @@ fun NavigationOverlay(
         val startY = when (baseAlignment) {
             Alignment.BottomEnd, Alignment.BottomStart -> screenHeight - 16.dp.value
             else -> 16.dp.value + topOffset
+        }
+
+        // La posizione lasciata dall'utente (si ricorda): vale solo con lo stesso angolo e la stessa misura dello schermo, altrimenti
+        // (un altro schermo, una finestra ridimensionata) si riparte da quella di serie
+        val savedFab by AppSettings.fabPosition
+        androidx.compose.runtime.LaunchedEffect(screenWidth, screenHeight, baseAlignment) {
+            val parts = savedFab.split('|')
+            if (parts.size == 5 && parts[0] == screenWidth.roundToInt().toString() && parts[1] == screenHeight.roundToInt().toString() &&
+                parts[2] == fabLocation.name
+            ) {
+                parts[3].toFloatOrNull()?.let { offsetX = it }
+                parts[4].toFloatOrNull()?.let { offsetY = it }
+            }
         }
 
         // La finestra cambia misura (DeX e finestre libere, split screen): il tasto trascinato altrove non deve restare fuori
@@ -417,7 +431,13 @@ fun NavigationOverlay(
                                             if (dockMode) onDockToggle() else onShowMenuChange(true)
                                         }
                                         .pointerInput(baseAlignment, screenWidth, screenHeight) {
-                                            detectDragGestures { change, dragAmount ->
+                                            detectDragGestures(onDragEnd = {
+                                                // Lasciato: la posizione si ricorda
+                                                AppSettings.setFabPosition(
+                                                    appContext,
+                                                    "${screenWidth.roundToInt()}|${screenHeight.roundToInt()}|${fabLocation.name}|$offsetX|$offsetY"
+                                                )
+                                            }) { change, dragAmount ->
                                                 change.consume()
                                                 onInteraction()
 
@@ -488,5 +508,6 @@ fun NavigationOverlay(
     }
 }
 
-// Quanto sale dall'angolo in basso la posizione di partenza del tasto di navigazione: circa un centimetro
-private val FAB_BOTTOM_LIFT = 64.dp
+// Quanto sale dall'angolo in basso la posizione di partenza del tasto di navigazione: circa un centimetro e mezzo (con uno finiva
+// sul tasto play di Spotify, con due era troppo alto: utente, 28/11/2026). Dove lo si lascia trascinandolo l'app lo ricorda
+private val FAB_BOTTOM_LIFT = 96.dp

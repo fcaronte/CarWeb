@@ -263,6 +263,16 @@ object VoiceCommandRouter {
             VoiceCommands.mediaSectionOf(url) != null
     }
 
+    /**
+     * Qualunque pagina web può essere riaperta alla riconnessione (è il punto d'ascolto che decide): `isResumable` sono i siti che
+     * sappiamo riprendere con precisione (YouTube dal punto, Spotify, CarWeb Media), gli altri si riaprono e si preme play.
+     */
+    fun isResumableSite(url: String?): Boolean {
+        if (url.isNullOrEmpty()) return false
+        val uri = try { java.net.URI(url) } catch (_: Exception) { return false }
+        return (uri.scheme == "http" || uri.scheme == "https") && !uri.host.isNullOrBlank()
+    }
+
     /** La Main riapre [url] per riprendere la riproduzione: la pagina di quel sito parte da sola (anche senza tocco). */
     fun requestResume(target: Target, url: String) {
         val host = try { java.net.URI(url).host?.lowercase() } catch (_: Exception) { null } ?: return
@@ -278,6 +288,14 @@ object VoiceCommandRouter {
         }
         val pageHost = try { java.net.URI(url ?: return false).host?.lowercase() } catch (_: Exception) { null }
         return pageHost == host
+    }
+
+    /** Come [isResumeTarget], ma la richiesta si consuma: la prima pagina che la prende la serve, le altre della stessa scheda no. */
+    @Synchronized
+    fun takeResume(target: Target, url: String?): Boolean {
+        if (!isResumeTarget(target, url)) return false
+        resumeRequests.remove(target)
+        return true
     }
 
     /** Pagina finita di caricare: la richiesta di ripresa è servita (una volta sola). */

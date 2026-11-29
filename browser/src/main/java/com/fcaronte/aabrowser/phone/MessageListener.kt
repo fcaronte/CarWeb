@@ -23,7 +23,17 @@ class MessageListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        noteIfCall(sbn)
         MessageStore.onPosted(this, sbn)
+    }
+
+    /** La notifica di una chiamata (app telefono): il titolo è chi chiama, per la scheda sull'auto. */
+    private fun noteIfCall(sbn: StatusBarNotification) {
+        if (sbn.packageName == packageName) return
+        val notification = sbn.notification ?: return
+        if (notification.category != android.app.Notification.CATEGORY_CALL) return
+        val title = notification.extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString() ?: return
+        PhoneCalls.noteCallNotification(title)
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {

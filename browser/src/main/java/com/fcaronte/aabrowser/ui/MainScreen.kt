@@ -220,8 +220,19 @@ fun MainScreen(
     LaunchedEffect(Unit) {
         runMainStartup(
             context,
-            MainStartupHost(favoritesViewModel, { commandOpenedPage }) { currentScreen = it },
+            MainStartupHost(favoritesViewModel, { commandOpenedPage }, { currentScreen = it }, inCar = isAutomotive),
         )
+    }
+
+    // Main già aperta e riportata avanti alla riconnessione (Android Auto): rifà la ripresa automatica
+    val resumeTick by MainResume.tick
+    LaunchedEffect(resumeTick) {
+        if (resumeTick > 0) {
+            runMainResume(
+                context,
+                MainStartupHost(favoritesViewModel, { commandOpenedPage }, { currentScreen = it }, inCar = isAutomotive),
+            )
+        }
     }
 
     val themeMode by AppSettings.themeMode
@@ -627,21 +638,22 @@ fun MainScreen(
                         val interactive = isTabActive || isCompanion || isSplitApp
                         androidx.compose.runtime.key(tab.id) { // Se qui forzo il ricaricamneto immediato della pagina web al cambio giorno notte si blocca la musica in riproduzione
                             val virtualApp = VirtualApps.packageOf(tab.url)
+                            val pairTop = if (virtualApp != null) appTopPadding else webTopPadding
                             val tabModifier = when {
                                 // Due pagine affiancate: la compagna prende il posto che avrebbe l'app (percentuale e lato
                                 // delle Impostazioni, VirtualSplit), la scheda attiva il resto
                                 pairMode && isTabActive ->
                                     if (splitSide == VirtualSplit.Side.RIGHT) {
-                                        Modifier.fillMaxSize().padding(start = dockPadding, end = splitAppWidth, top = webTopPadding)
+                                        Modifier.fillMaxSize().padding(start = dockPadding, end = splitAppWidth, top = pairTop)
                                     } else {
-                                        Modifier.fillMaxSize().padding(start = dockPadding + splitAppWidth, top = webTopPadding)
+                                        Modifier.fillMaxSize().padding(start = dockPadding + splitAppWidth, top = pairTop)
                                     }
 
                                 pairMode && isCompanion ->
                                     if (splitSide == VirtualSplit.Side.RIGHT) {
-                                        Modifier.fillMaxSize().padding(start = dockPadding + splitWebWidth, top = webTopPadding)
+                                        Modifier.fillMaxSize().padding(start = dockPadding + splitWebWidth, top = pairTop)
                                     } else {
-                                        Modifier.fillMaxSize().padding(start = dockPadding, end = splitWebWidth, top = webTopPadding)
+                                        Modifier.fillMaxSize().padding(start = dockPadding, end = splitWebWidth, top = pairTop)
                                     }
 
                                 splitActive && virtualApp != null && isSplitApp ->
@@ -667,12 +679,12 @@ fun MainScreen(
                                     VirtualAppTab(
                                         tabId = tab.id,
                                         packageName = virtualApp,
-                                        isActive = (isTabActive || isSplitApp) && isBrowserVisible,
+                                        isActive = (isTabActive || isSplitApp || (pairMode && isCompanion)) && isBrowserVisible,
                                         inCar = isAutomotive,
                                         onOpenApps = openAppsPage,
                                         onClose = { closeTabById(tab.id) },
-                                        onShowFeedback = { if (isTabActive || isSplitApp) feedbackMessage = it },
-                                        split = splitActive && isSplitApp,
+                                        onShowFeedback = { if (isTabActive || isSplitApp || (pairMode && isCompanion)) feedbackMessage = it },
+                                        split = (splitActive && isSplitApp) || pairMode,
                                         sidebarVisible = tab.id !in hiddenAppBars,
                                         onToggleSplit = { AppSettings.setVirtualSplitEnabled(context, !splitOn) }
                                     )
@@ -890,7 +902,7 @@ fun MainScreen(
                                     val active = TabManager.activeTab
                                     if (active != null && TabManager.isSideBySide(active.id)) {
                                         TabManager.clearSideBySide()
-                                    } else if (active != null && !VirtualApps.isAppUrl(active.url)) {
+                                    } else if (active != null) {
                                         // La pagina aperta resta e a fianco si apre una scheda nuova sulla home, da cui scegliere il secondo sito
                                         TabManager.addTab(url = homeUrlRes, setActive = false)
                                         val second = TabManager.tabs.lastIndex
@@ -908,6 +920,8 @@ fun MainScreen(
                                     appBarTabId?.let { id -> hiddenAppBars = if (id in hiddenAppBars) hiddenAppBars - id else hiddenAppBars + id }
                                 },
                                 onExit = {
+                                    // Con la modalità diretta «Esci» riporta l'autoradio alla sua schermata, senza chiudere il collegamento
+                                    if (com.fcaronte.aabrowser.direct.DirectState.leave()) return@NavigationOverlay
                                     try {
                                         val activity = context as? Activity
                                         activity?.finishAndRemoveTask()

@@ -153,6 +153,11 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             override val mediaSession: MediaSessionManager? get() = msm
             override val logTag: String get() = "WideScreenBridge"
 
+            // Il punto d'ascolto per riprendere alla riapertura della Wide (opzione «Riproduzione automatica media»)
+            override fun rememberPlayback(isPlaying: Boolean, time: Float, minIntervalMs: Long) {
+                if (!secondary) this@buildPageWebView.rememberWideResume(isPlaying, time)
+            }
+
             override fun recentTapFor(action: String): Boolean = this@buildPageWebView.hasRecentTap(action)
             override fun openTab(url: String) = loadInPage(url)
             override fun openLinkTab(url: String) = loadInPage(url)
@@ -210,6 +215,14 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
     )
 
     webChromeClient = object : WebChromeClient() {
+        override fun onConsoleMessage(consoleMessage: android.webkit.ConsoleMessage?): Boolean {
+            val msg = consoleMessage?.message().orEmpty()
+            if (msg.startsWith("AABrowser AdBlock:") || msg.startsWith("AABrowser: ad ") || msg.startsWith("AABrowser: after ad")) {
+                android.util.Log.i("AdBlockJs", msg.take(300))
+            }
+            return super.onConsoleMessage(consoleMessage)
+        }
+
         // Sull'auto il selettore non si apre: la pagina riceve l'ultima scelta fatta sul telefono,
         // se il sito ha il permesso
         override fun onShowFileChooser(
@@ -439,6 +452,10 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
 
             // Autoplay: su DAZN sempre consentito, e su YouTube dopo il comando vocale "metti …"
             if (!VoiceCommands.isYouTubeUrl(url)) voiceAutoplay = false
+            // Ripresa alla riapertura della Wide: il video parte anche senza tocco
+            if (VoiceCommandRouter.consumeAutoplay(VoiceCommandRouter.Target.WIDE, url) ||
+                VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.WIDE, url)
+            ) voiceAutoplay = true
             // Le pagine di CarWeb Media partono solo se glielo si chiede (tocco o comando vocale)
             view?.settings?.mediaPlaybackRequiresUserGesture =
                 !AppSettings.autoplayMedia.value && !isDazn(url) && !voiceAutoplay &&
@@ -470,6 +487,8 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
 
             if (url.startsWith(HomePage.BASE_URL)) {
                 lastUrl = HOME
+                // Anche la home è «l'ultima pagina»: toccandola, alla prossima apertura si riparte da lì (non dalla pagina di prima)
+                AppSettings.setWideLastWasHome(carContext, true)
             } else {
                 // Arriva anche per una navigazione annullata, con il suo indirizzo: quella non è la
                 // pagina aperta
@@ -510,6 +529,7 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
                         it.settings.mediaPlaybackRequiresUserGesture = false
                         it.evaluateJavascript(YouTubeManager.getPlayFirstResultScript(), null)
                     }
+                    continueResume(it, url)
                     val favorite = favoriteFor(url)
                     WebViewScriptRouter.routeAndInject(
                         webView = it,

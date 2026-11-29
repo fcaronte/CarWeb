@@ -76,6 +76,12 @@ interface IVirtualDisplayService {
     String setAndroidAutoEnabled(boolean enabled) = 19;
 
     /**
+     * Ridà ad Android Auto l'accesso alle notifiche (si perde quando l'app viene disattivata): `cmd notification allow_listener`,
+     * solo per un componente del pacchetto di Android Auto. Risponde "OK" o "ERROR:...".
+     */
+    String allowNotificationListener(String component) = 24;
+
+    /**
      * Cattura l'audio delle app con una politica audio di sistema (la shell ha MODIFY_AUDIO_ROUTING): [kind] 0 = musica e video,
      * 1 = voce del navigatore. L'audio sparisce dall'altoparlante del telefono e arriva qui come PCM a 16 bit: il valore è
      * l'estremo di lettura di un tubo (null se il sistema rifiuta), da cui l'app legge finché non lo chiude o chiama

@@ -25,7 +25,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 10
+    private const val SERVICE_VERSION = 14
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -99,6 +99,15 @@ object ShizukuAppBridge {
         run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
             val reply = service.setAndroidAutoEnabled(enabled)
             Log.i(TAG, "setAndroidAutoEnabled($enabled) -> ${reply.take(160)}")
+            main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
+        }
+    }
+
+    /** Ridà ad Android Auto l'accesso alle notifiche (con Shizuku). [component] è «pacchetto/classe» di un suo servizio. */
+    fun allowNotificationListener(context: Context, component: String, onResult: (Boolean, String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
+            val reply = service.allowNotificationListener(component)
+            Log.i(TAG, "allowNotificationListener -> ${reply.take(160)}")
             main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
         }
     }
@@ -232,7 +241,8 @@ object ShizukuAppBridge {
      * Avvia un'attività di CarWeb sullo schermo del telefono dalla shell: dallo sfondo l'app non può (limiti degli avvii),
      * ed è così che la schermata di attesa compare sul telefono bloccato.
      */
-    fun startOnPhone(context: Context, component: ComponentName) = launch(context, 0, component)
+    fun startOnPhone(context: Context, component: ComponentName, onResult: ((Boolean, String) -> Unit)? = null) =
+        launch(context, 0, component, onResult)
 
     // ------------------------------------------------------------------ connessione
 

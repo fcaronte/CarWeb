@@ -108,6 +108,8 @@ class CarMediaService : MediaBrowserServiceCompat() {
         val state = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
         AppLog.d(TAG, "New car connection (playback state=$state)")
         com.fcaronte.aabrowser.car.MainHandOver.noteCarConnected()
+        // Nuovo collegamento: la ripresa automatica può ripartire (una sola schermata la fa)
+        com.fcaronte.aabrowser.voice.ResumeGate.reset()
         // Prova: con "Riproduzione automatica media" la pagina ricordata si apre sullo schermo del telefono,
         // rimandata subito dietro. Android 10+ può rifiutare l'avvio dallo sfondo: il rifiuto è nel log di sistema.
         // Si apre sempre se c'è una pagina da riprendere (anche se il video è già suonando).
@@ -126,18 +128,50 @@ class CarMediaService : MediaBrowserServiceCompat() {
     private fun openPhoneScreenForResume() {
         val prefs = getSharedPreferences("aa_browser_settings", MODE_PRIVATE)
         val enabled = prefs.getBoolean("autoplay_media", false)
-        val saved = prefs.getString("main_resume_url", "").orEmpty()
+        // Anche la pagina che suonava nella Wide: la Main del telefono, dietro, la riprende e in auto si vede il player di Android Auto
+        val saved = prefs.getString("main_resume_url", "").orEmpty().ifEmpty { prefs.getString("wide_resume_url", "").orEmpty() }
         if (!enabled || saved.isEmpty()) {
             Log.i(TAG, "Media resume: nothing to reopen (option=$enabled, saved=${saved.isNotEmpty()})")
             return
         }
+        // Con Shizuku la apre la shell (nessun limite agli avvii dallo sfondo: Android 15+ rifiuta in silenzio un PendingIntent
+        // mandato dall'app; nel log del 28/11 nessun «Phone screen» dopo «asked Android to open the phone screen»)
+        if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(this) == com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) {
+            com.fcaronte.aabrowser.ui.MainResume.markBehindRequested()
+            com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.startOnPhone(
+                this, android.content.ComponentName(this, com.fcaronte.aabrowser.MainActivity::class.java)
+            ) { ok, message ->
+                Log.i(TAG, "Media resume: the shell opened the phone screen: ${if (ok) "yes" else "NO ($message)"}")
+                if (!ok) resumeWithoutShizuku()
+            }
+            return
+        }
+        resumeWithoutShizuku()
+    }
+
+    /** Senza Shizuku: la Main in una finestra nascosta dell'app ([ResumeHost]); se non parte, l'apertura dello schermo con il PendingIntent. */
+    private fun resumeWithoutShizuku() {
+        if (ResumeHost.start(this)) {
+            Log.i(TAG, "Media resume: the Main resumes in a hidden window")
+        } else {
+            openWithPendingIntent()
+        }
+    }
+
+    private fun openWithPendingIntent() {
         val open = Intent(this, com.fcaronte.aabrowser.MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(com.fcaronte.aabrowser.MainActivity.EXTRA_RESUME_BEHIND, true)
         try {
+            val creatorOptions = ActivityOptions.makeBasic()
+            if (Build.VERSION.SDK_INT >= 34) {
+                // Android 15+: anche chi CREA il PendingIntent deve dirlo
+                creatorOptions.setPendingIntentCreatorBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+            }
             val pending = PendingIntent.getActivity(
                 this, 0, open,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                creatorOptions.toBundle()
             )
             val options = ActivityOptions.makeBasic()
             if (Build.VERSION.SDK_INT >= 34) {
@@ -146,7 +180,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
                 )
             }
             pending.send(this, 0, null, null, null, null, options.toBundle())
-            Log.i(TAG, "Media resume: asked Android to open the phone screen")
+            Log.i(TAG, "Media resume: asked Android to open the phone screen (it may refuse in silence: no Shizuku)")
         } catch (e: Exception) {
             Log.w(TAG, "Media resume: Android refused to open the phone screen: ${e.javaClass.simpleName} ${e.message}")
         }
@@ -158,6 +192,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
      */
     private fun onCarDisconnected() {
         weatherCheckJob?.cancel()
+        ResumeHost.stop("the car disconnected")
         endVoiceOverlay()
         val state = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
         AppLog.d(TAG, "Car disconnected (playback state=$state)")
