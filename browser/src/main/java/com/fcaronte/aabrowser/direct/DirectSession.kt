@@ -74,6 +74,10 @@ internal class DirectSession(
     @Volatile
     private var closed = false
 
+    /** Chi mostra lo schermo ora: noi (video proiettato) o l'autoradio (nativo, dopo «Esci»). */
+    @Volatile
+    private var videoProjected = true
+
     private val session = AapSession(
         transport, identity,
         PhoneDescription(Build.MODEL ?: "Android", "CarWeb", instanceId = "carweb-direct"),
@@ -180,6 +184,7 @@ internal class DirectSession(
 
         override fun onVideoFocus(projected: Boolean) {
             android.util.Log.i(TAG, "video focus: ${if (projected) "projected" else "native"}")
+            videoProjected = projected
             if (projected) encoder?.requestKeyFrame()
         }
 
@@ -338,6 +343,11 @@ internal class DirectSession(
             android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, android.view.KeyEvent.KEYCODE_MEDIA_NEXT,
             android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS, android.view.KeyEvent.KEYCODE_MEDIA_STOP ->
                 (context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager).dispatchMediaKeyEvent(event)
+            // Tasto Home dell'autoradio con lo schermo nativo in vista (dopo «Esci»): l'utente vuole tornare a
+            // CarWeb. Mandarlo al solo display virtuale non serve a niente (nessun launcher dietro lo riceve):
+            // si richiede di nuovo il focus video (29/11/2026, log dell'utente: una ventina di «head unit key 3»
+            // e «head unit key 65537» dopo «Esci», senza che il video tornasse)
+            android.view.KeyEvent.KEYCODE_HOME -> if (down && !videoProjected) video?.requestProjectedFocus()
             else -> projection.dispatchKey(event)
         }
     }
