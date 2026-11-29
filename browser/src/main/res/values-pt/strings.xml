@@ -760,6 +760,8 @@
     <string name="direct_tap_channel">Ligar ao carro</string>
     <string name="direct_tap_title">Carro ligado: toque para ligar</string>
     <string name="direct_tap_text">Toque e escolha «Todo o ecrã» (som das apps)</string>
+    <string name="phone_in_aa_label">Telefone e mensagens também com Android Auto</string>
+    <string name="phone_in_aa_desc">Mostra as páginas Telefone e Mensagens no início também no modo Android Auto (ler e responder a mensagens, ligar com um toque; mensagens de voz só com Shizuku). Os pop-ups, o cartão da chamada e a leitura automática ficam só no modo direto. Precisa do acesso às notificações (botão abaixo).</string>
     <string name="direct_audio_shizuku">Áudio com Shizuku: automático.</string>
     <string name="direct_audio_screen_sharing">Sem Shizuku: o áudio precisa da partilha de ecrã (escolha «Todo o ecrã»); dá-se a cada ligação.</string>
     <string name="direct_phone_volume_label">Volume do telefone sem Shizuku</string>

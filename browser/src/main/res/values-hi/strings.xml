@@ -759,6 +759,8 @@
     <string name="direct_tap_channel">कार से कनेक्ट करें</string>
     <string name="direct_tap_title">कार जुड़ी: कनेक्ट करने के लिए टैप करें</string>
     <string name="direct_tap_text">टैप करें और «पूरी स्क्रीन» चुनें (ऐप्स की आवाज़)</string>
+    <string name="phone_in_aa_label">Android Auto के साथ भी फ़ोन और संदेश</string>
+    <string name="phone_in_aa_desc">होम पर फ़ोन और संदेश पेज Android Auto मोड में भी दिखाता है (संदेश पढ़ना और जवाब देना, एक टैप से कॉल; वॉइस नोट केवल Shizuku के साथ)। पॉप-अप, कॉल कार्ड और अपने आप पढ़ना केवल डायरेक्ट मोड में रहते हैं। सूचना एक्सेस चाहिए (नीचे का बटन)।</string>
     <string name="direct_audio_shizuku">Shizuku के साथ ऑडियो: अपने आप।</string>
     <string name="direct_audio_screen_sharing">Shizuku के बिना: ऑडियो को स्क्रीन शेयरिंग चाहिए («पूरी स्क्रीन» चुनें); हर कनेक्शन पर फिर से देना होता है।</string>
     <string name="direct_phone_volume_label">Shizuku के बिना फ़ोन की आवाज़</string>

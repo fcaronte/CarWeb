@@ -763,6 +763,8 @@
     <string name="direct_tap_channel">Подключение к автомобилю</string>
     <string name="direct_tap_title">Автомобиль подключён: нажмите для подключения</string>
     <string name="direct_tap_text">Нажмите и выберите «Весь экран» (звук приложений)</string>
+    <string name="phone_in_aa_label">Телефон и сообщения также с Android Auto</string>
+    <string name="phone_in_aa_desc">Показывает страницы «Телефон» и «Сообщения» на главной и в режиме Android Auto (читать и отвечать на сообщения, звонить одним касанием; голосовые сообщения только с Shizuku). Всплывающие окна, карточка звонка и автоматическое чтение остаются только в прямом режиме. Нужен доступ к уведомлениям (кнопка ниже).</string>
     <string name="direct_audio_shizuku">Звук с Shizuku: автоматически.</string>
     <string name="direct_audio_screen_sharing">Без Shizuku: звуку нужна трансляция экрана («Весь экран»); даётся заново при каждом подключении.</string>
     <string name="direct_phone_volume_label">Громкость телефона без Shizuku</string>

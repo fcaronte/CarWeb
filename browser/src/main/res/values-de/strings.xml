@@ -759,6 +759,8 @@
     <string name="direct_tap_channel">Mit dem Auto verbinden</string>
     <string name="direct_tap_title">Auto verbunden: zum Verbinden tippen</string>
     <string name="direct_tap_text">Tippen und «Gesamter Bildschirm» wählen (Ton der Apps)</string>
+    <string name="phone_in_aa_label">Telefon und Nachrichten auch mit Android Auto</string>
+    <string name="phone_in_aa_desc">Zeigt die Seiten Telefon und Nachrichten auf der Startseite auch im Android-Auto-Modus (Nachrichten lesen und beantworten, Anrufe per Tipp starten; Sprachnachrichten nur mit Shizuku). Pop-ups, Anrufkarte und automatisches Vorlesen bleiben dem direkten Modus vorbehalten. Benötigt den Benachrichtigungszugriff (Taste unten).</string>
     <string name="direct_audio_shizuku">Audio mit Shizuku: automatisch.</string>
     <string name="direct_audio_screen_sharing">Ohne Shizuku: Der Ton braucht die Bildschirmfreigabe (wähle «Gesamter Bildschirm»); bei jeder Verbindung neu zu geben.</string>
     <string name="direct_phone_volume_label">Telefonlautstärke ohne Shizuku</string>

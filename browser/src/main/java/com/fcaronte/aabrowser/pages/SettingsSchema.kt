@@ -414,6 +414,7 @@ internal object SettingsSchema {
     private fun phone() = Section(
         "phone", R.string.settings_category_phone,
         listOf(
+            Card(listOf(Switch("phone_in_android_auto", R.string.phone_in_aa_label, R.string.phone_in_aa_desc))),
             Card(
                 listOf(
                     Heading(R.string.phone_title, R.string.phone_settings_intro),
@@ -426,11 +427,12 @@ internal object SettingsSchema {
                         buttons = listOf(Btn(R.string.phone_calls_permissions, nat = "phone_calls_permissions", notPhone = R.string.not_available_in_car)),
                     ),
                     Switch("phone_voice_confirm", R.string.phone_voice_confirm_label, R.string.phone_voice_confirm_desc),
-                    Switch("phone_auto_read", R.string.phone_auto_read_label, R.string.phone_auto_read_desc),
+                    // La lettura automatica è solo della modalità diretta; con Android Auto si legge a mano col tasto dell'app
+                    Switch("phone_auto_read", R.string.phone_auto_read_label, R.string.phone_auto_read_desc, showIf = listOf(on("direct_mode"))),
                     Switch("phone_hide_text", R.string.phone_hide_text_label, R.string.phone_hide_text_desc),
                 ),
-                // Telefono e messaggi servono solo senza Android Auto (modalità diretta)
-                showIf = listOf(on("direct_mode"))
+                // Telefono e messaggi: con la modalità diretta o con l'interruttore «anche con Android Auto»
+                showIf = listOf(on("phone_available"))
             )
         )
     )

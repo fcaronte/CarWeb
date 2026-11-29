@@ -258,8 +258,8 @@ class FavoritesRepository(private val context: Context) {
             if (!com.fcaronte.aabrowser.settings.AppSettings.virtualAppsEnabled.value &&
                 address == normalizeUrl("${LocalPlayer.BASE_URL}apps")
             ) return true
-            // Telefono e Messaggi: solo con la modalità diretta (senza Android Auto); le tessere restano salvate, si nascondono
-            return !com.fcaronte.aabrowser.settings.AppSettings.directMode.value &&
+            // Telefono e Messaggi: con la modalità diretta o, se l'utente lo sceglie, anche con Android Auto; le tessere restano salvate, si nascondono
+            return !com.fcaronte.aabrowser.settings.AppSettings.phoneAvailable() &&
                 (address == normalizeUrl("${LocalPlayer.BASE_URL}phone") || address == normalizeUrl("${LocalPlayer.BASE_URL}messages"))
         }
 

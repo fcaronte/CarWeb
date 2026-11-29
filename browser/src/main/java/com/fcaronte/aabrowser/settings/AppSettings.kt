@@ -220,6 +220,12 @@ object AppSettings {
     // Risoluzione del video verso l'autoradio: "auto" (quella che preferisce l'autoradio), "highest", "lowest" o "1280x720"
     private val _directCodec = mutableStateOf("h264")
     val directCodec: State<String> = _directCodec
+    private val _phoneInAndroidAuto = mutableStateOf(false)
+    val phoneInAndroidAuto: State<Boolean> = _phoneInAndroidAuto
+
+    /** Telefono e Messaggi si mostrano con la modalità diretta o, scelta dell'utente, anche con Android Auto (senza popup). */
+    fun phoneAvailable(): Boolean = _directMode.value || _phoneInAndroidAuto.value
+
     private val _directFpsLimit = mutableStateOf("auto")
     val directFpsLimit: State<String> = _directFpsLimit
     private val _directResolution = mutableStateOf("auto")
@@ -397,6 +403,7 @@ object AppSettings {
         _directClock.value = prefs.getString("direct_clock", "top_end") ?: "top_end"
         _directResolution.value = prefs.getString("direct_resolution", "auto") ?: "auto"
         _directFpsLimit.value = prefs.getString("direct_fps_limit", "auto") ?: "auto"
+        _phoneInAndroidAuto.value = prefs.getBoolean("phone_in_android_auto", false)
         _directCodec.value = prefs.getString("direct_codec", "h264") ?: "h264"
         _directDpiPercent.intValue = prefs.getInt("direct_dpi_percent", 100).coerceIn(50, 200)
         _directPhoneVolumePercent.intValue = prefs.getInt("direct_phone_volume_percent", 0).coerceIn(0, 100)
@@ -627,6 +634,12 @@ object AppSettings {
     fun setDirectCodec(context: Context, value: String) {
         _directCodec.value = value
         saveString(context, "direct_codec", value)
+    }
+
+    fun setPhoneInAndroidAuto(context: Context, enabled: Boolean) {
+        _phoneInAndroidAuto.value = enabled
+        saveBoolean(context, "phone_in_android_auto", enabled)
+        com.fcaronte.aabrowser.model.FavoritesRepository.notifyExternalChange()
     }
 
     fun setDirectFpsLimit(context: Context, value: String) {

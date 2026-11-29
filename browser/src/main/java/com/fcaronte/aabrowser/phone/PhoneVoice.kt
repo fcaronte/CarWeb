@@ -54,8 +54,8 @@ object PhoneVoice {
     fun run(context: Context, action: PhoneAction, who: String, openPage: () -> Unit) {
         val app = context.applicationContext
         val strings = AppLocale.wrap(app)
-        // Telefono e messaggi servono solo senza Android Auto: con la modalità diretta spenta Android Auto fa da sé
-        if (!AppSettings.directMode.value) return
+        // Telefono e messaggi: con la modalità diretta o con l'interruttore «anche con Android Auto»; altrimenti Android Auto fa da sé
+        if (!AppSettings.phoneAvailable()) return
         when (action) {
             PhoneAction.ANSWER -> if (!PhoneCalls.answer(app)) say(app, strings.getString(R.string.phone_say_no_permission))
             PhoneAction.HANGUP -> if (!PhoneCalls.hangUp(app)) say(app, strings.getString(R.string.phone_say_no_permission))
@@ -125,7 +125,8 @@ object PhoneVoice {
 
     /** Dal messaggio nuovo (opzione «leggi i messaggi appena arrivano», spenta di serie). */
     fun autoRead(context: Context, conversation: MessageStore.Conversation) {
-        if (!AppSettings.phoneAutoRead.value || AppSettings.phoneHideText.value) return
+        // Solo con la modalità diretta: con Android Auto si legge a mano (tasto «Leggi a voce» della conversazione)
+        if (!AppSettings.directMode.value || !AppSettings.phoneAutoRead.value || AppSettings.phoneHideText.value) return
         if (PhoneCalls.status(context).state != PhoneCalls.State.IDLE) return
         val app = context.applicationContext
         val strings = AppLocale.wrap(context)

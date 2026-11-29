@@ -759,6 +759,8 @@
     <string name="direct_tap_channel">Csatlakozás az autóhoz</string>
     <string name="direct_tap_title">Autó csatlakozott: koppints a csatlakozáshoz</string>
     <string name="direct_tap_text">Koppints, majd válaszd a «Teljes képernyő» lehetőséget (az alkalmazások hangja)</string>
+    <string name="phone_in_aa_label">Telefon és üzenetek Android Autóval is</string>
+    <string name="phone_in_aa_desc">A Telefon és Üzenetek oldalakat a kezdőlapon Android Auto módban is megjeleníti (üzenetek olvasása és megválaszolása, hívás egy koppintással; hangüzenetek csak Shizukuval). A felugró ablakok, a híváskártya és az automatikus felolvasás csak a közvetlen módban maradnak. Értesítéshozzáférés szükséges (gomb lent).</string>
     <string name="direct_audio_shizuku">Hang Shizukuval: automatikus.</string>
     <string name="direct_audio_screen_sharing">Shizuku nélkül: a hangnak képernyőmegosztás kell («Teljes képernyő»); minden csatlakozáskor újra meg kell adni.</string>
     <string name="direct_phone_volume_label">Telefon hangereje Shizuku nélkül</string>

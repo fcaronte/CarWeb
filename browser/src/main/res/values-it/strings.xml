@@ -718,6 +718,8 @@
     <string name="direct_tap_channel">Collegamento all\'auto</string>
     <string name="direct_tap_title">Auto collegata: tocca per collegare</string>
     <string name="direct_tap_text">Tocca e scegli «Tutto lo schermo» (suono delle app)</string>
+    <string name="phone_in_aa_label">Telefono e messaggi anche con Android Auto</string>
+    <string name="phone_in_aa_desc">Mostra le pagine Telefono e Messaggi nella home anche in modalità Android Auto (leggere e rispondere ai messaggi, chiamare con un tocco; i vocali solo con Shizuku). I popup, la scheda della chiamata e la lettura automatica restano solo della modalità diretta. Serve l\'accesso alle notifiche (tasto qui sotto).</string>
     <string name="direct_audio_shizuku">Audio con Shizuku: automatico.</string>
     <string name="direct_audio_screen_sharing">Senza Shizuku: l\'audio ha bisogno della condivisione dello schermo (scegli «Tutto lo schermo»); si dà a ogni collegamento.</string>
     <string name="direct_phone_volume_label">Volume del telefono senza Shizuku</string>

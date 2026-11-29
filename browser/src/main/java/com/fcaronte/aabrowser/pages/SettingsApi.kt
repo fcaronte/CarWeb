@@ -308,6 +308,7 @@ object SettingsApi {
         flag("home_clock", { AppSettings.homeClock.value }) { c, v -> AppSettings.setHomeClock(c, v); com.fcaronte.aabrowser.model.FavoritesRepository.notifyExternalChange() }
         flag("direct_car_mic", { AppSettings.directCarMic.value }) { c, v -> AppSettings.setDirectCarMic(c, v) }
         flag("direct_keep_awake", { AppSettings.directKeepAwake.value }) { c, v -> AppSettings.setDirectKeepAwake(c, v) }
+        flag("phone_in_android_auto", { AppSettings.phoneInAndroidAuto.value }) { c, v -> AppSettings.setPhoneInAndroidAuto(c, v) }
         flag("phone_voice_confirm", { AppSettings.phoneVoiceConfirm.value }) { c, v -> AppSettings.setPhoneVoiceConfirm(c, v) }
         flag("phone_auto_read", { AppSettings.phoneAutoRead.value }) { c, v -> AppSettings.setPhoneAutoRead(c, v) }
         flag("phone_hide_text", { AppSettings.phoneHideText.value }) { c, v -> AppSettings.setPhoneHideText(c, v) }
@@ -607,6 +608,7 @@ object SettingsApi {
         "sidebar_actions_count" to { _, _ -> AppSettings.sidebarActions.value.size.toString() },
         "has_whats_new" to { _, app -> flagText(WhatsNew.latest(app) != null) },
         "split_start_has_options" to { c, _ -> flagText(AutoOpenFavorite.splitOptions(c).isNotEmpty()) },
+        "phone_available" to { _, _ -> flagText(AppSettings.phoneAvailable()) },
         "auto_open_has_options" to { c, _ -> flagText(autoOpenOptions(c).isNotEmpty()) },
         "adblock_custom_url" to { _, _ -> AdBlockSettings.customListUrl.value },
         "adblock_custom_set" to { _, _ -> flagText(AdBlockSettings.customListUrl.value.isNotBlank()) },

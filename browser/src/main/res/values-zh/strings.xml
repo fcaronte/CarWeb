@@ -758,6 +758,8 @@
     <string name="direct_tap_channel">连接汽车</string>
     <string name="direct_tap_title">汽车已连接：点按连接</string>
     <string name="direct_tap_text">点按并选择「整个屏幕」（应用声音）</string>
+    <string name="phone_in_aa_label">使用 Android Auto 时也显示电话和信息</string>
+    <string name="phone_in_aa_desc">在 Android Auto 模式下也在主页显示「电话」和「信息」页面（读取并回复信息，点按即可拨号；语音消息仅限 Shizuku）。弹窗、通话卡片和自动朗读仍仅用于直连模式。需要通知访问权限（下方按钮）。</string>
     <string name="direct_audio_shizuku">使用 Shizuku 时音频自动传输。</string>
     <string name="direct_audio_screen_sharing">没有 Shizuku 时：音频需要屏幕共享（选择「整个屏幕」）；每次连接都要重新授权。</string>
     <string name="direct_phone_volume_label">无 Shizuku 时的手机音量</string>

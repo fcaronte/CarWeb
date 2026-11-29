@@ -767,6 +767,8 @@
     <string name="direct_tap_channel">الاتصال بالسيارة</string>
     <string name="direct_tap_title">السيارة متصلة: اضغط للاتصال</string>
     <string name="direct_tap_text">اضغط ثم اختر «الشاشة بالكامل» (صوت التطبيقات)</string>
+    <string name="phone_in_aa_label">الهاتف والرسائل مع Android Auto أيضًا</string>
+    <string name="phone_in_aa_desc">يعرض صفحتي الهاتف والرسائل في الرئيسية في وضع Android Auto أيضًا (قراءة الرسائل والرد عليها، الاتصال بلمسة؛ الرسائل الصوتية مع Shizuku فقط). تبقى النوافذ المنبثقة وبطاقة المكالمة والقراءة التلقائية للوضع المباشر فقط. يتطلب الوصول إلى الإشعارات (الزر أدناه).</string>
     <string name="direct_audio_shizuku">الصوت مع Shizuku: تلقائي.</string>
     <string name="direct_audio_screen_sharing">بدون Shizuku: يحتاج الصوت إلى مشاركة الشاشة (اختر «الشاشة بالكامل»)؛ يُمنح عند كل اتصال من جديد.</string>
     <string name="direct_phone_volume_label">مستوى صوت الهاتف بدون Shizuku</string>

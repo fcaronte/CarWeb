@@ -769,6 +769,8 @@
     <string name="direct_tap_channel">Connect to the car</string>
     <string name="direct_tap_title">Car connected: tap to connect</string>
     <string name="direct_tap_text">Tap, then choose «Entire screen» (sound of the apps)</string>
+    <string name="phone_in_aa_label">Phone and messages also with Android Auto</string>
+    <string name="phone_in_aa_desc">Shows the Phone and Messages pages on the home also in Android Auto mode (read and answer messages, start calls with a tap; voice notes only with Shizuku). The pop-ups, the call card and the automatic reading stay for direct mode only. Needs notification access (button below).</string>
     <string name="direct_audio_shizuku">Audio with Shizuku: automatic.</string>
     <string name="direct_audio_screen_sharing">Without Shizuku: the audio needs screen sharing (choose «Entire screen»); you give it each time you connect.</string>
     <string name="direct_phone_volume_label">Phone volume without Shizuku</string>
