@@ -65,7 +65,12 @@ internal class DirectProjection(private val context: Context) {
                     val page = WebView(context).also { webView = it }
                     page.settings.javaScriptEnabled = true
                     page.loadDataWithBaseURL(null, TEST_PAGE, "text/html", "utf-8", null)
-                    setContentView(FrameLayout(context).apply { addView(page, FrameLayout.LayoutParams(-1, -1)) })
+                    // Le fasce coperte dall'autoradio valgono anche qui: senza, i bersagli di sopra finivano nascosti sotto i
+                    // suoi tasti (segnalato dall'utente il 29/11/2026: «si vedeva dal 5 in poi», cioè la prima riga mancava)
+                    val container = FrameLayout(context).also { root = it }
+                    container.setPadding(insets[0], insets[1], insets[2], insets[3])
+                    container.addView(page, FrameLayout.LayoutParams(-1, -1))
+                    setContentView(container)
                 } else {
                     // La Main così com'è, come in MainCarActivity ma con il nostro ciclo di vita invece di quello di Android Auto
                     val host = DirectOwner().also { owner = it }
@@ -131,22 +136,34 @@ internal class DirectProjection(private val context: Context) {
         private const val TEST_PAGE = """
 <!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
+html,body{height:100%}
 body{margin:0;background:#101418;color:#e8eaed;font:20px sans-serif;user-select:none}
 #top{padding:12px 16px;background:#1d2733}
+#xy{opacity:.8;font-size:15px}
 #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px}
 .t{height:72px;border-radius:14px;background:#26364a;display:flex;align-items:center;justify-content:center;font-weight:700}
 .t.on{background:#2e7d32}
+.corner{position:fixed;width:64px;height:64px;border-radius:14px;background:#4a2f1d;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px}
+.corner.on{background:#2e7d32}
+#c-tl{top:8px;left:8px}#c-tr{top:8px;right:8px}#c-bl{bottom:8px;left:8px}#c-br{bottom:8px;right:8px}
 #dot{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#ffb300;pointer-events:none;opacity:.0}
 </style>
-<div id="top">CarWeb · modalità diretta · prova: <span id="n">0</span> tocchi, <span id="f">0</span> dita</div>
-<div id="grid"></div><div id="dot"></div>
+<div id="top">CarWeb · modalità diretta · prova: <span id="n">0</span> tocchi, <span id="f">0</span> dita
+<div id="xy">ultimo tocco: <span id="xy2">—</span> · i quattro bersagli agli angoli sono i quattro angoli di quest'area (quella che l'autoradio lascia libera, già senza le sue fasce)</div></div>
+<div id="grid"></div>
+<div class="corner" id="c-tl">↖</div><div class="corner" id="c-tr">↗</div>
+<div class="corner" id="c-bl">↙</div><div class="corner" id="c-br">↘</div>
+<div id="dot"></div>
 <script>
 var n=0,g=document.getElementById('grid');
 for(var i=1;i<=16;i++){var d=document.createElement('div');d.className='t';d.textContent=i;
  d.addEventListener('click',function(){this.classList.toggle('on')});g.appendChild(d)}
+['c-tl','c-tr','c-bl','c-br'].forEach(function(id){
+ document.getElementById(id).addEventListener('click',function(){this.classList.toggle('on')})});
 function m(e){var t=e.touches||[];document.getElementById('f').textContent=t.length;
  var p=t[0]||e.changedTouches[0];var o=document.getElementById('dot');
- if(p){o.style.left=p.clientX+'px';o.style.top=p.clientY+'px';o.style.opacity=t.length?1:0}}
+ if(p){o.style.left=p.clientX+'px';o.style.top=p.clientY+'px';o.style.opacity=t.length?1:0;
+  document.getElementById('xy2').textContent=Math.round(p.clientX)+','+Math.round(p.clientY)}}
 ['touchstart','touchmove','touchend','touchcancel'].forEach(function(k){
  document.addEventListener(k,function(e){if(k=='touchstart'&&e.touches.length==1){n++;document.getElementById('n').textContent=n}m(e)},{passive:true})});
 </script>"""
