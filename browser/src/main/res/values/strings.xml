@@ -706,6 +706,7 @@
     <string name="phone_favorite_add">Add to favorites</string>
     <string name="phone_favorite_remove">Remove from favorites</string>
     <string name="direct_notification_stop">Disconnect</string>
+    <string name="direct_notification_audio">Enable audio</string>
     <string name="direct_dpi_label">Size of everything (DPI)</string>
     <string name="direct_dpi_desc">Only in direct mode: scales the density given by the head unit. Higher = everything bigger (useful if the head unit does not offer a higher resolution); lower = more content fits. Takes effect at the next connection.</string>
     <string name="direct_resolution_label">Video resolution</string>
@@ -764,4 +765,12 @@
     <string name="split_start_label">App in split view at start</string>
     <string name="split_start_desc">Opens the chosen app next to the browser when CarWeb starts in the car (for example the navigator). Needs Shizuku and the split view settings below.</string>
     <string name="split_start_app_label">App to open</string>
+    <string name="direct_projection_hint">Choose «Entire screen» to send the sound to the car</string>
+    <string name="direct_tap_channel">Connect to the car</string>
+    <string name="direct_tap_title">Car connected: tap to connect</string>
+    <string name="direct_tap_text">Tap, then choose «Entire screen» (sound of the apps)</string>
+    <string name="direct_audio_shizuku">Audio with Shizuku: automatic.</string>
+    <string name="direct_audio_screen_sharing">Without Shizuku: the audio needs screen sharing (choose «Entire screen»); you give it each time you connect.</string>
+    <string name="direct_phone_volume_label">Phone volume without Shizuku</string>
+    <string name="direct_phone_volume_desc">Screen sharing doesn\'t silence the phone on its own: the volume goes down to this percentage of what it was (0 = silent), and comes back when you disconnect. Confirmed (on the phone tried so far): the car keeps hearing the full volume regardless.</string>
 </resources>

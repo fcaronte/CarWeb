@@ -698,6 +698,7 @@
     <string name="phone_favorite_add">Добавить в избранное</string>
     <string name="phone_favorite_remove">Убрать из избранного</string>
     <string name="direct_notification_stop">Отключить</string>
+    <string name="direct_notification_audio">Включить звук</string>
     <string name="direct_dpi_label">Размер всего (DPI)</string>
     <string name="direct_dpi_desc">Только в прямом режиме: изменяет плотность, заданную магнитолой. Выше — всё крупнее (полезно, если магнитола не предлагает большее разрешение); ниже — помещается больше. Применяется при следующем подключении.</string>
     <string name="direct_resolution_label">Разрешение видео</string>
@@ -758,4 +759,12 @@
     <string name="split_start_label">Приложение в разделённом экране при запуске</string>
     <string name="split_start_desc">Открывает выбранное приложение рядом с браузером, когда CarWeb запускается в автомобиле (например, навигатор). Нужны Shizuku и настройки разделённого экрана ниже.</string>
     <string name="split_start_app_label">Приложение для запуска</string>
+    <string name="direct_projection_hint">Выберите «Весь экран», чтобы отправить звук в автомобиль</string>
+    <string name="direct_tap_channel">Подключение к автомобилю</string>
+    <string name="direct_tap_title">Автомобиль подключён: нажмите для подключения</string>
+    <string name="direct_tap_text">Нажмите и выберите «Весь экран» (звук приложений)</string>
+    <string name="direct_audio_shizuku">Звук с Shizuku: автоматически.</string>
+    <string name="direct_audio_screen_sharing">Без Shizuku: звуку нужна трансляция экрана («Весь экран»); даётся заново при каждом подключении.</string>
+    <string name="direct_phone_volume_label">Громкость телефона без Shizuku</string>
+    <string name="direct_phone_volume_desc">Трансляция экрана сама по себе не отключает звук телефона: громкость снижается до этого процента от прежней (0 = без звука) и возвращается при отключении. Подтверждено (на проверенном пока телефоне): в автомобиле всё равно слышна полная громкость.</string>
 </resources>

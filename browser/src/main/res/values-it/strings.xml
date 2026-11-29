@@ -655,6 +655,7 @@
     <string name="phone_favorite_add">Aggiungi ai preferiti</string>
     <string name="phone_favorite_remove">Togli dai preferiti</string>
     <string name="direct_notification_stop">Disconnetti</string>
+    <string name="direct_notification_audio">Attiva l\'audio</string>
     <string name="direct_dpi_label">Dimensione di tutto (DPI)</string>
     <string name="direct_dpi_desc">Solo in modalità diretta: moltiplica la densità data dall\'autoradio. Più alta = tutto più grande (utile se l\'autoradio non offre una risoluzione maggiore); più bassa = entra più contenuto. Vale dal prossimo collegamento.</string>
     <string name="direct_resolution_label">Risoluzione del video</string>
@@ -713,4 +714,12 @@
     <string name="split_start_label">App in schermo diviso all\'avvio</string>
     <string name="split_start_desc">Apre l\'app scelta accanto al browser quando CarWeb parte in auto (per esempio il navigatore). Serve Shizuku e valgono le impostazioni dello schermo diviso qui sotto.</string>
     <string name="split_start_app_label">App da aprire</string>
+    <string name="direct_projection_hint">Scegli «Tutto lo schermo» per mandare il suono all\'auto</string>
+    <string name="direct_tap_channel">Collegamento all\'auto</string>
+    <string name="direct_tap_title">Auto collegata: tocca per collegare</string>
+    <string name="direct_tap_text">Tocca e scegli «Tutto lo schermo» (suono delle app)</string>
+    <string name="direct_audio_shizuku">Audio con Shizuku: automatico.</string>
+    <string name="direct_audio_screen_sharing">Senza Shizuku: l\'audio ha bisogno della condivisione dello schermo (scegli «Tutto lo schermo»); si dà a ogni collegamento.</string>
+    <string name="direct_phone_volume_label">Volume del telefono senza Shizuku</string>
+    <string name="direct_phone_volume_desc">La condivisione dello schermo non zittisce da sola il telefono: il volume scende a questa percentuale di quello di prima (0 = muto), e torna quando ti disconnetti. Confermato (sul telefono provato finora): l\'auto continua a sentire il volume pieno comunque.</string>
 </resources>

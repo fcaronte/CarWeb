@@ -696,6 +696,7 @@
     <string name="phone_favorite_add">Zu Favoriten hinzufügen</string>
     <string name="phone_favorite_remove">Aus Favoriten entfernen</string>
     <string name="direct_notification_stop">Trennen</string>
+    <string name="direct_notification_audio">Ton aktivieren</string>
     <string name="direct_dpi_label">Größe von allem (DPI)</string>
     <string name="direct_dpi_desc">Nur im Direktmodus: skaliert die vom Autoradio vorgegebene Dichte. Höher = alles größer (nützlich, wenn das Autoradio keine höhere Auflösung anbietet); niedriger = mehr Inhalt passt. Gilt ab der nächsten Verbindung.</string>
     <string name="direct_resolution_label">Videoauflösung</string>
@@ -754,4 +755,12 @@
     <string name="split_start_label">App im geteilten Bildschirm beim Start</string>
     <string name="split_start_desc">Öffnet beim Start in Auto die gewählte App neben dem Browser (zum Beispiel die Navigation). Braucht Shizuku und die Einstellungen des geteilten Bildschirms unten.</string>
     <string name="split_start_app_label">App zum Öffnen</string>
+    <string name="direct_projection_hint">Wähle «Gesamter Bildschirm», um den Ton ins Auto zu senden</string>
+    <string name="direct_tap_channel">Mit dem Auto verbinden</string>
+    <string name="direct_tap_title">Auto verbunden: zum Verbinden tippen</string>
+    <string name="direct_tap_text">Tippen und «Gesamter Bildschirm» wählen (Ton der Apps)</string>
+    <string name="direct_audio_shizuku">Audio mit Shizuku: automatisch.</string>
+    <string name="direct_audio_screen_sharing">Ohne Shizuku: Der Ton braucht die Bildschirmfreigabe (wähle «Gesamter Bildschirm»); bei jeder Verbindung neu zu geben.</string>
+    <string name="direct_phone_volume_label">Telefonlautstärke ohne Shizuku</string>
+    <string name="direct_phone_volume_desc">Die Bildschirmfreigabe schaltet das Telefon nicht von selbst stumm: Die Lautstärke sinkt auf diesen Prozentsatz des vorherigen Werts (0 = stumm) und kehrt beim Trennen zurück. Bestätigt (auf dem bisher getesteten Telefon): Das Auto hört trotzdem die volle Lautstärke.</string>
 </resources>

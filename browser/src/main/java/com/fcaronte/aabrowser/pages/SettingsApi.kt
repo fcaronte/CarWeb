@@ -268,11 +268,15 @@ object SettingsApi {
         flag("virtual_apps_enabled", { AppSettings.virtualAppsEnabled.value }) { c, v -> AppSettings.setVirtualAppsEnabled(c, v) }
         flag("direct_mode", { AppSettings.directMode.value }) { c, v ->
             AppSettings.setDirectMode(c, v)
-            com.fcaronte.aabrowser.direct.DirectModeService.apply(c)
+            // Tocco esplicito dell'utente: se serve l'audio senza Shizuku, può chiedere subito la condivisione dello schermo
+            com.fcaronte.aabrowser.direct.DirectModeService.apply(c, offerAudioConsent = true)
             // Spenta la modalità diretta, Android Auto torna se l'aveva disattivato CarWeb
             if (!v) com.fcaronte.aabrowser.direct.DirectAndroidAuto.restoreIfNeeded(c)
         }
-        flag("direct_dev_server", { AppSettings.directDevServer.value }) { c, v -> AppSettings.setDirectDevServer(c, v); com.fcaronte.aabrowser.direct.DirectModeService.apply(c) }
+        flag("direct_dev_server", { AppSettings.directDevServer.value }) { c, v ->
+            AppSettings.setDirectDevServer(c, v)
+            com.fcaronte.aabrowser.direct.DirectModeService.apply(c, offerAudioConsent = true)
+        }
         pick("direct_wireless_device", { AppSettings.directWirelessDevice.value }) { c, v ->
             if (v.isEmpty() || btDevices(c).any { it.first.equals(v, ignoreCase = true) }) { AppSettings.setDirectWirelessDevice(c, v); true } else false
         }
@@ -288,6 +292,7 @@ object SettingsApi {
         flag("direct_cert_auto", { AppSettings.directCertAuto.value }) { c, v -> AppSettings.setDirectCertAuto(c, v); if (v) DirectCertificate.autoRenewIfDue(c, force = true) }
         number("direct_av_offset", -400..600, 10, { AppSettings.directAvOffsetMs.value }) { c, n -> AppSettings.setDirectAvOffsetMs(c, n) }
         number("direct_dpi_percent", 50..200, 5, { AppSettings.directDpiPercent.value }) { c, n -> AppSettings.setDirectDpiPercent(c, n) }
+        number("direct_phone_volume_percent", 0..100, 10, { AppSettings.directPhoneVolumePercent.value }) { c, n -> AppSettings.setDirectPhoneVolumePercent(c, n) }
         pick("direct_codec", { AppSettings.directCodec.value }) { c, v ->
             if (v == "h264" || v == "h265") { AppSettings.setDirectCodec(c, v); true } else false
         }
@@ -484,6 +489,15 @@ object SettingsApi {
                 when {
                     address.isEmpty() -> Outcome(notice = app.getString(R.string.direct_wireless_no_device))
                     missing.isNotEmpty() -> Outcome(notice = app.getString(R.string.direct_wireless_missing))
+                    // Senza Shizuku l'audio ha bisogno del consenso alla condivisione dello schermo: prima quello, poi il collegamento
+                    com.fcaronte.aabrowser.direct.DirectConnectActivity.needsScreenSharing(context) -> {
+                        context.startActivity(
+                            android.content.Intent(context, com.fcaronte.aabrowser.direct.DirectProjectionActivity::class.java)
+                                .putExtra(com.fcaronte.aabrowser.direct.DirectProjectionActivity.EXTRA_ADDRESS, address)
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                        Outcome(notice = app.getString(R.string.direct_wireless_connecting))
+                    }
                     DirectModeService.connectWireless(context, address) -> Outcome(notice = app.getString(R.string.direct_wireless_connecting))
                     else -> Outcome(notice = app.getString(R.string.direct_wireless_missing))
                 }
@@ -601,6 +615,7 @@ object SettingsApi {
         "phone_calls_info" to { c, app -> app.getString(if (com.fcaronte.aabrowser.phone.PhoneCalls.missing(c).isEmpty()) R.string.phone_calls_perm_on else R.string.phone_calls_perm_off) },
         "direct_cert_info" to { c, app -> directCertInfo(c, app) },
         "direct_aa_info" to { c, app -> directAndroidAutoInfo(c, app) },
+        "direct_audio_info" to { c, app -> directAudioInfo(c, app) },
     )
 
     internal val derivedKeys: Set<String> get() = derived.keys
@@ -626,6 +641,12 @@ object SettingsApi {
             else -> app.getString(R.string.direct_cert_imported, day)
         }
     }
+
+    /** Come va l'audio verso l'autoradio: con Shizuku (automatico) o con la condivisione dello schermo (un tocco a ogni collegamento). */
+    private fun directAudioInfo(context: Context, app: Context): String =
+        if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(context) == com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY)
+            app.getString(R.string.direct_audio_shizuku)
+        else app.getString(R.string.direct_audio_screen_sharing)
 
     private fun directAndroidAutoInfo(context: Context, app: Context): String {
         val state = when (DirectAndroidAuto.state(context)) {

@@ -228,6 +228,10 @@ object AppSettings {
     // Densità (DPI) del display della modalità diretta, in % di quella che dà l'autoradio: più alta = tutto più grande. Solo diretta
     private val _directDpiPercent = mutableIntStateOf(100)
     val directDpiPercent: State<Int> = _directDpiPercent
+    // Volume del telefono mentre l'audio va all'auto senza Shizuku (la condivisione dello schermo non lo zittisce da sola):
+    // scende a questa percentuale del volume di prima e torna quando ci si disconnette. 100 = non tocca niente
+    private val _directPhoneVolumePercent = mutableIntStateOf(0)
+    val directPhoneVolumePercent: State<Int> = _directPhoneVolumePercent
     private val _directAvOffsetMs = mutableIntStateOf(0)
     val directAvOffsetMs: State<Int> = _directAvOffsetMs
     private val _directTestPage = mutableStateOf(false)
@@ -395,6 +399,7 @@ object AppSettings {
         _directFpsLimit.value = prefs.getString("direct_fps_limit", "auto") ?: "auto"
         _directCodec.value = prefs.getString("direct_codec", "h264") ?: "h264"
         _directDpiPercent.intValue = prefs.getInt("direct_dpi_percent", 100).coerceIn(50, 200)
+        _directPhoneVolumePercent.intValue = prefs.getInt("direct_phone_volume_percent", 0).coerceIn(0, 100)
         _directAvOffsetMs.intValue = prefs.getInt("direct_av_offset", 0).coerceIn(-400, 600)
         // Le auto (indirizzi Bluetooth di questo telefono) stanno in un file a parte, fuori da ogni backup; la scelta salvata
         // dalle versioni prima si sposta lì la prima volta
@@ -612,6 +617,11 @@ object AppSettings {
     fun setDirectDpiPercent(context: Context, value: Int) {
         _directDpiPercent.intValue = value.coerceIn(50, 200)
         saveInt(context, "direct_dpi_percent", _directDpiPercent.intValue)
+    }
+
+    fun setDirectPhoneVolumePercent(context: Context, value: Int) {
+        _directPhoneVolumePercent.intValue = value.coerceIn(0, 100)
+        saveInt(context, "direct_phone_volume_percent", _directPhoneVolumePercent.intValue)
     }
 
     fun setDirectCodec(context: Context, value: String) {

@@ -18,6 +18,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <!-- Telefono e messaggi: rispondere alle chiamate, chiamare, recenti e contatti (si chiedono solo quando l'utente li concede) -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
@@ -190,6 +191,14 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Senza Shizuku: chiede il consenso alla condivisione dello schermo (serve per l'audio) e poi collega l'autoradio -->
+        <activity
+            android:name=".direct.DirectProjectionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Le autoradio con il cavo portano il telefono in modalità accessorio USB con queste stringhe (modalità diretta) -->
         <activity
             android:name=".direct.DirectUsbActivity"
@@ -229,7 +238,7 @@
         <service
             android:name=".direct.DirectModeService"
             android:exported="false"
-            android:foregroundServiceType="specialUse|connectedDevice|microphone">
+            android:foregroundServiceType="specialUse|connectedDevice|microphone|mediaProjection">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Phone side of the Android Auto protocol: keeps the connection with the car head unit" />

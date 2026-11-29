@@ -696,6 +696,7 @@
     <string name="phone_favorite_add">पसंदीदा में जोड़ें</string>
     <string name="phone_favorite_remove">पसंदीदा से हटाएँ</string>
     <string name="direct_notification_stop">डिस्कनेक्ट करें</string>
+    <string name="direct_notification_audio">ऑडियो चालू करें</string>
     <string name="direct_dpi_label">सबकुछ का आकार (DPI)</string>
     <string name="direct_dpi_desc">केवल डायरेक्ट मोड में: हेड यूनिट द्वारा दी गई डेंसिटी को बदलता है। ज़्यादा = सब बड़ा (उपयोगी जब हेड यूनिट ऊँचा रेज़ोल्यूशन न दे); कम = ज़्यादा सामग्री समाती है। अगले कनेक्शन से लागू।</string>
     <string name="direct_resolution_label">वीडियो रेज़ोल्यूशन</string>
@@ -754,4 +755,12 @@
     <string name="split_start_label">शुरू में स्प्लिट स्क्रीन में ऐप</string>
     <string name="split_start_desc">कार में CarWeb शुरू होने पर चुना गया ऐप ब्राउज़र के बगल में खुलता है (जैसे नेविगेशन)। Shizuku और नीचे की स्प्लिट स्क्रीन सेटिंग ज़रूरी हैं।</string>
     <string name="split_start_app_label">खोलने वाला ऐप</string>
+    <string name="direct_projection_hint">कार को आवाज़ भेजने के लिए «पूरी स्क्रीन» चुनें</string>
+    <string name="direct_tap_channel">कार से कनेक्ट करें</string>
+    <string name="direct_tap_title">कार जुड़ी: कनेक्ट करने के लिए टैप करें</string>
+    <string name="direct_tap_text">टैप करें और «पूरी स्क्रीन» चुनें (ऐप्स की आवाज़)</string>
+    <string name="direct_audio_shizuku">Shizuku के साथ ऑडियो: अपने आप।</string>
+    <string name="direct_audio_screen_sharing">Shizuku के बिना: ऑडियो को स्क्रीन शेयरिंग चाहिए («पूरी स्क्रीन» चुनें); हर कनेक्शन पर फिर से देना होता है।</string>
+    <string name="direct_phone_volume_label">Shizuku के बिना फ़ोन की आवाज़</string>
+    <string name="direct_phone_volume_desc">स्क्रीन शेयरिंग अपने आप फ़ोन को म्यूट नहीं करती: आवाज़ पहले की इस प्रतिशत तक कम हो जाती है (0 = मौन) और डिस्कनेक्ट करने पर वापस आ जाती है। पुष्टि हो चुकी है (अब तक जाँचे गए फ़ोन पर): कार में फिर भी पूरी आवाज़ सुनाई देती है।</string>
 </resources>

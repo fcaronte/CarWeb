@@ -19,9 +19,25 @@ class DirectConnectActivity : Activity() {
         if (!AppSettings.directMode.value || chosen.isEmpty()) {
             Log.i("DirectMode", "connect shortcut: direct mode off or no head unit chosen")
         } else {
-            Log.i("DirectMode", "connect shortcut: starting the wireless link")
-            DirectModeService.connectWireless(this, chosen)
+            if (needsScreenSharing(this)) {
+                // Senza Shizuku l'audio passa dalla condivisione dello schermo: prima il consenso, poi il collegamento
+                Log.i("DirectMode", "connect shortcut: no Shizuku, asking the screen sharing first")
+                startActivity(android.content.Intent(this, DirectProjectionActivity::class.java))
+            } else {
+                Log.i("DirectMode", "connect shortcut: starting the wireless link")
+                DirectModeService.connectWireless(this, chosen)
+            }
         }
         finish()
+    }
+
+    companion object {
+        /**
+         * Vero se Shizuku non è pronto (e non c'è già una condivisione dello schermo attiva): l'audio ha bisogno del consenso.
+         * Automatico, senza una scelta a parte: con Shizuku pronto si usa sempre quello.
+         */
+        fun needsScreenSharing(context: android.content.Context): Boolean =
+            com.fcaronte.aabrowser.smartphone.ShizukuManager.status(context) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY &&
+                !ProjectionAudio.isActive()
     }
 }

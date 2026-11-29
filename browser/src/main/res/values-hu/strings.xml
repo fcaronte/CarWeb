@@ -696,6 +696,7 @@
     <string name="phone_favorite_add">Hozzáadás a kedvencekhez</string>
     <string name="phone_favorite_remove">Eltávolítás a kedvencek közül</string>
     <string name="direct_notification_stop">Leválasztás</string>
+    <string name="direct_notification_audio">Hang bekapcsolása</string>
     <string name="direct_dpi_label">Minden mérete (DPI)</string>
     <string name="direct_dpi_desc">Csak közvetlen módban: a fejegység által megadott sűrűséget skálázza. Magasabb = minden nagyobb (hasznos, ha a fejegység nem kínál nagyobb felbontást); alacsonyabb = több tartalom fér el. A következő csatlakozáskor lép érvénybe.</string>
     <string name="direct_resolution_label">Videó felbontása</string>
@@ -754,4 +755,12 @@
     <string name="split_start_label">Alkalmazás osztott képernyőn induláskor</string>
     <string name="split_start_desc">A kiválasztott alkalmazást a böngésző mellett nyitja meg, amikor a CarWeb elindul az autóban (például a navigáció). Shizuku és az alábbi osztott képernyő beállítások szükségesek.</string>
     <string name="split_start_app_label">Megnyitandó alkalmazás</string>
+    <string name="direct_projection_hint">Válaszd a «Teljes képernyő» lehetőséget, hogy a hang az autóba menjen</string>
+    <string name="direct_tap_channel">Csatlakozás az autóhoz</string>
+    <string name="direct_tap_title">Autó csatlakozott: koppints a csatlakozáshoz</string>
+    <string name="direct_tap_text">Koppints, majd válaszd a «Teljes képernyő» lehetőséget (az alkalmazások hangja)</string>
+    <string name="direct_audio_shizuku">Hang Shizukuval: automatikus.</string>
+    <string name="direct_audio_screen_sharing">Shizuku nélkül: a hangnak képernyőmegosztás kell («Teljes képernyő»); minden csatlakozáskor újra meg kell adni.</string>
+    <string name="direct_phone_volume_label">Telefon hangereje Shizuku nélkül</string>
+    <string name="direct_phone_volume_desc">A képernyőmegosztás önmagában nem némítja el a telefont: a hangerő erre a százalékra csökken az előzőhöz képest (0 = néma), és visszaáll a kapcsolat bontásakor. Megerősítve (az eddig kipróbált telefonon): az autó így is a teljes hangerőt hallja.</string>
 </resources>

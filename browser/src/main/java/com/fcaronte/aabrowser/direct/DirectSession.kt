@@ -93,7 +93,10 @@ internal class DirectSession(
                             AudioChannel(service, object : AudioChannel.Listener {
                                 override fun onAudioReady(channel: AudioChannel, config: AudioConfiguration) {
                                     val kind = when (channel.streamType) {
-                                        AudioStreamType.AUDIO_STREAM_MEDIA -> 0
+                                        // AUDIO_STREAM_SYSTEM_AUDIO: un solo canale per tutto (visto con Open Headunit in self,
+                                        // 29/11/2026: il canale si apriva e la car dava il CONFIG, ma senza un kind restava muto,
+                                        // niente «DirectAudio: capture» nel registro). Vale come il canale principale
+                                        AudioStreamType.AUDIO_STREAM_MEDIA, AudioStreamType.AUDIO_STREAM_SYSTEM_AUDIO -> 0
                                         AudioStreamType.AUDIO_STREAM_GUIDANCE -> 1
                                         else -> return
                                     }
@@ -186,6 +189,9 @@ internal class DirectSession(
     }
 
     fun start() = session.start()
+
+    /** Ritenta i canali audio già aperti ma rimasti muti (Shizuku o la condivisione dello schermo non erano ancora pronti). */
+    fun retryAudio() = audio.retry()
 
     fun stop() {
         session.stop()

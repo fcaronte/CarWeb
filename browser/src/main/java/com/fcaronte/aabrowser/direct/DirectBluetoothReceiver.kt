@@ -62,8 +62,43 @@ class DirectBluetoothReceiver : BroadcastReceiver() {
             }
             return
         }
+        // Senza Shizuku l'audio ha bisogno del consenso alla condivisione dello schermo, che si dà solo con un tocco sul telefono:
+        // una notifica («Tocca per collegare»), che apre la schermata del consenso
+        if (DirectConnectActivity.needsScreenSharing(context)) {
+            Log.i("DirectMode", "no Shizuku: asking the user to tap the notification (screen sharing for the audio)")
+            notifyTapToConnect(context)
+            return
+        }
         if (!DirectModeService.connectWireless(context, chosen)) {
             Log.i("DirectMode", "background start refused and Shizuku is not ready: use the shortcut or Connect now")
         }
+    }
+
+    /** «Auto collegata: tocca per collegare e scegli Tutto lo schermo»: apre [DirectConnectActivity], che chiede il consenso. */
+    @android.annotation.SuppressLint("MissingPermission") // POST_NOTIFICATIONS: senza, la notifica non compare e resta il tasto «Collega auto»
+    private fun notifyTapToConnect(context: Context) {
+        val manager = context.getSystemService(android.app.NotificationManager::class.java) ?: return
+        manager.createNotificationChannel(
+            android.app.NotificationChannel(TAP_CHANNEL, context.getString(com.fcaronte.aabrowser.R.string.direct_tap_channel), android.app.NotificationManager.IMPORTANCE_HIGH)
+        )
+        val open = android.app.PendingIntent.getActivity(
+            context, 0, android.content.Intent(context, DirectConnectActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val notification = androidx.core.app.NotificationCompat.Builder(context, TAP_CHANNEL)
+            .setContentTitle(context.getString(com.fcaronte.aabrowser.R.string.direct_tap_title))
+            .setContentText(context.getString(com.fcaronte.aabrowser.R.string.direct_tap_text))
+            .setSmallIcon(com.fcaronte.aabrowser.R.drawable.ic_notification_car)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .setCategory(androidx.core.app.NotificationCompat.CATEGORY_CALL)
+            .setFullScreenIntent(open, true)
+            .build()
+        manager.notify(TAP_NOTIFICATION_ID, notification)
+    }
+
+    private companion object {
+        const val TAP_CHANNEL = "direct_tap"
+        const val TAP_NOTIFICATION_ID = 7311
     }
 }

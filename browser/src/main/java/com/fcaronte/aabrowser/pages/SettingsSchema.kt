@@ -541,7 +541,15 @@ internal object SettingsSchema {
                         ),
                         buttons = true,
                     ),
+                    // Senza Shizuku la condivisione dello schermo non zittisce il telefono da sola: si abbassa il volume (non si
+                    // sa ancora se l'auto senta meno anche lei; 100% = non tocca niente)
+                    Stepper(
+                        "direct_phone_volume_percent", 0, 100, 10,
+                        label = R.string.direct_phone_volume_label, desc = R.string.direct_phone_volume_desc, unit = "%"
+                    ),
+                    // L'audio va con Shizuku se è pronto; altrimenti, a ogni collegamento, con la condivisione dello schermo
                     Buttons(
+                        descKey = "direct_audio_info",
                         buttons = listOf(
                             Btn(R.string.direct_wireless_permissions, nat = "direct_wireless_permissions", outline = true, notPhone = R.string.not_available_in_car),
                             Btn(R.string.direct_wireless_connect, act = "direct_wireless_connect"),

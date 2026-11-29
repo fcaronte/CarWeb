@@ -27,27 +27,37 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
 
     private val feeds = HashMap<Int, Feed>()
 
+    // L'ultima richiesta per canale, anche quella rifiutata (niente Shizuku, niente condivisione dello schermo): quando una
+    // delle due arriva DOPO che il canale si è già aperto (il caso del 29/11/2026: «Attiva l'audio» della notifica mentre
+    // l'autoradio è già collegata), retry() la ritenta senza dover ricollegare tutta la sessione
+    private data class Pending(val channel: AudioChannel, val rate: Int, val channels: Int)
+    private val lastRequest = HashMap<Int, Pending>()
+
     /** Chiamato dal canale quando l'autoradio dice com'è fatto l'audio ([rate] Hz, [channels] canali, 16 bit). */
     @Synchronized
     fun start(kind: Int, channel: AudioChannel, rate: Int, channels: Int) {
-        if (ShizukuManager.status(context) != ShizukuManager.Status.READY) {
-            Log.i(TAG, "no audio: Shizuku is not ready (${ShizukuManager.status(context)})")
+        lastRequest[kind] = Pending(channel, rate, channels)
+        val shizuku = ShizukuManager.status(context) == ShizukuManager.Status.READY
+        if (!shizuku && !ProjectionAudio.isActive()) {
+            Log.i(TAG, "no audio: Shizuku is not ready (${ShizukuManager.status(context)}) and there is no screen sharing")
             return
         }
         stop(kind)
-        Log.i(TAG, "capture $kind requested ($rate Hz, $channels ch)")
+        Log.i(TAG, "capture $kind requested ($rate Hz, $channels ch, ${if (shizuku) "Shizuku" else "screen sharing"})")
         val feed = Feed(kind, channel, rate, channels)
         feeds[kind] = feed
-        ShizukuAppBridge.startAudioCapture(context, kind, rate, channels) { pipe ->
+        val onPipe = { pipe: ParcelFileDescriptor? ->
             if (pipe == null || !feed.running) {
-                Log.i(TAG, "no audio: the system refused the audio policy")
+                Log.i(TAG, if (shizuku) "no audio: the system refused the audio policy" else "no audio from the screen sharing for stream $kind")
                 pipe?.close()
-                return@startAudioCapture
+            } else {
+                feed.pipe = pipe
+                Log.i(TAG, "capture $kind running: the app's sound now goes to the head unit")
+                Thread({ pump(feed, ParcelFileDescriptor.AutoCloseInputStream(pipe)) }, "carweb-direct-audio-$kind").start()
             }
-            feed.pipe = pipe
-            Log.i(TAG, "capture $kind running: the app's sound now goes to the head unit")
-            Thread({ pump(feed, ParcelFileDescriptor.AutoCloseInputStream(pipe)) }, "carweb-direct-audio-$kind").start()
         }
+        if (shizuku) ShizukuAppBridge.startAudioCapture(context, kind, rate, channels) { onPipe(it) }
+        else onPipe(ProjectionAudio.capture(kind, rate, channels))
     }
 
     @Synchronized
@@ -55,12 +65,24 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
         val feed = feeds.remove(kind) ?: return
         feed.running = false
         runCatching { feed.pipe?.close() }
-        ShizukuAppBridge.stopAudioCapture(context, kind)
+        if (ShizukuManager.status(context) == ShizukuManager.Status.READY) ShizukuAppBridge.stopAudioCapture(context, kind)
     }
 
     @Synchronized
     fun stopAll() {
         for (kind in feeds.keys.toList()) stop(kind)
+        lastRequest.clear()
+    }
+
+    /**
+     * Ritenta i canali già aperti ma senza audio (richiesti prima che Shizuku o la condivisione dello schermo fossero pronti):
+     * da chiamare quando una delle due arriva, senza dover ricollegare la sessione. Chi ha già l'audio non è toccato.
+     */
+    @Synchronized
+    fun retry() {
+        for ((kind, pending) in lastRequest.toMap()) {
+            if (!feeds.containsKey(kind)) start(kind, pending.channel, pending.rate, pending.channels)
+        }
     }
 
     private fun pump(feed: Feed, input: InputStream) {

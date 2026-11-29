@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package com.fcaronte.aabrowser.direct
+
+import android.app.Activity
+import android.content.Intent
+import android.media.projection.MediaProjectionConfig
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.os.Bundle
+import android.util.Log
+import android.widget.Toast
+import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.settings.AppSettings
+
+/**
+ * Senza Shizuku l'audio verso l'autoradio passa dalla condivisione dello schermo di Android: questa schermata chiede il consenso
+ * (va dato a ogni collegamento) e, se arriva, avvia il collegamento. Un avviso breve dice di scegliere «Tutto lo schermo»: con
+ * «Una sola app» si sentirebbe solo quella. Non ha `noHistory`: la finestra del sistema che si apre sopra la farebbe chiudere
+ * prima della risposta.
+ */
+class DirectProjectionActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        AppSettings.init(applicationContext)
+        val thenApply = intent?.getBooleanExtra(EXTRA_THEN_APPLY, false) == true
+        val refreshAudio = intent?.getBooleanExtra(EXTRA_REFRESH_AUDIO, false) == true
+        // L'indirizzo passato da chi apre questa schermata (il tasto «Collega ora» delle Impostazioni manda quello scelto lì,
+        // non per forza quello che darebbe DirectCars.target()); senza, si cade sulla scelta automatica di sempre
+        val address = intent?.getStringExtra(EXTRA_ADDRESS) ?: DirectCars.target().orEmpty()
+        // Senza un'auto scelta si chiede comunque il consenso quando è per il server di prova (`thenApply`) o per attivare
+        // l'audio di una sessione già in corso (`refreshAudio`): serve anche lì, non solo per collegare un'auto vera
+        if (!AppSettings.directMode.value || (!thenApply && !refreshAudio && address.isEmpty())) {
+            Log.i("DirectMode", "screen sharing request: direct mode off or no head unit chosen")
+            finish()
+            return
+        }
+        Toast.makeText(this, R.string.direct_projection_hint, Toast.LENGTH_LONG).show()
+        val manager = getSystemService(MediaProjectionManager::class.java)
+        // Android 14+: il consenso per tutto lo schermo del telefono, senza la scelta di una sola app
+        val request = if (Build.VERSION.SDK_INT >= 34) {
+            manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+        } else {
+            manager.createScreenCaptureIntent()
+        }
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(request, REQUEST)
+        } catch (error: Exception) {
+            Log.w("DirectMode", "screen sharing request failed: ${error.javaClass.simpleName}")
+            finish()
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST) {
+            if (resultCode == RESULT_OK && data != null) {
+                Log.i("DirectMode", "screen sharing allowed")
+                ProjectionAudio.setConsent(resultCode, data)
+                when {
+                    intent?.getBooleanExtra(EXTRA_THEN_APPLY, false) == true -> DirectModeService.apply(this)
+                    // La sessione (video, tocchi) è già in corso: non si ricollega, si fa solo ripartire l'audio
+                    intent?.getBooleanExtra(EXTRA_REFRESH_AUDIO, false) == true -> DirectModeService.refreshAudio(this)
+                    else -> (intent?.getStringExtra(EXTRA_ADDRESS) ?: DirectCars.target().orEmpty())
+                        .takeIf { it.isNotEmpty() }?.let { DirectModeService.connectWireless(this, it) }
+                }
+            } else {
+                Log.i("DirectMode", "screen sharing refused: no link started")
+            }
+        }
+        finish()
+    }
+
+    companion object {
+        private const val REQUEST = 4021
+
+        /** Nessun'auto da collegare: dopo il consenso si riprova solo `DirectModeService.apply()` (per esempio il server di prova). */
+        const val EXTRA_THEN_APPLY = "then_apply"
+
+        /** Dal tasto «Attiva l'audio» della notifica: dopo il consenso si fa solo ripartire l'audio della sessione in corso. */
+        const val EXTRA_REFRESH_AUDIO = "refresh_audio"
+
+        /** L'auto da collegare dopo il consenso (indirizzo Bluetooth); senza, si usa `DirectCars.target()`. */
+        const val EXTRA_ADDRESS = "address"
+    }
+}

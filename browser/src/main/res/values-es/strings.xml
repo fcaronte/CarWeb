@@ -697,6 +697,7 @@
     <string name="phone_favorite_add">Añadir a favoritos</string>
     <string name="phone_favorite_remove">Quitar de favoritos</string>
     <string name="direct_notification_stop">Desconectar</string>
+    <string name="direct_notification_audio">Activar audio</string>
     <string name="direct_dpi_label">Tamaño de todo (DPI)</string>
     <string name="direct_dpi_desc">Solo en modo directo: escala la densidad que da la unidad. Más alto = todo más grande (útil si la unidad no ofrece una resolución mayor); más bajo = cabe más contenido. Se aplica en la próxima conexión.</string>
     <string name="direct_resolution_label">Resolución del vídeo</string>
@@ -755,4 +756,12 @@
     <string name="split_start_label">App en pantalla dividida al inicio</string>
     <string name="split_start_desc">Abre la app elegida junto al navegador cuando CarWeb arranca en el coche (por ejemplo el navegador GPS). Necesita Shizuku y los ajustes de pantalla dividida de abajo.</string>
     <string name="split_start_app_label">App que abrir</string>
+    <string name="direct_projection_hint">Elige «Toda la pantalla» para enviar el sonido al coche</string>
+    <string name="direct_tap_channel">Conectar con el coche</string>
+    <string name="direct_tap_title">Coche conectado: toca para conectar</string>
+    <string name="direct_tap_text">Toca y elige «Toda la pantalla» (sonido de las apps)</string>
+    <string name="direct_audio_shizuku">Audio con Shizuku: automático.</string>
+    <string name="direct_audio_screen_sharing">Sin Shizuku: el audio necesita compartir pantalla (elige «Toda la pantalla»); se da en cada conexión.</string>
+    <string name="direct_phone_volume_label">Volumen del teléfono sin Shizuku</string>
+    <string name="direct_phone_volume_desc">Compartir pantalla no silencia el teléfono por sí solo: el volumen baja a este porcentaje del anterior (0 = silencio) y vuelve al desconectar. Confirmado (en el teléfono probado hasta ahora): el coche sigue oyendo el volumen completo de todos modos.</string>
 </resources>

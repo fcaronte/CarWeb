@@ -700,6 +700,7 @@
     <string name="phone_favorite_add">إضافة إلى المفضلة</string>
     <string name="phone_favorite_remove">إزالة من المفضلة</string>
     <string name="direct_notification_stop">قطع الاتصال</string>
+    <string name="direct_notification_audio">تفعيل الصوت</string>
     <string name="direct_dpi_label">حجم كل شيء (DPI)</string>
     <string name="direct_dpi_desc">في الوضع المباشر فقط: يضبط الكثافة التي تحددها وحدة السيارة. الأعلى = كل شيء أكبر (مفيد إن لم تعرض الوحدة دقة أعلى)؛ الأقل = يتسع محتوى أكثر. يسري عند الاتصال التالي.</string>
     <string name="direct_resolution_label">دقة الفيديو</string>
@@ -762,4 +763,12 @@
     <string name="split_start_label">تطبيق في الشاشة المقسمة عند البدء</string>
     <string name="split_start_desc">يفتح التطبيق المختار بجانب المتصفح عند تشغيل CarWeb في السيارة (مثل الملاحة). يتطلب Shizuku وإعدادات الشاشة المقسمة أدناه.</string>
     <string name="split_start_app_label">التطبيق المراد فتحه</string>
+    <string name="direct_projection_hint">اختر «الشاشة بالكامل» لإرسال الصوت إلى السيارة</string>
+    <string name="direct_tap_channel">الاتصال بالسيارة</string>
+    <string name="direct_tap_title">السيارة متصلة: اضغط للاتصال</string>
+    <string name="direct_tap_text">اضغط ثم اختر «الشاشة بالكامل» (صوت التطبيقات)</string>
+    <string name="direct_audio_shizuku">الصوت مع Shizuku: تلقائي.</string>
+    <string name="direct_audio_screen_sharing">بدون Shizuku: يحتاج الصوت إلى مشاركة الشاشة (اختر «الشاشة بالكامل»)؛ يُمنح عند كل اتصال من جديد.</string>
+    <string name="direct_phone_volume_label">مستوى صوت الهاتف بدون Shizuku</string>
+    <string name="direct_phone_volume_desc">مشاركة الشاشة لا تكتم صوت الهاتف من تلقائها: ينخفض المستوى إلى هذه النسبة من السابق (0 = صامت) ويعود عند قطع الاتصال. تم التأكيد (على الهاتف الذي جُرِّب حتى الآن): لا تزال السيارة تسمع الصوت كاملاً رغم ذلك.</string>
 </resources>

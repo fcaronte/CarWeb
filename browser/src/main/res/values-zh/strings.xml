@@ -695,6 +695,7 @@
     <string name="phone_favorite_add">添加到收藏</string>
     <string name="phone_favorite_remove">从收藏中移除</string>
     <string name="direct_notification_stop">断开连接</string>
+    <string name="direct_notification_audio">开启音频</string>
     <string name="direct_dpi_label">整体大小 (DPI)</string>
     <string name="direct_dpi_desc">仅直连模式：按比例调整车机给出的密度。越高一切越大（车机不提供更高分辨率时有用）；越低可显示更多内容。下次连接时生效。</string>
     <string name="direct_resolution_label">视频分辨率</string>
@@ -753,4 +754,12 @@
     <string name="split_start_label">启动时分屏打开应用</string>
     <string name="split_start_desc">CarWeb 在车内启动时，在浏览器旁打开所选应用（例如导航）。需要 Shizuku 以及下方的分屏设置。</string>
     <string name="split_start_app_label">要打开的应用</string>
+    <string name="direct_projection_hint">请选择「整个屏幕」，把声音发送到车上</string>
+    <string name="direct_tap_channel">连接汽车</string>
+    <string name="direct_tap_title">汽车已连接：点按连接</string>
+    <string name="direct_tap_text">点按并选择「整个屏幕」（应用声音）</string>
+    <string name="direct_audio_shizuku">使用 Shizuku 时音频自动传输。</string>
+    <string name="direct_audio_screen_sharing">没有 Shizuku 时：音频需要屏幕共享（选择「整个屏幕」）；每次连接都要重新授权。</string>
+    <string name="direct_phone_volume_label">无 Shizuku 时的手机音量</string>
+    <string name="direct_phone_volume_desc">屏幕共享本身不会让手机静音：音量会降到之前的这个百分比（0 = 静音），断开连接后恢复。已确认（在目前测试过的手机上）：车里听到的音量依然不受影响。</string>
 </resources>

@@ -697,6 +697,7 @@
     <string name="phone_favorite_add">Ajouter aux favoris</string>
     <string name="phone_favorite_remove">Retirer des favoris</string>
     <string name="direct_notification_stop">Déconnecter</string>
+    <string name="direct_notification_audio">Activer le son</string>
     <string name="direct_dpi_label">Taille de tout (DPI)</string>
     <string name="direct_dpi_desc">Uniquement en mode direct : modifie la densité donnée par l\'autoradio. Plus haut = tout est plus grand (utile si l\'autoradio n\'offre pas de résolution supérieure) ; plus bas = plus de contenu. Effet à la prochaine connexion.</string>
     <string name="direct_resolution_label">Résolution vidéo</string>
@@ -755,4 +756,12 @@
     <string name="split_start_label">Appli en écran partagé au démarrage</string>
     <string name="split_start_desc">Ouvre l\'appli choisie à côté du navigateur quand CarWeb démarre dans la voiture (par exemple le GPS). Nécessite Shizuku et les réglages de l\'écran partagé ci-dessous.</string>
     <string name="split_start_app_label">Appli à ouvrir</string>
+    <string name="direct_projection_hint">Choisissez «Tout l\'écran» pour envoyer le son à la voiture</string>
+    <string name="direct_tap_channel">Connexion à la voiture</string>
+    <string name="direct_tap_title">Voiture connectée : touchez pour connecter</string>
+    <string name="direct_tap_text">Touchez puis choisissez «Tout l\'écran» (son des applis)</string>
+    <string name="direct_audio_shizuku">Audio avec Shizuku : automatique.</string>
+    <string name="direct_audio_screen_sharing">Sans Shizuku : l\'audio a besoin du partage d\'écran (choisissez «Tout l\'écran») ; à redonner à chaque connexion.</string>
+    <string name="direct_phone_volume_label">Volume du téléphone sans Shizuku</string>
+    <string name="direct_phone_volume_desc">Le partage d\'écran ne coupe pas le son du téléphone à lui seul : le volume descend à ce pourcentage de celui d\'avant (0 = silence) et revient à la déconnexion. Confirmé (sur le téléphone testé jusqu\'ici) : la voiture entend quand même le volume complet.</string>
 </resources>

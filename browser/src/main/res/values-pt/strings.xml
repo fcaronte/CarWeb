@@ -697,6 +697,7 @@
     <string name="phone_favorite_add">Adicionar aos favoritos</string>
     <string name="phone_favorite_remove">Remover dos favoritos</string>
     <string name="direct_notification_stop">Desligar</string>
+    <string name="direct_notification_audio">Ativar áudio</string>
     <string name="direct_dpi_label">Tamanho de tudo (DPI)</string>
     <string name="direct_dpi_desc">Só no modo direto: altera a densidade dada pelo rádio. Mais alto = tudo maior (útil se o rádio não oferece resolução maior); mais baixo = cabe mais conteúdo. Aplica-se na próxima ligação.</string>
     <string name="direct_resolution_label">Resolução do vídeo</string>
@@ -755,4 +756,12 @@
     <string name="split_start_label">App em ecrã dividido ao iniciar</string>
     <string name="split_start_desc">Abre a app escolhida junto ao navegador quando o CarWeb arranca no carro (por exemplo o GPS). Precisa do Shizuku e das definições de ecrã dividido abaixo.</string>
     <string name="split_start_app_label">App a abrir</string>
+    <string name="direct_projection_hint">Escolha «Todo o ecrã» para enviar o som ao carro</string>
+    <string name="direct_tap_channel">Ligar ao carro</string>
+    <string name="direct_tap_title">Carro ligado: toque para ligar</string>
+    <string name="direct_tap_text">Toque e escolha «Todo o ecrã» (som das apps)</string>
+    <string name="direct_audio_shizuku">Áudio com Shizuku: automático.</string>
+    <string name="direct_audio_screen_sharing">Sem Shizuku: o áudio precisa da partilha de ecrã (escolha «Todo o ecrã»); dá-se a cada ligação.</string>
+    <string name="direct_phone_volume_label">Volume do telefone sem Shizuku</string>
+    <string name="direct_phone_volume_desc">A partilha de ecrã não silencia o telefone sozinha: o volume desce para esta percentagem do anterior (0 = silêncio) e volta ao desligar. Confirmado (no telemóvel testado até agora): o carro continua a ouvir o volume total na mesma.</string>
 </resources>

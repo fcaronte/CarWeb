@@ -62,6 +62,19 @@ class DirectModeService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_REFRESH_AUDIO) {
+            // «Attiva l'audio» della notifica: niente senza una sessione già in corso (notifica rimasta da una chiusa)
+            if (current == null) {
+                Log.i(TAG, "refresh audio ignored: no session running")
+                stopSelf()
+                return START_NOT_STICKY
+            }
+            // La sessione (video, tocchi) resta com'è: si rifà solo il tipo del servizio per prendere la condivisione dello
+            // schermo appena concessa (DirectAudio la userà al prossimo avvio del flusso audio)
+            Log.i(TAG, "refreshing the foreground type after screen sharing consent")
+            startInForeground()
+            return START_STICKY
+        }
         stopRequested = false
         val accessory = intent?.let { IntentCompat.getParcelableExtra(it, UsbManager.EXTRA_ACCESSORY, UsbAccessory::class.java) }
         val wirelessAddress = intent?.getStringExtra(EXTRA_WIRELESS)
@@ -213,6 +226,7 @@ class DirectModeService : Service() {
 
     override fun onDestroy() {
         stopServer()
+        ProjectionAudio.release()
         super.onDestroy()
     }
 
@@ -221,7 +235,7 @@ class DirectModeService : Service() {
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, getString(R.string.direct_channel_name), NotificationManager.IMPORTANCE_LOW)
         )
-        val notification: Notification = NotificationCompat.Builder(this, CHANNEL)
+        val builder = NotificationCompat.Builder(this, CHANNEL)
             .setContentTitle(getString(R.string.direct_notification_title))
             .setContentText(getString(R.string.direct_notification_text))
             .setSmallIcon(R.drawable.ic_notification_car)
@@ -233,7 +247,44 @@ class DirectModeService : Service() {
                     android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
                 )
             )
-            .build()
+        // Senza Shizuku, e senza una condivisione dello schermo già attiva: un tasto per darla senza chiudere la sessione
+        // (video e tocchi restano) e far partire l'audio. Sparisce da sé al prossimo rifacimento della notifica dopo il consenso.
+        if (DirectConnectActivity.needsScreenSharing(this)) {
+            builder.addAction(
+                0, getString(R.string.direct_notification_audio),
+                android.app.PendingIntent.getActivity(
+                    this, 0,
+                    Intent(this, DirectProjectionActivity::class.java).putExtra(DirectProjectionActivity.EXTRA_REFRESH_AUDIO, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
+                )
+            )
+        }
+        val notification: Notification = builder.build()
+        // Senza Shizuku l'audio passa dalla condivisione dello schermo: serve il tipo mediaProjection, e il token si prende dopo
+        val projecting = ProjectionAudio.hasConsent() || ProjectionAudio.isActive()
+        if (projecting && Build.VERSION.SDK_INT >= 29) {
+            val micGranted = androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+            if (Build.VERSION.SDK_INT >= 34) {
+                type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                if (micGranted) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            }
+            try {
+                startForeground(NOTIFICATION_ID, notification, type)
+                android.util.Log.i("DirectModeService", "foreground with the screen sharing type")
+                ProjectionAudio.adopt(this)
+                // Un canale audio può essersi già aperto prima che il consenso arrivasse (restava muto, registro del 29/11/2026:
+                // serviva disconnettersi e ricollegarsi): si ritenta subito, senza toccare la sessione
+                current?.retryAudio()
+                return
+            } catch (error: Exception) {
+                android.util.Log.i("DirectModeService", "foreground with the screen sharing type refused: ${error.javaClass.simpleName} ${error.message}")
+                // si ripiega sul percorso di sempre (senza audio)
+                ProjectionAudio.release()
+            }
+        }
         if (Build.VERSION.SDK_INT >= 34) {
             // Con il tipo «microfono» il riconoscimento vocale può usare il microfono anche con l'app non davanti (Android 14+).
             // Se il sistema non lo permette (servizio avviato dallo sfondo, permesso mancante) si parte senza.
@@ -255,28 +306,33 @@ class DirectModeService : Service() {
 
     @Synchronized
     private fun startServer() {
-        if (acceptThread != null) return
-        val socket = try {
-            LocalServerSocket(SOCKET_NAME)
-        } catch (error: Exception) {
-            AppLog.w(TAG, "cannot listen: ${error.javaClass.simpleName} ${error.message}")
-            stopSelf()
-            return
-        }
-        server = socket
-        acceptThread = Thread({
-            AppLog.i(TAG, "development head-unit server listening on @$SOCKET_NAME")
-            while (true) {
-                val client = try {
-                    socket.accept()
-                } catch (_: Exception) {
-                    break
-                }
-                AppLog.i(TAG, "head unit connected (development server)")
-                // Una connessione alla volta: quella nuova prende il posto della vecchia
-                begin(LocalSocketTransport(client))
+        // Il socket per il PC (@carweb_hu) e quello TCP per lo stesso telefono (startLoopbackServer) sono indipendenti: se uno
+        // dei due non si apre (per esempio un'esecuzione precedente del servizio rimasta a metà e ancora aggrappata al socket),
+        // l'altro deve provarci lo stesso. Prima qui un bind fallito chiudeva TUTTO il servizio (`stopSelf`), portandosi via
+        // anche una condivisione dello schermo appena concessa: visto nel registro del 29/11/2026, «the screen sharing was
+        // stopped» a ~20 ms da «consent taken», e la porta 5277 mai aperta da noi (il server di Android Auto, se rimasto acceso
+        // da una prova col DHU, rispondeva al posto nostro). Righe anche in rilascio, non solo in debug (`AppLog`).
+        if (acceptThread == null) {
+            try {
+                val socket = LocalServerSocket(SOCKET_NAME)
+                server = socket
+                acceptThread = Thread({
+                    Log.i(TAG, "development head-unit server listening on @$SOCKET_NAME")
+                    while (true) {
+                        val client = try {
+                            socket.accept()
+                        } catch (_: Exception) {
+                            break
+                        }
+                        Log.i(TAG, "head unit connected (development server)")
+                        // Una connessione alla volta: quella nuova prende il posto della vecchia
+                        begin(LocalSocketTransport(client))
+                    }
+                }, "carweb-direct-accept").also { it.start() }
+            } catch (error: Exception) {
+                Log.w(TAG, "cannot listen on @$SOCKET_NAME: ${error.javaClass.simpleName} ${error.message}")
             }
-        }, "carweb-direct-accept").also { it.start() }
+        }
         startLoopbackServer()
     }
 
@@ -329,6 +385,7 @@ class DirectModeService : Service() {
 
         const val EXTRA_WIRELESS = "wireless_address"
         const val ACTION_STOP = "com.fcaronte.aabrowser.direct.STOP"
+        const val ACTION_REFRESH_AUDIO = "com.fcaronte.aabrowser.direct.REFRESH_AUDIO"
         private const val WIRELESS_ATTEMPTS = 3
         private val RECONNECT_WAITS_S = intArrayOf(10, 20, 40, 60, 60)
 
@@ -356,11 +413,38 @@ class DirectModeService : Service() {
             }
         }
 
-        /** Avvia o ferma il servizio secondo le impostazioni (all'avvio dell'app e a ogni cambio). */
-        fun apply(context: Context) {
+        /** «Attiva l'audio» della notifica, dopo che [DirectProjectionActivity] ha preso il consenso: la sessione in corso resta. */
+        fun refreshAudio(context: Context) {
+            val app = context.applicationContext
+            try {
+                app.startForegroundService(Intent(app, DirectModeService::class.java).setAction(ACTION_REFRESH_AUDIO))
+            } catch (error: Exception) {
+                AppLog.w(TAG, "cannot refresh audio: ${error.javaClass.simpleName}")
+            }
+        }
+
+        /**
+         * Avvia o ferma il servizio secondo le impostazioni (all'avvio dell'app e a ogni cambio). [offerAudioConsent]: solo da un
+         * tocco esplicito dell'utente (acceso il server di sviluppo o la modalità diretta), mai da una chiamata passiva (l'avvio
+         * dell'app): se l'audio ha bisogno della condivisione dello schermo e Shizuku non è pronto, si chiede prima quella (la
+         * schermata del consenso richiama `apply()` da sé dopo la risposta).
+         */
+        fun apply(context: Context, offerAudioConsent: Boolean = false) {
             val app = context.applicationContext
             val intent = Intent(app, DirectModeService::class.java)
             if (AppSettings.directMode.value && AppSettings.directDevServer.value) {
+                if (offerAudioConsent && DirectConnectActivity.needsScreenSharing(app)) {
+                    try {
+                        app.startActivity(
+                            Intent(app, DirectProjectionActivity::class.java)
+                                .putExtra(DirectProjectionActivity.EXTRA_THEN_APPLY, true)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    } catch (error: Exception) {
+                        AppLog.w(TAG, "cannot ask for screen sharing: ${error.javaClass.simpleName}")
+                    }
+                    return
+                }
                 try {
                     app.startForegroundService(intent)
                 } catch (error: Exception) {
