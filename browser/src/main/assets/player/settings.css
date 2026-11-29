@@ -342,8 +342,10 @@ body {
 .buttons .btn {
     /* Larghezza fissa a due colonne: un bottone che cambia testo (conferma «Sei sicuro?») non deve far ricalcolare
        quanti stanno per riga, altrimenti la fila si riassesta tutta (visto il 29/11/2026, col tasto «Disattiva
-       Android Auto» che diventa «Sei sicuro?») */
-    flex: 1 1 calc(50% - 6px);
+       Android Auto» che diventa «Sei sicuro?»). Niente flex-grow: con un numero dispari di pulsanti (es. Scarica/
+       Importa file/Elimina del certificato) l'ultimo, solo sulla sua riga, si allargava a tutta la larghezza invece
+       di restare nella stessa colonna degli altri (segnalato il 29/11/2026, la correzione del bordo non bastava) */
+    flex: 0 1 calc(50% - 6px);
     min-width: 0;
 }
 
