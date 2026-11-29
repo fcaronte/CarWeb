@@ -97,7 +97,10 @@ class DirectModeService : Service() {
 
     /**
      * Il collegamento wireless con l'autoradio [address] (già accoppiata in Bluetooth): RFCOMM, rete Wi-Fi dell'autoradio, TCP
-     * (vedi `direct/wireless/WirelessConnector`, da AARE). Fino a tre tentativi, perché l'autoradio può non essere pronta.
+     * (vedi `direct/wireless/WirelessConnector`, da AARE). Fino a [WIRELESS_ATTEMPTS] tentativi ogni [WIRELESS_RETRY_MS]: un
+     * tentativo può perdere contro Android Auto, che tiene lo stesso canale Bluetooth (29/11/2026, log dell'utente: ha dovuto
+     * premere «Connetti» a mano una ventina di volte in circa 40 s perché l'autoradio passasse a CarWeb, senza disattivare
+     * Android Auto). Qui si ripete da soli, con la stessa cadenza che ha funzionato a mano, invece di fermarsi dopo pochi tentativi.
      */
     @android.annotation.SuppressLint("MissingPermission") // device.name: il permesso Bluetooth lo controlla il collegamento, qui un rifiuto è gestito
     private fun connectWireless(address: String) {
@@ -131,7 +134,7 @@ class DirectModeService : Service() {
                         return@Thread
                     } catch (error: Exception) {
                         AppLog.w(TAG, "wireless attempt $attempt/$WIRELESS_ATTEMPTS failed: ${error.javaClass.simpleName} ${error.message}")
-                        if (attempt < WIRELESS_ATTEMPTS) Thread.sleep(5_000)
+                        if (attempt < WIRELESS_ATTEMPTS) Thread.sleep(WIRELESS_RETRY_MS)
                     }
                 }
             } finally {
@@ -386,7 +389,8 @@ class DirectModeService : Service() {
         const val EXTRA_WIRELESS = "wireless_address"
         const val ACTION_STOP = "com.fcaronte.aabrowser.direct.STOP"
         const val ACTION_REFRESH_AUDIO = "com.fcaronte.aabrowser.direct.REFRESH_AUDIO"
-        private const val WIRELESS_ATTEMPTS = 3
+        private const val WIRELESS_ATTEMPTS = 20
+        private const val WIRELESS_RETRY_MS = 2_000L
         private val RECONNECT_WAITS_S = intArrayOf(10, 20, 40, 60, 60)
 
         /** Avvia il collegamento wireless con [address]. Vero se il servizio è partito (Android può rifiutarlo dallo sfondo). */
