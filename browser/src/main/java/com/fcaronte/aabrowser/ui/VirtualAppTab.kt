@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.fcaronte.aabrowser.R
@@ -366,7 +367,10 @@ private fun VirtualAppStatus(session: VirtualAppSession, onClose: () -> Unit, in
         else -> Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 72.dp),
+                // 72 dp per lato era pensato per un'app a schermo intero: nel pannello stretto dello schermo diviso (fino a
+                // 240 dp) non restava posto per i pulsanti, e «Chiudi l'app» finiva scritto una lettera per riga (segnalato
+                // il 29/11/2026, screenshot)
+                .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -383,17 +387,23 @@ private fun VirtualAppStatus(session: VirtualAppSession, onClose: () -> Unit, in
             )
             Row(modifier = Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (problem.kind == VirtualAppSession.Kind.SHIZUKU_PERMISSION) {
-                    Button(onClick = { ShizukuManager.requestPermission() }) { Text(stringResource(R.string.apps_authorize)) }
+                    Button(onClick = { ShizukuManager.requestPermission() }) {
+                        Text(stringResource(R.string.apps_authorize), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
-                Button(onClick = session::retry) { Text(stringResource(R.string.vapp_retry)) }
+                Button(onClick = session::retry) {
+                    Text(stringResource(R.string.vapp_retry), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 // In auto il browser del telefono non si apre: il link e il QR sono nella pagina Altre App
                 if (!inCar && (problem.kind == VirtualAppSession.Kind.SHIZUKU_MISSING || problem.kind == VirtualAppSession.Kind.SHIZUKU_STOPPED)) {
                     val context = androidx.compose.ui.platform.LocalContext.current
                     OutlinedButton(onClick = { com.fcaronte.aabrowser.pages.AppsApi.openShizukuReleases(context) }) {
-                        Text(stringResource(R.string.apps_shizuku_releases), color = Color.White)
+                        Text(stringResource(R.string.apps_shizuku_releases), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                OutlinedButton(onClick = onClose) { Text(stringResource(R.string.vapp_close), color = Color.White) }
+                OutlinedButton(onClick = onClose) {
+                    Text(stringResource(R.string.vapp_close), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
             if (problem.kind != VirtualAppSession.Kind.NO_APP && problem.kind != VirtualAppSession.Kind.FAILED) {
                 Text(

@@ -4,6 +4,13 @@
  * pulsanti grandi, da toccare in auto.
  */
 
+/* Il bordo e il riempimento contano dentro la larghezza data (mai in più): senza, un elemento con un bordo e una larghezza in
+   percentuale (come .btn in una fila a due colonne) trabocca anche di un solo pixel e fa saltare tutta la fila, un difetto
+   che una lingua più lunga di un'altra fa comparire solo in certe lingue. Vale per tutta la pagina, non solo per i pulsanti */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 :root {
     --sec-bg: var(--secondary-container, var(--soft));
     --sec-fg: var(--on-secondary-container, var(--text));
@@ -333,7 +340,11 @@ body {
 }
 
 .buttons .btn {
-    flex: 1 1 0;
+    /* Larghezza fissa a due colonne: un bottone che cambia testo (conferma «Sei sicuro?») non deve far ricalcolare
+       quanti stanno per riga, altrimenti la fila si riassesta tutta (visto il 29/11/2026, col tasto «Disattiva
+       Android Auto» che diventa «Sei sicuro?») */
+    flex: 1 1 calc(50% - 6px);
+    min-width: 0;
 }
 
 .buttons.single {
@@ -345,6 +356,10 @@ body {
 }
 
 .btn {
+    /* Senza, il bordo di .btn.outline si aggiungeva FUORI dalla larghezza calcolata (flex-basis 50%): bastava un pixel in più
+       per far traboccare la riga, e con 3 pulsanti (Scarica/Importa/Elimina) finivano tutti uno sotto l'altro invece che
+       in coppia (segnalato il 29/11/2026, screenshot della scheda del certificato) */
+    box-sizing: border-box;
     min-height: 44px;
     padding: 0 22px;
     border-radius: 22px;

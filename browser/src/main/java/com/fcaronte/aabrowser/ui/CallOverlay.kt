@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fcaronte.aabrowser.R
@@ -94,7 +95,7 @@ fun CallOverlay(context: Context, modifier: Modifier = Modifier) {
                         onClick = { PhoneCalls.answer(context) },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32), contentColor = Color.White),
                         modifier = Modifier.heightIn(min = 56.dp).weight(1f)
-                    ) { Text(context.getString(R.string.phone_calls_answer), fontSize = 18.sp) }
+                    ) { Text(context.getString(R.string.phone_calls_answer), fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
                 Button(
                     onClick = { PhoneCalls.hangUp(context) },
@@ -103,7 +104,7 @@ fun CallOverlay(context: Context, modifier: Modifier = Modifier) {
                 ) {
                     Text(
                         context.getString(if (ringing) R.string.phone_calls_decline else R.string.phone_calls_hangup),
-                        fontSize = 18.sp
+                        fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -134,12 +135,12 @@ fun VoiceDialogOverlay(context: Context, modifier: Modifier = Modifier) {
                     onClick = { com.fcaronte.aabrowser.phone.PhoneVoice.answerByTap(true) },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32), contentColor = Color.White),
                     modifier = Modifier.heightIn(min = 56.dp).weight(1f)
-                ) { Text(context.getString(R.string.phone_dialog_yes), fontSize = 18.sp) }
+                ) { Text(context.getString(R.string.phone_dialog_yes), fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 Button(
                     onClick = { com.fcaronte.aabrowser.phone.PhoneVoice.answerByTap(false) },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828), contentColor = Color.White),
                     modifier = Modifier.heightIn(min = 56.dp).weight(1f)
-                ) { Text(context.getString(R.string.phone_dialog_no), fontSize = 18.sp) }
+                ) { Text(context.getString(R.string.phone_dialog_no), fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
     }
