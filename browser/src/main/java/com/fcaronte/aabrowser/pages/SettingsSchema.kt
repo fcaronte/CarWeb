@@ -155,7 +155,108 @@ internal object SettingsSchema {
     private fun eq(key: String, value: String) = Cond(key, eq = value)
 
     /** Le impostazioni, nell'ordine in cui si mostrano. [debug]: la build di prova ha anche la scelta per provare gli aggiornamenti. */
-    fun sections(debug: Boolean): List<Section> = listOf(app(), wide(), passenger(), phone(), direct(), media(), web(), more(debug))
+    fun sections(debug: Boolean): List<Section> = listOf(app(), mirroring(), wide(), passenger(), phone(), direct(), media(), web(), more(debug))
+
+    // Tutta la funzione Altre App (le app del telefono sullo schermo dell'auto, con Shizuku o in mirioring senza) in
+    // una sezione a parte invece che dentro "Estetica App" (troppo piena, richiesta dell'utente, 29/11/2026): prima
+    // l'interruttore e le impostazioni di Shizuku e dello schermo diviso, poi i permessi facoltativi del mirroring
+    private fun mirroring() = Section(
+        "mirroring", R.string.settings_category_mirroring,
+        listOf(
+            // Spenta, le altre schede della sezione si nascondono
+            Card(listOf(Switch("virtual_apps_enabled", R.string.vapp_enabled_label, R.string.vapp_enabled_desc))),
+            // Solo con Shizuku: l'elenco app, lo schermo di attesa, la dimensione delle app, l'app all'avvio in schermo diviso
+            Card(
+                listOf(
+                    Heading(R.string.vapp_shizuku_heading),
+                    Switch("virtual_system_apps", R.string.vapp_system_label, R.string.vapp_system_desc),
+                    Switch("virtual_standby", R.string.vapp_standby_label, R.string.vapp_standby_desc),
+                    Switch("virtual_standby_dark", R.string.vapp_standby_dark_label, R.string.vapp_standby_dark_desc, showIf = listOf(on("virtual_standby"))),
+                    Choice(
+                        "virtual_app_scale", R.string.vapp_scale_label, R.string.vapp_scale_desc,
+                        options = listOf(70, 85, 100, 125, 150).map { Option(it.toString(), text = "$it%") },
+                        buttons = true
+                    ),
+                    // Dimensione a parte per l'app nello schermo diviso (il pannello è stretto: più piccola = più spazio per l'app)
+                    Choice(
+                        "virtual_app_scale_split", R.string.vapp_scale_split_label, R.string.vapp_scale_split_desc,
+                        options = listOf(50, 60, 70, 85, 100).map { Option(it.toString(), text = "$it%") },
+                        buttons = true
+                    ),
+                    // Un'app che si apre da sola in schermo diviso all'avvio sull'auto (per esempio il navigatore)
+                    Switch("split_start_enabled", R.string.split_start_label, R.string.split_start_desc, showIf = listOf(on("split_start_has_options"))),
+                    Choice(
+                        "split_start_app", R.string.split_start_app_label,
+                        optionsData = "split_start_options", showIf = listOf(on("split_start_enabled"), on("split_start_has_options"))
+                    ),
+                    // Nata pensata per la modalità diretta; con Android Auto classico è una scelta a parte (richiesta
+                    // dell'utente, 29/11/2026)
+                    Choice(
+                        "split_start_scope", R.string.split_start_scope_label,
+                        options = listOf(
+                            Option("direct", R.string.split_start_scope_direct),
+                            Option("both", R.string.split_start_scope_both),
+                        ),
+                        buttons = true, showIf = listOf(on("split_start_enabled"), on("split_start_has_options"))
+                    ),
+                ),
+                showIf = listOf(on("virtual_apps_enabled"))
+            ),
+            // Con Shizuku o con il mirroring: lo schermo diviso con il browser e pagine affiancate
+            Card(
+                listOf(
+                    Heading(R.string.vapp_split_heading),
+                    Switch("virtual_split_enabled", R.string.vapp_split, R.string.vapp_split_desc),
+                    Stepper(
+                        "virtual_split_fraction", VirtualSplit.MIN_PERCENT, VirtualSplit.MAX_PERCENT, VirtualSplit.STEP_PERCENT,
+                        format = R.string.virtual_split_fraction
+                    ),
+                    // Schermo verticale (Android Auto con il layout alto): i due pannelli uno sopra l'altro, 50/50 di serie
+                    Stepper(
+                        "virtual_split_fraction_stacked", VirtualSplit.STACKED_MIN_PERCENT, VirtualSplit.STACKED_MAX_PERCENT, VirtualSplit.STEP_PERCENT,
+                        format = R.string.virtual_split_fraction_stacked
+                    ),
+                    Choice(
+                        "virtual_split_side", R.string.virtual_split_side,
+                        options = listOf(
+                            Option(VirtualSplit.Side.RIGHT.name, R.string.virtual_split_side_right),
+                            Option(VirtualSplit.Side.LEFT.name, R.string.virtual_split_side_left)
+                        ),
+                        buttons = true
+                    ),
+                ),
+                showIf = listOf(on("virtual_apps_enabled"))
+            ),
+            // Permessi facoltativi del mirroring senza Shizuku
+            Card(
+                listOf(
+                    Buttons(
+                        label = R.string.vapp_mirror_a11y_label, descKey = "vapp_mirror_a11y_info",
+                        buttons = listOf(Btn(R.string.vapp_mirror_a11y_open, nat = "accessibility_settings", notPhone = R.string.not_available_in_car)),
+                    ),
+                ),
+                showIf = listOf(on("virtual_apps_enabled")),
+            ),
+            Card(
+                listOf(
+                    Buttons(
+                        label = R.string.vapp_mirror_sys_label, descKey = "vapp_mirror_sys_info",
+                        buttons = listOf(Btn(R.string.vapp_mirror_sys_open, nat = "write_settings_permission", notPhone = R.string.not_available_in_car)),
+                    ),
+                ),
+                showIf = listOf(on("virtual_apps_enabled")),
+            ),
+            Card(
+                listOf(
+                    Buttons(
+                        label = R.string.vapp_mirror_overlay_label, descKey = "vapp_mirror_overlay_info",
+                        buttons = listOf(Btn(R.string.vapp_mirror_overlay_open, nat = "overlay_permission", notPhone = R.string.not_available_in_car)),
+                    ),
+                ),
+                showIf = listOf(on("virtual_apps_enabled")),
+            ),
+        )
+    )
 
     private fun app() = Section(
         "app", R.string.settings_category_app,
@@ -184,9 +285,15 @@ internal object SettingsSchema {
             ),
             Card(listOf(Stepper("audio_boost", 0, 15, 1, label = R.string.audio_boost_label, desc = R.string.audio_boost_desc, format = R.string.audio_boost_value))),
             Card(listOf(Switch("autoplay", R.string.autoplay_label, R.string.autoplay_desc))),
+            // Il widget del meteo vale solo con il player media acceso (sostituisce la sua scheda sul lettore):
+            // nella stessa scheda dello schema, non lontano, perché le due cose sono legate (richiesta dell'utente, 29/11/2026)
             Card(
                 listOf(
                     Switch("media_player", R.string.media_player_label, R.string.media_player_desc),
+                    Switch(
+                        "weather_widget", R.string.weather_widget_label, R.string.weather_widget_desc,
+                        blockedIf = off("media_player"), blockedDesc = R.string.media_player_disabled_hint
+                    ),
                     Switch("player_card_opens_main", R.string.player_card_main_label, R.string.player_card_main_desc, showIf = listOf(on("media_player"))),
                     Choice(
                         "youtube_video_skip", R.string.player_single_video_title,
@@ -209,14 +316,6 @@ internal object SettingsSchema {
                         ),
                         showIf = listOf(on("share_to_carweb"))
                     ),
-                )
-            ),
-            Card(
-                listOf(
-                    Switch(
-                        "weather_widget", R.string.weather_widget_label, R.string.weather_widget_desc,
-                        blockedIf = off("media_player"), blockedDesc = R.string.media_player_disabled_hint
-                    )
                 )
             ),
             Card(
@@ -290,52 +389,6 @@ internal object SettingsSchema {
                         listOf(Actions("sidebar_actions"))
                     ),
                 )
-            ),
-            // Altre App: le app del telefono sullo schermo dell'auto (Shizuku). Spenta, le altre schede della sezione si nascondono
-            Card(listOf(Switch("virtual_apps_enabled", R.string.vapp_enabled_label, R.string.vapp_enabled_desc))),
-            Card(
-                listOf(
-                    Switch("virtual_system_apps", R.string.vapp_system_label, R.string.vapp_system_desc),
-                    Switch("virtual_standby", R.string.vapp_standby_label, R.string.vapp_standby_desc),
-                    Switch("virtual_standby_dark", R.string.vapp_standby_dark_label, R.string.vapp_standby_dark_desc, showIf = listOf(on("virtual_standby"))),
-                    Choice(
-                        "virtual_app_scale", R.string.vapp_scale_label, R.string.vapp_scale_desc,
-                        options = listOf(70, 85, 100, 125, 150).map { Option(it.toString(), text = "$it%") },
-                        buttons = true
-                    ),
-                    // Dimensione a parte per l'app nello schermo diviso (il pannello è stretto: più piccola = più spazio per l'app)
-                    Choice(
-                        "virtual_app_scale_split", R.string.vapp_scale_split_label, R.string.vapp_scale_split_desc,
-                        options = listOf(50, 60, 70, 85, 100).map { Option(it.toString(), text = "$it%") },
-                        buttons = true
-                    ),
-                    // Un'app che si apre da sola in schermo diviso all'avvio sull'auto (per esempio il navigatore)
-                    Switch("split_start_enabled", R.string.split_start_label, R.string.split_start_desc, showIf = listOf(on("split_start_has_options"))),
-                    Choice(
-                        "split_start_app", R.string.split_start_app_label,
-                        optionsData = "split_start_options", showIf = listOf(on("split_start_enabled"), on("split_start_has_options"))
-                    ),
-                    // Schermo diviso con il browser e pagine affiancate: la larghezza del pannello laterale (l'app o la seconda pagina) e il lato si scelgono qui (niente trascinamento)
-                    Switch("virtual_split_enabled", R.string.vapp_split, R.string.vapp_split_desc),
-                    Stepper(
-                        "virtual_split_fraction", VirtualSplit.MIN_PERCENT, VirtualSplit.MAX_PERCENT, VirtualSplit.STEP_PERCENT,
-                        format = R.string.virtual_split_fraction
-                    ),
-                    // Schermo verticale (Android Auto con il layout alto): i due pannelli uno sopra l'altro, 50/50 di serie
-                    Stepper(
-                        "virtual_split_fraction_stacked", VirtualSplit.STACKED_MIN_PERCENT, VirtualSplit.STACKED_MAX_PERCENT, VirtualSplit.STEP_PERCENT,
-                        format = R.string.virtual_split_fraction_stacked
-                    ),
-                    Choice(
-                        "virtual_split_side", R.string.virtual_split_side,
-                        options = listOf(
-                            Option(VirtualSplit.Side.RIGHT.name, R.string.virtual_split_side_right),
-                            Option(VirtualSplit.Side.LEFT.name, R.string.virtual_split_side_left)
-                        ),
-                        buttons = true
-                    ),
-                ),
-                showIf = listOf(on("virtual_apps_enabled"))
             ),
             // Mouse e tastiera Bluetooth collegati al telefono che comandano lo schermo dell'auto: la schermata si apre dal telefono
             Card(

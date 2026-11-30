@@ -337,6 +337,10 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+    /* Senza, un pulsante con la scritta andata a capo su 2 righe (vedi .btn) stira anche i fratelli della stessa
+       riga ad altezza doppia (align-items: stretch di base in un contenitore flex), facendoli sembrare giganti
+       anche se la loro scritta ci stava in una riga sola (segnalato il 29/11/2026) */
+    align-items: flex-start;
 }
 
 .buttons .btn {
@@ -353,7 +357,14 @@ body {
 }
 
 .buttons.single .btn {
+    /* flex: none, da solo, non limita la larghezza: senza un max-width una scritta lunga ("Apri le impostazioni di
+       sistema") allargava il pulsante a una riga sola invece di andare a capo (screenshot dell'utente, 29/11/2026).
+       70% era troppo stretto: la stessa scritta andava a capo su 3 righe invece di 2, sproporzionata rispetto ai
+       pulsanti vicini con una scritta più corta (stesso limite, meno testo, meno righe) — alzato all'85% (un
+       pulsante con poco testo non arriva comunque al limite: il max-width non lo allarga, conta solo per chi lo
+       supera, segnalato il 29/11/2026) */
     flex: none;
+    max-width: 85%;
 }
 
 .btn {
@@ -362,12 +373,20 @@ body {
        in coppia (segnalato il 29/11/2026, screenshot della scheda del certificato) */
     box-sizing: border-box;
     min-height: 44px;
-    padding: 0 22px;
+    padding: 10px 22px;
     border-radius: 22px;
     background: var(--accent);
     color: var(--on-accent);
     font-size: 15px;
     font-weight: 600;
+    /* Una scritta lunga va a capo su 2 righe invece di allargare il pulsante o farlo traboccare (le lingue più lunghe
+       dell'italiano ci finiscono spesso): centrata su entrambe le righe, mai tagliata, il pulsante resta compatto
+       (segnalato il 29/11/2026: «i tasti con le scritte lunghe diventano troppo grossi») */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2;
 }
 
 .btn.outline {

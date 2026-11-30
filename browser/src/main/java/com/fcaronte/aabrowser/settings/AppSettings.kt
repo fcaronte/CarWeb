@@ -170,6 +170,10 @@ object AppSettings {
 
     private val _splitStartApp = mutableStateOf("")
     val splitStartApp: State<String> = _splitStartApp
+    // "direct" = solo in modalità diretta, "both" = anche con Android Auto classico (richiesta dell'utente, 29/11/2026:
+    // la funzione nasce pensata per la modalità diretta, ma si può volere anche con Android Auto)
+    private val _splitStartScope = mutableStateOf("direct")
+    val splitStartScope: State<String> = _splitStartScope
     private val _autoOpenFavoriteId = mutableStateOf<String?>(null)
     val autoOpenFavoriteId: State<String?> = _autoOpenFavoriteId
 
@@ -384,6 +388,7 @@ object AppSettings {
         _uiScale.floatValue = prefs.getFloat("ui_scale", 1.0f)
         _autoOpenFavoriteId.value = prefs.getString("auto_open_favorite_id", null)
         _splitStartApp.value = prefs.getString("split_start_app", "") ?: ""
+        _splitStartScope.value = prefs.getString("split_start_scope", "direct") ?: "direct"
         _persistentNavigation.value = prefs.getBoolean("persistent_navigation", false)
         _tabBarMode.value = TabBarMode.valueOf(
             prefs.getString("tab_bar_mode", TabBarMode.OFF.name) ?: TabBarMode.OFF.name
@@ -909,6 +914,11 @@ object AppSettings {
     fun setSplitStartApp(context: Context, value: String) {
         _splitStartApp.value = value
         saveString(context, "split_start_app", value)
+    }
+
+    fun setSplitStartScope(context: Context, value: String) {
+        _splitStartScope.value = value
+        saveString(context, "split_start_scope", value)
     }
 
     fun setAutoOpenFavoriteId(context: Context, id: String?) {

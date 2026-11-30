@@ -36,13 +36,16 @@ object AutoOpenFavorite {
     fun splitOptions(context: Context): List<Pair<String, String>> = options(context, emptyList())
 
     /**
-     * L'app da aprire in schermo diviso all'avvio sull'auto: la scelta salvata, se è ancora installata, non è CarWeb e Shizuku è
-     * pronto (senza, la scheda dell'app resterebbe con un errore: meglio lasciare l'avvio normale).
+     * L'app da aprire in schermo diviso all'avvio sull'auto: la scelta salvata, se è ancora installata, non è CarWeb,
+     * Shizuku è pronto (senza, la scheda dell'app resterebbe con un errore: meglio lasciare l'avvio normale) e, se la
+     * scelta è «solo modalità diretta» (`split_start_scope`, di serie: la funzione è nata pensata per quella), una
+     * sessione diretta è davvero attiva — con «anche Android Auto» (`both`) vale sempre, sull'auto.
      */
     fun splitAppToStart(context: Context): String? {
         val pkg = appToOpenAtStart(context, AppSettings.splitStartApp.value.ifEmpty { null }) ?: return null
         if (!VirtualApps.isAvailable(context, pkg)) return null
         if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(context) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) return null
+        if (AppSettings.splitStartScope.value == "direct" && !com.fcaronte.aabrowser.direct.DirectState.active.value) return null
         return pkg
     }
 }

@@ -213,6 +213,9 @@ object SettingsApi {
         put("split_start_app", Setting({ AppSettings.splitStartApp.value }) { c, v ->
             if (AutoOpenFavorite.splitOptions(c).any { it.first == v }) { AppSettings.setSplitStartApp(c, v); OK } else null
         })
+        pick("split_start_scope", { AppSettings.splitStartScope.value }) { c, v ->
+            (v == "direct" || v == "both").also { if (it) AppSettings.setSplitStartScope(c, v) }
+        }
         number("audio_boost", 0..15, 1, { AppSettings.audioBoostDb.value.roundToInt() }) { c, n -> AppSettings.setAudioBoostDb(c, n.toFloat()) }
         flag("autoplay", { AppSettings.autoplayMedia.value }) { c, v -> AppSettings.setAutoplayMedia(c, v) }
         // Il lettore multimediale e il meteo si applicano al riavvio dell'app: la pagina lo chiede dove può (telefono)
@@ -291,7 +294,21 @@ object SettingsApi {
         }
         flag("direct_cert_auto", { AppSettings.directCertAuto.value }) { c, v -> AppSettings.setDirectCertAuto(c, v); if (v) DirectCertificate.autoRenewIfDue(c, force = true) }
         number("direct_av_offset", -400..600, 10, { AppSettings.directAvOffsetMs.value }) { c, n -> AppSettings.setDirectAvOffsetMs(c, n) }
-        number("direct_dpi_percent", 50..200, 5, { AppSettings.directDpiPercent.value }) { c, n -> AppSettings.setDirectDpiPercent(c, n) }
+        // Per auto, se una sessione è collegata (DirectCars.dpiFor/setDpi); altrimenti il valore di base globale
+        number(
+            "direct_dpi_percent", 50..200, 5,
+            { com.fcaronte.aabrowser.direct.DirectCars.dpiFor(com.fcaronte.aabrowser.direct.DirectState.connectedCarAddress) }
+        ) { c, n ->
+            val address = com.fcaronte.aabrowser.direct.DirectState.connectedCarAddress
+            if (address != null) {
+                com.fcaronte.aabrowser.direct.DirectCars.setDpi(c, address, n)
+                // Vale dal prossimo collegamento: con l'auto già collegata si riconnette subito, altrimenti si vedrebbe
+                // solo dopo una caduta vera (richiesta dell'utente, 29/11/2026)
+                com.fcaronte.aabrowser.direct.DirectModeService.reconnectNow(c)
+            } else {
+                AppSettings.setDirectDpiPercent(c, n)
+            }
+        }
         number("direct_phone_volume_percent", 0..100, 10, { AppSettings.directPhoneVolumePercent.value }) { c, n -> AppSettings.setDirectPhoneVolumePercent(c, n) }
         pick("direct_codec", { AppSettings.directCodec.value }) { c, v ->
             if (v == "h264" || v == "h265") { AppSettings.setDirectCodec(c, v); true } else false
@@ -618,6 +635,18 @@ object SettingsApi {
         "direct_cert_info" to { c, app -> directCertInfo(c, app) },
         "direct_aa_info" to { c, app -> directAndroidAutoInfo(c, app) },
         "direct_audio_info" to { c, app -> directAudioInfo(c, app) },
+        "vapp_mirror_a11y_info" to { c, app ->
+            app.getString(if (com.fcaronte.aabrowser.smartphone.ScreenMirror.isAccessibilityEnabled(c)) R.string.vapp_mirror_a11y_on else R.string.vapp_mirror_a11y_off) +
+                "\n" + app.getString(R.string.vapp_mirror_a11y_desc)
+        },
+        "vapp_mirror_sys_info" to { c, app ->
+            app.getString(if (com.fcaronte.aabrowser.smartphone.ScreenMirror.canWriteSystemSettings(c)) R.string.vapp_mirror_sys_on else R.string.vapp_mirror_sys_off) +
+                "\n" + app.getString(R.string.vapp_mirror_sys_desc)
+        },
+        "vapp_mirror_overlay_info" to { c, app ->
+            app.getString(if (com.fcaronte.aabrowser.smartphone.ScreenMirrorDimOverlay.canDrawOverlays(c)) R.string.vapp_mirror_overlay_on else R.string.vapp_mirror_overlay_off) +
+                "\n" + app.getString(R.string.vapp_mirror_overlay_desc)
+        },
     )
 
     internal val derivedKeys: Set<String> get() = derived.keys
