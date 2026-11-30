@@ -2,6 +2,7 @@ package com.fcaronte.aabrowser.phone
 
 import android.content.Context
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.direct.DirectState
 import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.voice.VoiceCommands.PhoneAction
@@ -125,8 +126,10 @@ object PhoneVoice {
 
     /** Dal messaggio nuovo (opzione «leggi i messaggi appena arrivano», spenta di serie). */
     fun autoRead(context: Context, conversation: MessageStore.Conversation) {
-        // Solo con la modalità diretta: con Android Auto si legge a mano (tasto «Leggi a voce» della conversazione)
-        if (!AppSettings.directMode.value || !AppSettings.phoneAutoRead.value || AppSettings.phoneHideText.value) return
+        // Solo con una sessione diretta DAVVERO in corso (non solo con l'impostazione "Modalità diretta" accesa,
+        // altrimenti leggeva anche sul telefono, fuori dall'auto: bug segnalato dall'utente, 29/11/2026): con
+        // Android Auto o sul telefono si legge a mano (tasto «Leggi a voce» della conversazione)
+        if (!DirectState.active.value || !AppSettings.phoneAutoRead.value || AppSettings.phoneHideText.value) return
         if (PhoneCalls.status(context).state != PhoneCalls.State.IDLE) return
         val app = context.applicationContext
         val strings = AppLocale.wrap(context)

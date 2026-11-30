@@ -9,7 +9,10 @@ import java.util.Locale
 
 /**
  * Legge a voce un messaggio. La sintesi è quella di Android; l'audio esce come la voce di un navigatore (si abbassa la musica, e
- * nella modalità diretta viaggia sul canale della navigazione dell'auto). Dal thread principale.
+ * con Shizuku viaggia sul canale della navigazione dell'auto). **Senza Shizuku** quel canale non si può catturare affatto
+ * (limite di Android sulla condivisione dello schermo, `ProjectionAudio`: solo musica/video/giochi): la voce esce invece come
+ * `USAGE_MEDIA`, così la condivisione dello schermo la cattura e si sente in auto anche senza Shizuku (29/11/2026, richiesta
+ * dell'utente). Dal thread principale.
  */
 object MessageSpeaker {
     private val main = Handler(Looper.getMainLooper())
@@ -47,9 +50,13 @@ object MessageSpeaker {
                             @Deprecated("Deprecated in Java")
                             override fun onError(utteranceId: String?) = finished(utteranceId)
                         })
+                        // Con Shizuku il canale di navigazione è catturabile (voce separata dalla musica); senza, solo
+                        // USAGE_MEDIA arriva in auto (ProjectionAudio cattura solo musica/video/giochi)
+                        val shizukuReady = com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) ==
+                            com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY
                         created.setAudioAttributes(
                             AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                                .setUsage(if (shizukuReady) AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE else AudioAttributes.USAGE_MEDIA)
                                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
                         )
                         pending?.let { say(created, it, pendingDone) }
