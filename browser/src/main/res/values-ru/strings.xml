@@ -45,6 +45,9 @@
 
     <!-- Settings Categories -->
     <string name="settings_category_app">Внешний вид приложения</string>
+    <string name="settings_category_mirroring">Другие приложения — дублирование экрана</string>
+    <string name="vapp_shizuku_heading">С Shizuku</string>
+    <string name="vapp_split_heading">Разделение экрана (Shizuku или дублирование экрана)</string>
     <string name="settings_category_web">Веб-страницы</string>
 
     <!-- Settings -->
@@ -534,8 +537,35 @@
     <string name="vapp_keyboard_error">Клавиатура: %1$s</string>
     <string name="standby_title">CarWeb активен</string>
     <string name="standby_hint">Проведите пальцем, чтобы разблокировать</string>
-    <string name="vapp_enabled_label">Другие приложения (Shizuku)</string>
-    <string name="vapp_enabled_desc">Показывает страницу «Другие приложения» и приложения телефона на экране автомобиля. Нужен Shizuku. Выключите, если не пользуетесь.</string>
+    <string name="vapp_enabled_label">Другие приложения</string>
+    <string name="vapp_enabled_desc">Показывает страницу «Другие приложения» и приложения телефона на экране автомобиля. С Shizuku — любое приложение на своём виртуальном экране, с касанием. Без Shizuku — только дублирование экрана (ниже): касание приложения по-настоящему открывает его на телефоне, а экран автомобиля показывает только то, что есть на экране телефона. Выключите, если не пользуетесь.</string>
+    <string name="vapp_mirror_a11y_label">Специальные возможности (касание при дублировании)</string>
+    <string name="vapp_mirror_a11y_desc">Без Shizuku это позволяет касаться продублированного экрана телефона из автомобиля. Без этого дублирование экрана — только для просмотра: касаться нужно самого телефона.</string>
+    <string name="vapp_mirror_a11y_open">Открыть специальные возможности</string>
+    <string name="vapp_mirror_a11y_on">Специальные возможности включены</string>
+    <string name="vapp_mirror_a11y_off">Специальные возможности выключены</string>
+    <string name="vapp_mirror_sys_label">Системные настройки (поворот и яркость при дублировании)</string>
+    <string name="vapp_mirror_sys_desc">Позволяет кнопкам поворота и яркости при дублировании экрана по-настоящему менять поворот и яркость экрана телефона.</string>
+    <string name="vapp_mirror_sys_open">Открыть системные настройки</string>
+    <string name="vapp_mirror_sys_on">Разрешено</string>
+    <string name="vapp_mirror_sys_off">Не разрешено</string>
+    <string name="screen_mirror_accessibility_label">Дублирование экрана CarWeb</string>
+    <string name="screen_mirror_accessibility_desc">Используется, только когда «Другие приложения» в режиме дублирования экрана (без Shizuku): касается и проводит по экрану телефона для приложения, показанного в автомобиле. Не считывает, что на экране.</string>
+    <string name="vapp_mirror_notification_channel">Дублирование экрана телефона</string>
+    <string name="vapp_mirror_notification_title">CarWeb дублирует экран телефона</string>
+    <string name="vapp_mirror_notification_stop">Остановить дублирование</string>
+    <string name="vapp_mirror_view_only">Только просмотр: коснитесь телефона, чтобы управлять им</string>
+    <string name="vapp_mirror_waiting_consent">Дайте согласие на демонстрацию экрана на телефоне</string>
+    <string name="vapp_mirror_rotate">Повернуть</string>
+    <string name="vapp_mirror_recents">Недавние приложения</string>
+    <string name="vapp_mirror_brightness_down">Уменьшить яркость</string>
+    <string name="vapp_mirror_brightness_up">Увеличить яркость</string>
+    <string name="vapp_mirror_brightness">Яркость</string>
+    <string name="vapp_mirror_overlay_label">Отображение поверх других приложений (автоматическое затемнение)</string>
+    <string name="vapp_mirror_overlay_desc">Позволяет дублированию экрана самому приглушать настоящую яркость телефона после паузы без касаний и сразу возвращать её при первом касании.</string>
+    <string name="vapp_mirror_overlay_open">Открыть разрешение</string>
+    <string name="vapp_mirror_overlay_on">Разрешено</string>
+    <string name="vapp_mirror_overlay_off">Не разрешено</string>
     <string name="vapp_standby_label">Заставка на телефоне</string>
     <string name="vapp_standby_desc">Пока приложение телефона на экране автомобиля, телефон остаётся включённым, но показывает чёрный экран «CarWeb активен» (проведите, чтобы разблокировать), и снова показывает его, когда вы перестаёте пользоваться телефоном.</string>
     <string name="vapp_standby_dark_label">Как выключенный</string>
@@ -702,7 +732,7 @@
     <string name="direct_notification_stop">Отключить</string>
     <string name="direct_notification_audio">Включить звук</string>
     <string name="direct_dpi_label">Размер всего (DPI)</string>
-    <string name="direct_dpi_desc">Только в прямом режиме: изменяет плотность, заданную магнитолой. Выше — всё крупнее (полезно, если магнитола не предлагает большее разрешение); ниже — помещается больше. Применяется при следующем подключении.</string>
+    <string name="direct_dpi_desc">Только в прямом режиме: изменяет плотность, заданную магнитолой. Выше — всё крупнее (полезно, если магнитола не предлагает большее разрешение); ниже — помещается больше. Запоминается для каждой известной машины; без распознанной машины используется базовое значение. Применяется при следующем подключении.</string>
     <string name="direct_resolution_label">Разрешение видео</string>
     <string name="direct_resolution_desc">Разрешение изображения, отправляемого в магнитолу. Выше — чётче, но больше нагрузка на телефон и канал; ниже — легче. Можно использовать только размеры, которые предлагает магнитола, иначе действует её выбор. Применяется при следующем подключении.</string>
     <string name="direct_resolution_auto">Авто (магнитола)</string>
@@ -761,6 +791,9 @@
     <string name="split_start_label">Приложение в разделённом экране при запуске</string>
     <string name="split_start_desc">Открывает выбранное приложение рядом с браузером, когда CarWeb запускается в автомобиле (например, навигатор). Нужны Shizuku и настройки разделённого экрана ниже.</string>
     <string name="split_start_app_label">Приложение для запуска</string>
+    <string name="split_start_scope_label">Когда открывать</string>
+    <string name="split_start_scope_direct">Только в прямом режиме</string>
+    <string name="split_start_scope_both">Прямой режим и Android Auto</string>
     <string name="direct_projection_hint">Выберите «Весь экран», чтобы отправить звук в автомобиль</string>
     <string name="direct_tap_channel">Подключение к автомобилю</string>
     <string name="direct_tap_title">Автомобиль подключён: нажмите для подключения</string>

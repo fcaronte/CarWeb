@@ -45,6 +45,9 @@
 
     <!-- Settings Categories -->
     <string name="settings_category_app">Apparence de l\'application</string>
+    <string name="settings_category_mirroring">Autres applis — Mirroring</string>
+    <string name="vapp_shizuku_heading">Avec Shizuku</string>
+    <string name="vapp_split_heading">Écran partagé (Shizuku ou mirroring)</string>
     <string name="settings_category_web">Pages Web</string>
 
     <!-- Settings -->
@@ -533,8 +536,35 @@
     <string name="vapp_keyboard_error">Clavier : %1$s</string>
     <string name="standby_title">CarWeb est actif</string>
     <string name="standby_hint">Balayez pour déverrouiller</string>
-    <string name="vapp_enabled_label">Autres applis (Shizuku)</string>
-    <string name="vapp_enabled_desc">Affiche la page Autres applis et les applis du téléphone sur l’écran de la voiture. Nécessite Shizuku. Désactivez-la si vous ne l’utilisez pas.</string>
+    <string name="vapp_enabled_label">Autres applis</string>
+    <string name="vapp_enabled_desc">Affiche la page Autres applis et les applis du téléphone sur l’écran de la voiture. Avec Shizuku, n’importe quelle appli sur son propre écran virtuel, avec le toucher. Sans Shizuku, mirroring seulement (ci-dessous) : toucher une appli l’ouvre pour de vrai sur le téléphone, et l’écran de la voiture montre seulement ce qu’il y a sur l’écran du téléphone. Désactivez-la si vous ne l’utilisez pas.</string>
+    <string name="vapp_mirror_a11y_label">Accessibilité (toucher en mirroring)</string>
+    <string name="vapp_mirror_a11y_desc">Sans Shizuku, permet de toucher l’écran du téléphone reproduit depuis la voiture. Sans elle, le mirroring n’est que visuel : on touche le téléphone lui-même.</string>
+    <string name="vapp_mirror_a11y_open">Ouvrir Accessibilité</string>
+    <string name="vapp_mirror_a11y_on">Accessibilité activée</string>
+    <string name="vapp_mirror_a11y_off">Accessibilité non activée</string>
+    <string name="vapp_mirror_sys_label">Paramètres système (rotation et luminosité en mirroring)</string>
+    <string name="vapp_mirror_sys_desc">Permet aux boutons de rotation et de luminosité du mirroring de changer pour de vrai la rotation et la luminosité de l’écran du téléphone.</string>
+    <string name="vapp_mirror_sys_open">Ouvrir les paramètres système</string>
+    <string name="vapp_mirror_sys_on">Autorisé</string>
+    <string name="vapp_mirror_sys_off">Non autorisé</string>
+    <string name="screen_mirror_accessibility_label">Mirroring de CarWeb</string>
+    <string name="screen_mirror_accessibility_desc">Utilisé seulement quand Autres applis est en mirroring (sans Shizuku) : touche et fait glisser sur l’écran du téléphone pour l’appli montrée dans la voiture. Ne lit pas ce qu’il y a à l’écran.</string>
+    <string name="vapp_mirror_notification_channel">Mirroring de l’écran du téléphone</string>
+    <string name="vapp_mirror_notification_title">CarWeb reproduit l’écran du téléphone</string>
+    <string name="vapp_mirror_notification_stop">Arrêter le mirroring</string>
+    <string name="vapp_mirror_view_only">Visuel seulement : touchez le téléphone pour le commander</string>
+    <string name="vapp_mirror_waiting_consent">Donnez le consentement au partage d’écran sur le téléphone</string>
+    <string name="vapp_mirror_rotate">Pivoter</string>
+    <string name="vapp_mirror_recents">Applications récentes</string>
+    <string name="vapp_mirror_brightness_down">Baisser la luminosité</string>
+    <string name="vapp_mirror_brightness_up">Augmenter la luminosité</string>
+    <string name="vapp_mirror_brightness">Luminosité</string>
+    <string name="vapp_mirror_overlay_label">Affichage par-dessus les autres applis (assombrissement automatique)</string>
+    <string name="vapp_mirror_overlay_desc">Permet au mirroring de baisser tout seul la luminosité réelle du téléphone après un moment sans contact, et de la remettre aussitôt au premier toucher.</string>
+    <string name="vapp_mirror_overlay_open">Ouvrir l’autorisation</string>
+    <string name="vapp_mirror_overlay_on">Autorisé</string>
+    <string name="vapp_mirror_overlay_off">Non autorisé</string>
     <string name="vapp_standby_label">Économiseur d\'écran du téléphone</string>
     <string name="vapp_standby_desc">Tant qu\'une appli du téléphone est sur l\'écran de la voiture, le téléphone reste allumé mais affiche un écran noir « CarWeb est actif » (balayez pour déverrouiller), et le réaffiche quand vous ne l\'utilisez plus.</string>
     <string name="vapp_standby_dark_label">Apparence éteinte</string>
@@ -701,7 +731,7 @@
     <string name="direct_notification_stop">Déconnecter</string>
     <string name="direct_notification_audio">Activer le son</string>
     <string name="direct_dpi_label">Taille de tout (DPI)</string>
-    <string name="direct_dpi_desc">Uniquement en mode direct : modifie la densité donnée par l\'autoradio. Plus haut = tout est plus grand (utile si l\'autoradio n\'offre pas de résolution supérieure) ; plus bas = plus de contenu. Effet à la prochaine connexion.</string>
+    <string name="direct_dpi_desc">Uniquement en mode direct : modifie la densité donnée par l\'autoradio. Plus haut = tout est plus grand (utile si l\'autoradio n\'offre pas de résolution supérieure) ; plus bas = plus de contenu. Mémorisé pour chaque voiture connue ; sans voiture reconnue, la valeur de base est utilisée. Effet à la prochaine connexion.</string>
     <string name="direct_resolution_label">Résolution vidéo</string>
     <string name="direct_resolution_desc">Résolution de l\'image envoyée à l\'autoradio. Plus haute = plus nette mais plus exigeante pour le téléphone et la liaison ; plus basse = plus légère. Seules les tailles proposées par l\'autoradio sont utilisables, sinon son choix s\'applique. Effet à la prochaine connexion.</string>
     <string name="direct_resolution_auto">Automatique (autoradio)</string>
@@ -758,6 +788,9 @@
     <string name="split_start_label">Appli en écran partagé au démarrage</string>
     <string name="split_start_desc">Ouvre l\'appli choisie à côté du navigateur quand CarWeb démarre dans la voiture (par exemple le GPS). Nécessite Shizuku et les réglages de l\'écran partagé ci-dessous.</string>
     <string name="split_start_app_label">Appli à ouvrir</string>
+    <string name="split_start_scope_label">Quand l’ouvrir</string>
+    <string name="split_start_scope_direct">Mode direct seulement</string>
+    <string name="split_start_scope_both">Mode direct et Android Auto</string>
     <string name="direct_projection_hint">Choisissez «Tout l\'écran» pour envoyer le son à la voiture</string>
     <string name="direct_tap_channel">Connexion à la voiture</string>
     <string name="direct_tap_title">Voiture connectée : touchez pour connecter</string>

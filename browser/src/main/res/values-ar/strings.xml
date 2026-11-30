@@ -45,6 +45,9 @@
 
     <!-- Settings Categories -->
     <string name="settings_category_app">مظهر التطبيق</string>
+    <string name="settings_category_mirroring">تطبيقات أخرى — Mirroring</string>
+    <string name="vapp_shizuku_heading">مع Shizuku</string>
+    <string name="vapp_split_heading">شاشة مقسمة (Shizuku أو mirroring)</string>
     <string name="settings_category_web">صفحات الويب</string>
 
     <!-- Settings -->
@@ -536,8 +539,35 @@
     <string name="vapp_keyboard_error">لوحة المفاتيح: %1$s</string>
     <string name="standby_title">CarWeb نشط</string>
     <string name="standby_hint">اسحب لإلغاء القفل</string>
-    <string name="vapp_enabled_label">تطبيقات أخرى (Shizuku)</string>
-    <string name="vapp_enabled_desc">يعرض صفحة «تطبيقات أخرى» وتطبيقات الهاتف على شاشة السيارة. يحتاج إلى Shizuku. أوقفه إن لم تكن تستخدمه.</string>
+    <string name="vapp_enabled_label">تطبيقات أخرى</string>
+    <string name="vapp_enabled_desc">يعرض صفحة «تطبيقات أخرى» وتطبيقات الهاتف على شاشة السيارة. مع Shizuku، أي تطبيق على شاشته الافتراضية الخاصة، باللمس. بدون Shizuku، استنساخ الشاشة فقط (أدناه): لمس تطبيق يفتحه فعليًا على الهاتف، وشاشة السيارة تعرض فقط ما هو على شاشة الهاتف. أوقفه إن لم تكن تستخدمه.</string>
+    <string name="vapp_mirror_a11y_label">إمكانية الوصول (اللمس في استنساخ الشاشة)</string>
+    <string name="vapp_mirror_a11y_desc">بدون Shizuku، يتيح لمس شاشة الهاتف المستنسخة من السيارة. بدونه، استنساخ الشاشة للعرض فقط: تلمس الهاتف نفسه.</string>
+    <string name="vapp_mirror_a11y_open">فتح إمكانية الوصول</string>
+    <string name="vapp_mirror_a11y_on">إمكانية الوصول مفعّلة</string>
+    <string name="vapp_mirror_a11y_off">إمكانية الوصول غير مفعّلة</string>
+    <string name="vapp_mirror_sys_label">إعدادات النظام (التدوير والسطوع في استنساخ الشاشة)</string>
+    <string name="vapp_mirror_sys_desc">يتيح لأزرار التدوير والسطوع في استنساخ الشاشة تغيير اتجاه وسطوع شاشة الهاتف فعليًا.</string>
+    <string name="vapp_mirror_sys_open">فتح إعدادات النظام</string>
+    <string name="vapp_mirror_sys_on">مسموح</string>
+    <string name="vapp_mirror_sys_off">غير مسموح</string>
+    <string name="screen_mirror_accessibility_label">استنساخ شاشة CarWeb</string>
+    <string name="screen_mirror_accessibility_desc">يُستخدم فقط عندما تكون «تطبيقات أخرى» في وضع استنساخ الشاشة (بدون Shizuku): يلمس ويسحب على شاشة الهاتف من أجل التطبيق المعروض في السيارة. لا يقرأ ما هو معروض على الشاشة.</string>
+    <string name="vapp_mirror_notification_channel">استنساخ شاشة الهاتف</string>
+    <string name="vapp_mirror_notification_title">CarWeb يستنسخ شاشة الهاتف</string>
+    <string name="vapp_mirror_notification_stop">إيقاف الاستنساخ</string>
+    <string name="vapp_mirror_view_only">عرض فقط: المس الهاتف للتحكم فيه</string>
+    <string name="vapp_mirror_waiting_consent">امنح موافقة مشاركة الشاشة على الهاتف</string>
+    <string name="vapp_mirror_rotate">تدوير</string>
+    <string name="vapp_mirror_recents">التطبيقات الأخيرة</string>
+    <string name="vapp_mirror_brightness_down">خفض السطوع</string>
+    <string name="vapp_mirror_brightness_up">رفع السطوع</string>
+    <string name="vapp_mirror_brightness">السطوع</string>
+    <string name="vapp_mirror_overlay_label">العرض فوق التطبيقات الأخرى (تعتيم تلقائي)</string>
+    <string name="vapp_mirror_overlay_desc">يتيح لاستنساخ الشاشة أن يخفض سطوع شاشة الهاتف الحقيقية بمفرده بعد فترة بدون لمس، ويعيده فورًا عند أول لمسة.</string>
+    <string name="vapp_mirror_overlay_open">فتح الإذن</string>
+    <string name="vapp_mirror_overlay_on">مسموح</string>
+    <string name="vapp_mirror_overlay_off">غير مسموح</string>
     <string name="vapp_standby_label">شاشة توقف الهاتف</string>
     <string name="vapp_standby_desc">ما دام تطبيق من الهاتف على شاشة السيارة، يبقى الهاتف مضاءً لكنه يعرض شاشة سوداء «CarWeb نشط» (اسحب لإلغاء القفل)، ويعرضها من جديد عندما تتوقف عن استخدامه.</string>
     <string name="vapp_standby_dark_label">يبدو مطفأً</string>
@@ -704,7 +734,7 @@
     <string name="direct_notification_stop">قطع الاتصال</string>
     <string name="direct_notification_audio">تفعيل الصوت</string>
     <string name="direct_dpi_label">حجم كل شيء (DPI)</string>
-    <string name="direct_dpi_desc">في الوضع المباشر فقط: يضبط الكثافة التي تحددها وحدة السيارة. الأعلى = كل شيء أكبر (مفيد إن لم تعرض الوحدة دقة أعلى)؛ الأقل = يتسع محتوى أكثر. يسري عند الاتصال التالي.</string>
+    <string name="direct_dpi_desc">في الوضع المباشر فقط: يضبط الكثافة التي تحددها وحدة السيارة. الأعلى = كل شيء أكبر (مفيد إن لم تعرض الوحدة دقة أعلى)؛ الأقل = يتسع محتوى أكثر. يُحفَظ لكل سيارة معروفة؛ بدون سيارة معروفة يُستخدم القيمة الأساسية. يسري عند الاتصال التالي.</string>
     <string name="direct_resolution_label">دقة الفيديو</string>
     <string name="direct_resolution_desc">دقة الصورة المرسلة إلى وحدة السيارة. الأعلى أكثر وضوحًا لكنها أثقل على الهاتف والاتصال؛ والأقل أخف. يمكن استخدام الأحجام التي تعرضها الوحدة فقط، وإلا يسري اختيارها. يسري عند الاتصال التالي.</string>
     <string name="direct_resolution_auto">تلقائي (وحدة السيارة)</string>
@@ -765,6 +795,9 @@
     <string name="split_start_label">تطبيق في الشاشة المقسمة عند البدء</string>
     <string name="split_start_desc">يفتح التطبيق المختار بجانب المتصفح عند تشغيل CarWeb في السيارة (مثل الملاحة). يتطلب Shizuku وإعدادات الشاشة المقسمة أدناه.</string>
     <string name="split_start_app_label">التطبيق المراد فتحه</string>
+    <string name="split_start_scope_label">متى يُفتح</string>
+    <string name="split_start_scope_direct">الوضع المباشر فقط</string>
+    <string name="split_start_scope_both">الوضع المباشر وAndroid Auto</string>
     <string name="direct_projection_hint">اختر «الشاشة بالكامل» لإرسال الصوت إلى السيارة</string>
     <string name="direct_tap_channel">الاتصال بالسيارة</string>
     <string name="direct_tap_title">السيارة متصلة: اضغط للاتصال</string>

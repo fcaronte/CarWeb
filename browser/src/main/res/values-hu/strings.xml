@@ -45,6 +45,9 @@
 
     <!-- Settings Categories -->
     <string name="settings_category_app">Alkalmazás megjelenése</string>
+    <string name="settings_category_mirroring">Egyéb appok — Mirroring</string>
+    <string name="vapp_shizuku_heading">Shizukuval</string>
+    <string name="vapp_split_heading">Osztott képernyő (Shizuku vagy mirroring)</string>
     <string name="settings_category_web">Weboldalak</string>
 
     <!-- Settings -->
@@ -532,8 +535,35 @@
     <string name="vapp_keyboard_error">Billentyűzet: %1$s</string>
     <string name="standby_title">A CarWeb aktív</string>
     <string name="standby_hint">Húzd el a feloldáshoz</string>
-    <string name="vapp_enabled_label">Egyéb appok (Shizuku)</string>
-    <string name="vapp_enabled_desc">Megjeleníti az Egyéb appok oldalt és a telefon appjait az autó kijelzőjén. Shizuku szükséges. Ha nem használja, kapcsolja ki.</string>
+    <string name="vapp_enabled_label">Egyéb appok</string>
+    <string name="vapp_enabled_desc">Megjeleníti az Egyéb appok oldalt és a telefon appjait az autó kijelzőjén. Shizukuval bármelyik app a saját virtuális kijelzőjén, érintéssel. Shizuku nélkül csak mirroring (lent): egy app megérintése valóban megnyitja a telefonon, és az autó kijelzője csak azt mutatja, ami a telefon kijelzőjén van. Ha nem használja, kapcsolja ki.</string>
+    <string name="vapp_mirror_a11y_label">Kisegítő lehetőségek (érintés mirroringban)</string>
+    <string name="vapp_mirror_a11y_desc">Shizuku nélkül ezzel megérintheti a telefon tükrözött kijelzőjét az autóból. Nélküle a mirroring csak megtekintésre való: magát a telefont kell érinteni.</string>
+    <string name="vapp_mirror_a11y_open">Kisegítő lehetőségek megnyitása</string>
+    <string name="vapp_mirror_a11y_on">Kisegítő lehetőség bekapcsolva</string>
+    <string name="vapp_mirror_a11y_off">Kisegítő lehetőség kikapcsolva</string>
+    <string name="vapp_mirror_sys_label">Rendszerbeállítások (forgatás és fényerő mirroringban)</string>
+    <string name="vapp_mirror_sys_desc">Lehetővé teszi, hogy a mirroring forgatás és fényerő gombjai valóban megváltoztassák a telefon kijelzőjének forgatását és fényerejét.</string>
+    <string name="vapp_mirror_sys_open">Rendszerbeállítások megnyitása</string>
+    <string name="vapp_mirror_sys_on">Engedélyezve</string>
+    <string name="vapp_mirror_sys_off">Nincs engedélyezve</string>
+    <string name="screen_mirror_accessibility_label">CarWeb mirroring</string>
+    <string name="screen_mirror_accessibility_desc">Csak akkor használt, amikor az Egyéb appok mirroringban van (Shizuku nélkül): megérinti és húzza a telefon kijelzőjét az autóban tükrözött app számára. Nem olvassa, mi van a kijelzőn.</string>
+    <string name="vapp_mirror_notification_channel">Telefon kijelzőjének mirroringja</string>
+    <string name="vapp_mirror_notification_title">A CarWeb tükrözi a telefon kijelzőjét</string>
+    <string name="vapp_mirror_notification_stop">Mirroring leállítása</string>
+    <string name="vapp_mirror_view_only">Csak megtekintés: érintse meg a telefont az irányításhoz</string>
+    <string name="vapp_mirror_waiting_consent">Adja meg a képernyőmegosztás engedélyét a telefonon</string>
+    <string name="vapp_mirror_rotate">Forgatás</string>
+    <string name="vapp_mirror_recents">Legutóbbi appok</string>
+    <string name="vapp_mirror_brightness_down">Fényerő csökkentése</string>
+    <string name="vapp_mirror_brightness_up">Fényerő növelése</string>
+    <string name="vapp_mirror_brightness">Fényerő</string>
+    <string name="vapp_mirror_overlay_label">Megjelenítés más appok felett (automatikus elhalványítás)</string>
+    <string name="vapp_mirror_overlay_desc">Lehetővé teszi, hogy a mirroring magától elhalványítsa a telefon valódi kijelzőjét egy kis érintés nélküli idő után, és az első érintésre azonnal visszaállítsa.</string>
+    <string name="vapp_mirror_overlay_open">Engedély megnyitása</string>
+    <string name="vapp_mirror_overlay_on">Engedélyezve</string>
+    <string name="vapp_mirror_overlay_off">Nincs engedélyezve</string>
     <string name="vapp_standby_label">Telefon képernyővédő</string>
     <string name="vapp_standby_desc">Amíg egy telefonos alkalmazás az autó képernyőjén van, a telefon ébren marad, de fekete „A CarWeb aktív” képernyőt mutat (húzd el a feloldáshoz), és újra megmutatja, ha nem használod.</string>
     <string name="vapp_standby_dark_label">Kikapcsoltnak látszik</string>
@@ -700,7 +730,7 @@
     <string name="direct_notification_stop">Leválasztás</string>
     <string name="direct_notification_audio">Hang bekapcsolása</string>
     <string name="direct_dpi_label">Minden mérete (DPI)</string>
-    <string name="direct_dpi_desc">Csak közvetlen módban: a fejegység által megadott sűrűséget skálázza. Magasabb = minden nagyobb (hasznos, ha a fejegység nem kínál nagyobb felbontást); alacsonyabb = több tartalom fér el. A következő csatlakozáskor lép érvénybe.</string>
+    <string name="direct_dpi_desc">Csak közvetlen módban: a fejegység által megadott sűrűséget skálázza. Magasabb = minden nagyobb (hasznos, ha a fejegység nem kínál nagyobb felbontást); alacsonyabb = több tartalom fér el. Minden ismert autóhoz külön megjegyzi; felismert autó nélkül az alapértéket használja. A következő csatlakozáskor lép érvénybe.</string>
     <string name="direct_resolution_label">Videó felbontása</string>
     <string name="direct_resolution_desc">A fejegységnek küldött kép felbontása. A magasabb élesebb, de jobban terheli a telefont és a kapcsolatot; az alacsonyabb könnyebb. Csak a fejegység által kínált méretek használhatók, különben az ő választása él. A következő csatlakozáskor lép érvénybe.</string>
     <string name="direct_resolution_auto">Automatikus (fejegység)</string>
@@ -757,6 +787,9 @@
     <string name="split_start_label">Alkalmazás osztott képernyőn induláskor</string>
     <string name="split_start_desc">A kiválasztott alkalmazást a böngésző mellett nyitja meg, amikor a CarWeb elindul az autóban (például a navigáció). Shizuku és az alábbi osztott képernyő beállítások szükségesek.</string>
     <string name="split_start_app_label">Megnyitandó alkalmazás</string>
+    <string name="split_start_scope_label">Mikor nyíljon meg</string>
+    <string name="split_start_scope_direct">Csak közvetlen módban</string>
+    <string name="split_start_scope_both">Közvetlen mód és Android Auto</string>
     <string name="direct_projection_hint">Válaszd a «Teljes képernyő» lehetőséget, hogy a hang az autóba menjen</string>
     <string name="direct_tap_channel">Csatlakozás az autóhoz</string>
     <string name="direct_tap_title">Autó csatlakozott: koppints a csatlakozáshoz</string>

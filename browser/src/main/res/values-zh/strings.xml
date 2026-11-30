@@ -45,6 +45,9 @@
 
     <!-- Settings Categories -->
     <string name="settings_category_app">应用外观</string>
+    <string name="settings_category_mirroring">其他应用 — 镜像</string>
+    <string name="vapp_shizuku_heading">使用 Shizuku</string>
+    <string name="vapp_split_heading">分屏（Shizuku 或镜像）</string>
     <string name="settings_category_web">网页</string>
 
     <!-- Settings -->
@@ -531,8 +534,35 @@
     <string name="vapp_keyboard_error">键盘：%1$s</string>
     <string name="standby_title">CarWeb 运行中</string>
     <string name="standby_hint">滑动解锁</string>
-    <string name="vapp_enabled_label">其他应用（Shizuku）</string>
-    <string name="vapp_enabled_desc">在车机屏幕上显示“其他应用”页面和手机应用。需要 Shizuku。不用的话请关闭。</string>
+    <string name="vapp_enabled_label">其他应用</string>
+    <string name="vapp_enabled_desc">在车机屏幕上显示“其他应用”页面和手机应用。有 Shizuku 时，任何应用都在自己的虚拟屏幕上运行，并支持触控。没有 Shizuku 时，只能镜像（见下文）：点按某个应用会在手机上真正打开它，车机屏幕只显示手机屏幕上的内容。不用的话请关闭。</string>
+    <string name="vapp_mirror_a11y_label">无障碍（镜像中的触控）</string>
+    <string name="vapp_mirror_a11y_desc">没有 Shizuku 时，这项权限可让你从车机触控手机的镜像画面。没有它，镜像只能查看：需要触控手机本身。</string>
+    <string name="vapp_mirror_a11y_open">打开无障碍设置</string>
+    <string name="vapp_mirror_a11y_on">无障碍已开启</string>
+    <string name="vapp_mirror_a11y_off">无障碍未开启</string>
+    <string name="vapp_mirror_sys_label">系统设置（镜像中的旋转和亮度）</string>
+    <string name="vapp_mirror_sys_desc">让镜像的旋转和亮度按钮真正改变手机屏幕的方向和亮度。</string>
+    <string name="vapp_mirror_sys_open">打开系统设置</string>
+    <string name="vapp_mirror_sys_on">已允许</string>
+    <string name="vapp_mirror_sys_off">未允许</string>
+    <string name="screen_mirror_accessibility_label">CarWeb 镜像</string>
+    <string name="screen_mirror_accessibility_desc">仅在“其他应用”处于镜像模式（没有 Shizuku）时使用：为车机中显示的镜像应用，在手机屏幕上点按和滑动。不会读取屏幕上的内容。</string>
+    <string name="vapp_mirror_notification_channel">手机屏幕镜像</string>
+    <string name="vapp_mirror_notification_title">CarWeb 正在镜像手机屏幕</string>
+    <string name="vapp_mirror_notification_stop">停止镜像</string>
+    <string name="vapp_mirror_view_only">仅查看：触摸手机即可操作</string>
+    <string name="vapp_mirror_waiting_consent">请在手机上同意屏幕共享</string>
+    <string name="vapp_mirror_rotate">旋转</string>
+    <string name="vapp_mirror_recents">最近任务</string>
+    <string name="vapp_mirror_brightness_down">降低亮度</string>
+    <string name="vapp_mirror_brightness_up">提高亮度</string>
+    <string name="vapp_mirror_brightness">亮度</string>
+    <string name="vapp_mirror_overlay_label">显示在其他应用上层（自动调暗）</string>
+    <string name="vapp_mirror_overlay_desc">让镜像在一段时间没有触摸后自动调暗手机的真实屏幕亮度，并在第一次触摸时立刻恢复。</string>
+    <string name="vapp_mirror_overlay_open">打开权限</string>
+    <string name="vapp_mirror_overlay_on">已允许</string>
+    <string name="vapp_mirror_overlay_off">未允许</string>
     <string name="vapp_standby_label">手机屏保</string>
     <string name="vapp_standby_desc">手机应用显示在车机屏幕上时，手机保持唤醒，但显示黑色的“CarWeb 运行中”画面（滑动解锁），不再使用手机时会再次显示该画面。</string>
     <string name="vapp_standby_dark_label">看起来像已关机</string>
@@ -699,7 +729,7 @@
     <string name="direct_notification_stop">断开连接</string>
     <string name="direct_notification_audio">开启音频</string>
     <string name="direct_dpi_label">整体大小 (DPI)</string>
-    <string name="direct_dpi_desc">仅直连模式：按比例调整车机给出的密度。越高一切越大（车机不提供更高分辨率时有用）；越低可显示更多内容。下次连接时生效。</string>
+    <string name="direct_dpi_desc">仅直连模式：按比例调整车机给出的密度。越高一切越大（车机不提供更高分辨率时有用）；越低可显示更多内容。为每辆已知的车单独记住；没有识别出车辆时使用基础值。下次连接时生效。</string>
     <string name="direct_resolution_label">视频分辨率</string>
     <string name="direct_resolution_desc">发送到车机的画面分辨率。越高越清晰，但对手机和连接的要求更高；越低越轻。只能使用车机提供的尺寸，否则采用车机自己的选择。下次连接时生效。</string>
     <string name="direct_resolution_auto">自动（车机）</string>
@@ -756,6 +786,9 @@
     <string name="split_start_label">启动时分屏打开应用</string>
     <string name="split_start_desc">CarWeb 在车内启动时，在浏览器旁打开所选应用（例如导航）。需要 Shizuku 以及下方的分屏设置。</string>
     <string name="split_start_app_label">要打开的应用</string>
+    <string name="split_start_scope_label">何时打开</string>
+    <string name="split_start_scope_direct">仅直连模式</string>
+    <string name="split_start_scope_both">直连模式和 Android Auto</string>
     <string name="direct_projection_hint">请选择「整个屏幕」，把声音发送到车上</string>
     <string name="direct_tap_channel">连接汽车</string>
     <string name="direct_tap_title">汽车已连接：点按连接</string>

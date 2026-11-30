@@ -45,6 +45,9 @@
 
     <!-- Settings Categories -->
     <string name="settings_category_app">ऐप दिखावट</string>
+    <string name="settings_category_mirroring">अन्य ऐप्स — मिररिंग</string>
+    <string name="vapp_shizuku_heading">Shizuku के साथ</string>
+    <string name="vapp_split_heading">स्प्लिट स्क्रीन (Shizuku या मिररिंग)</string>
     <string name="settings_category_web">वेब पेज</string>
 
     <!-- Settings -->
@@ -532,8 +535,35 @@
     <string name="vapp_keyboard_error">कीबोर्ड: %1$s</string>
     <string name="standby_title">CarWeb चालू है</string>
     <string name="standby_hint">अनलॉक करने के लिए स्वाइप करें</string>
-    <string name="vapp_enabled_label">अन्य ऐप्स (Shizuku)</string>
-    <string name="vapp_enabled_desc">«अन्य ऐप्स» पेज और फ़ोन के ऐप्स कार की स्क्रीन पर दिखाता है। Shizuku चाहिए। इस्तेमाल न करते हों तो बंद करें।</string>
+    <string name="vapp_enabled_label">अन्य ऐप्स</string>
+    <string name="vapp_enabled_desc">«अन्य ऐप्स» पेज और फ़ोन के ऐप्स कार की स्क्रीन पर दिखाता है। Shizuku के साथ, कोई भी ऐप अपनी वर्चुअल स्क्रीन पर, छूने के साथ। Shizuku के बिना, सिर्फ़ मिररिंग (नीचे): किसी ऐप को छूने से वह सच में फ़ोन पर खुलती है, और कार की स्क्रीन सिर्फ़ वही दिखाती है जो फ़ोन की स्क्रीन पर है। इस्तेमाल न करते हों तो बंद करें।</string>
+    <string name="vapp_mirror_a11y_label">सुलभता (मिररिंग में छूना)</string>
+    <string name="vapp_mirror_a11y_desc">Shizuku के बिना, इससे आप कार से फ़ोन की मिरर की गई स्क्रीन को छू सकते हैं। इसके बिना, मिररिंग सिर्फ़ देखने के लिए है: फ़ोन को ही छुआ जाता है।</string>
+    <string name="vapp_mirror_a11y_open">सुलभता खोलें</string>
+    <string name="vapp_mirror_a11y_on">सुलभता चालू है</string>
+    <string name="vapp_mirror_a11y_off">सुलभता चालू नहीं है</string>
+    <string name="vapp_mirror_sys_label">सिस्टम सेटिंग्स (मिररिंग में घुमाना और चमक)</string>
+    <string name="vapp_mirror_sys_desc">मिररिंग के घुमाने और चमक वाले बटन फ़ोन की असली स्क्रीन की दिशा और चमक बदल सकें, इसकी अनुमति देता है।</string>
+    <string name="vapp_mirror_sys_open">सिस्टम सेटिंग्स खोलें</string>
+    <string name="vapp_mirror_sys_on">अनुमति है</string>
+    <string name="vapp_mirror_sys_off">अनुमति नहीं है</string>
+    <string name="screen_mirror_accessibility_label">CarWeb मिररिंग</string>
+    <string name="screen_mirror_accessibility_desc">सिर्फ़ तब इस्तेमाल होता है जब «अन्य ऐप्स» मिररिंग में हो (Shizuku के बिना): कार में दिखाई गई ऐप के लिए फ़ोन की स्क्रीन पर छूता और स्वाइप करता है। स्क्रीन पर क्या है, यह नहीं पढ़ता।</string>
+    <string name="vapp_mirror_notification_channel">फ़ोन स्क्रीन मिररिंग</string>
+    <string name="vapp_mirror_notification_title">CarWeb फ़ोन की स्क्रीन मिरर कर रहा है</string>
+    <string name="vapp_mirror_notification_stop">मिररिंग रोकें</string>
+    <string name="vapp_mirror_view_only">सिर्फ़ देखने के लिए: चलाने के लिए फ़ोन को छुएँ</string>
+    <string name="vapp_mirror_waiting_consent">फ़ोन पर स्क्रीन शेयर करने की सहमति दें</string>
+    <string name="vapp_mirror_rotate">घुमाएँ</string>
+    <string name="vapp_mirror_recents">हाल की ऐप्स</string>
+    <string name="vapp_mirror_brightness_down">चमक घटाएँ</string>
+    <string name="vapp_mirror_brightness_up">चमक बढ़ाएँ</string>
+    <string name="vapp_mirror_brightness">चमक</string>
+    <string name="vapp_mirror_overlay_label">अन्य ऐप्स के ऊपर दिखाएं (अपने-आप मंद होना)</string>
+    <string name="vapp_mirror_overlay_desc">मिररिंग को कुछ देर तक कोई तोच न होने पर फ़ोन की असली स्क्रीन अपने-आप मंद करने देता है, और पहले तोच पर तुरंत वापस लौटाता है।</string>
+    <string name="vapp_mirror_overlay_open">अनुमति खोलें</string>
+    <string name="vapp_mirror_overlay_on">अनुमति है</string>
+    <string name="vapp_mirror_overlay_off">अनुमति नहीं है</string>
     <string name="vapp_standby_label">फ़ोन स्क्रीनसेवर</string>
     <string name="vapp_standby_desc">जब तक फ़ोन का कोई ऐप कार की स्क्रीन पर है, फ़ोन चालू रहता है पर काली स्क्रीन “CarWeb चालू है” दिखाता है (अनलॉक करने के लिए स्वाइप करें), और फ़ोन का उपयोग बंद करने पर उसे फिर दिखाता है।</string>
     <string name="vapp_standby_dark_label">बंद जैसा दिखे</string>
@@ -700,7 +730,7 @@
     <string name="direct_notification_stop">डिस्कनेक्ट करें</string>
     <string name="direct_notification_audio">ऑडियो चालू करें</string>
     <string name="direct_dpi_label">सबकुछ का आकार (DPI)</string>
-    <string name="direct_dpi_desc">केवल डायरेक्ट मोड में: हेड यूनिट द्वारा दी गई डेंसिटी को बदलता है। ज़्यादा = सब बड़ा (उपयोगी जब हेड यूनिट ऊँचा रेज़ोल्यूशन न दे); कम = ज़्यादा सामग्री समाती है। अगले कनेक्शन से लागू।</string>
+    <string name="direct_dpi_desc">केवल डायरेक्ट मोड में: हेड यूनिट द्वारा दी गई डेंसिटी को बदलता है। ज़्यादा = सब बड़ा (उपयोगी जब हेड यूनिट ऊँचा रेज़ोल्यूशन न दे); कम = ज़्यादा सामग्री समाती है। हर जानी-पहचानी कार के लिए अलग से याद रहता है; कोई पहचानी कार न होने पर आधार मूल्य इस्तेमाल होता है। अगले कनेक्शन से लागू।</string>
     <string name="direct_resolution_label">वीडियो रेज़ोल्यूशन</string>
     <string name="direct_resolution_desc">हेड यूनिट को भेजी जाने वाली छवि का रेज़ोल्यूशन। ज़्यादा = अधिक साफ़ लेकिन फ़ोन और कनेक्शन पर अधिक बोझ; कम = हल्का। केवल वही साइज़ चुने जा सकते हैं जो हेड यूनिट देती है, वरना उसकी अपनी पसंद लागू होती है। अगले कनेक्शन से लागू।</string>
     <string name="direct_resolution_auto">ऑटो (हेड यूनिट)</string>
@@ -757,6 +787,9 @@
     <string name="split_start_label">शुरू में स्प्लिट स्क्रीन में ऐप</string>
     <string name="split_start_desc">कार में CarWeb शुरू होने पर चुना गया ऐप ब्राउज़र के बगल में खुलता है (जैसे नेविगेशन)। Shizuku और नीचे की स्प्लिट स्क्रीन सेटिंग ज़रूरी हैं।</string>
     <string name="split_start_app_label">खोलने वाला ऐप</string>
+    <string name="split_start_scope_label">कब खोलें</string>
+    <string name="split_start_scope_direct">सिर्फ़ डायरेक्ट मोड में</string>
+    <string name="split_start_scope_both">डायरेक्ट मोड और Android Auto में</string>
     <string name="direct_projection_hint">कार को आवाज़ भेजने के लिए «पूरी स्क्रीन» चुनें</string>
     <string name="direct_tap_channel">कार से कनेक्ट करें</string>
     <string name="direct_tap_title">कार जुड़ी: कनेक्ट करने के लिए टैप करें</string>

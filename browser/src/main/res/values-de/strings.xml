@@ -45,6 +45,9 @@
 
     <!-- Settings Categories -->
     <string name="settings_category_app">App-Darstellung</string>
+    <string name="settings_category_mirroring">Andere Apps — Mirroring</string>
+    <string name="vapp_shizuku_heading">Mit Shizuku</string>
+    <string name="vapp_split_heading">Geteilter Bildschirm (Shizuku oder Mirroring)</string>
     <string name="settings_category_web">Websites</string>
 
     <!-- Settings -->
@@ -532,8 +535,35 @@
     <string name="vapp_keyboard_error">Tastatur: %1$s</string>
     <string name="standby_title">CarWeb ist aktiv</string>
     <string name="standby_hint">Zum Entsperren wischen</string>
-    <string name="vapp_enabled_label">Andere Apps (Shizuku)</string>
-    <string name="vapp_enabled_desc">Zeigt die Seite „Andere Apps“ und die Apps des Telefons auf dem Display des Autos. Benötigt Shizuku. Ausschalten, wenn Sie es nicht nutzen.</string>
+    <string name="vapp_enabled_label">Andere Apps</string>
+    <string name="vapp_enabled_desc">Zeigt die Seite „Andere Apps“ und die Apps des Telefons auf dem Display des Autos. Mit Shizuku: jede App auf ihrem eigenen virtuellen Bildschirm, mit Berührung. Ohne Shizuku: nur Mirroring (unten) — das Antippen einer App öffnet sie wirklich auf dem Telefon, und das Auto-Display zeigt nur, was auf dem Telefon-Bildschirm ist. Ausschalten, wenn Sie es nicht nutzen.</string>
+    <string name="vapp_mirror_a11y_label">Bedienungshilfen (Berührung im Mirroring)</string>
+    <string name="vapp_mirror_a11y_desc">Ohne Shizuku können Sie damit den gespiegelten Telefonbildschirm vom Auto aus berühren. Ohne diese Berechtigung ist das Mirroring nur zum Ansehen: Sie berühren das Telefon selbst.</string>
+    <string name="vapp_mirror_a11y_open">Bedienungshilfen öffnen</string>
+    <string name="vapp_mirror_a11y_on">Bedienungshilfe ist aktiv</string>
+    <string name="vapp_mirror_a11y_off">Bedienungshilfe ist nicht aktiv</string>
+    <string name="vapp_mirror_sys_label">Systemeinstellungen (Drehen und Helligkeit im Mirroring)</string>
+    <string name="vapp_mirror_sys_desc">Lässt die Dreh- und Helligkeitstasten des Mirrorings die echte Bildschirmdrehung und Helligkeit des Telefons ändern.</string>
+    <string name="vapp_mirror_sys_open">Systemeinstellungen öffnen</string>
+    <string name="vapp_mirror_sys_on">Erlaubt</string>
+    <string name="vapp_mirror_sys_off">Nicht erlaubt</string>
+    <string name="screen_mirror_accessibility_label">CarWeb-Mirroring</string>
+    <string name="screen_mirror_accessibility_desc">Nur verwendet, wenn Andere Apps im Mirroring ist (ohne Shizuku): tippt und wischt auf dem Telefonbildschirm für die im Auto gespiegelte App. Liest nicht, was auf dem Bildschirm ist.</string>
+    <string name="vapp_mirror_notification_channel">Mirroring des Telefonbildschirms</string>
+    <string name="vapp_mirror_notification_title">CarWeb spiegelt den Telefonbildschirm</string>
+    <string name="vapp_mirror_notification_stop">Mirroring beenden</string>
+    <string name="vapp_mirror_view_only">Nur Ansicht: zum Steuern das Telefon berühren</string>
+    <string name="vapp_mirror_waiting_consent">Geben Sie die Zustimmung zur Bildschirmfreigabe auf dem Telefon</string>
+    <string name="vapp_mirror_rotate">Drehen</string>
+    <string name="vapp_mirror_recents">Letzte Apps</string>
+    <string name="vapp_mirror_brightness_down">Helligkeit verringern</string>
+    <string name="vapp_mirror_brightness_up">Helligkeit erhöhen</string>
+    <string name="vapp_mirror_brightness">Helligkeit</string>
+    <string name="vapp_mirror_overlay_label">Über anderen Apps anzeigen (automatisches Abdunkeln)</string>
+    <string name="vapp_mirror_overlay_desc">Lässt das Mirroring den echten Bildschirm des Telefons von selbst abdunkeln, nachdem er eine Weile nicht berührt wurde, und beim ersten Tippen sofort wieder aufhellen.</string>
+    <string name="vapp_mirror_overlay_open">Berechtigung öffnen</string>
+    <string name="vapp_mirror_overlay_on">Erlaubt</string>
+    <string name="vapp_mirror_overlay_off">Nicht erlaubt</string>
     <string name="vapp_standby_label">Bildschirmschoner am Telefon</string>
     <string name="vapp_standby_desc">Solange eine App des Telefons auf dem Autobildschirm läuft, bleibt das Telefon an, zeigt aber einen schwarzen Bildschirm „CarWeb ist aktiv“ (zum Entsperren wischen) und zeigt ihn wieder, wenn du das Telefon nicht mehr benutzt.</string>
     <string name="vapp_standby_dark_label">Wie ausgeschaltet</string>
@@ -700,7 +730,7 @@
     <string name="direct_notification_stop">Trennen</string>
     <string name="direct_notification_audio">Ton aktivieren</string>
     <string name="direct_dpi_label">Größe von allem (DPI)</string>
-    <string name="direct_dpi_desc">Nur im Direktmodus: skaliert die vom Autoradio vorgegebene Dichte. Höher = alles größer (nützlich, wenn das Autoradio keine höhere Auflösung anbietet); niedriger = mehr Inhalt passt. Gilt ab der nächsten Verbindung.</string>
+    <string name="direct_dpi_desc">Nur im Direktmodus: skaliert die vom Autoradio vorgegebene Dichte. Höher = alles größer (nützlich, wenn das Autoradio keine höhere Auflösung anbietet); niedriger = mehr Inhalt passt. Wird für jedes bekannte Auto gemerkt; ohne erkanntes Auto wird der Grundwert verwendet. Gilt ab der nächsten Verbindung.</string>
     <string name="direct_resolution_label">Videoauflösung</string>
     <string name="direct_resolution_desc">Auflösung des an das Autoradio gesendeten Bildes. Höher ist schärfer, belastet aber Telefon und Verbindung stärker; niedriger ist leichter. Es können nur die vom Autoradio angebotenen Größen genutzt werden, sonst gilt dessen Wahl. Gilt ab der nächsten Verbindung.</string>
     <string name="direct_resolution_auto">Automatisch (Autoradio)</string>
@@ -757,6 +787,9 @@
     <string name="split_start_label">App im geteilten Bildschirm beim Start</string>
     <string name="split_start_desc">Öffnet beim Start in Auto die gewählte App neben dem Browser (zum Beispiel die Navigation). Braucht Shizuku und die Einstellungen des geteilten Bildschirms unten.</string>
     <string name="split_start_app_label">App zum Öffnen</string>
+    <string name="split_start_scope_label">Wann öffnen</string>
+    <string name="split_start_scope_direct">Nur direkter Modus</string>
+    <string name="split_start_scope_both">Direkter Modus und Android Auto</string>
     <string name="direct_projection_hint">Wähle «Gesamter Bildschirm», um den Ton ins Auto zu senden</string>
     <string name="direct_tap_channel">Mit dem Auto verbinden</string>
     <string name="direct_tap_title">Auto verbunden: zum Verbinden tippen</string>

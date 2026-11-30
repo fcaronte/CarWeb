@@ -45,6 +45,9 @@
 
     <!-- Settings Categories -->
     <string name="settings_category_app">Aparência da aplicação</string>
+    <string name="settings_category_mirroring">Outras apps — Mirroring</string>
+    <string name="vapp_shizuku_heading">Com Shizuku</string>
+    <string name="vapp_split_heading">Ecrã dividido (Shizuku ou mirroring)</string>
     <string name="settings_category_web">Páginas web</string>
 
     <!-- Settings -->
@@ -533,8 +536,35 @@
     <string name="vapp_keyboard_error">Teclado: %1$s</string>
     <string name="standby_title">CarWeb ativo</string>
     <string name="standby_hint">Deslize para desbloquear</string>
-    <string name="vapp_enabled_label">Outras apps (Shizuku)</string>
-    <string name="vapp_enabled_desc">Mostra a página Outras apps e as apps do telemóvel no ecrã do carro. Precisa do Shizuku. Desligue se não o usa.</string>
+    <string name="vapp_enabled_label">Outras apps</string>
+    <string name="vapp_enabled_desc">Mostra a página Outras apps e as apps do telemóvel no ecrã do carro. Com Shizuku, qualquer app no seu próprio ecrã virtual, com toque. Sem Shizuku, apenas mirroring (abaixo): tocar numa app abre-a mesmo no telemóvel, e o ecrã do carro só mostra o que está no ecrã do telemóvel. Desligue se não o usa.</string>
+    <string name="vapp_mirror_a11y_label">Acessibilidade (toque no mirroring)</string>
+    <string name="vapp_mirror_a11y_desc">Sem Shizuku, permite tocar no ecrã do telemóvel espelhado a partir do carro. Sem ela, o mirroring é só de visualização: toca-se no próprio telemóvel.</string>
+    <string name="vapp_mirror_a11y_open">Abrir Acessibilidade</string>
+    <string name="vapp_mirror_a11y_on">Acessibilidade ativa</string>
+    <string name="vapp_mirror_a11y_off">Acessibilidade não ativa</string>
+    <string name="vapp_mirror_sys_label">Definições do sistema (rodar e brilho no mirroring)</string>
+    <string name="vapp_mirror_sys_desc">Permite que os botões de rodar e brilho do mirroring mudem mesmo a rotação e o brilho do ecrã do telemóvel.</string>
+    <string name="vapp_mirror_sys_open">Abrir definições do sistema</string>
+    <string name="vapp_mirror_sys_on">Permitido</string>
+    <string name="vapp_mirror_sys_off">Não permitido</string>
+    <string name="screen_mirror_accessibility_label">Mirroring do CarWeb</string>
+    <string name="screen_mirror_accessibility_desc">Usado só quando Outras apps está em mirroring (sem Shizuku): toca e desliza no ecrã do telemóvel para a app mostrada no carro. Não lê o que está no ecrã.</string>
+    <string name="vapp_mirror_notification_channel">Mirroring do ecrã do telemóvel</string>
+    <string name="vapp_mirror_notification_title">O CarWeb está a espelhar o ecrã do telemóvel</string>
+    <string name="vapp_mirror_notification_stop">Parar o mirroring</string>
+    <string name="vapp_mirror_view_only">Só visão: toque no telemóvel para o controlar</string>
+    <string name="vapp_mirror_waiting_consent">Dê o consentimento para partilhar o ecrã no telemóvel</string>
+    <string name="vapp_mirror_rotate">Rodar</string>
+    <string name="vapp_mirror_recents">Apps recentes</string>
+    <string name="vapp_mirror_brightness_down">Diminuir o brilho</string>
+    <string name="vapp_mirror_brightness_up">Aumentar o brilho</string>
+    <string name="vapp_mirror_brightness">Brilho</string>
+    <string name="vapp_mirror_overlay_label">Mostrar sobre outras apps (escurecimento automático)</string>
+    <string name="vapp_mirror_overlay_desc">Permite que o mirroring baixe sozinho o brilho real do telemóvel ao fim de um tempo sem toques, e o traga logo de volta ao primeiro toque.</string>
+    <string name="vapp_mirror_overlay_open">Abrir a permissão</string>
+    <string name="vapp_mirror_overlay_on">Permitido</string>
+    <string name="vapp_mirror_overlay_off">Não permitido</string>
     <string name="vapp_standby_label">Protetor de ecrã do telemóvel</string>
     <string name="vapp_standby_desc">Enquanto uma app do telemóvel está no ecrã do automóvel, o telemóvel fica ligado mas mostra um ecrã preto «CarWeb ativo» (deslize para desbloquear), e volta a mostrá-lo quando deixa de o usar.</string>
     <string name="vapp_standby_dark_label">Parecer desligado</string>
@@ -701,7 +731,7 @@
     <string name="direct_notification_stop">Desligar</string>
     <string name="direct_notification_audio">Ativar áudio</string>
     <string name="direct_dpi_label">Tamanho de tudo (DPI)</string>
-    <string name="direct_dpi_desc">Só no modo direto: altera a densidade dada pelo rádio. Mais alto = tudo maior (útil se o rádio não oferece resolução maior); mais baixo = cabe mais conteúdo. Aplica-se na próxima ligação.</string>
+    <string name="direct_dpi_desc">Só no modo direto: altera a densidade dada pelo rádio. Mais alto = tudo maior (útil se o rádio não oferece resolução maior); mais baixo = cabe mais conteúdo. É lembrado para cada carro conhecido; sem um carro reconhecido usa o valor base. Aplica-se na próxima ligação.</string>
     <string name="direct_resolution_label">Resolução do vídeo</string>
     <string name="direct_resolution_desc">Resolução da imagem enviada ao rádio do carro. Mais alta = mais nítida mas mais exigente para o telefone e a ligação; mais baixa = mais leve. Só se podem usar os tamanhos que o rádio oferece, caso contrário vale a escolha dele. Aplica-se na próxima ligação.</string>
     <string name="direct_resolution_auto">Automática (rádio)</string>
@@ -758,6 +788,9 @@
     <string name="split_start_label">App em ecrã dividido ao iniciar</string>
     <string name="split_start_desc">Abre a app escolhida junto ao navegador quando o CarWeb arranca no carro (por exemplo o GPS). Precisa do Shizuku e das definições de ecrã dividido abaixo.</string>
     <string name="split_start_app_label">App a abrir</string>
+    <string name="split_start_scope_label">Quando abrir</string>
+    <string name="split_start_scope_direct">Só no modo direto</string>
+    <string name="split_start_scope_both">Modo direto e Android Auto</string>
     <string name="direct_projection_hint">Escolha «Todo o ecrã» para enviar o som ao carro</string>
     <string name="direct_tap_channel">Ligar ao carro</string>
     <string name="direct_tap_title">Carro ligado: toque para ligar</string>
