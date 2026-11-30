@@ -168,6 +168,9 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
                 "phone_notification_access" -> runCatching {
                     context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                 }
+                "accessibility_settings" -> runCatching { com.fcaronte.aabrowser.smartphone.ScreenMirror.openAccessibilitySettings(context) }
+                "write_settings_permission" -> runCatching { com.fcaronte.aabrowser.smartphone.ScreenMirror.openWriteSettingsPermission(context) }
+                "overlay_permission" -> runCatching { com.fcaronte.aabrowser.smartphone.ScreenMirrorDimOverlay.openOverlayPermission(context) }
                 "direct_wireless_permissions" -> {
                     val missing = com.fcaronte.aabrowser.direct.wireless.WirelessConnector(context, com.fcaronte.aabrowser.direct.DirectLog).missingPermissions()
                     if (missing.isEmpty()) Toast.makeText(context, R.string.direct_aa_done, Toast.LENGTH_SHORT).show()

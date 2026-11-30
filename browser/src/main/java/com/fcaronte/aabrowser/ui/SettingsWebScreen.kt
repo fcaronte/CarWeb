@@ -70,6 +70,9 @@ internal class SettingsNative {
             "iptv_m3u", "iptv_file", "iptv_xtream", "iptv_country", "iptv_rss", "iptv_opml", "adblock_custom", "bt_input",
             // Modalità diretta: importare certificato e chiave, impostazioni di Android Auto, permessi del wireless
             "direct_cert_import", "direct_aa_settings", "direct_wireless_permissions", "phone_notification_access", "phone_calls_permissions",
+            // Mirroring senza Shizuku (Altre App): Accessibilità per il tocco, "Modifica impostazioni di sistema" per ruota/luminosità,
+            // "Visualizza sopra altre app" per l'oscuramento automatico
+            "accessibility_settings", "write_settings_permission", "overlay_permission",
         )
     }
 }

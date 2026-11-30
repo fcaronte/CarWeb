@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,11 +21,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Brightness6
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.VerticalSplit
+import androidx.compose.material.icons.filled.Window
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -36,6 +40,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -55,6 +60,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.smartphone.BlackFrame
+import com.fcaronte.aabrowser.smartphone.ScreenMirror
+import com.fcaronte.aabrowser.smartphone.ScreenMirrorAccessibilityService
+import com.fcaronte.aabrowser.smartphone.ScreenMirrorDimOverlay
+import com.fcaronte.aabrowser.smartphone.MirrorTouchTracker
 import com.fcaronte.aabrowser.smartphone.ShizukuManager
 import com.fcaronte.aabrowser.smartphone.VirtualAppSession
 import com.fcaronte.aabrowser.smartphone.VirtualApps
@@ -91,6 +100,31 @@ fun VirtualAppTab(
     sidebarVisible: Boolean = true,
 ) {
     val context = LocalContext.current
+
+    // Senza Shizuku: mirroring invece del display virtuale per app (richiesta dell'utente, 29/11/2026 — stessa
+    // scheda e stessa barra laterale di sempre, non una pagina a parte). Osservato, non letto una volta sola: Shizuku
+    // può avviarsi o avere il permesso mentre la scheda è già aperta
+    var shizukuReady by remember { mutableStateOf(ShizukuManager.status(context) == ShizukuManager.Status.READY) }
+    DisposableEffect(Unit) {
+        val remove = ShizukuManager.registerListeners(
+            onPermissionResult = { _, _ -> shizukuReady = ShizukuManager.status(context) == ShizukuManager.Status.READY },
+            onBinderReceived = { shizukuReady = ShizukuManager.status(context) == ShizukuManager.Status.READY }
+        )
+        onDispose(remove)
+    }
+    if (!shizukuReady) {
+        MirrorAppContent(
+            packageName = packageName,
+            isActive = isActive,
+            onOpenApps = onOpenApps,
+            onClose = onClose,
+            split = split,
+            onToggleSplit = onToggleSplit,
+            sidebarVisible = sidebarVisible,
+        )
+        return
+    }
+
     val session = remember(tabId) { VirtualAppSession(context, packageName, inCar) }
     // Prima di ogni attach (cambio di misure compreso): nel pannello la densità si limita (VirtualAppSession.attach)
     SideEffect { session.splitMode = split }
@@ -277,6 +311,242 @@ fun VirtualAppTab(
     }
 }
 
+/**
+ * Senza Shizuku: la stessa scheda, con lo stesso aspetto e la stessa barra laterale (più ruota e luminosità), ma
+ * mostra il mirroring di tutto lo schermo del telefono invece di un'app sola sul suo display virtuale (richiesta
+ * dell'utente, 29/11/2026: riusare l'elenco e la barra che già esistono, non farne di nuovi). Il consenso per il
+ * mirroring si chiede (o si riusa, se una sessione diretta ce l'ha già) appena la scheda appare.
+ */
+@SuppressLint("ClickableViewAccessibility")
+@Composable
+private fun MirrorAppContent(
+    packageName: String,
+    isActive: Boolean,
+    onOpenApps: () -> Unit,
+    onClose: () -> Unit,
+    split: Boolean,
+    onToggleSplit: () -> Unit,
+    sidebarVisible: Boolean,
+) {
+    val context = LocalContext.current
+    var granted by remember { mutableStateOf(com.fcaronte.aabrowser.direct.ProjectionAudio.isActive()) }
+    // Verticale o orizzontale, mai i 4 giri (richiesta dell'utente, 29/11/2026): a schermo intero parte orizzontale,
+    // nel pannello dello schermo diviso verticale (come un telefono), e il tasto della barra li scambia a mano
+    var rotation by remember { mutableIntStateOf(if (split) Surface.ROTATION_0 else Surface.ROTATION_90) }
+    var brightnessDimmed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        // L'app va aperta per davvero sul telefono (il mirroring specchia tutto lo schermo, non una sola app): senza,
+        // lo schermo del telefono resta su CarWeb stessa e si vede CarWeb dentro CarWeb, spesso nero (segnalato
+        // dall'utente, 29/11/2026). "Home" (tasto Home della barra) non ha un'app da aprire: resta quello che c'era
+        if (packageName != VirtualApps.HOME) ScreenMirror.launchAppOnPhone(context, packageName)
+        ScreenMirror.requestMirroring(context)
+        // Il consenso è un'attività di sistema a parte: nessun modo diretto di saperlo finito da qui, si controlla
+        while (!granted) {
+            kotlinx.coroutines.delay(300)
+            granted = com.fcaronte.aabrowser.direct.ProjectionAudio.isActive()
+        }
+        // L'oscuramento automatico (pannello 4) esisteva ma non partiva mai da nessuna parte: la luminosità scendeva
+        // solo col tasto a mano, mai da sola (segnalato dall'utente, 29/11/2026). Niente senza il permesso
+        // "Visualizza sopra altre app" (controllato dentro `start`); chiamarla di nuovo con la finestra già aperta non fa niente
+        ScreenMirrorDimOverlay.start(context)
+    }
+
+    // Schermo diviso acceso o spento (anche all'apertura, con quello iniziale): orizzontale a schermo intero,
+    // verticale nel pannello (richiesta dell'utente, 29/11/2026: «quando avvio le app si ruotano orizzontali se sono
+    // a schermo intero, se schiaccio il tasto per andare [nel pannello, a destra di serie] me le deve rimettere in
+    // verticale»). `forceRotation` ridimensiona anche il display del mirroring già creato, sulle misure vere del
+    // telefono nel nuovo orientamento.
+    LaunchedEffect(split) {
+        rotation = if (split) Surface.ROTATION_0 else Surface.ROTATION_90
+        ScreenMirror.forceRotation(context, rotation)
+    }
+
+    // La scheda che chiude non ferma il mirroring per tutti (richiesta dell'utente, 29/11/2026: il permesso dato
+    // una volta deve bastare per le app aperte dopo): la vista stacca solo la sua superficie quando sparisce
+    // (onSurfaceTextureDestroyed), il display condiviso resta finché non lo si ferma per davvero dalla notifica
+    // («Ferma il mirroring»). Luminosità e rotazione automatica del telefono, se questa scheda le aveva cambiate,
+    // tornano com'erano quando si smette di usare quest'app (richiesta dell'utente, 29/11/2026)
+    DisposableEffect(Unit) {
+        onDispose {
+            ScreenMirror.restoreBrightness(context)
+            ScreenMirror.restoreRotation(context)
+            // Si torna alla home del telefono chiudendo la scheda (richiesta dell'utente, 29/11/2026): senza, l'app
+            // resta davanti sul telefono anche se in auto non la si guarda più
+            ScreenMirrorAccessibilityService.home()
+        }
+    }
+
+    val sidebar: @Composable (Modifier) -> Unit = { modifier ->
+        VirtualAppSidebar(
+            modifier = modifier,
+            split = split,
+            onToggleSplit = onToggleSplit,
+            onBack = { ScreenMirrorAccessibilityService.back() },
+            onHome = { ScreenMirrorAccessibilityService.home() },
+            onRecents = { ScreenMirrorAccessibilityService.recents() },
+            onApps = onOpenApps,
+            onClose = onClose,
+            onRotate = {
+                rotation = if (rotation == Surface.ROTATION_90) Surface.ROTATION_0 else Surface.ROTATION_90
+                ScreenMirror.forceRotation(context, rotation)
+            },
+            onBrightness = {
+                brightnessDimmed = !brightnessDimmed
+                if (brightnessDimmed) ScreenMirror.setBrightnessPercent(context, MIRROR_DIM_PERCENT) else ScreenMirror.restoreBrightness(context)
+            },
+        )
+    }
+
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            if (sidebarVisible) sidebar(Modifier.fillMaxHeight())
+
+            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                if (!granted) {
+                    // La richiesta di consenso si apre sullo schermo VERO del telefono (mai su questo, lo schermo
+                    // dell'auto: in modalità diretta è un display nostro, Android rifiuta di aprirci sopra un'altra
+                    // attività), quindi qui non si vede nulla finché l'utente non risponde sul telefono
+                    Column(
+                        modifier = Modifier.align(Alignment.Center),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        CircularProgressIndicator(color = Color.White)
+                        Text(
+                            text = stringResource(R.string.vapp_mirror_waiting_consent),
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 16.dp, start = 32.dp, end = 32.dp),
+                        )
+                    }
+                } else {
+                    val density = LocalDensity.current
+                    // L'aspetto della vista segue sempre quello vero del telefono, mai solo "riempi tutto": da sola
+                    // (fillMaxSize) la TextureView allunga il contenuto in modo diverso sui due assi quando il pannello
+                    // (stretto, nello schermo diviso) non ha le proporzioni del telefono, e il bordo di quell'allungamento
+                    // è la causa più probabile del tocco scostato segnalato dall'utente (29/11/2026) nel pannello
+                    // verticale. Centrata (Alignment.Center), bande nere sui lati o sopra/sotto se il pannello non ha
+                    // esattamente le stesse proporzioni
+                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                        val (targetW, targetH, _) = ScreenMirror.mirrorSizeFor(context, rotation)
+                            ?: Triple(
+                                context.resources.displayMetrics.widthPixels,
+                                context.resources.displayMetrics.heightPixels,
+                                context.resources.displayMetrics.densityDpi,
+                            )
+                        val boxWidthPx = with(density) { maxWidth.toPx() }
+                        val boxHeightPx = with(density) { maxHeight.toPx() }
+                        val scale = if (targetW > 0 && targetH > 0 && boxWidthPx > 0 && boxHeightPx > 0) {
+                            minOf(boxWidthPx / targetW, boxHeightPx / targetH)
+                        } else 1f
+                        val renderedWidth = with(density) { (targetW * scale).toDp() }
+                        val renderedHeight = with(density) { (targetH * scale).toDp() }
+                        AndroidView(
+                            modifier = Modifier.align(Alignment.Center).width(renderedWidth).height(renderedHeight),
+                            factory = { ctx ->
+                            TextureView(ctx).apply {
+                                surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                                    override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
+                                        // Mai le misure del contesto di qui (`context.resources.displayMetrics`): in auto la
+                                        // Main gira sul SUO display virtuale (quello del video o quello della proiezione di
+                                        // Android Auto classico), quindi sarebbero le misure di QUELLO schermo, non del
+                                        // telefono — causa vera del tocco "scalibrato" segnalato dall'utente (29/11/2026):
+                                        // il mirroring veniva creato e il tocco mappato sulle misure dell'auto
+                                        val (w, h, dpi) = ScreenMirror.mirrorSizeFor(context, rotation)
+                                            ?: Triple(
+                                                context.resources.displayMetrics.widthPixels,
+                                                context.resources.displayMetrics.heightPixels,
+                                                context.resources.displayMetrics.densityDpi,
+                                            )
+                                        ScreenMirror.attachMirror(Surface(texture), w, h, dpi)
+                                    }
+
+                                    override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) {}
+
+                                    override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
+                                        // Solo stacca la superficie: il display virtuale condiviso resta (si può creare una
+                                        // volta sola) e riprende da sé se un'altra scheda lo usa (cambio scheda, rotazione)
+                                        ScreenMirror.detachMirror()
+                                        return true
+                                    }
+
+                                    override fun onSurfaceTextureUpdated(texture: SurfaceTexture) {}
+                                }
+                                // Tap, trascinamento o pizzico a due dita, in diretta durante il movimento
+                                // (MirrorTouchTracker + ScreenMirrorAccessibilityService.moveFingers, che continua lo
+                                // stesso gesto con GestureDescription.continueStroke): mai più una riga dritta rifatta
+                                // al rilascio con una durata indovinata, che non seguiva un trascinamento lento (il
+                                // tocco-e-trascina di Maps per lo zoom, segnalato dall'utente, 29/11/2026) né il
+                                // pizzico (due dita viste una alla volta, mai insieme).
+                                val tracker = MirrorTouchTracker(android.view.ViewConfiguration.get(context).scaledTouchSlop.toFloat())
+                                var lastTouchTime = 0L
+                                fun phonePoint(view: android.view.View, event: MotionEvent, index: Int): Pair<Float, Float> {
+                                    val (w, h, _) = ScreenMirror.mirrorSizeFor(context, rotation) ?: return 0f to 0f
+                                    // Un dito può uscire dai bordi della vista durante uno scorrimento: un gesto fuori
+                                    // dai limiti veri dello schermo fa crashare GestureDescription ("Path bounds must
+                                    // not be negative", visto nel registro dell'utente, 29/11/2026)
+                                    val x = (event.getX(index) * w / view.width).coerceIn(0f, (w - 1).toFloat())
+                                    val y = (event.getY(index) * h / view.height).coerceIn(0f, (h - 1).toFloat())
+                                    return x to y
+                                }
+                                setOnTouchListener { view, event ->
+                                    if (ScreenMirrorAccessibilityService.isRunning()) {
+                                        when (event.actionMasked) {
+                                            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                                                val index = event.actionIndex
+                                                val (x, y) = phonePoint(view, event, index)
+                                                tracker.down(event.getPointerId(index), x, y)
+                                                lastTouchTime = event.eventTime
+                                            }
+                                            MotionEvent.ACTION_MOVE -> {
+                                                val points = (0 until event.pointerCount).associate { i ->
+                                                    event.getPointerId(i) to phonePoint(view, event, i)
+                                                }
+                                                val segments = tracker.move(points)
+                                                if (segments.isNotEmpty()) {
+                                                    val duration = (event.eventTime - lastTouchTime).coerceIn(16L, 200L)
+                                                    ScreenMirrorAccessibilityService.moveFingers(segments, duration)
+                                                }
+                                                lastTouchTime = event.eventTime
+                                            }
+                                            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                                                when (val result = tracker.up(event.getPointerId(event.actionIndex))) {
+                                                    is MirrorTouchTracker.UpResult.Tap -> ScreenMirrorAccessibilityService.tap(result.x, result.y)
+                                                    is MirrorTouchTracker.UpResult.EndDrag ->
+                                                        ScreenMirrorAccessibilityService.moveFingers(listOf(result.segment), 16L)
+                                                    null -> Unit
+                                                }
+                                            }
+                                            MotionEvent.ACTION_CANCEL -> tracker.cancelAll()
+                                        }
+                                    }
+                                    true
+                                }
+                            }
+                        },
+                        )
+                    }
+                    if (!ScreenMirrorAccessibilityService.isRunning()) {
+                        Text(
+                            text = stringResource(R.string.vapp_mirror_view_only),
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 16.dp)
+                                .background(Color(0xCC000000), RoundedCornerShape(12.dp))
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Minimo, non 0: su alcuni telefoni dava problemi (come ScreenMirror.setBrightnessPercent)
+private const val MIRROR_DIM_PERCENT = 1
+
 /** Superficie della vista: serve alla scheda quando torna scelta. */
 private class TextureInfo {
     var surface: Surface? = null
@@ -294,12 +564,19 @@ private fun VirtualAppSidebar(
     split: Boolean,
     onToggleSplit: () -> Unit,
     onBack: () -> Unit,
-    onHome: () -> Unit,
     onApps: () -> Unit,
-    onKeyboard: () -> Unit,
     onClose: () -> Unit,
+    // Niente display virtuale di Shizuku nel mirroring: "Home" (la schermata Home del telefono sul display) e la
+    // tastiera (che trova il campo di testo sul display) non si applicano, e spariscono dalla barra
+    onHome: (() -> Unit)? = null,
+    onKeyboard: (() -> Unit)? = null,
     onToggleTabBar: (() -> Unit)? = null,
-    tabBarHidden: Boolean = false
+    tabBarHidden: Boolean = false,
+    // Solo nel mirroring: i tasti di navigazione di Android (Home sopra riusa onHome, Recenti qui) con l'Accessibilità,
+    // e ruota/luminosità vere del telefono ("Modifica impostazioni di sistema")
+    onRecents: (() -> Unit)? = null,
+    onRotate: (() -> Unit)? = null,
+    onBrightness: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -321,9 +598,12 @@ private fun VirtualAppSidebar(
         )
         SidebarButton(Icons.AutoMirrored.Filled.ArrowBack, R.string.vapp_back, onBack)
         // La schermata Home del telefono sul display: da lì si aprono le app che si vogliono (se il telefono lo permette)
-        SidebarButton(Icons.Default.Home, R.string.home_button, onHome)
+        if (onHome != null) SidebarButton(Icons.Default.Home, R.string.home_button, onHome)
+        if (onRecents != null) SidebarButton(Icons.Default.Window, R.string.vapp_mirror_recents, onRecents)
         SidebarButton(Icons.Default.Apps, R.string.apps_title, onApps)
-        SidebarButton(Icons.Default.Keyboard, R.string.vapp_keyboard, onKeyboard)
+        if (onKeyboard != null) SidebarButton(Icons.Default.Keyboard, R.string.vapp_keyboard, onKeyboard)
+        if (onRotate != null) SidebarButton(Icons.Default.ScreenRotation, R.string.vapp_mirror_rotate, onRotate)
+        if (onBrightness != null) SidebarButton(Icons.Default.Brightness6, R.string.vapp_mirror_brightness, onBrightness)
         // La barra delle schede della Main: nascosta (azzurro) per dare più spazio all'app
         if (onToggleTabBar != null) {
             SidebarButton(
