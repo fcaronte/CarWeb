@@ -7,6 +7,10 @@ import androidx.compose.runtime.mutableStateOf
 object DirectState {
     val active = mutableStateOf(false)
 
+    /** L'indirizzo Bluetooth dell'auto della sessione in corso (null col cavo o la prova da PC): usato per i DPI per auto. */
+    @Volatile
+    var connectedCarAddress: String? = null
+
     /** Quando è finita l'ultima sessione (orologio di sistema, ms; 0 = mai): una pausa che arriva subito dopo non è dell'utente. */
     @Volatile
     var endedAt = 0L

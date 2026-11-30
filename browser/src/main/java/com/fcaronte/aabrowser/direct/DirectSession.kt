@@ -242,8 +242,9 @@ internal class DirectSession(
         touchOffsetY = config.heightMargin / 2
         touch = null
         val baseDpi = config.density.takeIf { it > 0 } ?: 160
-        // Densità a piacere (solo modalità diretta): la risoluzione resta, cambia la grandezza di tutto quello che si vede
-        val dpi = (baseDpi * com.fcaronte.aabrowser.settings.AppSettings.directDpiPercent.value / 100).coerceIn(80, 640)
+        // Densità a piacere (solo modalità diretta): la risoluzione resta, cambia la grandezza di tutto quello che si vede.
+        // Ricordata per auto (DirectCars.dpiFor), non solo come valore globale: così un'auto non eredita la scelta di un'altra.
+        val dpi = (baseDpi * DirectCars.dpiFor(DirectState.connectedCarAddress) / 100).coerceIn(80, 640)
         android.util.Log.i(TAG, "display density: head unit $baseDpi -> $dpi")
         // Il telefono che dorme ferma la Main sull'autoradio (il display virtuale sta nel suo gruppo di display): lo si tiene
         // sveglio, con la schermata di attesa nera, finché la sessione c'è (come per le app del telefono sull'auto)

@@ -24,12 +24,14 @@ class DirectProjectionActivity : Activity() {
         AppSettings.init(applicationContext)
         val thenApply = intent?.getBooleanExtra(EXTRA_THEN_APPLY, false) == true
         val refreshAudio = intent?.getBooleanExtra(EXTRA_REFRESH_AUDIO, false) == true
+        val mirror = intent?.getBooleanExtra(EXTRA_MIRROR, false) == true
         // L'indirizzo passato da chi apre questa schermata (il tasto «Collega ora» delle Impostazioni manda quello scelto lì,
         // non per forza quello che darebbe DirectCars.target()); senza, si cade sulla scelta automatica di sempre
         val address = intent?.getStringExtra(EXTRA_ADDRESS) ?: DirectCars.target().orEmpty()
-        // Senza un'auto scelta si chiede comunque il consenso quando è per il server di prova (`thenApply`) o per attivare
-        // l'audio di una sessione già in corso (`refreshAudio`): serve anche lì, non solo per collegare un'auto vera
-        if (!AppSettings.directMode.value || (!thenApply && !refreshAudio && address.isEmpty())) {
+        // Il mirroring di Altre App non dipende dalla modalità diretta (si usa anche con Android Auto classico): salta
+        // il controllo della modalità diretta. Senza un'auto scelta si chiede comunque il consenso quando è per il server
+        // di prova (`thenApply`) o per attivare l'audio di una sessione già in corso (`refreshAudio`)
+        if (!mirror && (!AppSettings.directMode.value || (!thenApply && !refreshAudio && address.isEmpty()))) {
             Log.i("DirectMode", "screen sharing request: direct mode off or no head unit chosen")
             finish()
             return
@@ -60,6 +62,8 @@ class DirectProjectionActivity : Activity() {
                 Log.i("DirectMode", "screen sharing allowed")
                 ProjectionAudio.setConsent(resultCode, data)
                 when {
+                    intent?.getBooleanExtra(EXTRA_MIRROR, false) == true ->
+                        com.fcaronte.aabrowser.smartphone.ScreenMirrorService.start(this)
                     intent?.getBooleanExtra(EXTRA_THEN_APPLY, false) == true -> DirectModeService.apply(this)
                     // La sessione (video, tocchi) è già in corso: non si ricollega, si fa solo ripartire l'audio
                     intent?.getBooleanExtra(EXTRA_REFRESH_AUDIO, false) == true -> DirectModeService.refreshAudio(this)
@@ -84,5 +88,8 @@ class DirectProjectionActivity : Activity() {
 
         /** L'auto da collegare dopo il consenso (indirizzo Bluetooth); senza, si usa `DirectCars.target()`. */
         const val EXTRA_ADDRESS = "address"
+
+        /** Il mirroring senza Shizuku di Altre App (non la modalità diretta): dopo il consenso avvia `ScreenMirrorService`. */
+        const val EXTRA_MIRROR = "mirror"
     }
 }

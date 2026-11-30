@@ -43,6 +43,26 @@ object ProjectionAudio {
     @Synchronized
     fun isActive(): Boolean = projection != null
 
+    /** La proiezione già concessa, per riusarla altrove (il mirroring senza Shizuku di Altre App): niente nuovo consenso. */
+    @Synchronized
+    fun projection(): MediaProjection? = projection
+
+    // Quanti servizi la stanno usando (modalità diretta, mirroring di Altre App): si chiude solo quando l'ultimo
+    // la lascia, così uno dei due non la toglie da sotto i piedi all'altro se la condividono
+    private var refCount = 0
+
+    @Synchronized
+    fun acquire() {
+        refCount++
+    }
+
+    /** Il chiamante non la usa più: la proiezione si chiude davvero solo se nessun altro la sta ancora usando. */
+    @Synchronized
+    fun releaseRef() {
+        refCount = (refCount - 1).coerceAtLeast(0)
+        if (refCount == 0) release()
+    }
+
     /** Chiamata dal servizio DOPO `startForeground` con il tipo mediaProjection: prende la proiezione dal consenso. */
     @Synchronized
     fun adopt(context: Context) {
@@ -60,6 +80,7 @@ object ProjectionAudio {
                     synchronized(this@ProjectionAudio) {
                         if (projection === created) {
                             projection = null
+                            refCount = 0
                             restorePhoneVolume()
                         }
                     }
@@ -117,6 +138,7 @@ object ProjectionAudio {
     @Synchronized
     fun release() {
         pendingData = null
+        refCount = 0
         runCatching { projection?.stop() }
         projection = null
         restorePhoneVolume()

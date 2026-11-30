@@ -62,6 +62,18 @@ class DirectModeService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_RECONNECT_NOW) {
+            // Un'impostazione che si vede solo al prossimo collegamento (i DPI): si chiude la sessione wireless in corso
+            // e si riconnette subito, senza aspettare i tempi di `scheduleReconnect` (richiesta dell'utente, 29/11/2026)
+            val address = sessionWireless
+            if (address == null) {
+                Log.i(TAG, "reconnect now ignored: no wireless session running")
+            } else {
+                immediateReconnect = true
+                synchronized(this) { current?.stop() }
+            }
+            return START_STICKY
+        }
         if (intent?.action == ACTION_REFRESH_AUDIO) {
             // «Attiva l'audio» della notifica: niente senza una sessione già in corso (notifica rimasta da una chiusa)
             if (current == null) {
@@ -94,6 +106,10 @@ class DirectModeService : Service() {
 
     @Volatile
     private var stopRequested = false
+
+    // Il prossimo `onEnded` deve riconnettere subito, senza l'attesa di `scheduleReconnect` (ACTION_RECONNECT_NOW)
+    @Volatile
+    private var immediateReconnect = false
 
     /**
      * Il collegamento wireless con l'autoradio [address] (già accoppiata in Bluetooth): RFCOMM, rete Wi-Fi dell'autoradio, TCP
@@ -211,13 +227,20 @@ class DirectModeService : Service() {
     private fun begin(transport: net.prototux.aare.aap.Transport, wirelessAddress: String? = null) {
         current?.stop()
         sessionWireless = wirelessAddress
+        DirectState.connectedCarAddress = wirelessAddress
         DirectSession(this, transport, identity()) { ended ->
             if (current === ended) current = null
             val dropped = sessionWireless
             if (dropped != null && current == null && !stopRequested) {
-                scheduleReconnect(dropped)
+                if (immediateReconnect) {
+                    immediateReconnect = false
+                    connectWireless(dropped)
+                } else {
+                    scheduleReconnect(dropped)
+                }
                 return@DirectSession
             }
+            if (current == null) DirectState.connectedCarAddress = null
             // Finita la sessione, il servizio e la sua notifica non servono più: si riavvia da sé al prossimo collegamento
             // (cavo, Bluetooth, tasto rapido). Non con la prova da PC o un collegamento wireless ancora in corso
             if (current == null && !wirelessRunning && !AppSettings.directDevServer.value) stopSelf()
@@ -227,9 +250,16 @@ class DirectModeService : Service() {
         }
     }
 
+    override fun onCreate() {
+        super.onCreate()
+        // Conta anche se poi non la usa (Shizuku pronto): l'aritmetica è innocua, e così non toglie la proiezione
+        // a un mirroring di Altre App che la stesse usando insieme a questa sessione (ProjectionAudio.releaseRef)
+        ProjectionAudio.acquire()
+    }
+
     override fun onDestroy() {
         stopServer()
-        ProjectionAudio.release()
+        ProjectionAudio.releaseRef()
         super.onDestroy()
     }
 
@@ -389,6 +419,7 @@ class DirectModeService : Service() {
         const val EXTRA_WIRELESS = "wireless_address"
         const val ACTION_STOP = "com.fcaronte.aabrowser.direct.STOP"
         const val ACTION_REFRESH_AUDIO = "com.fcaronte.aabrowser.direct.REFRESH_AUDIO"
+        const val ACTION_RECONNECT_NOW = "com.fcaronte.aabrowser.direct.RECONNECT_NOW"
         private const val WIRELESS_ATTEMPTS = 20
         private const val WIRELESS_RETRY_MS = 2_000L
         private val RECONNECT_WAITS_S = intArrayOf(10, 20, 40, 60, 60)
@@ -404,6 +435,15 @@ class DirectModeService : Service() {
                 AppLog.w(TAG, "cannot start for wireless: ${error.javaClass.simpleName}")
                 false
             }
+        }
+
+        /**
+         * Riconnette subito la sessione wireless in corso (niente senza una sessione, niente col cavo o la prova da
+         * PC): usata quando un'impostazione che vale «dal prossimo collegamento» (i DPI) deve vedersi senza
+         * aspettare una caduta vera (richiesta dell'utente, 29/11/2026).
+         */
+        fun reconnectNow(context: Context) {
+            context.applicationContext.startService(Intent(context, DirectModeService::class.java).setAction(ACTION_RECONNECT_NOW))
         }
 
         /** Chiamata da [DirectUsbActivity]: l'autoradio ha portato il telefono in modalità accessorio. */
