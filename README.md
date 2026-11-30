@@ -121,6 +121,8 @@ from the misuse of this application. Use at your own risk.
   the side button = back, wheel = scroll, drag = scroll like a finger) and the keyboard types into pages, with the shortcuts of a
   computer browser (Esc or Alt+← back, F5 reload, Ctrl+L search, Ctrl+T, Ctrl+W and Ctrl+Tab for tabs). It works in CarWeb and CarWebWide,
   and, like everything else on the car screen, only while the car is parked (or with Passenger mode). The pointer speed is a choice in Settings.
+
+  ![Long-press the CarWeb icon for quick actions](assets/shortcut-menu.jpg)
 * **What's new (new in 2.8):** the first time you open the app after an update a box lists what changed; Settings > What's new shows it again.
 * **One settings page for CarWeb and CarWebWide (new in 2.8):** the same page, with sections you can open and close, on the phone, in the car
   and on CarWebWide (gear in the side menu, or the button on the home). What only the phone can do (files, addresses and passwords, backup)
@@ -401,6 +403,8 @@ proprio rischio e pericolo.
   tasti rapidi di un browser per computer (Esc o Alt+← indietro, F5 ricarica, Ctrl+L cerca, Ctrl+T, Ctrl+W e Ctrl+Tab per le schede). Funziona in
   CarWeb e in CarWebWide e, come tutto il resto sullo schermo dell'auto, solo a veicolo fermo (o con la Modalità passeggero). La velocità del
   puntatore si sceglie nelle Impostazioni.
+
+  ![Pressione prolungata sull'icona di CarWeb per le azioni rapide](assets/shortcut-menu.jpg)
 * **Novità (novità 2.8):** la prima volta che apri l'app dopo un aggiornamento un riquadro elenca cosa è cambiato; Impostazioni > Novità lo mostra di nuovo.
 * **Una pagina di impostazioni per CarWeb e CarWebWide (novità 2.8):** la stessa pagina, con sezioni che si aprono e si chiudono, sul telefono, in auto
   e su CarWebWide (l'ingranaggio nel menu laterale, o il tasto nella home). Quello che solo il telefono può fare (file, indirizzi e password,
