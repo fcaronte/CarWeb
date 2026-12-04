@@ -502,6 +502,15 @@ internal object SettingsSchema {
                     Switch("direct_test_page", R.string.direct_test_label, R.string.direct_test_desc, showIf = listOf(on("direct_mode"))),
                 )
             ),
+            // Prova sperimentale (29/11/2026): si collega al server di sviluppo di Android Auto VERO sulla
+            // porta di loopback del telefono (127.0.0.1:5277, quella che il PC raggiunge con adb forward),
+            // mai attraverso adb: solo per sapere se un'app normale può parlare con lui
+            Card(
+                listOf(
+                    Heading(R.string.headunit_probe_title, R.string.headunit_probe_desc),
+                    Buttons(buttons = listOf(Btn(R.string.headunit_probe_button, act = "headunit_probe", outline = true))),
+                )
+            ),
             // Prova senza messaggi e chiamate vere: finti, per vedere le schede sull'auto (sullo schermo dell'auto o nel DHU)
             Card(
                 listOf(

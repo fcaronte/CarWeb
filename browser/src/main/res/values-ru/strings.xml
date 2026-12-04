@@ -755,6 +755,9 @@
     <string name="vapp_tabbar_show">Показать панель вкладок</string>
     <string name="home_clock_label">Часы и погода на главной</string>
     <string name="home_clock_desc">Показывает время, дату и погоду на главной CarWeb и CarWebWide. В прямом режиме они всегда видны.</string>
+    <string name="headunit_probe_title">Сервер автомагнитолы Android Auto (экспериментально)</string>
+    <string name="headunit_probe_desc">Подключается к собственному серверу разработки Android Auto (127.0.0.1:5277, запускается в настройках разработчика Android Auto) прямо из этого приложения, без ПК и adb. Только сообщает, возможно ли подключение; больше ничего не происходит.</string>
+    <string name="headunit_probe_button">Проверить подключение</string>
     <string name="phone_test_title">Проверка без настоящих звонков и сообщений</string>
     <string name="phone_test_intro">Поддельные сообщения и звонки, только чтобы увидеть карточки на экране автомобиля. Ничего не отправляется и не вызывается.</string>
     <string name="phone_test_message">Поддельное сообщение</string>

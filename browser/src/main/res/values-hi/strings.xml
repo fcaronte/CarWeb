@@ -753,6 +753,9 @@
     <string name="vapp_tabbar_show">टैब बार दिखाएँ</string>
     <string name="home_clock_label">होम पर घड़ी और मौसम</string>
     <string name="home_clock_desc">CarWeb और CarWebWide के होम पर समय, तारीख और मौसम दिखाता है। डायरेक्ट मोड में ये हमेशा दिखते हैं।</string>
+    <string name="headunit_probe_title">Android Auto हेड यूनिट सर्वर (प्रयोगात्मक)</string>
+    <string name="headunit_probe_desc">Android Auto के अपने डेवलपर हेड यूनिट सर्वर से (127.0.0.1:5277, Android Auto की डेवलपर सेटिंग्स से शुरू होता है) इस ऐप से सीधे जुड़ता है, बिना PC या adb के। सिर्फ़ यह बताता है कि कनेक्शन संभव है या नहीं; और कुछ नहीं होता।</string>
+    <string name="headunit_probe_button">कनेक्शन आज़माएँ</string>
     <string name="phone_test_title">असली कॉल या संदेश के बिना जाँच</string>
     <string name="phone_test_intro">नकली संदेश और कॉल, केवल कार की स्क्रीन पर कार्ड देखने के लिए। कुछ भेजा या कॉल नहीं किया जाता।</string>
     <string name="phone_test_message">नकली संदेश</string>

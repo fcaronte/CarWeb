@@ -754,6 +754,9 @@
     <string name="vapp_tabbar_show">Mostrar a barra de separadores</string>
     <string name="home_clock_label">Relógio e meteorologia no início</string>
     <string name="home_clock_desc">Mostra hora, data e meteorologia no início do CarWeb e do CarWebWide. No modo direto aparecem sempre.</string>
+    <string name="headunit_probe_title">Servidor de rádio do Android Auto (experimental)</string>
+    <string name="headunit_probe_desc">Liga-se ao próprio servidor de desenvolvimento do Android Auto (127.0.0.1:5277, iniciado nas definições de programador do Android Auto), diretamente desta app, sem PC nem adb. Só diz se a ligação é possível; não acontece mais nada.</string>
+    <string name="headunit_probe_button">Testar a ligação</string>
     <string name="phone_test_title">Teste sem chamadas nem mensagens reais</string>
     <string name="phone_test_intro">Mensagens e chamadas falsas, só para ver os cartões no ecrã do carro. Nada é enviado nem chamado.</string>
     <string name="phone_test_message">Mensagem falsa</string>

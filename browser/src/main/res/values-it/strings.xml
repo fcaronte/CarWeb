@@ -712,6 +712,9 @@
     <string name="vapp_tabbar_show">Mostra la barra delle schede</string>
     <string name="home_clock_label">Orologio e meteo nella home</string>
     <string name="home_clock_desc">Mostra ora, data e meteo nella home di CarWeb e CarWebWide. In modalità diretta ci sono sempre.</string>
+    <string name="headunit_probe_title">Server head unit di Android Auto (sperimentale)</string>
+    <string name="headunit_probe_desc">Si collega al server di sviluppo di Android Auto stesso (127.0.0.1:5277, si avvia dalle impostazioni sviluppatore di Android Auto), direttamente da questa app, senza PC né adb. Dice solo se il collegamento è possibile; non succede altro.</string>
+    <string name="headunit_probe_button">Prova il collegamento</string>
     <string name="phone_test_title">Prova senza chiamate né messaggi veri</string>
     <string name="phone_test_intro">Messaggi e chiamate finti, solo per vedere le schede sullo schermo dell\'auto. Non si invia né si chiama niente.</string>
     <string name="phone_test_message">Messaggio finto</string>

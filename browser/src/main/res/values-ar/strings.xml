@@ -757,6 +757,9 @@
     <string name="vapp_tabbar_show">إظهار شريط التبويبات</string>
     <string name="home_clock_label">الساعة والطقس في الصفحة الرئيسية</string>
     <string name="home_clock_desc">يعرض الوقت والتاريخ والطقس في الصفحة الرئيسية لـ CarWeb وCarWebWide. في الوضع المباشر تظهر دائمًا.</string>
+    <string name="headunit_probe_title">خادم وحدة التحكم التجريبي لأندرويد أوتو (تجريبي)</string>
+    <string name="headunit_probe_desc">يتصل بخادم وحدة التحكم التجريبي الخاص بأندرويد أوتو (127.0.0.1:5277، يُشغَّل من إعدادات المطوّر في أندرويد أوتو)، مباشرة من هذا التطبيق، بلا كمبيوتر أو adb. يخبر فقط إن كان الاتصال ممكناً؛ لا يحدث شيء آخر.</string>
+    <string name="headunit_probe_button">جرّب الاتصال</string>
     <string name="phone_test_title">تجربة دون مكالمات أو رسائل حقيقية</string>
     <string name="phone_test_intro">رسائل ومكالمات وهمية فقط لرؤية البطاقات على شاشة السيارة. لا يُرسل أو يُتصل بأي شيء.</string>
     <string name="phone_test_message">رسالة وهمية</string>

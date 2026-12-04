@@ -20,6 +20,18 @@ object DirectCars {
 
     fun setPending(address: String) { pendingAddress = address; pendingAt = android.os.SystemClock.elapsedRealtime() }
 
+    /**
+     * L'auto scelta a mano in Impostazioni per regolare i suoi DPI senza essere collegati (richiesta dell'utente,
+     * 29/11/2026: «se lo faccio prima di collegarmi all'auto non rimane memorizzato per quell'auto», perché senza
+     * una sessione in corso non c'era modo di dire PER QUALE auto si stava scegliendo il valore). Non si salva (vale
+     * solo per questa apertura dell'app): quando una sessione si collega davvero, `DirectState.connectedCarAddress`
+     * la mette comunque in primo piano.
+     */
+    @Volatile var dpiEditTarget: String? = null
+
+    /** L'auto di cui lo stepper dei DPI nelle Impostazioni sta leggendo/scrivendo il valore: quella collegata ora, altrimenti quella scelta a mano. */
+    fun dpiTarget(): String? = DirectState.connectedCarAddress ?: dpiEditTarget
+
     /** Quale auto collegare ora: quella appena vista dal Bluetooth, altrimenti la scelta a mano, altrimenti la prima ricordata. */
     fun target(): String? {
         val fresh = pendingAddress?.takeIf { android.os.SystemClock.elapsedRealtime() - pendingAt < 60_000 }
@@ -72,10 +84,16 @@ object DirectCars {
         return AppSettings.directWirelessLearn.value && offersWirelessAa && ignored().none { it.equals(address, ignoreCase = true) }
     }
 
-    /** Dopo un collegamento riuscito: ricorda l'auto (e toglie l'avviso «ignorata»). */
+    /**
+     * Dopo un collegamento riuscito: ricorda l'auto (e toglie l'avviso «ignorata»). Tiene i DPI già scelti per lei
+     * (bug trovato dall'utente, 29/11/2026: «anche se modifico i DPI, quando si riavvia non ha memorizzato» — questa
+     * funzione ricreava la voce da zero a ogni collegamento, anche quello forzato dal cambio DPI stesso, azzerando
+     * SEMPRE il valore appena scelto, anche nei collegamenti normali di tutti i giorni).
+     */
     fun remember(context: Context, address: String, name: String?) {
         val label = name?.takeIf { it.isNotBlank() } ?: address
-        val list = known().filterNot { it.address.equals(address, ignoreCase = true) } + Car(address, label)
+        val existingDpi = known().firstOrNull { it.address.equals(address, ignoreCase = true) }?.dpiPercent
+        val list = known().filterNot { it.address.equals(address, ignoreCase = true) } + Car(address, label, existingDpi)
         save(context, list, ignored().filterNot { it.equals(address, ignoreCase = true) })
     }
 

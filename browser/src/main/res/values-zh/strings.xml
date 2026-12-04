@@ -752,6 +752,9 @@
     <string name="vapp_tabbar_show">显示标签栏</string>
     <string name="home_clock_label">主页显示时钟和天气</string>
     <string name="home_clock_desc">在 CarWeb 和 CarWebWide 主页显示时间、日期和天气。直连模式下始终显示。</string>
+    <string name="headunit_probe_title">Android Auto 车机服务器（实验性）</string>
+    <string name="headunit_probe_desc">直接从本应用连接到 Android Auto 自身的开发车机服务器（127.0.0.1:5277，从 Android Auto 的开发者设置中启动），不需要电脑或 adb。只会说明连接是否可行，不会做其他任何事。</string>
+    <string name="headunit_probe_button">试试连接</string>
     <string name="phone_test_title">无需真实来电或消息的测试</string>
     <string name="phone_test_intro">虚假的消息和来电，仅用于查看车机屏幕上的卡片。不会发送或拨打任何内容。</string>
     <string name="phone_test_message">虚假消息</string>

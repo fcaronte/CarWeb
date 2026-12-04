@@ -753,6 +753,9 @@
     <string name="vapp_tabbar_show">Tab-Leiste einblenden</string>
     <string name="home_clock_label">Uhr und Wetter auf der Startseite</string>
     <string name="home_clock_desc">Zeigt Uhrzeit, Datum und Wetter auf der Startseite von CarWeb und CarWebWide. Im direkten Modus immer sichtbar.</string>
+    <string name="headunit_probe_title">Android-Auto-Entwicklerserver (experimentell)</string>
+    <string name="headunit_probe_desc">Verbindet sich mit Android Autos eigenem Entwickler-Head-Unit-Server (127.0.0.1:5277, über die Entwicklereinstellungen von Android Auto gestartet), direkt aus dieser App, ohne PC oder adb. Sagt nur, ob die Verbindung möglich ist; sonst passiert nichts.</string>
+    <string name="headunit_probe_button">Verbindung testen</string>
     <string name="phone_test_title">Test ohne echte Anrufe oder Nachrichten</string>
     <string name="phone_test_intro">Falsche Nachrichten und Anrufe, nur um die Karten auf dem Autobildschirm zu sehen. Es wird nichts gesendet oder angerufen.</string>
     <string name="phone_test_message">Falsche Nachricht</string>

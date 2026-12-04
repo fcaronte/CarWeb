@@ -450,6 +450,10 @@ object SettingsApi {
                 SitePermissions.remove(origin, permission)
                 OK
             }
+            "headunit_probe" -> {
+                // Bloccante (connessione + lettura, al massimo circa 5 s): come direct_cert_download qui sotto
+                Outcome(notice = com.fcaronte.aabrowser.direct.HeadUnitProbe.probe())
+            }
             "direct_cert_download" -> try {
                 val stored = DirectCertificate.download(context)
                 Outcome(notice = app.getString(R.string.direct_cert_done) + " " + directCertInfo(context, app))

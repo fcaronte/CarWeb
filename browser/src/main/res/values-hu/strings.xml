@@ -753,6 +753,9 @@
     <string name="vapp_tabbar_show">Lapsáv megjelenítése</string>
     <string name="home_clock_label">Óra és időjárás a kezdőlapon</string>
     <string name="home_clock_desc">Megjeleníti az időt, dátumot és időjárást a CarWeb és a CarWebWide kezdőlapján. Közvetlen módban mindig látszik.</string>
+    <string name="headunit_probe_title">Android Auto fejegység-szerver (kísérleti)</string>
+    <string name="headunit_probe_desc">Csatlakozik az Android Auto saját fejlesztői fejegység-szerveréhez (127.0.0.1:5277, az Android Auto fejlesztői beállításaiból indítva), közvetlenül ebből az appból, PC vagy adb nélkül. Csak azt mondja meg, lehetséges-e a kapcsolat; más nem történik.</string>
+    <string name="headunit_probe_button">Kapcsolat kipróbálása</string>
     <string name="phone_test_title">Próba valódi hívások és üzenetek nélkül</string>
     <string name="phone_test_intro">Hamis üzenetek és hívások, csak hogy lásd a kártyákat az autó képernyőjén. Nem küld és nem hív semmit.</string>
     <string name="phone_test_message">Hamis üzenet</string>

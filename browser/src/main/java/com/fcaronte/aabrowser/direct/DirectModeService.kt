@@ -116,7 +116,11 @@ class DirectModeService : Service() {
      * (vedi `direct/wireless/WirelessConnector`, da AARE). Fino a [WIRELESS_ATTEMPTS] tentativi ogni [WIRELESS_RETRY_MS]: un
      * tentativo può perdere contro Android Auto, che tiene lo stesso canale Bluetooth (29/11/2026, log dell'utente: ha dovuto
      * premere «Connetti» a mano una ventina di volte in circa 40 s perché l'autoradio passasse a CarWeb, senza disattivare
-     * Android Auto). Qui si ripete da soli, con la stessa cadenza che ha funzionato a mano, invece di fermarsi dopo pochi tentativi.
+     * Android Auto). Qui si ripete da soli, invece di fermarsi dopo pochi tentativi.
+     *
+     * [WIRELESS_RETRY_MS] abbassato a 300 ms (30/11/2026, log vero: ogni tentativo che fallisce lo fa già da solo in 2-3 s,
+     * quando l'adattatore rifiuta il collegamento Bluetooth prima del `WifiStartRequest` — un'attesa fissa di altri 2 s
+     * sopra a quella, come prima, era tempo morto in più che allungava la gara contro Android Auto senza bisogno).
      */
     @android.annotation.SuppressLint("MissingPermission") // device.name: il permesso Bluetooth lo controlla il collegamento, qui un rifiuto è gestito
     private fun connectWireless(address: String) {
@@ -421,7 +425,7 @@ class DirectModeService : Service() {
         const val ACTION_REFRESH_AUDIO = "com.fcaronte.aabrowser.direct.REFRESH_AUDIO"
         const val ACTION_RECONNECT_NOW = "com.fcaronte.aabrowser.direct.RECONNECT_NOW"
         private const val WIRELESS_ATTEMPTS = 20
-        private const val WIRELESS_RETRY_MS = 2_000L
+        private const val WIRELESS_RETRY_MS = 300L
         private val RECONNECT_WAITS_S = intArrayOf(10, 20, 40, 60, 60)
 
         /** Avvia il collegamento wireless con [address]. Vero se il servizio è partito (Android può rifiutarlo dallo sfondo). */
@@ -444,6 +448,22 @@ class DirectModeService : Service() {
          */
         fun reconnectNow(context: Context) {
             context.applicationContext.startService(Intent(context, DirectModeService::class.java).setAction(ACTION_RECONNECT_NOW))
+        }
+
+        private val settingsReconnectHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        private val settingsReconnectToken = Any()
+        private const val SETTINGS_RECONNECT_DEBOUNCE_MS = 3_000L
+
+        /**
+         * Come [reconnectNow], ma aspetta [SETTINGS_RECONNECT_DEBOUNCE_MS] senza altri cambi prima di farlo
+         * davvero: il − / + dei DPI toccato più volte di fila non deve riconnettere a ogni tocco, altrimenti non si
+         * riesce a finire di cambiare il valore prima che l'auto cada (richiesta dell'utente, 29/11/2026: «fa 5
+         * tocchi, poi aspetta qualche secondo e poi allora applica e riavvia»). Ogni chiamata rimanda l'attesa.
+         */
+        fun scheduleReconnectAfterSettingChange(context: Context) {
+            val app = context.applicationContext
+            settingsReconnectHandler.removeCallbacksAndMessages(settingsReconnectToken)
+            settingsReconnectHandler.postDelayed({ reconnectNow(app) }, settingsReconnectToken, SETTINGS_RECONNECT_DEBOUNCE_MS)
         }
 
         /** Chiamata da [DirectUsbActivity]: l'autoradio ha portato il telefono in modalità accessorio. */

@@ -754,6 +754,9 @@
     <string name="vapp_tabbar_show">Afficher la barre des onglets</string>
     <string name="home_clock_label">Horloge et météo sur l\'accueil</string>
     <string name="home_clock_desc">Affiche l\'heure, la date et la météo sur l\'accueil de CarWeb et CarWebWide. En mode direct, toujours affichés.</string>
+    <string name="headunit_probe_title">Serveur autoradio d\'Android Auto (expérimental)</string>
+    <string name="headunit_probe_desc">Se connecte au propre serveur de développement d\'Android Auto (127.0.0.1:5277, démarré depuis les paramètres développeur d\'Android Auto), directement depuis cette appli, sans PC ni adb. Dit seulement si la connexion est possible ; rien d\'autre ne se passe.</string>
+    <string name="headunit_probe_button">Essayer la connexion</string>
     <string name="phone_test_title">Test sans appels ni messages réels</string>
     <string name="phone_test_intro">Messages et appels factices, seulement pour voir les cartes sur l\'écran de la voiture. Rien n\'est envoyé ni appelé.</string>
     <string name="phone_test_message">Message factice</string>

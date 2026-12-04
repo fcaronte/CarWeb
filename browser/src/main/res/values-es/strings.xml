@@ -754,6 +754,9 @@
     <string name="vapp_tabbar_show">Mostrar la barra de pestañas</string>
     <string name="home_clock_label">Reloj y tiempo en el inicio</string>
     <string name="home_clock_desc">Muestra hora, fecha y tiempo en el inicio de CarWeb y CarWebWide. En modo directo se muestran siempre.</string>
+    <string name="headunit_probe_title">Servidor de la unidad central de Android Auto (experimental)</string>
+    <string name="headunit_probe_desc">Se conecta al propio servidor de desarrollo de Android Auto (127.0.0.1:5277, se inicia desde los ajustes de desarrollador de Android Auto), directamente desde esta app, sin PC ni adb. Solo dice si la conexión es posible; no pasa nada más.</string>
+    <string name="headunit_probe_button">Probar la conexión</string>
     <string name="phone_test_title">Prueba sin llamadas ni mensajes reales</string>
     <string name="phone_test_intro">Mensajes y llamadas falsos, solo para ver las tarjetas en la pantalla del coche. No se envía ni se llama a nadie.</string>
     <string name="phone_test_message">Mensaje falso</string>
