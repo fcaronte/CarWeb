@@ -138,6 +138,16 @@ class DirectModeService : Service() {
                 val options = WirelessConnector.Options(
                     bootstrap = WirelessBootstrap.Options(handshake = HandshakeChoice.pick(AppSettings.directHandshake.value, null)),
                     releaseBluetoothAfterHandoff = AppSettings.directWirelessReleaseBt.value,
+                    onBluetoothReleased = {
+                        // Riconnette subito il Bluetooth dell'auto scelto nelle Impostazioni (richiesta dell'utente,
+                        // 04/12/2026): senza, il telefono poteva metterci un po' a tornare da solo sul vivavoce giusto
+                        val car = AppSettings.directWirelessReleaseBtCar.value
+                        if (car.isNotEmpty()) {
+                            com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.connectBluetoothDevice(this, car) { ok, message ->
+                                AppLog.i(TAG, "wireless: reconnect of the car's Bluetooth ($car) -> ${if (ok) message else "failed: $message"}")
+                            }
+                        }
+                    },
                 )
                 val connector = WirelessConnector(this, DirectLog, options)
                 var attempt = 0

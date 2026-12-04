@@ -250,6 +250,14 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     }
 
     @Synchronized
+    override fun connectBluetoothDevice(address: String): String = try {
+        connectBluetoothDeviceImpl(address)
+    } catch (error: Throwable) {
+        Log.w(TAG, "connectBluetoothDevice failed", error)
+        "ERROR:${describe(error)}"
+    }
+
+    @Synchronized
     override fun allowNotificationListener(component: String): String = try {
         // Solo un servizio di Android Auto, mai una riga data dall'app. Niente shell: ProcessBuilder passa il nome com'è, e le classi
         // interne hanno un «$» nel nome (il primo controllo lo rifiutava: «component not allowed»)

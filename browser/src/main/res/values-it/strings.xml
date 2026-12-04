@@ -573,6 +573,8 @@
     <string name="direct_handshake_adapter">Adattatore wireless</string>
     <string name="direct_wireless_release_bt_label">Libera il Bluetooth dopo il collegamento</string>
     <string name="direct_wireless_release_bt_desc">Qualche secondo dopo che il collegamento Wi-Fi con l\'autoradio è pronto, CarWeb chiude il Bluetooth verso di lei: video, audio e tocchi continuano sul Wi-Fi. Su un\'autoradio il cui Bluetooth si tiene le chiamate, questo lo libera e le chiamate tornano al Bluetooth dell\'auto. Su alcune autoradio la sessione potrebbe interrompersi se il Bluetooth cade: va provato. Spento di serie.</string>
+    <string name="direct_wireless_release_bt_car_label">Bluetooth dell\'auto</string>
+    <string name="direct_wireless_release_bt_car_desc">Riconnette subito vivavoce e musica di questo dispositivo accoppiato, appena liberato il Bluetooth dell\'autoradio (qui sopra), con Shizuku: senza, il telefono può metterci un po\' a tornarci da solo.</string>
     <string name="direct_wireless_permissions">Permessi</string>
     <string name="direct_wireless_connect">Collega ora</string>
     <string name="direct_wireless_missing">Mancano dei permessi (Bluetooth, dispositivi nelle vicinanze o posizione, rete locale): tocca «Permessi» sul telefono</string>

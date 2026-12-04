@@ -614,6 +614,8 @@
     <string name="direct_handshake_adapter">Vezeték nélküli adapter</string>
     <string name="direct_wireless_release_bt_label">Bluetooth felszabadítása csatlakozás után</string>
     <string name="direct_wireless_release_bt_desc">Néhány másodperccel azután, hogy a Wi-Fi kapcsolat az autórádióval létrejött, a CarWeb lezárja a Bluetooth-kapcsolatot vele: a videó, a hang és az érintések továbbra is Wi-Fin mennek. Egy olyan autórádiónál, amelynek saját Bluetootha magához veszi a hívásokat, ez felszabadítja azt, és a hívások visszatérnek az autó saját Bluetoothjára. Néhány autórádiónál a kapcsolat megszakadhat, ha a Bluetooth leesik: ki kell próbálni. Alapértelmezetten ki van kapcsolva.</string>
+    <string name="direct_wireless_release_bt_car_label">Az autó Bluetootha</string>
+    <string name="direct_wireless_release_bt_car_desc">Rögtön újracsatlakoztatja ennek a párosított eszköznek a kihangosítóját és a zenéjét, amint az autórádió Bluetootha felszabadul (fent), Shizukuval: enélkül eltarthat egy ideig, amíg a telefon magától visszatér hozzá.</string>
     <string name="direct_wireless_permissions">Engedélyek</string>
     <string name="direct_wireless_connect">Csatlakozás most</string>
     <string name="direct_wireless_missing">Hiányzó engedélyek (Bluetooth, közeli eszközök vagy helyadat, helyi hálózat): koppints az «Engedélyek» gombra a telefonon</string>

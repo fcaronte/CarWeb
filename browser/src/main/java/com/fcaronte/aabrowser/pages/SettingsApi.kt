@@ -293,6 +293,9 @@ object SettingsApi {
             if (v in listOf("auto", "builtin", "adapter")) { AppSettings.setDirectHandshake(c, v); true } else false
         }
         flag("direct_wireless_release_bt", { AppSettings.directWirelessReleaseBt.value }) { c, v -> AppSettings.setDirectWirelessReleaseBt(c, v) }
+        pick("direct_wireless_release_bt_car", { AppSettings.directWirelessReleaseBtCar.value }) { c, v ->
+            if (v.isEmpty() || btDevices(c).any { it.first.equals(v, ignoreCase = true) }) { AppSettings.setDirectWirelessReleaseBtCar(c, v); true } else false
+        }
         flag("direct_cert_auto", { AppSettings.directCertAuto.value }) { c, v -> AppSettings.setDirectCertAuto(c, v); if (v) DirectCertificate.autoRenewIfDue(c, force = true) }
         number("direct_av_offset", -400..600, 10, { AppSettings.directAvOffsetMs.value }) { c, n -> AppSettings.setDirectAvOffsetMs(c, n) }
         // Quale auto sta regolando lo stepper qui sotto: quella collegata ora, o quella scelta a mano senza essere

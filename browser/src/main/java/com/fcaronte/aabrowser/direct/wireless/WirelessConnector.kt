@@ -96,6 +96,8 @@ class WirelessConnector(context: Context, private val log: AapLog, private val o
          */
         val releaseBluetoothAfterHandoff: Boolean = false,
         val releaseBluetoothDelayMs: Long = 2_000,
+        /** Chiamato subito dopo aver chiuso il Bluetooth dell'autoradio (solo se [releaseBluetoothAfterHandoff]). */
+        val onBluetoothReleased: (() -> Unit)? = null,
     )
 
     private val context = context.applicationContext
@@ -267,6 +269,7 @@ class WirelessConnector(context: Context, private val log: AapLog, private val o
             if (aborted.get()) return@thread
             log.i("wireless: releasing the Bluetooth link to ${device.address} now that Wi-Fi is up (requested by the user)")
             rfcomm?.let { runCatching { it.close() } }
+            options.onBluetoothReleased?.invoke()
         }
 
         private fun openRfcomm(adapter: BluetoothAdapter): BluetoothSocket {

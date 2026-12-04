@@ -101,4 +101,12 @@ interface IVirtualDisplayService {
     String audioError() = 23;
 
     String info() = 11;
+
+    /**
+     * Riconnette i profili vivavoce e musica di un dispositivo Bluetooth già accoppiato (indirizzo MAC): usato dopo
+     * che la modalità diretta libera il Bluetooth dell'autoradio aftermarket, per ridare subito le chiamate al
+     * Bluetooth vero dell'auto. BluetoothHeadset.connect()/BluetoothA2dp.connect() sono nascosti e chiedono
+     * BLUETOOTH_PRIVILEGED: la shell ce l'ha già, un'app normale no. "OK:<dettagli>" o "ERROR:<motivo>".
+     */
+    String connectBluetoothDevice(String address) = 25;
 }

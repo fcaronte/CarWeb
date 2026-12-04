@@ -103,6 +103,19 @@ object ShizukuAppBridge {
         }
     }
 
+    /**
+     * Riconnette vivavoce e musica di un dispositivo Bluetooth già accoppiato (con Shizuku): usato dopo che la
+     * modalità diretta libera il Bluetooth dell'autoradio aftermarket, per ridare subito le chiamate al Bluetooth
+     * vero dell'auto scelto nelle Impostazioni.
+     */
+    fun connectBluetoothDevice(context: Context, address: String, onResult: (Boolean, String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
+            val reply = service.connectBluetoothDevice(address)
+            Log.i(TAG, "connectBluetoothDevice -> ${reply.take(160)}")
+            main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
+        }
+    }
+
     /** Ridà ad Android Auto l'accesso alle notifiche (con Shizuku). [component] è «pacchetto/classe» di un suo servizio. */
     fun allowNotificationListener(context: Context, component: String, onResult: (Boolean, String) -> Unit) {
         run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->

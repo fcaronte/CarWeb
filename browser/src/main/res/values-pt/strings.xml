@@ -615,6 +615,8 @@
     <string name="direct_handshake_adapter">Adaptador sem fios</string>
     <string name="direct_wireless_release_bt_label">Libertar o Bluetooth após ligar</string>
     <string name="direct_wireless_release_bt_desc">Alguns segundos depois de a ligação Wi-Fi com o rádio estar pronta, o CarWeb fecha a ligação Bluetooth com ele: o vídeo, o áudio e os toques continuam por Wi-Fi. Num rádio cujo próprio Bluetooth fica com as chamadas, isto liberta-o e as chamadas voltam para o Bluetooth do carro. Em alguns rádios a sessão pode terminar se o Bluetooth cair: experimente. Desativada por predefinição.</string>
+    <string name="direct_wireless_release_bt_car_label">Bluetooth do carro</string>
+    <string name="direct_wireless_release_bt_car_desc">Volta a ligar a mãos-livres e a música deste dispositivo emparelhado assim que o Bluetooth do rádio é libertado (acima), com Shizuku: sem isto, o telefone pode demorar um pouco a voltar a ele sozinho.</string>
     <string name="direct_wireless_permissions">Permissões</string>
     <string name="direct_wireless_connect">Ligar agora</string>
     <string name="direct_wireless_missing">Faltam permissões (Bluetooth, dispositivos próximos ou localização, rede local): toque em «Permissões» no telemóvel</string>

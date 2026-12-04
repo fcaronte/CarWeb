@@ -614,6 +614,8 @@
     <string name="direct_handshake_adapter">Wireless-Adapter</string>
     <string name="direct_wireless_release_bt_label">Bluetooth nach der Verbindung freigeben</string>
     <string name="direct_wireless_release_bt_desc">Ein paar Sekunden nachdem die WLAN-Verbindung zum Autoradio steht, trennt CarWeb die Bluetooth-Verbindung zu ihm: Video, Audio und Berührungen laufen weiter über WLAN. Bei einem Autoradio, dessen eigenes Bluetooth Anrufe übernimmt, wird es dadurch frei, und Anrufe gehen wieder an das eigene Bluetooth des Autos. Bei manchen Autoradios kann die Sitzung enden, wenn Bluetooth abbricht: einfach ausprobieren. Standardmäßig aus.</string>
+    <string name="direct_wireless_release_bt_car_label">Bluetooth des Autos</string>
+    <string name="direct_wireless_release_bt_car_desc">Verbindet Freisprechen und Musik dieses gekoppelten Geräts gleich wieder, sobald das Bluetooth des Autoradios freigegeben wurde (oben), mit Shizuku: ohne das kann es eine Weile dauern, bis das Telefon von selbst dorthin zurückkehrt.</string>
     <string name="direct_wireless_permissions">Berechtigungen</string>
     <string name="direct_wireless_connect">Jetzt verbinden</string>
     <string name="direct_wireless_missing">Berechtigungen fehlen (Bluetooth, Geräte in der Nähe oder Standort, lokales Netzwerk): am Telefon auf «Berechtigungen» tippen</string>

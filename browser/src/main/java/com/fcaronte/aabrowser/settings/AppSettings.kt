@@ -212,6 +212,8 @@ object AppSettings {
     val directHandshake: State<String> = _directHandshake
     private val _directWirelessReleaseBt = mutableStateOf(false)
     val directWirelessReleaseBt: State<Boolean> = _directWirelessReleaseBt
+    private val _directWirelessReleaseBtCar = mutableStateOf("")
+    val directWirelessReleaseBtCar: State<String> = _directWirelessReleaseBtCar
     private val _directCertAuto = mutableStateOf(false)
     val directCertAuto: State<Boolean> = _directCertAuto
     private val _directKeepAwake = mutableStateOf(false)
@@ -431,6 +433,7 @@ object AppSettings {
         _phoneAutoRead.value = prefs.getBoolean("phone_auto_read", false)
         _directHandshake.value = prefs.getString("direct_handshake", "auto") ?: "auto"
         _directWirelessReleaseBt.value = prefs.getBoolean("direct_wireless_release_bt", false)
+        _directWirelessReleaseBtCar.value = prefs.getString("direct_wireless_release_bt_car", "") ?: ""
         _virtualAppsEnabled.value = prefs.getBoolean("virtual_apps_enabled", true)
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
         _virtualAppScaleSplit.intValue = prefs.getInt("virtual_app_scale_split", 100).coerceIn(50, 200)
@@ -628,6 +631,11 @@ object AppSettings {
     fun setDirectWirelessReleaseBt(context: Context, enabled: Boolean) {
         _directWirelessReleaseBt.value = enabled
         saveBoolean(context, "direct_wireless_release_bt", enabled)
+    }
+
+    fun setDirectWirelessReleaseBtCar(context: Context, address: String) {
+        _directWirelessReleaseBtCar.value = address
+        saveString(context, "direct_wireless_release_bt_car", address)
     }
 
     fun setDirectAvOffsetMs(context: Context, value: Int) {
