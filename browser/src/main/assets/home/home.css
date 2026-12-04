@@ -107,6 +107,16 @@ svg {
     min-width: 0;
 }
 
+/* Se anche senza il sottotitolo (tolto) il titolo non ci sta, si rimpicciolisce prima di tagliarlo con i puntini
+   (richiesta dell'utente, 04/12/2026): .fitHeader() lo decide guardando se la riga trabocca ancora */
+.brand-col.shrink .brand-name {
+    font-size: 18px;
+}
+
+.brand-col.shrink .brand-version {
+    font-size: 12px;
+}
+
 .brand-version {
     margin-inline-start: 8px;
     font-size: 14px;
@@ -186,6 +196,9 @@ svg {
 }
 
 .subtitle {
+    /* Tolto (04/12/2026, richiesta dell'utente): la scritta lunga vinceva ancora sui tasti a destra a certi DPI,
+       più importanti. Il nodo resta nell'HTML (così non serve toccarlo) ma non prende più spazio */
+    display: none;
     font-size: 13px;
     color: color-mix(in srgb, var(--text) 60%, transparent);
 }

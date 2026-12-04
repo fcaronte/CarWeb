@@ -245,7 +245,6 @@
     function render() {
         byId('brand').textContent = S.title || 'CarWeb';
         byId('version').textContent = snap.version ? 'v' + snap.version : '';
-        byId('subtitle').textContent = S.subtitle || '';
         byId('openMainLabel').textContent = S.openMain || '';
         byId('voice').setAttribute('aria-label', S.voice || '');
         byId('search').setAttribute('aria-label', S.search || '');
@@ -555,18 +554,22 @@
             }
         } catch (e) {}
     }
-    // Se l'intestazione non ci sta, prima si nasconde il meteo, poi l'orologio (il titolo e i tasti restano sempre)
+    // Se l'intestazione non ci sta, prima si nasconde il meteo, poi l'orologio (i tasti restano sempre); se anche
+    // così il titolo viene tagliato con i puntini, si rimpicciolisce per farcelo stare per intero, se basta
     function fitHeader() {
         const top = document.querySelector('.top');
         if (!top) return;
-        const clock = byId('clock'), weather = byId('weather');
+        const clock = byId('clock'), weather = byId('weather'), brandCol = document.querySelector('.brand-col');
+        const brandName = byId('brand');
         clock.classList.remove('squeezed');
         weather.classList.remove('squeezed');
+        if (brandCol) brandCol.classList.remove('shrink');
         top.classList.add('measuring');
         const over = () => top.scrollWidth > top.clientWidth + 1;
         if (over()) weather.classList.add('squeezed');
         if (over()) clock.classList.add('squeezed');
         top.classList.remove('measuring');
+        if (brandCol && brandName.scrollWidth > brandName.clientWidth + 1) brandCol.classList.add('shrink');
     }
     window.addEventListener('resize', fitHeader);
 
