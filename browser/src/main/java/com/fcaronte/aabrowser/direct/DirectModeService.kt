@@ -141,7 +141,8 @@ class DirectModeService : Service() {
                 )
                 val connector = WirelessConnector(this, DirectLog, options)
                 var attempt = 0
-                while (attempt < WIRELESS_ATTEMPTS && !stopRequested) {
+                val deadline = android.os.SystemClock.elapsedRealtime() + WIRELESS_DEADLINE_MS
+                while (attempt < WIRELESS_ATTEMPTS && !stopRequested && android.os.SystemClock.elapsedRealtime() < deadline) {
                     attempt++
                     try {
                         val transport = connector.connectBlocking(device)
@@ -155,7 +156,7 @@ class DirectModeService : Service() {
                         return@Thread
                     } catch (error: Exception) {
                         AppLog.w(TAG, "wireless attempt $attempt/$WIRELESS_ATTEMPTS failed: ${error.javaClass.simpleName} ${error.message}")
-                        if (attempt < WIRELESS_ATTEMPTS) Thread.sleep(WIRELESS_RETRY_MS)
+                        if (attempt < WIRELESS_ATTEMPTS && android.os.SystemClock.elapsedRealtime() < deadline) Thread.sleep(WIRELESS_RETRY_MS)
                     }
                 }
             } finally {
@@ -425,8 +426,14 @@ class DirectModeService : Service() {
         const val ACTION_STOP = "com.fcaronte.aabrowser.direct.STOP"
         const val ACTION_REFRESH_AUDIO = "com.fcaronte.aabrowser.direct.REFRESH_AUDIO"
         const val ACTION_RECONNECT_NOW = "com.fcaronte.aabrowser.direct.RECONNECT_NOW"
-        private const val WIRELESS_ATTEMPTS = 20
+        // CarWeb: WIRELESS_ATTEMPTS resta solo un tetto di sicurezza (vedi WIRELESS_DEADLINE_MS qui sotto, che di
+        // solito ferma il giro prima): con un tentativo che fallisce da solo in 2-3 s, 20 tentativi duravano in
+        // realtà 45-65 s, non bastanti perché un tocco solo su «Connetti» vincesse la gara con Android Auto quanto
+        // bastava premerlo più volte (richiesta dell'utente, 04/12/2026: un tocco solo, senza spam)
+        private const val WIRELESS_ATTEMPTS = 200
         private const val WIRELESS_RETRY_MS = 300L
+        // Un giro di «Connetti» (a mano o automatico) prova per questo tempo prima di arrendersi
+        private const val WIRELESS_DEADLINE_MS = 90_000L
         private val RECONNECT_WAITS_S = intArrayOf(10, 20, 40, 60, 60)
 
         /** Avvia il collegamento wireless con [address]. Vero se il servizio è partito (Android può rifiutarlo dallo sfondo). */
