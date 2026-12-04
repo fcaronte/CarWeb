@@ -260,15 +260,18 @@ private fun changeLanguage(context: Context) {
 }
 
 /**
- * Log dell'app (logcat del suo processo) in un file da condividere. La lettura di logcat può durare qualche secondo:
- * fuori dal thread principale, poi la scelta dell'app su quello principale.
+ * Log dell'app (logcat, filtrato per UID, non per PID: un servizio che fa ripartire il processo tra la prova e la
+ * condivisione — es. una riconnessione della modalità diretta — con `--pid` avrebbe tagliato fuori tutto quello di
+ * prima, segnalato dall'utente il 29/11/2026 con un log vuoto di tutto tranne l'avvio dell'app) in un file da
+ * condividere. La lettura di logcat può durare qualche secondo: fuori dal thread principale, poi la scelta dell'app
+ * su quello principale.
  */
 private fun exportAndShareLogs(context: Context, scope: CoroutineScope) {
     scope.launch {
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val logFile = File(context.cacheDir, "CarWeb_logs.txt")
-                val process = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "--pid=${android.os.Process.myPid()}"))
+                val process = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "--uid=${android.os.Process.myUid()}"))
                 val logText = process.inputStream.bufferedReader().use { it.readText() }
                 logFile.writeText(logText.ifBlank { "No logs captured." })
                 FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", logFile)
