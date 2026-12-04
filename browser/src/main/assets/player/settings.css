@@ -118,6 +118,13 @@ body {
 
 .row {
     display: flex;
+    /* Senza, una riga con un testo lungo e un pulsante con una scritta lunga (es. «Impostazioni di sistema (ruota
+       e luminosità nel mirroring)» + «Apri le impostazioni di sistema») non ci stava mai fianco a fianco: il
+       pulsante (che non si restringe, vedi .buttons) prendeva comunque la sua larghezza intera e il testo veniva
+       schiacciato in una colonna strettissima, una parola per riga (screenshot dell'utente, 04/12/2026). Ora, se non
+       c'è posto, il gruppo di pulsanti va a capo sotto il testo, come già succede apposta con più di un pulsante
+       (.row.column) */
+    flex-wrap: wrap;
     align-items: center;
     gap: 16px;
     min-height: 64px;
@@ -136,8 +143,11 @@ body {
 }
 
 .text {
-    flex: 1;
-    min-width: 0;
+    /* Un pavimento di 160px (invece di 0, 04/12/2026): sotto quella larghezza il testo non si legge più bene
+       (una parola per riga); meglio che il resto della riga (il pulsante, lo switch…) vada a capo sotto (.row ora
+       ha flex-wrap) che schiacciare il testo oltre questo limite */
+    flex: 1 1 160px;
+    min-width: 160px;
 }
 
 .label {
@@ -357,14 +367,11 @@ body {
 }
 
 .buttons.single .btn {
-    /* flex: none, da solo, non limita la larghezza: senza un max-width una scritta lunga ("Apri le impostazioni di
-       sistema") allargava il pulsante a una riga sola invece di andare a capo (screenshot dell'utente, 29/11/2026).
-       70% era troppo stretto: la stessa scritta andava a capo su 3 righe invece di 2, sproporzionata rispetto ai
-       pulsanti vicini con una scritta più corta (stesso limite, meno testo, meno righe) — alzato all'85% (un
-       pulsante con poco testo non arriva comunque al limite: il max-width non lo allarga, conta solo per chi lo
-       supera, segnalato il 29/11/2026) */
+    /* Non più un max-width fisso (04/12/2026): serviva a far andare a capo un pulsante con una scritta lunga
+       perché restasse un po' di posto al testo accanto, ma non bastava lo stesso con un testo anche lui lungo
+       (vedi .row/.text qui sopra: ora è la riga a mandare il pulsante sotto, non il pulsante a doversi stringere).
+       Senza vincoli il pulsante prende la sua larghezza naturale, su una riga sola quando ci sta */
     flex: none;
-    max-width: 85%;
 }
 
 .btn {
