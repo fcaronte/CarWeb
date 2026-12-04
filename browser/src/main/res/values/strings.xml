@@ -290,6 +290,7 @@
     <string name="site_permissions_list_label">Sites with permissions (%1$d)</string>
     <string name="site_permissions_empty">No site has asked for a permission yet</string>
     <string name="site_permissions_clear_label">Site permissions (%1$d)</string>
+    <string name="log_clear_label">App log (for bug reports)</string>
     <string name="site_permission_mic_phone">Grant the microphone to the app on the phone to use it on websites</string>
     <string name="popup_signing_in">Signing in…</string>
     <string name="js_dialog_title">%1$s says</string>
@@ -739,6 +740,9 @@
     <string name="phone_favorite_remove">Remove from favorites</string>
     <string name="direct_notification_stop">Disconnect</string>
     <string name="direct_notification_audio">Enable audio</string>
+    <string name="direct_dpi_car_label">Which car\'s DPI</string>
+    <string name="direct_dpi_car_desc">Choose a known car to change its DPI without being connected to it now; the car actually connected always takes priority.</string>
+    <string name="direct_dpi_car_none">Base value (no car)</string>
     <string name="direct_dpi_label">Size of everything (DPI)</string>
     <string name="direct_dpi_desc">Only in direct mode: scales the density given by the head unit. Higher = everything bigger (useful if the head unit does not offer a higher resolution); lower = more content fits. Remembered for each known car; without a recognised car it uses the base value. Takes effect at the next connection.</string>
     <string name="direct_resolution_label">Video resolution</string>
@@ -753,9 +757,9 @@
     <string name="direct_clock_top_start">Top left</string>
     <string name="direct_clock_bottom_start">Bottom left</string>
     <string name="direct_clock_bottom_end">Bottom right</string>
-    <string name="phone_dialog_listening">Listening… say yes or no, or tap</string>
-    <string name="phone_dialog_yes">Yes</string>
-    <string name="phone_dialog_no">No</string>
+    <string name="phone_dialog_listening">Listening… say yes/confirm or no/cancel, or tap</string>
+    <string name="phone_dialog_yes">Confirm</string>
+    <string name="phone_dialog_no">Cancel</string>
     <string name="phone_banner_read">Read</string>
     <string name="direct_clock_top_center">Top center</string>
     <string name="direct_clock_bottom_center">Bottom center</string>

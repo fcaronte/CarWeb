@@ -286,6 +286,7 @@
     <string name="site_permissions_list_label">拥有权限的网站 (%1$d)</string>
     <string name="site_permissions_empty">还没有网站请求过权限</string>
     <string name="site_permissions_clear_label">网站权限 (%1$d)</string>
+    <string name="log_clear_label">应用日志（用于问题反馈）</string>
     <string name="site_permission_mic_phone">请在手机上为应用授予麦克风权限，以便在网站中使用</string>
     <string name="popup_signing_in">正在登录…</string>
     <string name="js_dialog_title">%1$s 显示</string>
@@ -728,6 +729,9 @@
     <string name="phone_favorite_remove">从收藏中移除</string>
     <string name="direct_notification_stop">断开连接</string>
     <string name="direct_notification_audio">开启音频</string>
+    <string name="direct_dpi_car_label">调整哪辆车的 DPI</string>
+    <string name="direct_dpi_car_desc">选择一辆已知的车来修改它的 DPI，不需要现在就连接它；真正连接的车始终优先。</string>
+    <string name="direct_dpi_car_none">基础值（无车辆）</string>
     <string name="direct_dpi_label">整体大小 (DPI)</string>
     <string name="direct_dpi_desc">仅直连模式：按比例调整车机给出的密度。越高一切越大（车机不提供更高分辨率时有用）；越低可显示更多内容。为每辆已知的车单独记住；没有识别出车辆时使用基础值。下次连接时生效。</string>
     <string name="direct_resolution_label">视频分辨率</string>
@@ -742,9 +746,9 @@
     <string name="direct_clock_top_start">左上</string>
     <string name="direct_clock_bottom_start">左下</string>
     <string name="direct_clock_bottom_end">右下</string>
-    <string name="phone_dialog_listening">正在听… 说“是”或“否”，或点按</string>
-    <string name="phone_dialog_yes">是</string>
-    <string name="phone_dialog_no">否</string>
+    <string name="phone_dialog_listening">正在听… 说“是/确认”或“否/取消”，或点按</string>
+    <string name="phone_dialog_yes">确认</string>
+    <string name="phone_dialog_no">取消</string>
     <string name="phone_banner_read">朗读</string>
     <string name="direct_clock_top_center">顶部居中</string>
     <string name="direct_clock_bottom_center">底部居中</string>

@@ -289,6 +289,7 @@
     <string name="site_permissions_list_label">Сайты с разрешениями (%1$d)</string>
     <string name="site_permissions_empty">Ни один сайт ещё не запрашивал разрешений</string>
     <string name="site_permissions_clear_label">Разрешения сайтов (%1$d)</string>
+    <string name="log_clear_label">Журнал приложения (для отчётов об ошибках)</string>
     <string name="site_permission_mic_phone">Разрешите приложению доступ к микрофону на телефоне, чтобы использовать его на сайтах</string>
     <string name="popup_signing_in">Выполняется вход…</string>
     <string name="js_dialog_title">Сообщение от %1$s</string>
@@ -731,6 +732,9 @@
     <string name="phone_favorite_remove">Убрать из избранного</string>
     <string name="direct_notification_stop">Отключить</string>
     <string name="direct_notification_audio">Включить звук</string>
+    <string name="direct_dpi_car_label">DPI какой машины</string>
+    <string name="direct_dpi_car_desc">Выберите известную машину, чтобы изменить её DPI, не подключаясь к ней сейчас; машина, подключённая по-настоящему, всегда имеет приоритет.</string>
+    <string name="direct_dpi_car_none">Базовое значение (нет машины)</string>
     <string name="direct_dpi_label">Размер всего (DPI)</string>
     <string name="direct_dpi_desc">Только в прямом режиме: изменяет плотность, заданную магнитолой. Выше — всё крупнее (полезно, если магнитола не предлагает большее разрешение); ниже — помещается больше. Запоминается для каждой известной машины; без распознанной машины используется базовое значение. Применяется при следующем подключении.</string>
     <string name="direct_resolution_label">Разрешение видео</string>
@@ -745,9 +749,9 @@
     <string name="direct_clock_top_start">Вверху слева</string>
     <string name="direct_clock_bottom_start">Внизу слева</string>
     <string name="direct_clock_bottom_end">Внизу справа</string>
-    <string name="phone_dialog_listening">Слушаю… скажите да или нет, или нажмите</string>
-    <string name="phone_dialog_yes">Да</string>
-    <string name="phone_dialog_no">Нет</string>
+    <string name="phone_dialog_listening">Слушаю… скажите да/подтверждаю или нет/отмена, или нажмите</string>
+    <string name="phone_dialog_yes">Подтверждаю</string>
+    <string name="phone_dialog_no">Отмена</string>
     <string name="phone_banner_read">Прочитать</string>
     <string name="direct_clock_top_center">Вверху по центру</string>
     <string name="direct_clock_bottom_center">Внизу по центру</string>

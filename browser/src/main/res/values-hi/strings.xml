@@ -287,6 +287,7 @@
     <string name="site_permissions_list_label">अनुमति वाली साइटें (%1$d)</string>
     <string name="site_permissions_empty">अभी तक किसी साइट ने अनुमति नहीं मांगी है</string>
     <string name="site_permissions_clear_label">साइटों की अनुमतियां (%1$d)</string>
+    <string name="log_clear_label">ऐप लॉग (बग रिपोर्ट के लिए)</string>
     <string name="site_permission_mic_phone">साइटों पर इस्तेमाल करने के लिए फ़ोन पर ऐप को माइक्रोफ़ोन की अनुमति दें</string>
     <string name="popup_signing_in">साइन इन हो रहा है…</string>
     <string name="js_dialog_title">%1$s का संदेश</string>
@@ -729,6 +730,9 @@
     <string name="phone_favorite_remove">पसंदीदा से हटाएँ</string>
     <string name="direct_notification_stop">डिस्कनेक्ट करें</string>
     <string name="direct_notification_audio">ऑडियो चालू करें</string>
+    <string name="direct_dpi_car_label">किस कार के DPI</string>
+    <string name="direct_dpi_car_desc">अभी उससे जुड़े बिना उसके DPI बदलने के लिए कोई जानी-पहचानी कार चुनें; जो कार सच में जुड़ी है उसे हमेशा प्राथमिकता मिलती है।</string>
+    <string name="direct_dpi_car_none">आधार मूल्य (कोई कार नहीं)</string>
     <string name="direct_dpi_label">सबकुछ का आकार (DPI)</string>
     <string name="direct_dpi_desc">केवल डायरेक्ट मोड में: हेड यूनिट द्वारा दी गई डेंसिटी को बदलता है। ज़्यादा = सब बड़ा (उपयोगी जब हेड यूनिट ऊँचा रेज़ोल्यूशन न दे); कम = ज़्यादा सामग्री समाती है। हर जानी-पहचानी कार के लिए अलग से याद रहता है; कोई पहचानी कार न होने पर आधार मूल्य इस्तेमाल होता है। अगले कनेक्शन से लागू।</string>
     <string name="direct_resolution_label">वीडियो रेज़ोल्यूशन</string>
@@ -743,9 +747,9 @@
     <string name="direct_clock_top_start">ऊपर बाएँ</string>
     <string name="direct_clock_bottom_start">नीचे बाएँ</string>
     <string name="direct_clock_bottom_end">नीचे दाएँ</string>
-    <string name="phone_dialog_listening">सुन रहा हूँ… हाँ या नहीं कहें, या छुएँ</string>
-    <string name="phone_dialog_yes">हाँ</string>
-    <string name="phone_dialog_no">नहीं</string>
+    <string name="phone_dialog_listening">सुन रहा हूँ… हाँ/पुष्टि करें या नहीं/रद्द करें कहें, या छुएँ</string>
+    <string name="phone_dialog_yes">पुष्टि करें</string>
+    <string name="phone_dialog_no">रद्द करें</string>
     <string name="phone_banner_read">पढ़ें</string>
     <string name="direct_clock_top_center">ऊपर बीच में</string>
     <string name="direct_clock_bottom_center">नीचे बीच में</string>

@@ -246,6 +246,7 @@
     <string name="site_permissions_list_label">Siti con permessi (%1$d)</string>
     <string name="site_permissions_empty">Nessun sito ha ancora chiesto un permesso</string>
     <string name="site_permissions_clear_label">Permessi dei siti (%1$d)</string>
+    <string name="log_clear_label">Registro dell\'app (per le segnalazioni)</string>
     <string name="site_permission_mic_phone">Concedi il microfono all\'app dal telefono per usarlo nei siti</string>
     <string name="popup_signing_in">Accesso in corso…</string>
     <string name="js_dialog_title">%1$s dice</string>
@@ -688,6 +689,9 @@
     <string name="phone_favorite_remove">Togli dai preferiti</string>
     <string name="direct_notification_stop">Disconnetti</string>
     <string name="direct_notification_audio">Attiva l\'audio</string>
+    <string name="direct_dpi_car_label">DPI di quale auto</string>
+    <string name="direct_dpi_car_desc">Scegli un\'auto conosciuta per cambiare i suoi DPI senza essere collegati a lei adesso; l\'auto davvero collegata ha sempre la priorità.</string>
+    <string name="direct_dpi_car_none">Valore di base (nessuna auto)</string>
     <string name="direct_dpi_label">Dimensione di tutto (DPI)</string>
     <string name="direct_dpi_desc">Solo in modalità diretta: moltiplica la densità data dall\'autoradio. Più alta = tutto più grande (utile se l\'autoradio non offre una risoluzione maggiore); più bassa = entra più contenuto. Si ricorda per ogni auto conosciuta; senza un\'auto riconosciuta usa il valore di base. Vale dal prossimo collegamento.</string>
     <string name="direct_resolution_label">Risoluzione del video</string>
@@ -702,9 +706,9 @@
     <string name="direct_clock_top_start">In alto a sinistra</string>
     <string name="direct_clock_bottom_start">In basso a sinistra</string>
     <string name="direct_clock_bottom_end">In basso a destra</string>
-    <string name="phone_dialog_listening">In ascolto… di\' sì o no, o tocca</string>
-    <string name="phone_dialog_yes">Sì</string>
-    <string name="phone_dialog_no">No</string>
+    <string name="phone_dialog_listening">In ascolto… di\' sì/confermo o no/annulla, o tocca</string>
+    <string name="phone_dialog_yes">Confermo</string>
+    <string name="phone_dialog_no">Annulla</string>
     <string name="phone_banner_read">Leggi</string>
     <string name="direct_clock_top_center">In alto al centro</string>
     <string name="direct_clock_bottom_center">In basso al centro</string>

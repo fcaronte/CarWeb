@@ -287,6 +287,7 @@
     <string name="site_permissions_list_label">Websites mit Berechtigungen (%1$d)</string>
     <string name="site_permissions_empty">Noch keine Website hat eine Berechtigung angefragt</string>
     <string name="site_permissions_clear_label">Website-Berechtigungen (%1$d)</string>
+    <string name="log_clear_label">App-Protokoll (für Fehlerberichte)</string>
     <string name="site_permission_mic_phone">Erlauben Sie der App das Mikrofon auf dem Telefon, um es auf Websites zu nutzen</string>
     <string name="popup_signing_in">Anmeldung läuft…</string>
     <string name="js_dialog_title">%1$s meldet</string>
@@ -729,6 +730,9 @@
     <string name="phone_favorite_remove">Aus Favoriten entfernen</string>
     <string name="direct_notification_stop">Trennen</string>
     <string name="direct_notification_audio">Ton aktivieren</string>
+    <string name="direct_dpi_car_label">DPI welches Autos</string>
+    <string name="direct_dpi_car_desc">Wähle ein bekanntes Auto, um seine DPI zu ändern, ohne gerade mit ihm verbunden zu sein; das wirklich verbundene Auto hat immer Vorrang.</string>
+    <string name="direct_dpi_car_none">Basiswert (kein Auto)</string>
     <string name="direct_dpi_label">Größe von allem (DPI)</string>
     <string name="direct_dpi_desc">Nur im Direktmodus: skaliert die vom Autoradio vorgegebene Dichte. Höher = alles größer (nützlich, wenn das Autoradio keine höhere Auflösung anbietet); niedriger = mehr Inhalt passt. Wird für jedes bekannte Auto gemerkt; ohne erkanntes Auto wird der Grundwert verwendet. Gilt ab der nächsten Verbindung.</string>
     <string name="direct_resolution_label">Videoauflösung</string>
@@ -743,9 +747,9 @@
     <string name="direct_clock_top_start">Oben links</string>
     <string name="direct_clock_bottom_start">Unten links</string>
     <string name="direct_clock_bottom_end">Unten rechts</string>
-    <string name="phone_dialog_listening">Ich höre zu… sag Ja oder Nein, oder tippe</string>
-    <string name="phone_dialog_yes">Ja</string>
-    <string name="phone_dialog_no">Nein</string>
+    <string name="phone_dialog_listening">Ich höre zu… sag Ja/Bestätige oder Nein/Abbrechen, oder tippe</string>
+    <string name="phone_dialog_yes">Bestätige</string>
+    <string name="phone_dialog_no">Abbrechen</string>
     <string name="phone_banner_read">Vorlesen</string>
     <string name="direct_clock_top_center">Oben mittig</string>
     <string name="direct_clock_bottom_center">Unten mittig</string>

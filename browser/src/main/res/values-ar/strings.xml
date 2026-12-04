@@ -291,6 +291,7 @@
     <string name="site_permissions_list_label">مواقع لديها أذونات (%1$d)</string>
     <string name="site_permissions_empty">لم يطلب أي موقع إذناً بعد</string>
     <string name="site_permissions_clear_label">أذونات المواقع (%1$d)</string>
+    <string name="log_clear_label">سجل التطبيق (للإبلاغ عن مشاكل)</string>
     <string name="site_permission_mic_phone">امنح التطبيق إذن الميكروفون من الهاتف لاستخدامه في المواقع</string>
     <string name="popup_signing_in">جارٍ تسجيل الدخول…</string>
     <string name="js_dialog_title">رسالة من %1$s</string>
@@ -733,6 +734,9 @@
     <string name="phone_favorite_remove">إزالة من المفضلة</string>
     <string name="direct_notification_stop">قطع الاتصال</string>
     <string name="direct_notification_audio">تفعيل الصوت</string>
+    <string name="direct_dpi_car_label">دقة أي سيارة</string>
+    <string name="direct_dpi_car_desc">اختر سيارة معروفة لتغيير دقتها دون الاتصال بها الآن؛ السيارة المتصلة فعلاً لها الأولوية دائماً.</string>
+    <string name="direct_dpi_car_none">القيمة الأساسية (بدون سيارة)</string>
     <string name="direct_dpi_label">حجم كل شيء (DPI)</string>
     <string name="direct_dpi_desc">في الوضع المباشر فقط: يضبط الكثافة التي تحددها وحدة السيارة. الأعلى = كل شيء أكبر (مفيد إن لم تعرض الوحدة دقة أعلى)؛ الأقل = يتسع محتوى أكثر. يُحفَظ لكل سيارة معروفة؛ بدون سيارة معروفة يُستخدم القيمة الأساسية. يسري عند الاتصال التالي.</string>
     <string name="direct_resolution_label">دقة الفيديو</string>
@@ -747,9 +751,9 @@
     <string name="direct_clock_top_start">أعلى اليسار</string>
     <string name="direct_clock_bottom_start">أسفل اليسار</string>
     <string name="direct_clock_bottom_end">أسفل اليمين</string>
-    <string name="phone_dialog_listening">أستمع… قل نعم أو لا، أو المس</string>
-    <string name="phone_dialog_yes">نعم</string>
-    <string name="phone_dialog_no">لا</string>
+    <string name="phone_dialog_listening">أستمع… قل نعم/تأكيد أو لا/إلغاء، أو المس</string>
+    <string name="phone_dialog_yes">تأكيد</string>
+    <string name="phone_dialog_no">إلغاء</string>
     <string name="phone_banner_read">اقرأ</string>
     <string name="direct_clock_top_center">أعلى الوسط</string>
     <string name="direct_clock_bottom_center">أسفل الوسط</string>

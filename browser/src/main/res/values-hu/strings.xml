@@ -287,6 +287,7 @@
     <string name="site_permissions_list_label">Engedéllyel rendelkező weboldalak (%1$d)</string>
     <string name="site_permissions_empty">Még egyetlen weboldal sem kért engedélyt</string>
     <string name="site_permissions_clear_label">Weboldal-engedélyek (%1$d)</string>
+    <string name="log_clear_label">Alkalmazásnapló (hibajelentésekhez)</string>
     <string name="site_permission_mic_phone">Engedélyezze a mikrofont az alkalmazásnak a telefonon, hogy weboldalakon használhassa</string>
     <string name="popup_signing_in">Bejelentkezés folyamatban…</string>
     <string name="js_dialog_title">%1$s üzenete</string>
@@ -729,6 +730,9 @@
     <string name="phone_favorite_remove">Eltávolítás a kedvencek közül</string>
     <string name="direct_notification_stop">Leválasztás</string>
     <string name="direct_notification_audio">Hang bekapcsolása</string>
+    <string name="direct_dpi_car_label">Melyik autó DPI-je</string>
+    <string name="direct_dpi_car_desc">Válasszon egy ismert autót a DPI módosításához anélkül, hogy most csatlakozva lenne hozzá; a ténylegesen csatlakoztatott autó mindig elsőbbséget élvez.</string>
+    <string name="direct_dpi_car_none">Alapérték (nincs autó)</string>
     <string name="direct_dpi_label">Minden mérete (DPI)</string>
     <string name="direct_dpi_desc">Csak közvetlen módban: a fejegység által megadott sűrűséget skálázza. Magasabb = minden nagyobb (hasznos, ha a fejegység nem kínál nagyobb felbontást); alacsonyabb = több tartalom fér el. Minden ismert autóhoz külön megjegyzi; felismert autó nélkül az alapértéket használja. A következő csatlakozáskor lép érvénybe.</string>
     <string name="direct_resolution_label">Videó felbontása</string>
@@ -743,9 +747,9 @@
     <string name="direct_clock_top_start">Balra fent</string>
     <string name="direct_clock_bottom_start">Balra lent</string>
     <string name="direct_clock_bottom_end">Jobbra lent</string>
-    <string name="phone_dialog_listening">Hallgatom… mondd, hogy igen vagy nem, vagy koppints</string>
-    <string name="phone_dialog_yes">Igen</string>
-    <string name="phone_dialog_no">Nem</string>
+    <string name="phone_dialog_listening">Hallgatom… mondd, hogy igen/megerősítem vagy nem/mégse, vagy koppints</string>
+    <string name="phone_dialog_yes">Megerősítem</string>
+    <string name="phone_dialog_no">Mégse</string>
     <string name="phone_banner_read">Felolvas</string>
     <string name="direct_clock_top_center">Középen fent</string>
     <string name="direct_clock_bottom_center">Középen lent</string>
