@@ -95,11 +95,16 @@ svg {
     display: flex;
     align-items: baseline;
     min-width: 0;
+    overflow: hidden;
 }
 
 .brand-name {
     font-size: 24px;
     font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
 }
 
 .brand-version {
@@ -113,6 +118,9 @@ svg {
     display: flex;
     align-items: center;
     gap: 2px;
+    /* Mai restringerli: sono più importanti del testo a sinistra, che invece si ritaglia (richiesta
+       dell'utente, 04/12/2026, punto 4: le scritte coprivano i tasti a certi DPI) */
+    flex-shrink: 0;
 }
 
 .icon-btn,
