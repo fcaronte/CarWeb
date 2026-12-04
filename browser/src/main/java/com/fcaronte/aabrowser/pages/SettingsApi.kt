@@ -294,17 +294,26 @@ object SettingsApi {
         }
         flag("direct_cert_auto", { AppSettings.directCertAuto.value }) { c, v -> AppSettings.setDirectCertAuto(c, v); if (v) DirectCertificate.autoRenewIfDue(c, force = true) }
         number("direct_av_offset", -400..600, 10, { AppSettings.directAvOffsetMs.value }) { c, n -> AppSettings.setDirectAvOffsetMs(c, n) }
-        // Per auto, se una sessione è collegata (DirectCars.dpiFor/setDpi); altrimenti il valore di base globale
+        // Quale auto sta regolando lo stepper qui sotto: quella collegata ora, o quella scelta a mano senza essere
+        // collegati (richiesta dell'utente, 29/11/2026: cambiarli prima di collegarsi non restava memorizzato per
+        // nessuna auto, finiva nel valore di base globale)
+        pick("direct_dpi_car", { com.fcaronte.aabrowser.direct.DirectCars.dpiEditTarget ?: "" }) { c, v ->
+            com.fcaronte.aabrowser.direct.DirectCars.dpiEditTarget = v.ifEmpty { null }
+            true
+        }
+        // Per auto (quella di direct_dpi_car sopra: collegata ora, o scelta a mano); altrimenti il valore di base globale
         number(
             "direct_dpi_percent", 50..200, 5,
-            { com.fcaronte.aabrowser.direct.DirectCars.dpiFor(com.fcaronte.aabrowser.direct.DirectState.connectedCarAddress) }
+            { com.fcaronte.aabrowser.direct.DirectCars.dpiFor(com.fcaronte.aabrowser.direct.DirectCars.dpiTarget()) }
         ) { c, n ->
-            val address = com.fcaronte.aabrowser.direct.DirectState.connectedCarAddress
+            val address = com.fcaronte.aabrowser.direct.DirectCars.dpiTarget()
             if (address != null) {
                 com.fcaronte.aabrowser.direct.DirectCars.setDpi(c, address, n)
-                // Vale dal prossimo collegamento: con l'auto già collegata si riconnette subito, altrimenti si vedrebbe
-                // solo dopo una caduta vera (richiesta dell'utente, 29/11/2026)
-                com.fcaronte.aabrowser.direct.DirectModeService.reconnectNow(c)
+                // Riconnette solo se si sta cambiando l'auto DAVVERO collegata ora: scegliendo a mano un'altra auto
+                // (non collegata) non deve far cadere quella in corso
+                if (address == com.fcaronte.aabrowser.direct.DirectState.connectedCarAddress) {
+                    com.fcaronte.aabrowser.direct.DirectModeService.scheduleReconnectAfterSettingChange(c)
+                }
             } else {
                 AppSettings.setDirectDpiPercent(c, n)
             }
@@ -546,10 +555,13 @@ object SettingsApi {
         if ("cookies" in what) onMain { AppSettings.clearCookies() }
         if ("certificates" in what) SslExceptions.clear(context)
         if ("permissions" in what) SitePermissions.clear(context)
+        // In auto non c'è adb per svuotarlo prima di una prova (richiesta dell'utente, 29/11/2026): una spunta a
+        // parte in questo stesso elenco, mai automatico insieme alla condivisione (rischio di svuotarlo per sbaglio)
+        if ("log" in what) runCatching { Runtime.getRuntime().exec(arrayOf("logcat", "-c")) }
         return Outcome(notice = app.getString(R.string.data_cleared), cacheLabel = if ("cache" in what) cacheLabel(context, app) else null)
     }
 
-    private val CLEARABLE = setOf("cache", "cookies", "certificates", "permissions")
+    private val CLEARABLE = setOf("cache", "cookies", "certificates", "permissions", "log")
 
     private fun cacheLabel(context: Context, app: Context): String = app.getString(R.string.cache_label, CacheSize.calculate(context))
 
@@ -754,6 +766,9 @@ object SettingsApi {
         "direct_known_cars_list" to { _, app, _ ->
             options(listOf("" to app.getString(R.string.direct_known_cars_none)) + com.fcaronte.aabrowser.direct.DirectCars.known().map { it.address to it.name })
         },
+        "direct_dpi_car_list" to { _, app, _ ->
+            options(listOf("" to app.getString(R.string.direct_dpi_car_none)) + com.fcaronte.aabrowser.direct.DirectCars.known().map { it.address to it.name })
+        },
         "direct_bt_devices" to { c, app, _ -> options(listOf("" to app.getString(R.string.direct_wireless_none)) + btDevices(c)) },
         "wide_sidebar_size_options" to { _, _, _ -> options(AppSettings.wideSidebarSizes.map { it.toString() to "$it%" }) },
         "youtube_quality_options" to { _, _, _ -> options(AppSettings.youtubeQualityOptions) },
@@ -822,6 +837,7 @@ object SettingsApi {
                 put(JSONObject().put("id", "cookies").put("label", app.getString(R.string.cookies_label)))
                 put(JSONObject().put("id", "certificates").put("label", app.getString(R.string.certificates_label, SslExceptions.count(c))))
                 put(JSONObject().put("id", "permissions").put("label", app.getString(R.string.site_permissions_clear_label, SitePermissions.count(c))))
+                put(JSONObject().put("id", "log").put("label", app.getString(R.string.log_clear_label)))
             }
         },
     )

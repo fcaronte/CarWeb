@@ -570,6 +570,7 @@ internal object SettingsSchema {
                             Option("2560x1440", text = "2560 × 1440"),
                         ),
                     ),
+                    Choice("direct_dpi_car", R.string.direct_dpi_car_label, R.string.direct_dpi_car_desc, optionsData = "direct_dpi_car_list"),
                     Stepper("direct_dpi_percent", 50, 200, 5, label = R.string.direct_dpi_label, desc = R.string.direct_dpi_desc, unit = "%"),
                     Choice(
                         "direct_clock", R.string.direct_clock_label, R.string.direct_clock_desc,
