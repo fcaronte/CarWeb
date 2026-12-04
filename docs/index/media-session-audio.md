@@ -17,6 +17,8 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/mediaservice/`
 - `CarMediaButtonReceiver.kt` — tasti multimediali di sistema.
 
 ## Ripresa automatica (un'area trasversale: Main, Wide, app Shizuku, Spotify)
+- `voice/ResumeGuard.kt` + `mediaservice/CarMediaResumeGuard.kt` — nei 30 s dopo il collegamento ripreme play se un altro
+  lettore prende l'audio alla pagina ripresa.
 - `voice/ResumeGate.kt` — parte una volta sola per collegamento all'auto, da una sola schermata.
 - `ui/MainStartup.kt` (prima apertura) / `ui/MainResume.kt` (Main già aperta) / `car/WideResume.kt` (Wide) /
   `smartphone/VirtualAppResume.kt` (app del telefono) / `web/SpotifyResumer.kt` (Spotify) —

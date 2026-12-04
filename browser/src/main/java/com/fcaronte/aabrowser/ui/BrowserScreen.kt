@@ -1019,6 +1019,8 @@ internal fun rememberResumePoint(
  */
 internal fun detachResumePoint(tabId: String) {
     resumeSavedByTab.remove(tabId)
+    // Anche l'indirizzo: senza, la chiusura risultava dell'utente (stessa pagina del punto) e il punto si cancellava
+    liveTabUrls.remove(tabId)
 }
 
 /** Scheda chiusa dall'utente: se era lei a suonare, il viaggio dopo non la riapre. */

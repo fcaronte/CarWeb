@@ -60,6 +60,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
 
     val serviceScope = CoroutineScope(Dispatchers.Main)
     internal var weatherCheckJob: Job? = null
+    private var resumeGuardJob: Job? = null
     internal val settingsPreferences by lazy {
         getSharedPreferences("aa_browser_settings", MODE_PRIVATE)
     }
@@ -114,10 +115,18 @@ class CarMediaService : MediaBrowserServiceCompat() {
         // rimandata subito dietro. Android 10+ può rifiutare l'avvio dallo sfondo: il rifiuto è nel log di sistema.
         // Si apre sempre se c'è una pagina da riprendere (anche se il video è già suonando).
         openPhoneScreenForResume()
+        resumeGuardJob?.cancel()
+        resumeGuardJob = if (hasMediaToResume()) startResumeGuard() else null
         if (isPlayingState(state)) return
         isUserPaused = false
         showingWeather = true
         checkAndUpdateWeatherMetadata()
+    }
+
+    private fun hasMediaToResume(): Boolean {
+        val prefs = getSharedPreferences("aa_browser_settings", MODE_PRIVATE)
+        return prefs.getBoolean("autoplay_media", false) &&
+            (prefs.getString("main_resume_url", "").orEmpty().isNotEmpty() || prefs.getString("wide_resume_url", "").orEmpty().isNotEmpty())
     }
 
     /**
@@ -192,6 +201,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
      */
     private fun onCarDisconnected() {
         weatherCheckJob?.cancel()
+        resumeGuardJob?.cancel()
         ResumeHost.stop("the car disconnected")
         endVoiceOverlay()
         val state = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
