@@ -2,6 +2,7 @@
 package com.fcaronte.aabrowser.direct
 
 import aap_protobuf.service.control.message.AuthResponseOuterClass.AuthResponse
+import android.content.Context
 import android.util.Log
 import net.prototux.aare.aap.AapMessage
 import net.prototux.aare.aap.ControlMsg
@@ -32,7 +33,9 @@ import java.net.Socket
  * l'autoradio vera e [HeadUnitSimulator]) e si ferma lì: la prossima cosa che Android Auto manda
  * (prevista una SERVICE_DISCOVERY_REQUEST) è solo letta e mostrata, non ancora risposta — serve
  * prima decidere quali servizi dichiarare (video/audio/input) e avere un decoder video pronto.
- * NON PROVATO: se Android Auto accetta davvero la nostra stretta di mano o la rifiuta a questo punto.
+ * Provato dall'utente (04/12/2026): con un certificato autofirmato Android Auto chiude durante la stretta di mano
+ * («errore di comunicazione 7»): controlla il certificato dell'autoradio. Si prova ora con quello di Google salvato
+ * per la modalità diretta ([DirectCertificate]), se c'è (è nato per il ruolo del telefono: non si sa se lo accetta).
  */
 object HeadUnitProbe {
     private const val TAG = "HeadUnitProbe"
@@ -47,16 +50,25 @@ object HeadUnitProbe {
      * [TAG]: `adb logcat -s HeadUnitProbe`). Ogni passo scrive la sua riga PRIMA di tentarlo, così
      * se si blocca o fallisce in silenzio si vede esattamente dove.
      */
-    fun probe(): String {
+    fun probe(context: Context): String {
         var socket: Socket? = null
+        var certificate = "autofirmato"
+        var handshaking = false
         return try {
             Log.i(TAG, "connecting to 127.0.0.1:$PORT (timeout 2000 ms)")
             socket = Socket()
             socket.connect(InetSocketAddress("127.0.0.1", PORT), 2000)
             Log.i(TAG, "connected: local=${socket.localSocketAddress} remote=${socket.remoteSocketAddress}")
             val transport = SocketTransport(socket)
-            val huCert = SelfSignedCertificate.generate("CarWeb head unit probe")
-            val cryptor = Cryptor(huCert.certificate, huCert.keyPair.private, client = true)
+            val saved = DirectCertificate.identity(context)
+            val cryptor = if (saved != null) {
+                certificate = "quello di Google salvato"
+                Cryptor(saved.certificate, saved.privateKey, saved.chain, client = true)
+            } else {
+                val own = SelfSignedCertificate.generate("CarWeb head unit probe")
+                Cryptor(own.certificate, own.keyPair.private, client = true)
+            }
+            Log.i(TAG, "head unit certificate: ${if (saved != null) "saved Google one" else "self-signed"}")
             // Prima della stretta di mano i messaggi viaggiano in chiaro; dopo AUTH_COMPLETE si cifra
             // (lo stesso schema di HeadUnitSimulator: la lambda guarda tlsUp a ogni frame, non una volta sola)
             var tlsUp = false
@@ -76,6 +88,7 @@ object HeadUnitProbe {
             }
 
             Log.i(TAG, "VERSION_RESPONSE received: starting TLS handshake as client")
+            handshaking = true
             cryptor.beginHandshake()
             sendPlain(ControlMsg.ENCAPSULATED_SSL, cryptor.handshake(ByteArray(0)))
             var rounds = 0
@@ -102,7 +115,12 @@ object HeadUnitProbe {
                 if (isDiscovery) " — è una SERVICE_DISCOVERY_REQUEST, come previsto (non ancora risposta)" else " (non è una SERVICE_DISCOVERY_REQUEST)"
         } catch (error: Exception) {
             Log.w(TAG, "failed: ${error.javaClass.simpleName} ${error.message}", error)
-            "niente da fare: ${error.javaClass.simpleName} ${error.message ?: ""}"
+            if (handshaking && error is java.io.EOFException) {
+                "Android Auto ha chiuso durante la stretta di mano o subito dopo: rifiuta il certificato ($certificate). " +
+                    "Prima di riprovare riavvia il server dell'head unit"
+            } else {
+                "niente da fare: ${error.javaClass.simpleName} ${error.message ?: ""} (certificato: $certificate)"
+            }
         }.also { Log.i(TAG, "result: $it"); runCatching { socket?.close() } }
     }
 }

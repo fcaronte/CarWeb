@@ -47,8 +47,8 @@ Schema in `pages/SettingsSchema.kt` (sezione modalità diretta), letto/scritto d
 Idea: non ospitare app di terzi noi stessi (bloccato da `HostValidator` lato app bersaglio), ma farsi passare da
 AUTORADIO verso Android Auto vero (che le app di terzi già conoscono e si fidano). `HeadUnitProbe.kt` ha già
 dimostrato che un'app normale può parlare col server di sviluppo di Android Auto su 127.0.0.1:5277.
-Stato (04/12/2026): la stretta di mano TLS come client è scritta (`HeadUnitProbe.probe()`, NON provata in auto/sul
-telefono). Prossimi passi noti (non scritti): rispondere alla SERVICE_DISCOVERY_REQUEST dichiarando i servizi
+Stato (04/12/2026): `HeadUnitProbe.probe()` fa la stretta di mano TLS come client; Android Auto rifiuta il
+certificato autofirmato (errore 7), si prova con quello di `DirectCertificate`. Prossimi passi noti (non scritti): rispondere alla SERVICE_DISCOVERY_REQUEST dichiarando i servizi
 (video/audio/input, vedi `HeadUnitSimulator.discoveryResponse()` come riferimento), un DECODER video (oggi solo
 encoder), tradurre i tocchi in `InputReport` (vedi `HeadUnitSimulator.tap()`), una voce in "Altre App" per aprire
 questa sessione. Vincolo dell'utente (04/12/2026): il percorso Shizuku esistente (app come Waze aperte senza che
