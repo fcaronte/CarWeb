@@ -1,6 +1,7 @@
 package com.fcaronte.aabrowser.direct
 
 import android.os.SystemClock
+import android.util.Log
 import android.view.InputDevice
 import android.view.MotionEvent
 import aap_protobuf.service.inputsource.message.PointerActionOuterClass.PointerAction
@@ -24,10 +25,27 @@ internal class DirectTouch(
 ) {
     private var downTime = 0L
 
+    // Un'autoradio aftermarket può dichiarare un pannello touch sbagliato (log dell'utente, 03/12/2026: dichiarava
+    // 1024x600 ma mandava tocchi fino a x=1246, mentre il video vero era 1280x720 — i tocchi corrispondevano a
+    // QUELLA misura, non a quella dichiarata). Un tocco oltre i confini dichiarati è la prova che il pannello mente:
+    // da quel momento si tratta il tocco come se fosse già nello spazio del video (nessuna scala), per tutta la
+    // sessione. Solo nel ramo a scala (offsetX/Y a 0): col margine il pannello non c'entra.
+    @Volatile private var panelUnreliable = false
+
     /** L'evento da consegnare alla vista, o null se il messaggio non si può rifare (azione sconosciuta, senza dita). */
     fun convert(touch: TouchEvent): MotionEvent? {
         val pointers = touch.pointerDataList
         if (pointers.isEmpty()) return null
+        if (!panelUnreliable && offsetX <= 0 && offsetY <= 0 &&
+            pointers.any { it.x > panelWidth || it.y > panelHeight }
+        ) {
+            panelUnreliable = true
+            Log.w(
+                TAG,
+                "head unit touch out of the declared panel ($panelWidth x $panelHeight): " +
+                    "using the display's own size ($displayWidth x $displayHeight) from now on"
+            )
+        }
         val action = when (touch.action) {
             PointerAction.ACTION_DOWN -> MotionEvent.ACTION_DOWN
             PointerAction.ACTION_UP -> MotionEvent.ACTION_UP
@@ -44,10 +62,12 @@ internal class DirectTouch(
                 toolType = MotionEvent.TOOL_TYPE_FINGER
             }
         }
+        val fromWidth = if (panelUnreliable) displayWidth else panelWidth
+        val fromHeight = if (panelUnreliable) displayHeight else panelHeight
         val coords = Array(pointers.size) { i ->
             MotionEvent.PointerCoords().apply {
-                x = place(pointers[i].x, panelWidth, displayWidth, offsetX)
-                y = place(pointers[i].y, panelHeight, displayHeight, offsetY)
+                x = place(pointers[i].x, fromWidth, displayWidth, offsetX)
+                y = place(pointers[i].y, fromHeight, displayHeight, offsetY)
                 pressure = 1f
                 size = 1f
             }
@@ -70,5 +90,9 @@ internal class DirectTouch(
     private fun scale(value: Int, from: Int, to: Int): Float {
         if (from <= 0) return value.toFloat()
         return (value.toFloat() * to / from).coerceIn(0f, (to - 1).toFloat())
+    }
+
+    companion object {
+        private const val TAG = "DirectTouch"
     }
 }
