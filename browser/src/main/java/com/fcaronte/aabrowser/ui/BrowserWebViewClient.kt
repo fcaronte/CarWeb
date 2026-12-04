@@ -316,13 +316,18 @@ internal class BrowserWebViewClient(
                 } else if (currentIsTabActive() && ResumeGate.mayResume(inCar) &&
                     VoiceCommandRouter.takeResume(VoiceCommandRouter.Target.MAIN, url)
                 ) {
+                    // Non più 3000/7000 ms (04/12/2026, richiesta dell'utente): quell'attesa era pensata per
+                    // Spotify (quando condivideva questo ramo), che ora ha il suo ramo a parte qui sopra con i
+                    // suoi tempi. Su un video o un sito normale la pagina è già pronta a onPageFinished, e
+                    // aspettare di più regalava inutilmente qualche secondo alla ripresa automatica di sistema
+                    // di Android Auto, che nel frattempo avvia un altro lettore (es. Spotify)
                     webView.settings.mediaPlaybackRequiresUserGesture = false
                     val script = MediaCommandScripts.PLAY_SCRIPT.trimIndent()
-                    webView.postDelayed({ webView.evaluateJavascript(script, null) }, 3000)
+                    webView.postDelayed({ webView.evaluateJavascript(script, null) }, 500)
                     webView.postDelayed({
                         webView.evaluateJavascript(script, null)
                         VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.MAIN)
-                    }, 7000)
+                    }, 2500)
                 }
                 // Ricerca su Spotify: il testo si scrive nel campo (la pagina non lo prende dall'indirizzo)
                 if (currentIsTabActive()) {

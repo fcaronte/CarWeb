@@ -89,10 +89,11 @@ internal fun WideScreen.continueResume(view: android.webkit.WebView, url: String
         view.postDelayed({ VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.WIDE) }, 16000)
         return
     }
+    // Non più 3000/7000 ms (04/12/2026, richiesta dell'utente): vedi lo stesso cambio in BrowserWebViewClient.kt
     val script = MediaCommandScripts.PLAY_SCRIPT.trimIndent()
-    view.postDelayed({ view.evaluateJavascript(script, null) }, 3000)
+    view.postDelayed({ view.evaluateJavascript(script, null) }, 500)
     view.postDelayed({
         view.evaluateJavascript(script, null)
         VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.WIDE)
-    }, 7000)
+    }, 2500)
 }
