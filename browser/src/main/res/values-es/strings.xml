@@ -768,6 +768,9 @@
     <string name="headunit_cert_label">Certificado de prueba de autorradio</string>
     <string name="headunit_cert_desc">Para que la conexión de arriba funcione, Android Auto necesita un certificado emitido para el papel de autorradio, no el de teléfono. Esto descarga un certificado real de una autorradio JVC Kenwood, publicado con su clave privada por el proyecto de código abierto aasdk/OpenAuto/Crankshaft (usado durante años contra la app real de Android Auto, Waze y Maps incluidos): quien lo tenga puede hacerse pasar por esa autorradio. Nunca se incluye en la app ni en el repositorio.</string>
     <string name="headunit_cert_download">Descargar el certificado de prueba</string>
+    <string name="headunit_session_label">Sesión de prueba (30 s)</string>
+    <string name="headunit_session_desc">Declara los servicios de vídeo, entrada y sensores de una autorradio y mantiene la conexión abierta durante 30 segundos, contando los fotogramas de vídeo que envía Android Auto. Todavía no muestra ni decodifica el vídeo: solo un número, para ver si empieza a transmitir.</string>
+    <string name="headunit_session_button">Iniciar la sesión de prueba</string>
     <string name="headunit_cert_done">Certificado guardado</string>
     <string name="headunit_cert_failed">Certificado no guardado: %1$s</string>
     <string name="phone_test_title">Prueba sin llamadas ni mensajes reales</string>

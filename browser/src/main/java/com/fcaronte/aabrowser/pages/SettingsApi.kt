@@ -467,6 +467,10 @@ object SettingsApi {
                 // Bloccante (connessione + lettura, al massimo circa 5 s): come direct_cert_download qui sotto
                 Outcome(notice = com.fcaronte.aabrowser.direct.HeadUnitProbe.probe(context))
             }
+            "headunit_session" -> {
+                // Bloccante per fino a 30 s (dichiara i servizi e conta i fotogrammi video, niente decodifica)
+                Outcome(notice = com.fcaronte.aabrowser.direct.HeadUnitSession.run(context))
+            }
             "headunit_cert_download" -> try {
                 com.fcaronte.aabrowser.direct.HeadUnitCertificate.download(context)
                 Outcome(notice = app.getString(R.string.headunit_cert_done))

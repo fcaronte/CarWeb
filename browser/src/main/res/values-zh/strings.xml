@@ -766,6 +766,9 @@
     <string name="headunit_cert_label">车载主机测试证书</string>
     <string name="headunit_cert_desc">要让上面的连接生效，Android Auto 需要一个为车载主机角色签发的证书，而不是手机角色的证书。这里会下载一份真实的 JVC Kenwood 车载主机证书，由开源项目 aasdk/OpenAuto/Crankshaft 连同其私钥一起公开发布（多年来一直用于对接真正的 Android Auto 应用，包括 Waze 和 Maps）：拥有它的任何人都可以冒充那台车载主机。绝不会放进应用或代码仓库中。</string>
     <string name="headunit_cert_download">下载测试证书</string>
+    <string name="headunit_session_label">测试会话（30 秒）</string>
+    <string name="headunit_session_desc">声明车载主机的视频、输入和传感器服务，并保持连接 30 秒，统计 Android Auto 发送的视频帧数。目前还不会显示或解码视频：只是一个数字，用来看看是否真的开始发送数据。</string>
+    <string name="headunit_session_button">开始测试会话</string>
     <string name="headunit_cert_done">证书已保存</string>
     <string name="headunit_cert_failed">证书未保存：%1$s</string>
     <string name="phone_test_title">无需真实来电或消息的测试</string>

@@ -777,6 +777,9 @@
     <string name="headunit_cert_label">Head unit test certificate</string>
     <string name="headunit_cert_desc">For the connection above to work, Android Auto needs a certificate issued for the head unit role, not the phone one. This downloads a real JVC Kenwood head unit certificate, published with its private key by the open-source aasdk/OpenAuto/Crankshaft project (used for years against the real Android Auto app, Waze and Maps included): anyone who has it can present themselves as that head unit. Never shipped in the app or the repository.</string>
     <string name="headunit_cert_download">Download the test certificate</string>
+    <string name="headunit_session_label">Test session (30 s)</string>
+    <string name="headunit_session_desc">Declares the video, input and sensor services of a head unit and keeps the connection open for 30 seconds, counting any video frames Android Auto sends. Does not show or decode the video yet: only a number, to see if it starts streaming at all.</string>
+    <string name="headunit_session_button">Start the test session</string>
     <string name="headunit_cert_done">Certificate saved</string>
     <string name="headunit_cert_failed">Certificate not saved: %1$s</string>
     <string name="phone_test_title">Test without real calls or messages</string>

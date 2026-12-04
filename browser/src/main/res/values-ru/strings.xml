@@ -769,6 +769,9 @@
     <string name="headunit_cert_label">Тестовый сертификат магнитолы</string>
     <string name="headunit_cert_desc">Чтобы соединение выше работало, Android Auto нужен сертификат, выданный для роли магнитолы, а не телефона. Здесь скачивается настоящий сертификат магнитолы JVC Kenwood, опубликованный вместе с закрытым ключом проектом с открытым кодом aasdk/OpenAuto/Crankshaft (используется много лет против настоящего приложения Android Auto, включая Waze и Maps): у кого он есть, может выдать себя за эту магнитолу. Никогда не входит в приложение или репозиторий.</string>
     <string name="headunit_cert_download">Скачать тестовый сертификат</string>
+    <string name="headunit_session_label">Тестовая сессия (30 с)</string>
+    <string name="headunit_session_desc">Объявляет видео-, входные и сенсорные службы автомагнитолы и держит соединение открытым 30 секунд, считая видеокадры, которые отправляет Android Auto. Видео пока не показывается и не декодируется: только число, чтобы понять, начинает ли что-то передаваться.</string>
+    <string name="headunit_session_button">Начать тестовую сессию</string>
     <string name="headunit_cert_done">Сертификат сохранён</string>
     <string name="headunit_cert_failed">Сертификат не сохранён: %1$s</string>
     <string name="phone_test_title">Проверка без настоящих звонков и сообщений</string>

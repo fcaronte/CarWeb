@@ -767,6 +767,9 @@
     <string name="headunit_cert_label">हेड यूनिट टेस्ट सर्टिफिकेट</string>
     <string name="headunit_cert_desc">ऊपर का कनेक्शन काम करे इसके लिए Android Auto को फ़ोन की नहीं, ऑटोरेडियो की भूमिका के लिए जारी सर्टिफिकेट चाहिए। यह एक असली JVC Kenwood ऑटोरेडियो का सर्टिफिकेट डाउनलोड करता है, जिसे ओपन-सोर्स aasdk/OpenAuto/Crankshaft प्रोजेक्ट ने अपनी प्राइवेट की के साथ सार्वजनिक किया है (सालों से असली Android Auto ऐप के खिलाफ़ इस्तेमाल होता है, Waze और Maps समेत): जिसके पास यह है वह उस ऑटोरेडियो जैसा दिख सकता है। कभी ऐप या रिपॉज़िटरी में नहीं रखा जाता।</string>
     <string name="headunit_cert_download">टेस्ट सर्टिफिकेट डाउनलोड करें</string>
+    <string name="headunit_session_label">टेस्ट सेशन (30 सेकंड)</string>
+    <string name="headunit_session_desc">हेड यूनिट की वीडियो, इनपुट और सेंसर सेवाओं की घोषणा करता है और 30 सेकंड तक कनेक्शन खुला रखता है, Android Auto द्वारा भेजे गए वीडियो फ़्रेम गिनता है। अभी वीडियो न दिखाता है न डिकोड करता है: सिर्फ़ एक संख्या, यह देखने के लिए कि क्या भेजा जा रहा है।</string>
+    <string name="headunit_session_button">टेस्ट सेशन शुरू करें</string>
     <string name="headunit_cert_done">सर्टिफिकेट सहेजा गया</string>
     <string name="headunit_cert_failed">सर्टिफिकेट सहेजा नहीं गया: %1$s</string>
     <string name="phone_test_title">असली कॉल या संदेश के बिना जाँच</string>

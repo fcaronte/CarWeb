@@ -771,6 +771,9 @@
     <string name="headunit_cert_label">شهادة اختبار المشغّل</string>
     <string name="headunit_cert_desc">لكي يعمل الاتصال أعلاه، يحتاج Android Auto إلى شهادة صادرة لدور المشغّل، لا للهاتف. هذا يُنزّل شهادة حقيقية لمشغّل JVC Kenwood، نشرها مع مفتاحها الخاص مشروع مفتوح المصدر aasdk/OpenAuto/Crankshaft (يُستخدم منذ سنوات ضد تطبيق Android Auto الحقيقي، بما في ذلك Waze وMaps): من يملكها يمكنه أن يظهر بصفة ذلك المشغّل. لا تُدرج أبدًا في التطبيق أو في المستودع.</string>
     <string name="headunit_cert_download">تنزيل شهادة الاختبار</string>
+    <string name="headunit_session_label">جلسة تجريبية (30 ثانية)</string>
+    <string name="headunit_session_desc">يُعلن عن خدمات الفيديو والإدخال والمستشعرات الخاصة بوحدة التحكم، ويحافظ على الاتصال مفتوحًا لمدة 30 ثانية، مع عدّ إطارات الفيديو التي يرسلها أندرويد أوتو. لا يعرض الفيديو أو يفكّ ترميزه بعد: فقط رقم، لمعرفة ما إذا كان هناك إرسال بالفعل.</string>
+    <string name="headunit_session_button">ابدأ الجلسة التجريبية</string>
     <string name="headunit_cert_done">تم حفظ الشهادة</string>
     <string name="headunit_cert_failed">لم يتم حفظ الشهادة: %1$s</string>
     <string name="phone_test_title">تجربة دون مكالمات أو رسائل حقيقية</string>

@@ -513,6 +513,10 @@ internal object SettingsSchema {
                         buttons = listOf(Btn(R.string.headunit_cert_download, act = "headunit_cert_download", outline = true)),
                     ),
                     Buttons(buttons = listOf(Btn(R.string.headunit_probe_button, act = "headunit_probe", outline = true))),
+                    Buttons(
+                        label = R.string.headunit_session_label, desc = R.string.headunit_session_desc,
+                        buttons = listOf(Btn(R.string.headunit_session_button, act = "headunit_session", outline = true)),
+                    ),
                 )
             ),
             // Prova senza messaggi e chiamate vere: finti, per vedere le schede sull'auto (sullo schermo dell'auto o nel DHU)
