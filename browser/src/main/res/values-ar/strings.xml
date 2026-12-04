@@ -616,6 +616,8 @@
     <string name="direct_handshake_auto">تلقائي</string>
     <string name="direct_handshake_builtin">مشغّل مدمج</string>
     <string name="direct_handshake_adapter">محوّل لاسلكي</string>
+    <string name="direct_wireless_release_bt_label">تحرير البلوتوث بعد الاتصال</string>
+    <string name="direct_wireless_release_bt_desc">بعد ثوانٍ قليلة من جهوزية اتصال Wi-Fi بالمشغّل، يغلق CarWeb اتصال البلوتوث به: يستمر الفيديو والصوت واللمس عبر Wi-Fi. في مشغّل يستولي بلوتوثه الخاص على المكالمات، يحرّره هذا فتعود المكالمات إلى بلوتوث السيارة. في بعض المشغّلات قد تنتهي الجلسة إذا انقطع البلوتوث: جرّبه. معطّلة بشكل افتراضي.</string>
     <string name="direct_wireless_permissions">الأذونات</string>
     <string name="direct_wireless_connect">اتصل الآن</string>
     <string name="direct_wireless_missing">أذونات ناقصة (البلوتوث أو الأجهزة القريبة أو الموقع أو الشبكة المحلية): اضغط «الأذونات» على الهاتف</string>

@@ -620,6 +620,8 @@
     <string name="direct_handshake_auto">Automatic</string>
     <string name="direct_handshake_builtin">Built-in car radio</string>
     <string name="direct_handshake_adapter">Wireless adapter</string>
+    <string name="direct_wireless_release_bt_label">Free Bluetooth after connecting</string>
+    <string name="direct_wireless_release_bt_desc">A few seconds after the Wi-Fi link to the car radio is ready, CarWeb closes the Bluetooth connection to it: video, audio and touch keep going over Wi-Fi. On a car radio whose own Bluetooth takes over phone calls, this frees it so calls go back to the car\'s own Bluetooth. On some car radios the session may end if Bluetooth drops: try it and see. Off by default.</string>
     <string name="direct_wireless_permissions">Permissions</string>
     <string name="direct_wireless_connect">Connect now</string>
     <string name="direct_wireless_missing">Missing permissions (Bluetooth, nearby devices or location, local network): tap «Permissions» on the phone</string>

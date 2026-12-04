@@ -136,7 +136,8 @@ class DirectModeService : Service() {
                     return@Thread
                 }
                 val options = WirelessConnector.Options(
-                    bootstrap = WirelessBootstrap.Options(handshake = HandshakeChoice.pick(AppSettings.directHandshake.value, null))
+                    bootstrap = WirelessBootstrap.Options(handshake = HandshakeChoice.pick(AppSettings.directHandshake.value, null)),
+                    releaseBluetoothAfterHandoff = AppSettings.directWirelessReleaseBt.value,
                 )
                 val connector = WirelessConnector(this, DirectLog, options)
                 var attempt = 0

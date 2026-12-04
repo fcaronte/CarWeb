@@ -83,6 +83,19 @@ class WirelessConnector(context: Context, private val log: AapLog, private val o
          * Android's dialog; the handle it returns is closed once the request is answered.
          */
         val preApproveWifi: ((WifiCredentials) -> AutoCloseable?)? = null,
+        /**
+         * CarWeb: chiude il collegamento Bluetooth RFCOMM poco dopo l'avvio, invece di tenerlo per tutta
+         * la sessione (vedi [Attempt.bootstrap]). Richiesto dall'utente (04/12/2026): su un'autoradio
+         * aftermarket il collegamento Bluetooth resta anche a video/audio già sul Wi-Fi, e l'autoradio
+         * si tiene la cornetta delle chiamate (vivavoce) finché resta connessa, togliendola al Bluetooth
+         * vero dell'auto. I dati del protocollo passano già tutti sul Wi-Fi/TCP a questo punto: l'unica
+         * cosa persa sono i ping di cortesia che il telefono manda sul Bluetooth "come fa il telefono
+         * ufficiale" (WirelessBootstrap, non richiesti dal protocollo). Spento di serie: alcune autoradio
+         * potrebbero considerare la sessione finita se il Bluetooth cade, quindi va provato autoradio per
+         * autoradio.
+         */
+        val releaseBluetoothAfterHandoff: Boolean = false,
+        val releaseBluetoothDelayMs: Long = 2_000,
     )
 
     private val context = context.applicationContext
@@ -212,6 +225,7 @@ class WirelessConnector(context: Context, private val log: AapLog, private val o
                 net.onLost = { t.close() }
                 if (aborted.get()) throw WirelessException("cancelled")
                 log.i("wireless: connected, $name")
+                if (options.releaseBluetoothAfterHandoff) releaseBluetoothLater()
                 return t
             } catch (e: Throwable) {
                 // Only an outside abort turns the worker's socket errors into "cancelled": read it before marking.
@@ -240,6 +254,19 @@ class WirelessConnector(context: Context, private val log: AapLog, private val o
             bootstrap?.close()
             rfcomm?.let { runCatching { it.close() } }
             network?.release()
+        }
+
+        /**
+         * CarWeb: chiude SOLO il collegamento Bluetooth, lasciando Wi-Fi/TCP della sessione intatti (a
+         * differenza di [releaseAll], che chiude tutto). Il thread di [bootstrap] se ne accorge da solo
+         * quando il socket si chiude (fine normale del suo giro, già prevista per le autoradio che
+         * chiudono da sole dopo lo scambio: "wireless: Bluetooth bootstrap link ended").
+         */
+        private fun releaseBluetoothLater() = thread(name = "aa-wireless-bt-release", isDaemon = true) {
+            Thread.sleep(options.releaseBluetoothDelayMs)
+            if (aborted.get()) return@thread
+            log.i("wireless: releasing the Bluetooth link to ${device.address} now that Wi-Fi is up (requested by the user)")
+            rfcomm?.let { runCatching { it.close() } }
         }
 
         private fun openRfcomm(adapter: BluetoothAdapter): BluetoothSocket {

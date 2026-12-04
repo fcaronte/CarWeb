@@ -614,6 +614,8 @@
     <string name="direct_handshake_auto">Автоматически</string>
     <string name="direct_handshake_builtin">Штатная магнитола</string>
     <string name="direct_handshake_adapter">Беспроводной адаптер</string>
+    <string name="direct_wireless_release_bt_label">Освобождать Bluetooth после подключения</string>
+    <string name="direct_wireless_release_bt_desc">Через несколько секунд после того, как Wi-Fi соединение с магнитолой готово, CarWeb закрывает Bluetooth-соединение с ней: видео, звук и касания продолжают идти по Wi-Fi. На магнитоле, чей собственный Bluetooth забирает звонки, это освобождает его, и звонки возвращаются на Bluetooth автомобиля. На некоторых магнитолах сессия может завершиться при отключении Bluetooth: нужно попробовать. По умолчанию выключено.</string>
     <string name="direct_wireless_permissions">Разрешения</string>
     <string name="direct_wireless_connect">Подключить сейчас</string>
     <string name="direct_wireless_missing">Не хватает разрешений (Bluetooth, устройства поблизости или местоположение, локальная сеть): нажмите «Разрешения» на телефоне</string>

@@ -611,6 +611,8 @@
     <string name="direct_handshake_auto">自动</string>
     <string name="direct_handshake_builtin">内置车机</string>
     <string name="direct_handshake_adapter">无线适配器</string>
+    <string name="direct_wireless_release_bt_label">连接后释放蓝牙</string>
+    <string name="direct_wireless_release_bt_desc">与车载主机的 Wi-Fi 连接建立几秒后，CarWeb 会断开与它的蓝牙连接：视频、音频和触控继续通过 Wi-Fi 传输。对于那些自带蓝牙会一直占用通话的车载主机，这样可以把蓝牙释放出来，让通话重新转到车辆自己的蓝牙上。在某些车载主机上，蓝牙断开可能会导致会话结束：需要自行尝试。默认关闭。</string>
     <string name="direct_wireless_permissions">权限</string>
     <string name="direct_wireless_connect">立即连接</string>
     <string name="direct_wireless_missing">缺少权限（蓝牙、附近设备或位置、本地网络）：请在手机上点“权限”</string>

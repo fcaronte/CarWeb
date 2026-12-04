@@ -606,6 +606,7 @@ internal object SettingsSchema {
                         ),
                         buttons = true,
                     ),
+                    Switch("direct_wireless_release_bt", R.string.direct_wireless_release_bt_label, R.string.direct_wireless_release_bt_desc),
                     // Senza Shizuku la condivisione dello schermo non zittisce il telefono da sola: si abbassa il volume (non si
                     // sa ancora se l'auto senta meno anche lei; 100% = non tocca niente)
                     Stepper(

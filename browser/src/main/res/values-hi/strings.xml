@@ -612,6 +612,8 @@
     <string name="direct_handshake_auto">स्वचालित</string>
     <string name="direct_handshake_builtin">बिल्ट-इन कार रेडियो</string>
     <string name="direct_handshake_adapter">वायरलेस अडैप्टर</string>
+    <string name="direct_wireless_release_bt_label">जुड़ने के बाद ब्लूटूथ मुक्त करें</string>
+    <string name="direct_wireless_release_bt_desc">कार रेडियो से Wi-Fi जुड़ने के कुछ सेकंड बाद, CarWeb उससे ब्लूटूथ कनेक्शन बंद कर देता है: वीडियो, ऑडियो और टच Wi-Fi पर चलते रहते हैं। जिस कार रेडियो का अपना ब्लूटूथ कॉल ले लेता है, वहाँ यह उसे मुक्त कर देता है और कॉल फिर से कार के अपने ब्लूटूथ पर चली जाती हैं। कुछ कार रेडियो में ब्लूटूथ टूटने पर सत्र खत्म हो सकता है: आज़मा कर देखें। डिफ़ॉल्ट रूप से बंद।</string>
     <string name="direct_wireless_permissions">अनुमतियाँ</string>
     <string name="direct_wireless_connect">अभी जोड़ें</string>
     <string name="direct_wireless_missing">अनुमतियाँ कम हैं (ब्लूटूथ, आस-पास के डिवाइस या लोकेशन, लोकल नेटवर्क): फ़ोन पर «अनुमतियाँ» दबाएँ</string>

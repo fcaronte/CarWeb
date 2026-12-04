@@ -613,6 +613,8 @@
     <string name="direct_handshake_auto">Automática</string>
     <string name="direct_handshake_builtin">Radio integrada</string>
     <string name="direct_handshake_adapter">Adaptador inalámbrico</string>
+    <string name="direct_wireless_release_bt_label">Liberar el Bluetooth tras conectar</string>
+    <string name="direct_wireless_release_bt_desc">Unos segundos después de que la conexión Wi-Fi con la radio esté lista, CarWeb cierra la conexión Bluetooth con ella: el vídeo, el audio y los toques siguen por Wi-Fi. En una radio cuyo propio Bluetooth se queda con las llamadas, esto lo libera y las llamadas vuelven al Bluetooth del coche. En algunas radios la sesión podría terminar si el Bluetooth se corta: pruébalo. Desactivada de serie.</string>
     <string name="direct_wireless_permissions">Permisos</string>
     <string name="direct_wireless_connect">Conectar ahora</string>
     <string name="direct_wireless_missing">Faltan permisos (Bluetooth, dispositivos cercanos o ubicación, red local): toca «Permisos» en el teléfono</string>
