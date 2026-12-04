@@ -204,7 +204,7 @@ fun DashboardScreen(
                     // Dall'alto: la riga piccola (sottotitolo, data, meteo) sta sulla stessa linea in tutti e tre i blocchi
                     verticalAlignment = Alignment.Top,
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.height(36.dp)) {
                         Text(
                             text = stringResource(R.string.app_name),

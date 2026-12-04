@@ -92,6 +92,14 @@ object HeadUnitSession {
     fun run(context: Context, durationMs: Long = 30_000): String {
         var socket: Socket? = null
         val stats = Stats()
+        // 04/12/2026 (log dell'utente): il «Server di sviluppo» di CarWeb (direct_dev_server) ascolta
+        // anche lui su 127.0.0.1:5277 per il suo modo «self», e se è già collegato quando si avvia
+        // questa prova la riceve lui, non Android Auto vero (visto nel log: tag AapProtocol/DirectSession
+        // della NOSTRA modalità diretta, non di Android Auto, con 274 fotogrammi veri ma della nostra
+        // stessa app che si parla da sola)
+        val warning = if (com.fcaronte.aabrowser.settings.AppSettings.directDevServer.value)
+            "ATTENZIONE: il «Server di sviluppo» di CarWeb (sopra, Modalità diretta) è acceso e potrebbe aver risposto lui al posto di Android Auto vero, sulla stessa porta: spegnilo e riprova per essere sicuro che questa sia una sessione con Android Auto vero, non con CarWeb stesso. "
+        else ""
         return try {
             Log.i(TAG, "connecting to 127.0.0.1:$PORT")
             socket = Socket()
@@ -205,10 +213,10 @@ object HeadUnitSession {
                     }
                 }
             }
-            stop ?: "finita dopo ${durationMs / 1000} s: ${summary(stats)}"
+            warning + (stop ?: "finita dopo ${durationMs / 1000} s: ${summary(stats)}")
         } catch (error: Exception) {
             Log.w(TAG, "failed: ${error.javaClass.simpleName} ${error.message}", error)
-            "interrotta (${error.javaClass.simpleName} ${error.message ?: ""}): ${summary(stats)}"
+            warning + "interrotta (${error.javaClass.simpleName} ${error.message ?: ""}): ${summary(stats)}"
         }.also { Log.i(TAG, "result: $it"); runCatching { socket?.close() } }
     }
 

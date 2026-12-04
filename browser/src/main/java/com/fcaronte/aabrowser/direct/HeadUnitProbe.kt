@@ -57,6 +57,12 @@ object HeadUnitProbe {
         var socket: Socket? = null
         var certificate = "autofirmato"
         var handshaking = false
+        // 04/12/2026: il «Server di sviluppo» di CarWeb (direct_dev_server) ascolta anche lui su
+        // 127.0.0.1:5277 per il suo modo «self»: se è già in ascolto riceve lui questa connessione,
+        // non Android Auto vero (vedi HeadUnitSession per il log che l'ha confermato)
+        val warning = if (com.fcaronte.aabrowser.settings.AppSettings.directDevServer.value)
+            "ATTENZIONE: il «Server di sviluppo» di CarWeb (sopra, Modalità diretta) è acceso e potrebbe aver risposto lui al posto di Android Auto vero, sulla stessa porta: spegnilo e riprova per essere sicuro. "
+        else ""
         return try {
             Log.i(TAG, "connecting to 127.0.0.1:$PORT (timeout 2000 ms)")
             socket = Socket()
@@ -118,15 +124,15 @@ object HeadUnitProbe {
             val next = reader.read()
             Log.i(TAG, "after the handshake: $next")
             val isDiscovery = next.id == ControlMsg.SERVICE_DISCOVERY_REQUEST
-            "stretta di mano TLS riuscita (protocollo ${cryptor.protocol}, cifrario ${cryptor.cipherSuite}); dopo AUTH_COMPLETE è arrivato $next" +
+            warning + "stretta di mano TLS riuscita (protocollo ${cryptor.protocol}, cifrario ${cryptor.cipherSuite}); dopo AUTH_COMPLETE è arrivato $next" +
                 if (isDiscovery) " — è una SERVICE_DISCOVERY_REQUEST, come previsto (non ancora risposta)" else " (non è una SERVICE_DISCOVERY_REQUEST)"
         } catch (error: Exception) {
             Log.w(TAG, "failed: ${error.javaClass.simpleName} ${error.message}", error)
             if (handshaking && error is java.io.EOFException) {
-                "Android Auto ha chiuso durante la stretta di mano o subito dopo: rifiuta il certificato ($certificate). " +
+                warning + "Android Auto ha chiuso durante la stretta di mano o subito dopo: rifiuta il certificato ($certificate). " +
                     "Prima di riprovare riavvia il server dell'head unit"
             } else {
-                "niente da fare: ${error.javaClass.simpleName} ${error.message ?: ""} (certificato: $certificate)"
+                warning + "niente da fare: ${error.javaClass.simpleName} ${error.message ?: ""} (certificato: $certificate)"
             }
         }.also { Log.i(TAG, "result: $it"); runCatching { socket?.close() } }
     }
