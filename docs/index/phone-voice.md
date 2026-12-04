@@ -1,0 +1,33 @@
+# Telefono, messaggi, chiamate, voce
+
+Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indicazione diversa.
+
+## Pagina "Telefono e messaggi"
+- `phone/PhoneApi.kt` → `assets/player/phone.html|js|css|svg` — conversazioni, lettura a voce, risposta.
+- `phone/MessageListener.kt` — legge le notifiche (serve il permesso "accesso alle notifiche"); niente su disco,
+  niente fuori dal telefono.
+- `phone/PhoneMessagesGate.kt` — accende/spegne `MessageListener` seguendo `CarConnection` (Android Auto classico)
+  e `direct/DirectState.active` (modalità diretta): fix 04/12/2026, il componente NON resta sempre collegato.
+- `phone/MessageStore.kt` — conversazioni in memoria (mai su disco), sincronizzato (più thread).
+- `phone/MessageSpeaker.kt` — legge a voce (voce "da navigatore": `phone/SpeechDucking.kt` abbassa la musica).
+- `phone/PhoneVoice.kt` — comandi vocali del telefono (rispondi/rifiuta/chiama/leggi/rispondi ai messaggi),
+  conferma vocale "Confermo"/"Annulla" (non più "Sì"/"No", nelle 11 lingue dal 30/11/2026).
+- `phone/PhoneCalls.kt` — stato chiamata, rispondi/rifiuta/chiudi/chiama (mai l'app Telefono di sistema: la UI
+  della chiamata e l'audio restano al telefono/Bluetooth auto). `ui/CallOverlay.kt` — overlay sullo schermo auto.
+- `phone/PhoneFavorites.kt` — contatti preferiti (stella), solo su questo telefono, fuori dal backup.
+- `phone/Dictation.kt` — dettatura per le risposte (riconoscimento vocale nativo, non nella WebView).
+- `phone/VoiceNotePlayer.kt` — vocali WhatsApp (file letto via Shizuku, `ShizukuAppBridge.openVoiceNote`).
+
+## Comandi vocali (generali, non solo telefono)
+- `voice/VoiceCommandRouter.kt` — smista comandi che non vengono dal tasto microfono di una schermata (Assistente/
+  Gemini, link condivisi, prova adb debug): il car screen registrato ha sempre priorità sul telefono.
+- `voice/VoiceCommands.kt` / `voice/VoicePhrases.kt` (frasi per le 11 lingue) / `voice/VoiceAliases.kt` (altre
+  grafie, es. riconoscimento vocale).
+- `ui/VoiceCommandInput.kt` — microfono della Main (barra schede/menu).
+- `ui/MainVoicePlan.kt` — esecuzione sulle schede (vedi `docs/index/main-browser.md`).
+- `player/MediaVoice.kt` / `player/MediaMatcher.kt` — comandi verso CarWeb Media.
+- `direct/DirectMic.kt` — microfono dell'autoradio in modalità diretta (invece del microfono del telefono).
+
+## Regola da non rompere
+I comandi vocali in auto hanno sempre priorità sul telefono (`VoiceCommandRouter` con `inCar`); link condivisi
+`carOnly` non vanno mai al telefono.

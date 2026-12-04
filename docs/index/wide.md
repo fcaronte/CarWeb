@@ -1,0 +1,44 @@
+# La Wide (CarWebWide, Car App Library, Android Auto classico)
+
+Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/car/` salvo indicazione diversa. `WideScreen.kt`
+era un unico file enorme (3937 righe), spezzato il 27-28/11/2026 in `WideScreen` (stato, callback dell'host,
+display/presentazione) + funzioni di estensione `internal fun WideScreen.nome()` per argomento — vedi
+`docs/struttura-codice.md` per i dettagli del riordino. Per una funzione nuova della Wide: mettila nel file del suo
+argomento, non in `WideScreen.kt`.
+
+| File | Argomento |
+|---|---|
+| `WideScreen.kt` | stato della classe, callback dell'host (Car App Library), display/Presentation |
+| `WideDock.kt` | mostra/nasconde il dock (sidebar) |
+| `WideDockIcons.kt` | icone dei tasti del dock (disegnate a mano, niente icone di sistema) |
+| `WideSidebarLayout.kt` | misure della sidebar |
+| `WideLayout.kt` | schermo diviso pagina+pagina (`pairMode`), margini |
+| `WideFullscreen.kt` | video a schermo intero (margini sotto le fasce dell'host) |
+| `WideNavigation.kt` | novità versione; **`closeApp()` qui: Exit termina il processo (killProcess), mai `finishCarApp()`** |
+| `WideVoice.kt` | comandi vocali della Wide |
+| `WideBluetooth.kt` | mouse/tastiera Bluetooth: tocchi reali (`dispatchTouch`) |
+| `WideBtCursor.kt` | disegno del puntatore del mouse Bluetooth |
+| `WidePassengerKeyboard.kt` | tastiera passeggero disegnata sulla superficie |
+| `WideResume.kt` | ripresa automatica media nella Wide |
+| `WideSitePrefs.kt` | AdBlock/desktop-mobile per sito nella Wide, rilevazione DAZN |
+| `WidePageWebView.kt` | costruzione della WebView di una pagina (anche la "secondary" dello schermo diviso) |
+| `WideVirtualApp.kt` | un'app del telefono sul display virtuale, in TextureView sopra la pagina |
+| `WideSession.kt` | tocco sulla scheda del player di Android Auto, "Ok Google, apri CarWeb" |
+| `WideOverlays.kt` | popup compatto tastiera/microfono |
+| `WideJsDialogScreen.kt` | alert/confirm di una pagina |
+| `WideSitePermissionScreen.kt` | richiesta permesso di un sito (microfono, posizione, file) |
+| `WideSslWarningScreen.kt` | certificato non valido |
+| `WideWhatsNewScreen.kt` | novità versione, messaggio lungo |
+| `WideDashboardScreen.kt` | indirizzo/comandi della home (vedi `docs/index/home-favorites.md`) |
+| `CarServiceWide.kt` | il `CarAppService`/validator dell'host |
+| `MainHandOver.kt` | passaggio Wide → Main ("Ok Google, apri CarWeb", tasto player) |
+
+## Cose da NON rompere
+- Il tasto obbligatorio in alto a destro (dato dall'host) non si può togliere: ogni pagina con qualcosa lì usa la
+  classe CSS `in-wide` (impostata a inizio documento, vedi `web/BrowserJavascript.kt`) e la variabile `--host-end`.
+- Wide ≠ MainCarActivity: la Wide non ha schede multiple (solo la Main le ha), non guida mai
+  (`navigationStarted()` non si chiama MAI).
+- Lo schermo diviso della Wide (pagina+app del telefono) è diverso dallo schermo diviso pagina+pagina
+  (`WideLayout.pairMode`): il primo usa `smartphone/VirtualSplit.kt`, vedi `docs/index/virtual-apps-shizuku.md`.
+- `settings/SidebarAction.kt` è condiviso con la Main (stessa lista di tasti dock, un'unica scelta nelle
+  Impostazioni).
