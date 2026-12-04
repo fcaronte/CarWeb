@@ -582,6 +582,7 @@ object AppSettings {
     fun setDirectMode(context: Context, enabled: Boolean) {
         _directMode.value = enabled
         saveBoolean(context, "direct_mode", enabled)
+        com.fcaronte.aabrowser.phone.PhoneMessagesGate.update(context)
     }
 
     fun setPhoneVoiceConfirm(context: Context, enabled: Boolean) {
@@ -645,6 +646,7 @@ object AppSettings {
         _phoneInAndroidAuto.value = enabled
         saveBoolean(context, "phone_in_android_auto", enabled)
         com.fcaronte.aabrowser.model.FavoritesRepository.notifyExternalChange()
+        com.fcaronte.aabrowser.phone.PhoneMessagesGate.update(context)
     }
 
     fun setDirectFpsLimit(context: Context, value: String) {

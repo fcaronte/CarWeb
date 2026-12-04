@@ -10,6 +10,7 @@ import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.adblock.AdBlockHost
 import com.fcaronte.aabrowser.adblock.AdBlockLists
 import com.fcaronte.aabrowser.utils.AppLog
+import com.fcaronte.aabrowser.phone.PhoneMessagesGate
 import com.fcaronte.aabrowser.utils.CarShareTarget
 import com.fcaronte.aabrowser.web.DesktopModeSites
 import com.google.android.material.color.DynamicColors
@@ -29,6 +30,7 @@ class CarApplication : Application() {
         DesktopModeSites.init(this)
         AdBlockLists.init(this)
         CarShareTarget.watch(this)
+        PhoneMessagesGate.watch(this)
         WebStateRepository.init(this)
         watchStartupStalls()
         // Modalità diretta: se è accesa (server di sviluppo) il servizio riparte con l'app
