@@ -125,7 +125,13 @@ fun VirtualAppTab(
         return
     }
 
-    val session = remember(tabId) { VirtualAppSession(context, packageName, inCar) }
+    // In modalità diretta una disconnessione e riconnessione ricreano da zero tutta la Presentation/composizione
+    // (DirectProjection.release()/show(): un'app in pausa non ha chiuso niente). Senza questo, `remember` perdeva la
+    // sessione e la scheda doveva rilanciare l'app su un nuovo display a ogni riconnessione (segnalato dall'utente,
+    // 04/12/2026). Se la sessione di questa scheda è ancora registrata (non chiusa davvero, vedi sotto) la si riusa
+    val session = remember(tabId) {
+        VirtualApps.sessionOf(tabId)?.takeIf { it.packageName == packageName } ?: VirtualAppSession(context, packageName, inCar)
+    }
     // Prima di ogni attach (cambio di misure compreso): nel pannello la densità si limita (VirtualAppSession.attach)
     SideEffect { session.splitMode = split }
     // La barra delle schede nascosta a mano vale solo mentre si usa quest'app: uscendo dall'app (altra scheda, home, app chiusa)
@@ -139,8 +145,15 @@ fun VirtualAppTab(
     DisposableEffect(session) {
         VirtualApps.register(tabId, session)
         onDispose {
-            VirtualApps.unregister(tabId, session)
-            session.close()
+            // Se la scheda c'è ancora in TabManager non è stata chiusa dall'utente (tasto Chiudi, barra delle schede,
+            // Indietro…): questo dispose viene dalla composizione ricreata da zero (modalità diretta, vedi sopra), non
+            // da una chiusura vera. La sessione resta registrata e viva: la prossima composizione la ritrova con lo
+            // stesso tabId e riattacca la superficie al display esistente invece di rilanciare l'app da capo. Chiusa
+            // davvero, si chiude qui come sempre.
+            if (com.fcaronte.aabrowser.model.TabManager.tabs.none { it.id == tabId }) {
+                VirtualApps.unregister(tabId, session)
+                session.close()
+            }
         }
     }
 
