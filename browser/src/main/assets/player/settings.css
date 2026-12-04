@@ -133,8 +133,24 @@ body {
 
 .row.column {
     flex-direction: column;
+    /* Senza, flex-direction: column insieme a flex-wrap: wrap (di .row) metteva il secondo elemento in una nuova
+       "colonna" a fianco invece che sotto il primo, con un vuoto enorme in mezzo (screenshot dell'utente,
+       04/12/2026: "Ripristina"/"Aggiungi", "Esporta"/"Importa"): qui il testo va già a capo da solo, non serve
+       anche mandare il resto su un'altra riga */
+    flex-wrap: nowrap;
     align-items: stretch;
     gap: 12px;
+}
+
+.row.column .text {
+    /* .text ha flex: 1 1 160px (il pavimento di 160px pensato per la LARGHEZZA in .row normale): con flex-direction:
+       column quello stesso 160px diventa un pavimento di ALTEZZA, e con l'altezza della riga libera (nessun
+       vincolo) il testo restava la sua altezza vera ma lo spazio sotto fino a 160px restava vuoto — un grosso
+       spazio bianco tra la scritta e i pulsanti, cresceva quanto più il testo andava a capo (screenshot
+       dell'utente, 04/12/2026). In colonna serve solo l'altezza del contenuto vero, come prima della correzione
+       del pavimento a 160px */
+    flex: initial;
+    min-width: 0;
 }
 
 .row.heading {
