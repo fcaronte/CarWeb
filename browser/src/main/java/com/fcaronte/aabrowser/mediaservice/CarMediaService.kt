@@ -197,7 +197,12 @@ class CarMediaService : MediaBrowserServiceCompat() {
         val state = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
         AppLog.d(TAG, "Car disconnected (playback state=$state)")
         if (!isPlayingState(state)) {
-            clearPlayer()
+            // Una sessione in pausa con metadati validi non va cancellata qui: Android Auto la userebbe come
+            // candidata per la ripresa automatica al prossimo collegamento, e cancellarla la fa perdere a
+            // favore di un'altra app che ha ancora una sessione valida (segnalato dall'utente, 04/12/2026,
+            // punto 2: «parte in automatico un altro player invece di CarWeb»). showingWeather basta da solo a
+            // far vedere il meteo invece di un player fermo, quando si è di nuovo in auto.
+            if (state == PlaybackStateCompat.STATE_NONE) clearPlayer()
             showingWeather = true
             isUserPaused = false
         }
