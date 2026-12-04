@@ -763,6 +763,11 @@
     <string name="headunit_probe_title">Servidor de la unidad central de Android Auto (experimental)</string>
     <string name="headunit_probe_desc">Se conecta al propio servidor de desarrollo de Android Auto (127.0.0.1:5277, se inicia desde los ajustes de desarrollador de Android Auto), directamente desde esta app, sin PC ni adb. Solo dice si la conexión es posible; no pasa nada más.</string>
     <string name="headunit_probe_button">Probar la conexión</string>
+    <string name="headunit_cert_label">Certificado de prueba de autorradio</string>
+    <string name="headunit_cert_desc">Para que la conexión de arriba funcione, Android Auto necesita un certificado emitido para el papel de autorradio, no el de teléfono. Esto descarga un certificado real de una autorradio JVC Kenwood, publicado con su clave privada por el proyecto de código abierto aasdk/OpenAuto/Crankshaft (usado durante años contra la app real de Android Auto, Waze y Maps incluidos): quien lo tenga puede hacerse pasar por esa autorradio. Nunca se incluye en la app ni en el repositorio.</string>
+    <string name="headunit_cert_download">Descargar el certificado de prueba</string>
+    <string name="headunit_cert_done">Certificado guardado</string>
+    <string name="headunit_cert_failed">Certificado no guardado: %1$s</string>
     <string name="phone_test_title">Prueba sin llamadas ni mensajes reales</string>
     <string name="phone_test_intro">Mensajes y llamadas falsos, solo para ver las tarjetas en la pantalla del coche. No se envía ni se llama a nadie.</string>
     <string name="phone_test_message">Mensaje falso</string>

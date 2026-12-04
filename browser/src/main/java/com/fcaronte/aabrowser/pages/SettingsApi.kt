@@ -464,6 +464,12 @@ object SettingsApi {
                 // Bloccante (connessione + lettura, al massimo circa 5 s): come direct_cert_download qui sotto
                 Outcome(notice = com.fcaronte.aabrowser.direct.HeadUnitProbe.probe(context))
             }
+            "headunit_cert_download" -> try {
+                com.fcaronte.aabrowser.direct.HeadUnitCertificate.download(context)
+                Outcome(notice = app.getString(R.string.headunit_cert_done))
+            } catch (error: Exception) {
+                Outcome(notice = app.getString(R.string.headunit_cert_failed, error.message ?: error.javaClass.simpleName))
+            }
             "direct_cert_download" -> try {
                 val stored = DirectCertificate.download(context)
                 Outcome(notice = app.getString(R.string.direct_cert_done) + " " + directCertInfo(context, app))

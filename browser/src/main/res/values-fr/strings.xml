@@ -763,6 +763,11 @@
     <string name="headunit_probe_title">Serveur autoradio d\'Android Auto (expérimental)</string>
     <string name="headunit_probe_desc">Se connecte au propre serveur de développement d\'Android Auto (127.0.0.1:5277, démarré depuis les paramètres développeur d\'Android Auto), directement depuis cette appli, sans PC ni adb. Dit seulement si la connexion est possible ; rien d\'autre ne se passe.</string>
     <string name="headunit_probe_button">Essayer la connexion</string>
+    <string name="headunit_cert_label">Certificat de test d\'autoradio</string>
+    <string name="headunit_cert_desc">Pour que la connexion ci-dessus fonctionne, Android Auto a besoin d\'un certificat délivré pour le rôle d\'autoradio, pas celui de téléphone. Ceci télécharge un vrai certificat d\'autoradio JVC Kenwood, publié avec sa clé privée par le projet open source aasdk/OpenAuto/Crankshaft (utilisé depuis des années contre la vraie appli Android Auto, Waze et Maps compris) : quiconque le possède peut se faire passer pour cette autoradio. Jamais inclus dans l\'appli ni dans le dépôt.</string>
+    <string name="headunit_cert_download">Télécharger le certificat de test</string>
+    <string name="headunit_cert_done">Certificat enregistré</string>
+    <string name="headunit_cert_failed">Certificat non enregistré : %1$s</string>
     <string name="phone_test_title">Test sans appels ni messages réels</string>
     <string name="phone_test_intro">Messages et appels factices, seulement pour voir les cartes sur l\'écran de la voiture. Rien n\'est envoyé ni appelé.</string>
     <string name="phone_test_message">Message factice</string>

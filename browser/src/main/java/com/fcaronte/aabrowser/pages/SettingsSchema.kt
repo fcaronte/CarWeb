@@ -508,6 +508,10 @@ internal object SettingsSchema {
             Card(
                 listOf(
                     Heading(R.string.headunit_probe_title, R.string.headunit_probe_desc),
+                    Buttons(
+                        label = R.string.headunit_cert_label, desc = R.string.headunit_cert_desc,
+                        buttons = listOf(Btn(R.string.headunit_cert_download, act = "headunit_cert_download", outline = true)),
+                    ),
                     Buttons(buttons = listOf(Btn(R.string.headunit_probe_button, act = "headunit_probe", outline = true))),
                 )
             ),

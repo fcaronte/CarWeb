@@ -762,6 +762,11 @@
     <string name="headunit_probe_title">Android Auto fejegység-szerver (kísérleti)</string>
     <string name="headunit_probe_desc">Csatlakozik az Android Auto saját fejlesztői fejegység-szerveréhez (127.0.0.1:5277, az Android Auto fejlesztői beállításaiból indítva), közvetlenül ebből az appból, PC vagy adb nélkül. Csak azt mondja meg, lehetséges-e a kapcsolat; más nem történik.</string>
     <string name="headunit_probe_button">Kapcsolat kipróbálása</string>
+    <string name="headunit_cert_label">Autórádió teszttanúsítvány</string>
+    <string name="headunit_cert_desc">Ahhoz, hogy a fenti kapcsolat működjön, az Android Autónak az autórádió szerepre kiállított tanúsítványra van szüksége, nem a telefonéra. Ez letölt egy valódi JVC Kenwood autórádió tanúsítványt, amelyet a nyílt forráskódú aasdk/OpenAuto/Crankshaft projekt tett közzé a privát kulcsával együtt (évek óta használják a valódi Android Auto alkalmazás ellen, a Wazet és a Mapset is beleértve): aki rendelkezik vele, kiadhatja magát annak az autórádiónak. Soha nincs benne az alkalmazásban vagy a tárolóban.</string>
+    <string name="headunit_cert_download">Teszttanúsítvány letöltése</string>
+    <string name="headunit_cert_done">Tanúsítvány mentve</string>
+    <string name="headunit_cert_failed">A tanúsítvány nem lett elmentve: %1$s</string>
     <string name="phone_test_title">Próba valódi hívások és üzenetek nélkül</string>
     <string name="phone_test_intro">Hamis üzenetek és hívások, csak hogy lásd a kártyákat az autó képernyőjén. Nem küld és nem hív semmit.</string>
     <string name="phone_test_message">Hamis üzenet</string>

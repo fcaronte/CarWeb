@@ -761,6 +761,11 @@
     <string name="headunit_probe_title">Android Auto 车机服务器（实验性）</string>
     <string name="headunit_probe_desc">直接从本应用连接到 Android Auto 自身的开发车机服务器（127.0.0.1:5277，从 Android Auto 的开发者设置中启动），不需要电脑或 adb。只会说明连接是否可行，不会做其他任何事。</string>
     <string name="headunit_probe_button">试试连接</string>
+    <string name="headunit_cert_label">车载主机测试证书</string>
+    <string name="headunit_cert_desc">要让上面的连接生效，Android Auto 需要一个为车载主机角色签发的证书，而不是手机角色的证书。这里会下载一份真实的 JVC Kenwood 车载主机证书，由开源项目 aasdk/OpenAuto/Crankshaft 连同其私钥一起公开发布（多年来一直用于对接真正的 Android Auto 应用，包括 Waze 和 Maps）：拥有它的任何人都可以冒充那台车载主机。绝不会放进应用或代码仓库中。</string>
+    <string name="headunit_cert_download">下载测试证书</string>
+    <string name="headunit_cert_done">证书已保存</string>
+    <string name="headunit_cert_failed">证书未保存：%1$s</string>
     <string name="phone_test_title">无需真实来电或消息的测试</string>
     <string name="phone_test_intro">虚假的消息和来电，仅用于查看车机屏幕上的卡片。不会发送或拨打任何内容。</string>
     <string name="phone_test_message">虚假消息</string>

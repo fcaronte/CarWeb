@@ -764,6 +764,11 @@
     <string name="headunit_probe_title">Сервер автомагнитолы Android Auto (экспериментально)</string>
     <string name="headunit_probe_desc">Подключается к собственному серверу разработки Android Auto (127.0.0.1:5277, запускается в настройках разработчика Android Auto) прямо из этого приложения, без ПК и adb. Только сообщает, возможно ли подключение; больше ничего не происходит.</string>
     <string name="headunit_probe_button">Проверить подключение</string>
+    <string name="headunit_cert_label">Тестовый сертификат магнитолы</string>
+    <string name="headunit_cert_desc">Чтобы соединение выше работало, Android Auto нужен сертификат, выданный для роли магнитолы, а не телефона. Здесь скачивается настоящий сертификат магнитолы JVC Kenwood, опубликованный вместе с закрытым ключом проектом с открытым кодом aasdk/OpenAuto/Crankshaft (используется много лет против настоящего приложения Android Auto, включая Waze и Maps): у кого он есть, может выдать себя за эту магнитолу. Никогда не входит в приложение или репозиторий.</string>
+    <string name="headunit_cert_download">Скачать тестовый сертификат</string>
+    <string name="headunit_cert_done">Сертификат сохранён</string>
+    <string name="headunit_cert_failed">Сертификат не сохранён: %1$s</string>
     <string name="phone_test_title">Проверка без настоящих звонков и сообщений</string>
     <string name="phone_test_intro">Поддельные сообщения и звонки, только чтобы увидеть карточки на экране автомобиля. Ничего не отправляется и не вызывается.</string>
     <string name="phone_test_message">Поддельное сообщение</string>

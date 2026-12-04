@@ -766,6 +766,11 @@
     <string name="headunit_probe_title">خادم وحدة التحكم التجريبي لأندرويد أوتو (تجريبي)</string>
     <string name="headunit_probe_desc">يتصل بخادم وحدة التحكم التجريبي الخاص بأندرويد أوتو (127.0.0.1:5277، يُشغَّل من إعدادات المطوّر في أندرويد أوتو)، مباشرة من هذا التطبيق، بلا كمبيوتر أو adb. يخبر فقط إن كان الاتصال ممكناً؛ لا يحدث شيء آخر.</string>
     <string name="headunit_probe_button">جرّب الاتصال</string>
+    <string name="headunit_cert_label">شهادة اختبار المشغّل</string>
+    <string name="headunit_cert_desc">لكي يعمل الاتصال أعلاه، يحتاج Android Auto إلى شهادة صادرة لدور المشغّل، لا للهاتف. هذا يُنزّل شهادة حقيقية لمشغّل JVC Kenwood، نشرها مع مفتاحها الخاص مشروع مفتوح المصدر aasdk/OpenAuto/Crankshaft (يُستخدم منذ سنوات ضد تطبيق Android Auto الحقيقي، بما في ذلك Waze وMaps): من يملكها يمكنه أن يظهر بصفة ذلك المشغّل. لا تُدرج أبدًا في التطبيق أو في المستودع.</string>
+    <string name="headunit_cert_download">تنزيل شهادة الاختبار</string>
+    <string name="headunit_cert_done">تم حفظ الشهادة</string>
+    <string name="headunit_cert_failed">لم يتم حفظ الشهادة: %1$s</string>
     <string name="phone_test_title">تجربة دون مكالمات أو رسائل حقيقية</string>
     <string name="phone_test_intro">رسائل ومكالمات وهمية فقط لرؤية البطاقات على شاشة السيارة. لا يُرسل أو يُتصل بأي شيء.</string>
     <string name="phone_test_message">رسالة وهمية</string>

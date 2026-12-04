@@ -762,6 +762,11 @@
     <string name="headunit_probe_title">Android Auto हेड यूनिट सर्वर (प्रयोगात्मक)</string>
     <string name="headunit_probe_desc">Android Auto के अपने डेवलपर हेड यूनिट सर्वर से (127.0.0.1:5277, Android Auto की डेवलपर सेटिंग्स से शुरू होता है) इस ऐप से सीधे जुड़ता है, बिना PC या adb के। सिर्फ़ यह बताता है कि कनेक्शन संभव है या नहीं; और कुछ नहीं होता।</string>
     <string name="headunit_probe_button">कनेक्शन आज़माएँ</string>
+    <string name="headunit_cert_label">हेड यूनिट टेस्ट सर्टिफिकेट</string>
+    <string name="headunit_cert_desc">ऊपर का कनेक्शन काम करे इसके लिए Android Auto को फ़ोन की नहीं, ऑटोरेडियो की भूमिका के लिए जारी सर्टिफिकेट चाहिए। यह एक असली JVC Kenwood ऑटोरेडियो का सर्टिफिकेट डाउनलोड करता है, जिसे ओपन-सोर्स aasdk/OpenAuto/Crankshaft प्रोजेक्ट ने अपनी प्राइवेट की के साथ सार्वजनिक किया है (सालों से असली Android Auto ऐप के खिलाफ़ इस्तेमाल होता है, Waze और Maps समेत): जिसके पास यह है वह उस ऑटोरेडियो जैसा दिख सकता है। कभी ऐप या रिपॉज़िटरी में नहीं रखा जाता।</string>
+    <string name="headunit_cert_download">टेस्ट सर्टिफिकेट डाउनलोड करें</string>
+    <string name="headunit_cert_done">सर्टिफिकेट सहेजा गया</string>
+    <string name="headunit_cert_failed">सर्टिफिकेट सहेजा नहीं गया: %1$s</string>
     <string name="phone_test_title">असली कॉल या संदेश के बिना जाँच</string>
     <string name="phone_test_intro">नकली संदेश और कॉल, केवल कार की स्क्रीन पर कार्ड देखने के लिए। कुछ भेजा या कॉल नहीं किया जाता।</string>
     <string name="phone_test_message">नकली संदेश</string>
