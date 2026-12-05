@@ -69,7 +69,9 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
     settings.apply {
         javaScriptEnabled = true
         domStorageEnabled = true
-        mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        // Come la Main (audit S8, 30/10/2026): Zappr funziona anche così (confermato dall'utente, 06/12/2026), quindi
+        // niente motivo di lasciare passare i contenuti misti ATTIVI (javascript, iframe) qui sulla Wide
+        mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         loadWithOverviewMode = true
         useWideViewPort = true
         setSupportZoom(true)

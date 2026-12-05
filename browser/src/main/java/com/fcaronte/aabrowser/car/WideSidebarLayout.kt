@@ -11,7 +11,6 @@ import android.content.Context
 import android.graphics.Rect
 import android.util.Log
 import android.view.Gravity
-import android.view.ViewGroup
 import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -28,11 +27,14 @@ internal fun WideScreen.sidebarWidthPx(): Int = (SIDEBAR_WIDTH_DP * sidebarSizeS
  * il menu e il bordo. I tasti stanno al centro dello schermo, mai dentro le fasce dell'host; su schermi bassi si stringono, mai fuori.
  */
 internal fun WideScreen.layoutSidebar(sb: LinearLayout, width: Int, edgeInset: Int, rtl: Boolean, buttonOnLeft: Boolean = false) {
-    // Con un pannello in basso (layout verticale) la sidebar sta sopra di lui, dentro l'altezza che resta
+    // Con un pannello in basso (layout verticale) i TASTI stanno sopra di lui, dentro l'altezza che resta (sotto);
+    // lo SFONDO scuro invece copre sempre tutto lo schermo, pannello compreso (utente, 05/12/2026, foto a confronto:
+    // si fermava a metà schermo lasciando la pagina bianca sotto - i tasti devono solo restare centrati nella parte
+    // libera, non deve restringersi anche lo sfondo)
     val panel = bottomPanelPx()
     val availableHeight = surfaceHeight - panel
     sb.layoutParams = FrameLayout.LayoutParams(
-        edgeInset + width, if (panel > 0) availableHeight else ViewGroup.LayoutParams.MATCH_PARENT
+        edgeInset + width, surfaceHeight.coerceAtLeast(1)
     ).apply {
         gravity = Gravity.TOP or (if (rtl) Gravity.END else Gravity.START)
     }
