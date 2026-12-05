@@ -245,7 +245,7 @@
     function render() {
         byId('brand').textContent = S.title || 'CarWeb';
         byId('version').textContent = snap.version ? 'v' + snap.version : '';
-        byId('openMainLabel').textContent = S.openMain || '';
+        byId('openMain').setAttribute('aria-label', S.openMain || '');
         byId('voice').setAttribute('aria-label', S.voice || '');
         byId('search').setAttribute('aria-label', S.search || '');
         byId('edit').setAttribute('aria-label', S.edit || '');
