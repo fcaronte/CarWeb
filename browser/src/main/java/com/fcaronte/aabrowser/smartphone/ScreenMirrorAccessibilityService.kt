@@ -58,6 +58,26 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
             return false
         }
 
+        // `dispatchGesture` che torna vero dice solo che il sistema ha accettato la richiesta, non che il gesto sia
+        // arrivato a destinazione: un tocco accettato ma poi `onCancelled` (schermo spento, un altro gesto arrivato
+        // nel frattempo, l'app bersaglio che non lo riceve) sparisce senza nessuna traccia se non si guarda anche
+        // l'esito del callback (segnalato dall'utente, 05/12/2026: "il tocco non arriva nell'app" nonostante i tasti
+        // Indietro/Home/Recenti, che usano `performGlobalAction` e non `dispatchGesture`, funzionassero)
+        private var gestureResultsLogged = 0
+
+        private val resultCallback = object : android.accessibilityservice.AccessibilityService.GestureResultCallback() {
+            override fun onCompleted(gestureDescription: GestureDescription?) {
+                if (gestureResultsLogged < 40) {
+                    gestureResultsLogged++
+                    Log.i(TAG, "gesture completed")
+                }
+            }
+
+            override fun onCancelled(gestureDescription: GestureDescription?) {
+                Log.w(TAG, "gesture cancelled by the system")
+            }
+        }
+
         /** Un tocco nel punto ([x], [y]) in pixel dello schermo del telefono. Vero se il gesto è partito. */
         fun tap(x: Float, y: Float): Boolean {
             val service = instance ?: return missingService()
@@ -66,7 +86,7 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
             val gesture = GestureDescription.Builder()
                 .addStroke(GestureDescription.StrokeDescription(path, 0, TAP_DURATION_MS))
                 .build()
-            val started = service.dispatchGesture(gesture, null, null)
+            val started = service.dispatchGesture(gesture, resultCallback, null)
             if (!started) Log.w(TAG, "tap rejected by dispatchGesture")
             return started
         }
@@ -93,7 +113,7 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
                 strokes[move.slot] = if (move.willContinue) stroke else null
                 builder.addStroke(stroke)
             }
-            val started = service.dispatchGesture(builder.build(), null, null)
+            val started = service.dispatchGesture(builder.build(), resultCallback, null)
             if (!started) Log.w(TAG, "move rejected by dispatchGesture")
             return started
         }
