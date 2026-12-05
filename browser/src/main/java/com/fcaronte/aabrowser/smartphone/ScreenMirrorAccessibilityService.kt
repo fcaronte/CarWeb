@@ -86,7 +86,12 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
             val gesture = GestureDescription.Builder()
                 .addStroke(GestureDescription.StrokeDescription(path, 0, TAP_DURATION_MS))
                 .build()
-            val started = service.dispatchGesture(gesture, resultCallback, null)
+            val started = try {
+                service.dispatchGesture(gesture, resultCallback, null)
+            } catch (error: Exception) {
+                Log.w(TAG, "dispatchGesture failed: ${error.javaClass.simpleName} ${error.message}")
+                false
+            }
             if (!started) Log.w(TAG, "tap rejected by dispatchGesture")
             return started
         }
@@ -105,15 +110,35 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
             loggedMissingService = false
             if (moves.isEmpty()) return false
             val builder = GestureDescription.Builder()
-            for (move in moves) {
-                val path = Path().apply { moveTo(move.fromX, move.fromY); lineTo(move.toX, move.toY) }
-                val previous = strokes[move.slot]
-                val stroke = previous?.continueStroke(path, 0, durationMs, move.willContinue)
-                    ?: GestureDescription.StrokeDescription(path, 0, durationMs, move.willContinue)
-                strokes[move.slot] = if (move.willContinue) stroke else null
-                builder.addStroke(stroke)
+            try {
+                for (move in moves) {
+                    val path = Path().apply { moveTo(move.fromX, move.fromY); lineTo(move.toX, move.toY) }
+                    val previous = strokes[move.slot]
+                    val stroke = previous?.continueStroke(path, 0, durationMs, move.willContinue)
+                        ?: GestureDescription.StrokeDescription(path, 0, durationMs, move.willContinue)
+                    strokes[move.slot] = if (move.willContinue) stroke else null
+                    builder.addStroke(stroke)
+                }
+            } catch (error: Exception) {
+                // `continueStroke` può rifiutare uno stroke che il sistema non considera più continuabile (un
+                // pizzico che finisce in un momento storto): senza questo try/catch l'eccezione saliva fino al
+                // chiamante (il gestore del tocco della Wide, chiamato dall'host), senza nessuna riga nel nostro
+                // log, e lasciava `strokes` con un riferimento vecchio che bloccava anche i tocchi dopo
+                // (segnalato dall'utente, 05/12/2026: "provato un tocco con 2 dita... poi ha smesso di funzionare
+                // anche il singolo tocco")
+                Log.w(TAG, "continueStroke failed: ${error.javaClass.simpleName} ${error.message}")
+                strokes[0] = null
+                strokes[1] = null
+                return false
             }
-            val started = service.dispatchGesture(builder.build(), resultCallback, null)
+            val started = try {
+                service.dispatchGesture(builder.build(), resultCallback, null)
+            } catch (error: Exception) {
+                Log.w(TAG, "dispatchGesture failed: ${error.javaClass.simpleName} ${error.message}")
+                strokes[0] = null
+                strokes[1] = null
+                false
+            }
             if (!started) Log.w(TAG, "move rejected by dispatchGesture")
             return started
         }
