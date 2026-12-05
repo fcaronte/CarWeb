@@ -365,16 +365,22 @@ private fun MirrorAppContent(
     }
 
     LaunchedEffect(Unit) {
-        // L'app va aperta per davvero sul telefono (il mirroring specchia tutto lo schermo, non una sola app): senza,
-        // lo schermo del telefono resta su CarWeb stessa e si vede CarWeb dentro CarWeb, spesso nero (segnalato
-        // dall'utente, 29/11/2026). "Home" (tasto Home della barra) non ha un'app da aprire: resta quello che c'era
-        if (packageName != VirtualApps.HOME) ScreenMirror.launchAppOnPhone(context, packageName)
         ScreenMirror.requestMirroring(context)
         // Il consenso è un'attività di sistema a parte: nessun modo diretto di saperlo finito da qui, si controlla
         while (!granted) {
             kotlinx.coroutines.delay(300)
             granted = com.fcaronte.aabrowser.direct.ProjectionAudio.isActive()
         }
+        // L'app va aperta per davvero sul telefono SOLO dopo il consenso (il mirroring specchia tutto lo schermo, non
+        // una sola app; senza, lo schermo del telefono resta su CarWeb stessa e si vede CarWeb dentro CarWeb, spesso
+        // nero: segnalato dall'utente, 29/11/2026). Aprirla PRIMA o insieme alla richiesta di consenso correva il
+        // rischio che la transizione interna dell'app aperta (es. una sua schermata di avvio che torna in primo
+        // piano da sola, qualche centinaio di ms dopo) riportasse avanti quel task e nascondesse la finestra di
+        // sistema del consenso ancora senza risposta dietro di lei: l'utente toccava "Consenti" ma il tocco finiva
+        // sull'app aperta, non sul vero dialogo, che restava per sempre senza risposta (visto con Waze nel log del
+        // 05/12/2026, task 65635 mandato TO_BACK da "participants: ... com.waze/.FreeMapAppActivity"). "Home" (tasto
+        // Home della barra) non ha un'app da aprire: resta quello che c'era
+        if (packageName != VirtualApps.HOME) ScreenMirror.launchAppOnPhone(context, packageName)
         // L'oscuramento automatico (pannello 4) esisteva ma non partiva mai da nessuna parte: la luminosità scendeva
         // solo col tasto a mano, mai da sola (segnalato dall'utente, 29/11/2026). Niente senza il permesso
         // "Visualizza sopra altre app" (controllato dentro `start`); chiamarla di nuovo con la finestra già aperta non fa niente

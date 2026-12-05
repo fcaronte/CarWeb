@@ -355,7 +355,10 @@ class WideVirtualApp(
             mirrorGranted = com.fcaronte.aabrowser.direct.ProjectionAudio.isActive()
             viewOnlyNoticeDismissed = false
             mirrorTracker = MirrorTouchTracker(ViewConfiguration.get(carContext).scaledTouchSlop.toFloat())
-            if (packageName != VirtualApps.HOME) ScreenMirror.launchAppOnPhone(carContext, packageName)
+            // L'app si apre sul telefono solo in onMirrorGranted(), DOPO il consenso: aprirla prima correva il
+            // rischio che la sua transizione interna (es. una schermata di avvio che torna avanti da sola, qualche
+            // centinaio di ms dopo) nascondesse la finestra di sistema del consenso ancora senza risposta, facendo
+            // arrivare il tocco su "Consenti" all'app invece che al vero dialogo (visto con Waze, log del 05/12/2026)
             ScreenMirror.requestMirroring(carContext)
             if (mirrorGranted) onMirrorGranted() else pollMirrorConsent()
         } else if (mirrorGranted) {
@@ -381,6 +384,10 @@ class WideVirtualApp(
 
     private fun onMirrorGranted() {
         mirrorGranted = true
+        // L'app va aperta per davvero sul telefono SOLO ora, col consenso già dato (il mirroring specchia tutto lo
+        // schermo, non una sola app; senza, lo schermo del telefono resta su CarWeb stessa: segnalato dall'utente,
+        // 29/11/2026). "Home" (tasto Home della barra) non ha un'app da aprire: resta quello che c'era
+        mirrorPackageName?.takeIf { it != VirtualApps.HOME }?.let { ScreenMirror.launchAppOnPhone(carContext, it) }
         updateStatus()
         // Niente senza il permesso "Visualizza sopra altre app" (controllato dentro start); richiamarla con la finestra già aperta non fa niente
         ScreenMirrorDimOverlay.start(carContext)
