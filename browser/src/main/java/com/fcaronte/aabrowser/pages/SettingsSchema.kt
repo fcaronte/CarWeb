@@ -500,6 +500,14 @@ internal object SettingsSchema {
                     listOf(
                         Heading(R.string.direct_title, R.string.direct_intro),
                         Switch("direct_mode", R.string.direct_mode_label, R.string.direct_mode_desc),
+                        // Una volta configurata, il tasto per collegarsi subito (richiesta dell'utente, 05/12/2026: "una
+                        // volta configurata non serve scorrere tutto il menu per cercare il tasto connetti") sta qui,
+                        // appena dopo l'interruttore di accensione, non in fondo alla scheda Wireless
+                        Buttons(
+                            descKey = "direct_audio_info",
+                            buttons = listOf(Btn(R.string.direct_wireless_connect, act = "direct_wireless_connect")),
+                            showIf = listOf(on("direct_mode")),
+                        ),
                         Switch("direct_dev_server", R.string.direct_dev_label, R.string.direct_dev_desc, showIf = listOf(on("direct_mode"))),
                         Switch("direct_test_page", R.string.direct_test_label, R.string.direct_test_desc, showIf = listOf(on("direct_mode"))),
                     )
@@ -636,12 +644,10 @@ internal object SettingsSchema {
                         "direct_phone_volume_percent", 0, 100, 10,
                         label = R.string.direct_phone_volume_label, desc = R.string.direct_phone_volume_desc, unit = "%"
                     ),
-                    // L'audio va con Shizuku se è pronto; altrimenti, a ogni collegamento, con la condivisione dello schermo
+                    // Il tasto per collegarsi ora è in cima alla sezione, appena dopo l'interruttore di accensione
                     Buttons(
-                        descKey = "direct_audio_info",
                         buttons = listOf(
                             Btn(R.string.direct_wireless_permissions, nat = "direct_wireless_permissions", outline = true, notPhone = R.string.not_available_in_car),
-                            Btn(R.string.direct_wireless_connect, act = "direct_wireless_connect"),
                         ),
                     ),
                 ),
