@@ -186,6 +186,26 @@ object TabManager {
         }
     }
 
+    /**
+     * Sostituisce indirizzo e titolo di una scheda che già esiste, senza chiuderla e riaprirne un'altra: lo stesso
+     * `WebView` resta attaccato (la sua `LaunchedEffect(url)` in [com.fcaronte.aabrowser.ui.BrowserScreen] fa il
+     * `loadUrl` da sola) e niente preferenze del sito di prima (desktop, zoom) resta sulla pagina nuova.
+     * [closeTab] + [addTab] per lo stesso scopo distrugge e ricrea la scheda: nella finestra nascosta della ripresa
+     * automatica ([com.fcaronte.aabrowser.mediaservice.ResumeHost]) questo capitava a pochi millisecondi dall'apertura
+     * della scheda, prima che disegnasse il primo fotogramma, e la ripresa non partiva più (impostando come pagina
+     * iniziale un sito dello stesso host della pagina da riprendere, per esempio un mix di YouTube: segnalato
+     * dall'utente, 05/12/2026).
+     */
+    fun replaceTabContent(id: String, url: String, title: String) {
+        val index = tabs.indexOfFirst { it.id == id }
+        if (index != -1) {
+            tabs[index] = tabs[index].copy(
+                url = url, title = title, faviconUrl = null,
+                desktopModeOverride = null, mobileZoomOverride = null, desktopZoomOverride = null
+            )
+        }
+    }
+
     fun closeTab(index: Int) {
         if (index in tabs.indices) {
             if (tabs[index].id == sideBySidePartner) clearSideBySide()

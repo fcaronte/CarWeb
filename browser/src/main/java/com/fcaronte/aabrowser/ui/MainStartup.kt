@@ -151,11 +151,17 @@ internal fun runMainResume(context: Context, host: MainStartupHost) {
             host.currentScreen = Screen.Browser
             return
         }
+        val resumeTitle = android.net.Uri.parse(resumeUrl).host ?: ""
         if (old != -1) {
+            // Sostituisce la pagina della scheda che c'è già invece di chiuderla e riaprirne una (replaceTabContent):
+            // chiudere la scheda appena aperta dal passo 2 (per esempio la pagina iniziale, se è dello stesso sito di
+            // resumeUrl) PRIMA che disegni il primo fotogramma bloccava la ripresa nella finestra nascosta di ResumeHost
             detachResumePoint(TabManager.tabs[old].id)
-            TabManager.closeTab(old)
+            TabManager.replaceTabContent(TabManager.tabs[old].id, resumeUrl, resumeTitle)
+            TabManager.switchTab(old)
+        } else {
+            TabManager.addTab(url = resumeUrl, title = resumeTitle)
         }
-        TabManager.addTab(url = resumeUrl, title = android.net.Uri.parse(resumeUrl).host ?: "")
         host.currentScreen = Screen.Browser
     }
 }
