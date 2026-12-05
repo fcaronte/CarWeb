@@ -566,8 +566,6 @@
     <string name="vapp_mirror_brightness_down">خفض السطوع</string>
     <string name="vapp_mirror_brightness_up">رفع السطوع</string>
     <string name="vapp_mirror_brightness">السطوع</string>
-    <string name="vapp_mirror_stretch_on">تمديد الشاشة لملء الإطار (بدون أشرطة سوداء)</string>
-    <string name="vapp_mirror_stretch_off">استعادة النسب الأصلية</string>
     <string name="vapp_mirror_overlay_label">العرض فوق التطبيقات الأخرى (تعتيم تلقائي)</string>
     <string name="vapp_mirror_overlay_desc">يتيح لاستنساخ الشاشة أن يخفض سطوع شاشة الهاتف الحقيقية بمفرده بعد فترة بدون لمس، ويعيده فورًا عند أول لمسة.</string>
     <string name="vapp_mirror_overlay_open">فتح الإذن</string>

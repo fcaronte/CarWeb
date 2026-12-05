@@ -562,8 +562,6 @@
     <string name="vapp_mirror_brightness_down">चमक घटाएँ</string>
     <string name="vapp_mirror_brightness_up">चमक बढ़ाएँ</string>
     <string name="vapp_mirror_brightness">चमक</string>
-    <string name="vapp_mirror_stretch_on">भरने के लिए खींचें (काली पट्टियाँ नहीं)</string>
-    <string name="vapp_mirror_stretch_off">मूल अनुपात बहाल करें</string>
     <string name="vapp_mirror_overlay_label">अन्य ऐप्स के ऊपर दिखाएं (अपने-आप मंद होना)</string>
     <string name="vapp_mirror_overlay_desc">मिररिंग को कुछ देर तक कोई तोच न होने पर फ़ोन की असली स्क्रीन अपने-आप मंद करने देता है, और पहले तोच पर तुरंत वापस लौटाता है।</string>
     <string name="vapp_mirror_overlay_open">अनुमति खोलें</string>

@@ -561,8 +561,6 @@
     <string name="vapp_mirror_brightness_down">降低亮度</string>
     <string name="vapp_mirror_brightness_up">提高亮度</string>
     <string name="vapp_mirror_brightness">亮度</string>
-    <string name="vapp_mirror_stretch_on">拉伸填满（消除黑边）</string>
-    <string name="vapp_mirror_stretch_off">恢复原始比例</string>
     <string name="vapp_mirror_overlay_label">显示在其他应用上层（自动调暗）</string>
     <string name="vapp_mirror_overlay_desc">让镜像在一段时间没有触摸后自动调暗手机的真实屏幕亮度，并在第一次触摸时立刻恢复。</string>
     <string name="vapp_mirror_overlay_open">打开权限</string>

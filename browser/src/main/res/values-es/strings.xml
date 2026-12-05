@@ -563,8 +563,6 @@
     <string name="vapp_mirror_brightness_down">Bajar el brillo</string>
     <string name="vapp_mirror_brightness_up">Subir el brillo</string>
     <string name="vapp_mirror_brightness">Brillo</string>
-    <string name="vapp_mirror_stretch_on">Estirar para llenar (sin bandas negras)</string>
-    <string name="vapp_mirror_stretch_off">Restaurar las proporciones</string>
     <string name="vapp_mirror_overlay_label">Mostrar sobre otras apps (atenuación automática)</string>
     <string name="vapp_mirror_overlay_desc">Permite que el mirroring baje solo el brillo real del teléfono tras un rato sin tocarlo, y lo devuelva de inmediato al primer toque.</string>
     <string name="vapp_mirror_overlay_open">Abrir el permiso</string>

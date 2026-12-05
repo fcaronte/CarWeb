@@ -563,8 +563,6 @@
     <string name="vapp_mirror_brightness_down">Baisser la luminosité</string>
     <string name="vapp_mirror_brightness_up">Augmenter la luminosité</string>
     <string name="vapp_mirror_brightness">Luminosité</string>
-    <string name="vapp_mirror_stretch_on">Étirer pour remplir (sans bandes noires)</string>
-    <string name="vapp_mirror_stretch_off">Rétablir les proportions</string>
     <string name="vapp_mirror_overlay_label">Affichage par-dessus les autres applis (assombrissement automatique)</string>
     <string name="vapp_mirror_overlay_desc">Permet au mirroring de baisser tout seul la luminosité réelle du téléphone après un moment sans contact, et de la remettre aussitôt au premier toucher.</string>
     <string name="vapp_mirror_overlay_open">Ouvrir l’autorisation</string>

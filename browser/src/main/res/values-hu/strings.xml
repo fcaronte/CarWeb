@@ -562,8 +562,6 @@
     <string name="vapp_mirror_brightness_down">Fényerő csökkentése</string>
     <string name="vapp_mirror_brightness_up">Fényerő növelése</string>
     <string name="vapp_mirror_brightness">Fényerő</string>
-    <string name="vapp_mirror_stretch_on">Kitöltés nyújtással (fekete sávok nélkül)</string>
-    <string name="vapp_mirror_stretch_off">Eredeti arány visszaállítása</string>
     <string name="vapp_mirror_overlay_label">Megjelenítés más appok felett (automatikus elhalványítás)</string>
     <string name="vapp_mirror_overlay_desc">Lehetővé teszi, hogy a mirroring magától elhalványítsa a telefon valódi kijelzőjét egy kis érintés nélküli idő után, és az első érintésre azonnal visszaállítsa.</string>
     <string name="vapp_mirror_overlay_open">Engedély megnyitása</string>

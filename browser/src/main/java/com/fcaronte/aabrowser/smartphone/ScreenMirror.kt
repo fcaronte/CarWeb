@@ -131,16 +131,6 @@ object ScreenMirror {
     }
 
     /**
-     * Ridimensiona il display condiviso del mirroring già creato, per «Forza lo stretch» (riempire il pannello
-     * deformando l'immagine, invece delle proporzioni vere del telefono) e per tornare a quelle quando si spegne.
-     * Mai un nuovo `createVirtualDisplay`: come [forceRotation], solo [ScreenMirrorSession.resize] sul display che
-     * c'è già. Senza, la `TextureView` risultava "allargata per un istante e poi di nuovo proporzionata, con lo
-     * spazio nero spostato da un lato" (segnalato dall'utente, 07/12/2026): cambiare solo le dimensioni della vista
-     * non basta, perché il display condiviso continuava a mandare i fotogrammi nelle proporzioni vere del telefono.
-     */
-    fun resizeMirror(widthPx: Int, heightPx: Int, dpi: Int): Boolean = mirrorSession?.resize(widthPx, heightPx, dpi) ?: false
-
-    /**
      * Il mirroring non serve più per davvero (tasto «Ferma il mirroring» della notifica, o il sistema che toglie da
      * solo la condivisione): chiamata SOLO da [ScreenMirrorService.onDestroy], non quando si chiude una singola
      * scheda di Altre App (altrimenti il permesso andrebbe richiesto a ogni app, segnalato dall'utente). Libera il

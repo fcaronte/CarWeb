@@ -564,8 +564,6 @@
     <string name="vapp_mirror_brightness_down">Уменьшить яркость</string>
     <string name="vapp_mirror_brightness_up">Увеличить яркость</string>
     <string name="vapp_mirror_brightness">Яркость</string>
-    <string name="vapp_mirror_stretch_on">Растянуть на весь экран (без чёрных полос)</string>
-    <string name="vapp_mirror_stretch_off">Восстановить пропорции</string>
     <string name="vapp_mirror_overlay_label">Отображение поверх других приложений (автоматическое затемнение)</string>
     <string name="vapp_mirror_overlay_desc">Позволяет дублированию экрана самому приглушать настоящую яркость телефона после паузы без касаний и сразу возвращать её при первом касании.</string>
     <string name="vapp_mirror_overlay_open">Открыть разрешение</string>

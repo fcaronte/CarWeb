@@ -562,8 +562,6 @@
     <string name="vapp_mirror_brightness_down">Helligkeit verringern</string>
     <string name="vapp_mirror_brightness_up">Helligkeit erhöhen</string>
     <string name="vapp_mirror_brightness">Helligkeit</string>
-    <string name="vapp_mirror_stretch_on">Bildschirm ausfüllen (keine schwarzen Balken)</string>
-    <string name="vapp_mirror_stretch_off">Seitenverhältnis wiederherstellen</string>
     <string name="vapp_mirror_overlay_label">Über anderen Apps anzeigen (automatisches Abdunkeln)</string>
     <string name="vapp_mirror_overlay_desc">Lässt das Mirroring den echten Bildschirm des Telefons von selbst abdunkeln, nachdem er eine Weile nicht berührt wurde, und beim ersten Tippen sofort wieder aufhellen.</string>
     <string name="vapp_mirror_overlay_open">Berechtigung öffnen</string>

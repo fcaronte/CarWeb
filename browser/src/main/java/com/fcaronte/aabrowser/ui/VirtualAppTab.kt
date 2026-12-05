@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Brightness6
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DarkMode
@@ -355,10 +354,6 @@ private fun MirrorAppContent(
     // nel pannello dello schermo diviso verticale (come un telefono), e il tasto della barra li scambia a mano
     var rotation by remember { mutableIntStateOf(if (split) Surface.ROTATION_0 else Surface.ROTATION_90) }
     var brightnessDimmed by remember { mutableStateOf(false) }
-    // Forza il riempimento del pannello invece delle proporzioni vere del telefono (utente, 06/12/2026: un video a
-    // schermo intero sullo smartphone con proporzioni diverse da quelle dell'auto lascia bordi neri): spento di
-    // serie (le proporzioni vere restano il comportamento giusto per il resto dell'interfaccia del telefono)
-    var stretchForced by remember { mutableStateOf(false) }
     // L'avviso "solo visione" (senza il permesso di accessibilità) sparisce da solo dopo qualche secondo invece di
     // restare per sempre (richiesta dell'utente, 06/12/2026: "mi sta bene che esca... ma poi deve andare via la
     // scritta altrimenti rompe le scatole"): senza accessibilità `isRunning()` non diventa mai vero da solo, quindi
@@ -446,8 +441,6 @@ private fun MirrorAppContent(
                     if (brightnessDimmed) ScreenMirror.setBrightnessPercent(context, MIRROR_DIM_PERCENT) else ScreenMirror.restoreBrightness(context)
                 }
             },
-            onToggleStretch = { stretchForced = !stretchForced },
-            stretchForced = stretchForced,
         )
     }
 
@@ -494,28 +487,8 @@ private fun MirrorAppContent(
                         } else 1f
                         val renderedWidth = with(density) { (targetW * scale).toDp() }
                         val renderedHeight = with(density) { (targetH * scale).toDp() }
-                        // Il display CONDIVISO manda i fotogrammi nelle proporzioni vere del telefono finché non
-                        // gli si chiede altro: senza questo, «Forza lo stretch» cambiava solo le misure della
-                        // `TextureView` e l'immagine restava proporzionata (spazio nero spostato, non sparito:
-                        // segnalato dall'utente, 07/12/2026, sia qui che nella Wide, stesso meccanismo condiviso)
-                        LaunchedEffect(stretchForced, boxWidthPx, boxHeightPx, targetW, targetH, targetDpi) {
-                            if (stretchForced && boxWidthPx > 0 && boxHeightPx > 0) {
-                                ScreenMirror.resizeMirror(boxWidthPx.toInt(), boxHeightPx.toInt(), targetDpi)
-                            } else {
-                                ScreenMirror.resizeMirror(targetW, targetH, targetDpi)
-                            }
-                        }
-                        // «Forza lo stretch» (tasto della barra): riempie tutto il pannello invece delle proporzioni
-                        // vere del telefono, a costo di deformare l'immagine — utile quando un video a schermo intero
-                        // sullo smartphone lascia bordi neri per via delle proporzioni diverse dell'auto. Il tocco
-                        // resta corretto comunque (sotto, `phonePoint` scala sempre sulle misure vere della vista)
-                        val textureModifier = if (stretchForced) {
-                            Modifier.fillMaxSize()
-                        } else {
-                            Modifier.align(Alignment.Center).width(renderedWidth).height(renderedHeight)
-                        }
                         AndroidView(
-                            modifier = textureModifier,
+                            modifier = Modifier.align(Alignment.Center).width(renderedWidth).height(renderedHeight),
                             factory = { ctx ->
                             TextureView(ctx).apply {
                                 surfaceTextureListener = object : TextureView.SurfaceTextureListener {
@@ -652,10 +625,6 @@ private fun VirtualAppSidebar(
     onRecents: (() -> Unit)? = null,
     onRotate: (() -> Unit)? = null,
     onBrightness: (() -> Unit)? = null,
-    // Solo nel mirroring: forza il riempimento del pannello quando le proporzioni vere del telefono lasciano bordi
-    // neri (un video a schermo intero sullo smartphone, per esempio)
-    onToggleStretch: (() -> Unit)? = null,
-    stretchForced: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -684,14 +653,6 @@ private fun VirtualAppSidebar(
         if (onStandby != null) SidebarButton(Icons.Default.DarkMode, R.string.vapp_standby_now, onStandby)
         if (onRotate != null) SidebarButton(Icons.Default.ScreenRotation, R.string.vapp_mirror_rotate, onRotate)
         if (onBrightness != null) SidebarButton(Icons.Default.Brightness6, R.string.vapp_mirror_brightness, onBrightness)
-        if (onToggleStretch != null) {
-            SidebarButton(
-                Icons.Default.AspectRatio,
-                if (stretchForced) R.string.vapp_mirror_stretch_off else R.string.vapp_mirror_stretch_on,
-                onToggleStretch,
-                tint = if (stretchForced) Color(0xFF8AB4F8) else Color.White
-            )
-        }
         // La barra delle schede della Main: nascosta (azzurro) per dare più spazio all'app
         if (onToggleTabBar != null) {
             SidebarButton(

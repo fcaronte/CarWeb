@@ -570,8 +570,6 @@
     <string name="vapp_mirror_brightness_down">Lower brightness</string>
     <string name="vapp_mirror_brightness_up">Raise brightness</string>
     <string name="vapp_mirror_brightness">Brightness</string>
-    <string name="vapp_mirror_stretch_on">Stretch to fill (no black bars)</string>
-    <string name="vapp_mirror_stretch_off">Restore proportions</string>
     <string name="vapp_mirror_overlay_label">Display over other apps (automatic dimming)</string>
     <string name="vapp_mirror_overlay_desc">Lets mirroring dim the phone\'s real screen by itself after a while with no touch on it, and bring it straight back on the first touch.</string>
     <string name="vapp_mirror_overlay_open">Open permission</string>
