@@ -3,6 +3,7 @@ package com.fcaronte.aabrowser.smartphone
 
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
+import android.media.projection.MediaProjection
 import android.util.Log
 import android.view.Surface
 import com.fcaronte.aabrowser.direct.ProjectionAudio
@@ -23,15 +24,31 @@ import com.fcaronte.aabrowser.direct.ProjectionAudio
 class ScreenMirrorSession(private val width: Int, private val height: Int, private val dpi: Int) {
     private var display: VirtualDisplay? = null
 
+    // Il consenso (MediaProjection) per cui [display] è stato creato: ogni nuovo consenso (es. una nuova connessione
+    // in Modalità Diretta senza Shizuku) dà un oggetto MediaProjection DIVERSO (ProjectionAudio.adopt() lo ricrea da
+    // zero). Riusare il vecchio VirtualDisplay con un `setSurface` su un consenso già finito non dà errore ma non
+    // mostra più niente (solo "Update surface", mai un nuovo frame): segnalato dall'utente, 05/12/2026 ("do subito il
+    // permesso... poi quando avvio le app in teoria ha già il permesso ma non si vede l'app"), visto nel log senza
+    // alcuna riga "Creating virtual display: CarWebMirror" per quella sessione, segno che l'oggetto era quello vecchio
+    private var createdForProjection: MediaProjection? = null
+
     val running: Boolean get() = display != null
 
     /** La vista ha una superficie (nuova o di nuovo la stessa scheda): la dà al display, creandolo la prima volta. */
     fun attach(surface: Surface): Boolean {
+        val current = ProjectionAudio.projection()
         display?.let {
-            runCatching { it.setSurface(surface) }
-            return true
+            if (createdForProjection === current && current != null) {
+                runCatching { it.setSurface(surface) }
+                return true
+            }
+            // Il consenso di prima non vale più (finito, o sostituito da uno nuovo): il display è muto, va rifatto
+            Log.i(TAG, "screen sharing consent changed: recreating the mirror display")
+            runCatching { it.release() }
+            display = null
+            createdForProjection = null
         }
-        val projection = ProjectionAudio.projection() ?: run {
+        val projection = current ?: run {
             Log.i(TAG, "no screen sharing: cannot mirror")
             return false
         }
@@ -42,6 +59,7 @@ class ScreenMirrorSession(private val width: Int, private val height: Int, priva
                 surface, null, null,
             )
             display = created
+            createdForProjection = if (created != null) projection else null
             if (created == null) Log.w(TAG, "createVirtualDisplay returned null")
             created != null
         } catch (error: Exception) {
@@ -75,6 +93,7 @@ class ScreenMirrorSession(private val width: Int, private val height: Int, priva
     fun stop() {
         runCatching { display?.release() }
         display = null
+        createdForProjection = null
     }
 
     companion object {
