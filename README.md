@@ -90,7 +90,8 @@ from the misuse of this application. Use at your own risk.
   SponsorBlock data is CC BY-NC-SA 4.0.
 * **Voice commands:** a microphone button in both apps (and on the Android Auto player while it
   shows the weather), or a double tap on ⏮ at the steering wheel, to play songs, videos, radio stations and TV
-  channels, podcasts, search, open favorites and sites and control the player. See [Voice commands](#voice-commands).
+  channels, podcasts, search, open favorites and sites and control the player. On Spotify, "play … on Spotify" searches
+  and starts playing it by itself when the first result is a close enough match (new in 3.0). See [Voice commands](#voice-commands).
 * **Steering wheel keys on YouTube:** on a single video ⏮ ⏭ jump 10 seconds, like the buttons Android Auto shows. In
   Settings you can choose previous/next video instead (⏭ opens the first suggested video), and the keys follow the choice.
   Saying "next" opens the suggested video in both cases.
@@ -112,6 +113,7 @@ from the misuse of this application. Use at your own risk.
   Widevine L1) stays black: Android does not allow it on a virtual screen. Apps that hide their windows (Poste, banks) are shown when the
   phone allows it (CarWeb always asks) and otherwise stay black, as in AnyAuto: CarWeb tells you when an app stays black. The size of the apps is a choice in Settings. Portrait-only apps are shown with side bands. The idea comes
   from [AnyAuto](https://github.com/GitMag/AnyAuto); the code is ours. Not every phone allows it: see the status at the top of the page. Split view (Settings > Other Apps) puts the browser and the app side by side, 65/35 by default; in CarWebWide Android Auto gives no finger position for drags, so scrolling and Back go to the panel you touched last.
+  **Without Shizuku (new in 3.0):** apps show through Android's own screen mirroring instead (one system permission the first time, covering every app opened afterwards), with a side bar for recents/back/home (needs the Accessibility permission), rotate, dim the phone screen, and "Force stretch" to fill the car screen without black bars on a phone with different proportions than the car's. A video played full screen on the phone follows.
 * **Tab bar buttons (new in 2.8):** in Settings you choose which buttons show at the right of the tab bar, in what order and how many are
   visible together; the others are one swipe away.
 * **Audio boost (new in 2.8):** Settings > Audio boost raises the volume of pages and compatible media from 0 to +15 dB (it may not work on
@@ -122,7 +124,26 @@ from the misuse of this application. Use at your own risk.
   computer browser (Esc or Alt+← back, F5 reload, Ctrl+L search, Ctrl+T, Ctrl+W and Ctrl+Tab for tabs). It works in CarWeb and CarWebWide,
   and, like everything else on the car screen, only while the car is parked (or with Passenger mode). The pointer speed is a choice in Settings.
 
-  ![Long-press the CarWeb icon for quick actions](assets/shortcut-menu.jpg)
+  <img src="assets/shortcut-menu.jpg" alt="Long-press the CarWeb icon for quick actions" width="280">
+
+* **Direct mode (new in 3.0, experimental):** CarWeb can take Android Auto's place on the phone and talk to the car's head unit
+  itself, over USB or over Wi-Fi after pairing the car's Bluetooth once, with real touches and none of the Android Auto limits
+  listed above (full keyboard, drag gestures, double-tap zoom). A paired car that offers wireless Android Auto can be
+  recognised and connected automatically from then on (Settings > Direct mode > "Recognise cars by itself"), or chosen by
+  hand; a dropped wireless connection is retried by itself for a few minutes while the car is still in range. Sound reaches
+  the car automatically with [Shizuku](https://shizuku.rikka.app) running; without it, through Android's own screen sharing
+  (confirmed on the phone once). Off by default, with its own section in Settings; tried so far on a Ford SYNC 3.2, an Opel
+  and a Skoda, but still new and not tried in most cars — the driver should not rely on it yet. It can also be tried without
+  a real car: turn on the development server in Settings > Direct mode, run `adb forward tcp:5277 localabstract:carweb_hu`
+  from a computer, then connect Google's Desktop Head Unit (or the open-source Open Head Unit) to `localhost:5277`.
+* **Phone and messages in the car (new in 3.0):** two pages, reachable like any favorite from the home screen, show the
+  notifications of your messaging apps (WhatsApp, Signal, SMS…) with reading aloud and replies by voice or by keyboard, and
+  let you answer, decline, hang up or place calls, search your contacts and see recent calls. Nothing is saved or sent
+  anywhere beyond your own reply, the text of messages never reaches the log, and it can be hidden entirely for passengers'
+  privacy. Needs notification access (and, for calls, the phone permissions), granted on the phone in Settings > Phone and
+  messages.
+* **Clock and weather on the home (new in 3.0):** Settings > "Clock and weather on the home" shows the time, date and
+  weather on the CarWeb and CarWebWide home screens (always shown in Direct mode).
 * **What's new (new in 2.8):** the first time you open the app after an update a box lists what changed; Settings > What's new shows it again.
 * **One settings page for CarWeb and CarWebWide (new in 2.8):** the same page, with sections you can open and close, on the phone, in the car
   and on CarWebWide (gear in the side menu, or the button on the home). What only the phone can do (files, addresses and passwords, backup)
@@ -235,7 +256,7 @@ of those sessions.
   * **Other devices:** Works using Shizuku integration in KingInstaller.
   * **Xiaomi / POCO / Redmi:** Works fine. It is not certain whether it needs Shizuku in KingInstaller or not: try both ways.
   * **Vivo:** Reports say it does not work. Not tested by the author.
-  * **Direct mode (next update):** it does not use KingInstaller or the Android Auto "unlocking", because it takes the place of Android Auto and talks to the car's head unit itself, so it should work on any phone, Vivo included (not yet tried on those brands), with the app installed the normal way. **Shizuku** makes the sound and the phone apps on the car screen work automatically; **without Shizuku** the sound still reaches the car through Android's own screen sharing (confirmed on the phone at each connection) — meant mainly for whoever has trouble with KingInstaller or Shizuku itself. Phone apps on the car screen still need Shizuku either way.
+  * **Direct mode (3.0, experimental):** it does not use KingInstaller or the Android Auto "unlocking", because it takes the place of Android Auto and talks to the car's head unit itself, so it should work on any phone, Vivo included (not yet tried on those brands), with the app installed the normal way. **Shizuku** makes the sound and the phone apps on the car screen work automatically; **without Shizuku** the sound still reaches the car through Android's own screen sharing (confirmed on the phone at each connection) — meant mainly for whoever has trouble with KingInstaller or Shizuku itself. Phone apps on the car screen still need Shizuku either way.
 * **Important:** Remember to enable **"Unknown sources"** in the Android Auto developer options on your phone.
 * **Testing:** Primarily tested on a **Samsung S24 Ultra**.
 
@@ -368,7 +389,8 @@ proprio rischio e pericolo.
   un'impronta del video, mai quale video). I dati di SponsorBlock sono CC BY-NC-SA 4.0.
 * **Comandi vocali:** pulsante microfono nelle due app (e sul player di Android Auto quando mostra
   il meteo), o doppio tocco su ⏮ al volante, per far partire canzoni, video, stazioni radio, canali TV e podcast,
-  cercare, aprire preferiti e siti e comandare il player. Vedi [Comandi vocali](#comandi-vocali).
+  cercare, aprire preferiti e siti e comandare il player. Vedi [Comandi vocali](#comandi-vocali). Su Spotify, «metti
+  … su Spotify» cerca e lo fa partire da solo quando il primo risultato corrisponde abbastanza (novità 3.0).
 * **Tasti al volante su YouTube:** su un video singolo ⏮ ⏭ saltano di 10 secondi, come i pulsanti che mostra Android Auto.
   Nelle Impostazioni si può scegliere video precedente/successivo (⏭ apre il primo video suggerito), e i tasti seguono la scelta.
   A voce «avanti» o «manda avanti» apre il video suggerito in tutti e due i casi.
@@ -393,6 +415,11 @@ proprio rischio e pericolo.
   quando un'app resta nera. La dimensione delle app si sceglie nelle Impostazioni. Le app solo verticali si vedono con
   due bande ai lati. L'idea viene da [AnyAuto](https://github.com/GitMag/AnyAuto); il codice è nostro. Non tutti i telefoni lo permettono: lo stato
   è in alto nella pagina. Lo schermo diviso (Impostazioni > Altre App) mette il browser e l'app uno accanto all'altra, 65/35 di serie; in CarWebWide Android Auto non dà la posizione del dito nei trascinamenti, quindi scorrimento e Indietro vanno al pannello toccato per ultimo.
+  **Senza Shizuku (novità 3.0):** le app si vedono con lo specchio dello schermo di Android (un solo
+  permesso di sistema la prima volta, valido per ogni app aperta dopo), con una barra laterale per
+  recenti/indietro/home (serve il permesso di Accessibilità), ruota, abbassa lo schermo del telefono e «Forza lo
+  stretch» per riempire lo schermo dell'auto senza bande nere su un telefono con proporzioni diverse da quelle
+  dell'auto. Un video a schermo intero sul telefono segue.
 * **Pulsanti della barra delle schede (novità 2.8):** nelle Impostazioni scegli quali pulsanti mostrare a destra della barra delle schede, in che
   ordine e quanti vedere insieme; gli altri sono a uno scorrimento di distanza.
 * **Potenziamento audio (novità 2.8):** Impostazioni > Potenziamento audio alza il volume delle pagine e dei contenuti compatibili da 0 a +15 dB
@@ -404,7 +431,29 @@ proprio rischio e pericolo.
   CarWeb e in CarWebWide e, come tutto il resto sullo schermo dell'auto, solo a veicolo fermo (o con la Modalità passeggero). La velocità del
   puntatore si sceglie nelle Impostazioni.
 
-  ![Pressione prolungata sull'icona di CarWeb per le azioni rapide](assets/shortcut-menu.jpg)
+  <img src="assets/shortcut-menu.jpg" alt="Pressione prolungata sull'icona di CarWeb per le azioni rapide" width="280">
+
+* **Modalità diretta (novità 3.0, sperimentale):** CarWeb può prendere il posto di Android Auto sul telefono e parlare
+  direttamente con l'autoradio, via USB o via Wi-Fi dopo aver associato una volta il Bluetooth dell'auto, con tocchi
+  veri e senza i limiti di Android Auto elencati sopra (tastiera completa, trascinamento, doppio tocco per lo zoom).
+  Un'auto associata che offre Android Auto senza fili può essere riconosciuta e collegata da sola da allora in poi
+  (Impostazioni > Modalità diretta > «Riconosci le auto da sola»), o scelta a mano; una connessione senza fili
+  caduta viene riprovata da sola per qualche minuto mentre l'auto è ancora nel raggio. Il suono arriva all'auto da
+  solo con [Shizuku](https://shizuku.rikka.app) attivo; senza, con lo specchio dello schermo di Android (un
+  consenso dato una volta sul telefono). Spenta di serie, con la sua sezione nelle Impostazioni; provata finora su
+  una Ford SYNC 3.2, un'Opel e una Skoda, ma è ancora nuova e non provata nella maggior parte delle auto — chi
+  guida non deve ancora farci affidamento. Si può provare anche senza un'auto vera: accendi il server di sviluppo
+  in Impostazioni > Modalità diretta, esegui `adb forward tcp:5277 localabstract:carweb_hu` da un computer, poi
+  collega il Desktop Head Unit di Google (o il software libero Open Head Unit) a `localhost:5277`.
+* **Telefono e messaggi in auto (novità 3.0):** due pagine, raggiungibili come un preferito qualunque dalla home,
+  mostrano le notifiche delle tue app di messaggistica (WhatsApp, Signal, SMS…) con lettura a voce alta e risposte
+  vocali o da tastiera, e permettono di rispondere, rifiutare, chiudere o fare chiamate, cercare i contatti e vedere
+  le chiamate recenti. Niente viene salvato o mandato da nessuna parte oltre alla tua risposta, il testo dei
+  messaggi non arriva mai nel registro, e si può nascondere del tutto per la privacy dei passeggeri. Serve il
+  permesso di accesso alle notifiche (e, per le chiamate, i permessi del telefono), concessi sul telefono in
+  Impostazioni > Telefono e messaggi.
+* **Orologio e meteo sulla home (novità 3.0):** Impostazioni > «Orologio e meteo sulla home» mostra l'ora, la data
+  e il meteo sulle home di CarWeb e CarWebWide (sempre mostrati in Modalità diretta).
 * **Novità (novità 2.8):** la prima volta che apri l'app dopo un aggiornamento un riquadro elenca cosa è cambiato; Impostazioni > Novità lo mostra di nuovo.
 * **Una pagina di impostazioni per CarWeb e CarWebWide (novità 2.8):** la stessa pagina, con sezioni che si aprono e si chiudono, sul telefono, in auto
   e su CarWebWide (l'ingranaggio nel menu laterale, o il tasto nella home). Quello che solo il telefono può fare (file, indirizzi e password,
@@ -517,7 +566,7 @@ sono nati da quelle sessioni.
   * **Altri dispositivi:** Funziona tramite l'integrazione con Shizuku in KingInstaller.
   * **Xiaomi / POCO / Redmi:** Funziona senza problemi. Non è certo se serva o no Shizuku in KingInstaller: provare entrambi i modi.
   * **Vivo:** Le segnalazioni dicono che non funziona. Non testato dall'autore.
-  * **Modalità diretta (prossimo aggiornamento):** non usa KingInstaller né lo "sblocco" di Android Auto, perché prende il posto di Android Auto e parla da sola con l'autoradio: dovrebbe funzionare su qualunque telefono, Vivo compreso (non ancora provata su queste marche), con l'app installata nel modo normale. **Con Shizuku** il suono e le app del telefono sullo schermo dell'auto funzionano da soli; **senza Shizuku** il suono arriva comunque in auto con la condivisione dello schermo di Android (da confermare sul telefono a ogni collegamento) — pensato soprattutto per chi ha problemi con KingInstaller o con Shizuku stesso. Le app del telefono sullo schermo dell'auto restano comunque legate a Shizuku.
+  * **Modalità diretta (3.0, sperimentale):** non usa KingInstaller né lo "sblocco" di Android Auto, perché prende il posto di Android Auto e parla da sola con l'autoradio: dovrebbe funzionare su qualunque telefono, Vivo compreso (non ancora provata su queste marche), con l'app installata nel modo normale. **Con Shizuku** il suono e le app del telefono sullo schermo dell'auto funzionano da soli; **senza Shizuku** il suono arriva comunque in auto con la condivisione dello schermo di Android (da confermare sul telefono a ogni collegamento) — pensato soprattutto per chi ha problemi con KingInstaller o con Shizuku stesso. Le app del telefono sullo schermo dell'auto restano comunque legate a Shizuku.
 * **Importante:** Ricordarsi di abilitare le **"Origini sconosciute"** nelle impostazioni sviluppatore di Android Auto sul telefono.
 * **Test:** Testata principalmente su **Samsung S24 Ultra**.
 
