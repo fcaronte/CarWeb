@@ -43,7 +43,10 @@ object PhoneMessagesGate {
         val state = if (enabled) {
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         } else {
-            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+            // DEFAULT non spegne niente: il manifest non dichiara android:enabled, quindi il default è "acceso"
+            // (a differenza di CarShareTarget, la cui activity è spenta nel manifest) — serve DISABLED esplicito
+            // (05/12/2026, segnalato dall'utente: sentiva ancora il suono dei messaggi fuori dall'auto)
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
         }
         try {
             if (context.packageManager.getComponentEnabledSetting(component) != state) {
