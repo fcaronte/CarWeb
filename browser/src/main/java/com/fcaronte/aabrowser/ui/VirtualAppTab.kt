@@ -532,6 +532,7 @@ private fun MirrorAppContent(
                                 // pizzico (due dita viste una alla volta, mai insieme).
                                 val tracker = MirrorTouchTracker(android.view.ViewConfiguration.get(context).scaledTouchSlop.toFloat())
                                 var lastTouchTime = 0L
+                                var loggedViewOnlyTouch = false
                                 fun phonePoint(view: android.view.View, event: MotionEvent, index: Int): Pair<Float, Float> {
                                     val (w, h, _) = ScreenMirror.mirrorSizeFor(context, rotation) ?: return 0f to 0f
                                     // Un dito può uscire dai bordi della vista durante uno scorrimento: un gesto fuori
@@ -543,6 +544,7 @@ private fun MirrorAppContent(
                                 }
                                 setOnTouchListener { view, event ->
                                     if (ScreenMirrorAccessibilityService.isRunning()) {
+                                        loggedViewOnlyTouch = false
                                         when (event.actionMasked) {
                                             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                                                 val index = event.actionIndex
@@ -571,6 +573,16 @@ private fun MirrorAppContent(
                                             }
                                             MotionEvent.ACTION_CANCEL -> tracker.cancelAll()
                                         }
+                                    } else if (!loggedViewOnlyTouch) {
+                                        // Prima questo ramo non lasciava traccia: un tocco ignorato perché il servizio di
+                                        // accessibilità non è connesso spariva senza nessuna riga nel log (segnalato
+                                        // dall'utente, 05/12/2026: "il tocco non arriva nell'app in mirroring", log senza
+                                        // nessuna riga ScreenMirrorAccessibility). Un avviso solo, non uno per tocco
+                                        loggedViewOnlyTouch = true
+                                        android.util.Log.w(
+                                            "ScreenMirrorAccessibility",
+                                            "touch ignored in MirrorAppContent: the accessibility service is not connected",
+                                        )
                                     }
                                     true
                                 }
