@@ -463,15 +463,17 @@ object SettingsApi {
                 SitePermissions.remove(origin, permission)
                 OK
             }
-            "headunit_probe" -> {
+            // Punto 7, solo build di prova: la riga non esiste nello schema della release (SettingsSchema.direct), ma
+            // il controllo resta anche qui, perché il bridge non deve mai eseguirla se qualcuno la richiamasse comunque
+            "headunit_probe" -> if (!BuildConfig.DEBUG) null else {
                 // Bloccante (connessione + lettura, al massimo circa 5 s): come direct_cert_download qui sotto
                 Outcome(notice = com.fcaronte.aabrowser.direct.HeadUnitProbe.probe(context))
             }
-            "headunit_session" -> {
+            "headunit_session" -> if (!BuildConfig.DEBUG) null else {
                 // Bloccante per fino a 30 s (dichiara i servizi e conta i fotogrammi video, niente decodifica)
                 Outcome(notice = com.fcaronte.aabrowser.direct.HeadUnitSession.run(context))
             }
-            "headunit_cert_download" -> try {
+            "headunit_cert_download" -> if (!BuildConfig.DEBUG) null else try {
                 com.fcaronte.aabrowser.direct.HeadUnitCertificate.download(context)
                 Outcome(notice = app.getString(R.string.headunit_cert_done))
             } catch (error: Exception) {

@@ -353,6 +353,28 @@ suspend fun getLocation(context: Context): Triple<Double, Double, String> {
     return Triple(41.9028, 12.4964, "Roma")
 }
 
+/**
+ * Una sola cache condivisa fra la Main (`HomeClock`) e la Wide (`HomeApi`): prima avevano ciascuna la propria
+ * cache di 15 minuti, partita a un orario diverso, quindi potevano mostrare temperature diverse (05/12/2026,
+ * screenshot dell'utente: "-1°" nella Wide e "1°" nella Main nello stesso minuto) semplicemente perché l'ultima
+ * chiamata vera all'API era avvenuta in due momenti diversi. Con una cache sola il valore mostrato è sempre lo stesso.
+ */
+object WeatherCache {
+    @Volatile private var data: WeatherData? = null
+    @Volatile private var fetchedAt = 0L
+
+    suspend fun get(context: Context): WeatherData? {
+        val now = System.currentTimeMillis()
+        data?.takeIf { now - fetchedAt < 15 * 60_000L }?.let { return it }
+        val fresh = fetchWeather(context)
+        if (fresh != null) {
+            data = fresh
+            fetchedAt = now
+        }
+        return fresh ?: data
+    }
+}
+
 suspend fun fetchWeather(context: Context): WeatherData? {
     return withContext(Dispatchers.IO) {
         try {

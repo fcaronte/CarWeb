@@ -41,7 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -198,58 +197,57 @@ fun DashboardScreen(
                     .padding(bottom = 8.dp),
                 horizontalAlignment = Alignment.Start,
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    // Dall'alto: la riga piccola (sottotitolo, data, meteo) sta sulla stessa linea in tutti e tre i blocchi
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.height(36.dp)) {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "v$currentVersion",
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(bottom = 2.dp) // Piccolo offset per allineare meglio le baseline
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.dashboard_subtitle),
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-                        fontSize = 14.sp,
-                        lineHeight = 18.sp,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    )
+                // Box invece di Row+SpaceBetween: con SpaceBetween l'orologio si centra solo per coincidenza, quando
+                // titolo e tasti a destra pesano uguale (05/12/2026, richiesta dell'utente dopo uno screenshot:
+                // "il meteo... il testo non è al centro... tutto a destra con lo spazio vuoto a sinistra" — nella Main
+                // il titolo "CarWeb" è più corto delle 4 icone a destra, nella Wide "CarWebWide" le pareggia quasi per
+                // caso). Qui ogni blocco si ancora al proprio bordo (o al centro) dentro lo stesso Box, indipendentemente
+                // da quanto sono larghi gli altri due.
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.align(Alignment.CenterStart)) {
+                        // Il sottotitolo (dashboard_subtitle) è stato tolto (05/12/2026, richiesta dell'utente: "è una
+                        // frase lunga e inutile ormai viene tagliata dalle altre funzioni più utili li vicino tipo ora
+                        // e meteo"): non aggiunge niente che il titolo e le schede sotto non dicano già.
+                        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.height(36.dp)) {
+                            Text(
+                                text = stringResource(R.string.app_name),
+                                color = MaterialTheme.colorScheme.onBackground,
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "v$currentVersion",
+                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(bottom = 2.dp) // Piccolo offset per allineare meglio le baseline
+                            )
+                        }
                     }
 
                     // Ora, data e meteo grandi nella home (modalità diretta, o l'opzione): con poco spazio prima si toglie il meteo, poi tutto
                     if (com.fcaronte.aabrowser.direct.DirectState.active.value || com.fcaronte.aabrowser.settings.AppSettings.homeClock.value) {
+                        // Soglie abbassate insieme al rimpicciolimento di HomeClock (05/12/2026, richiesta dell'utente:
+                        // nella Main il meteo non compariva mai, "è da rimpicciolire un pelo").
                         val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-                        if (width >= 520) HomeClock(showWeather = width >= 720)
+                        if (width >= 440) HomeClock(showWeather = width >= 600, modifier = Modifier.align(Alignment.Center))
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Solo in auto: apre CarWebWide, anche se nascosta dal menu di Android Auto
+                    Row(
+                        modifier = Modifier.align(Alignment.CenterEnd),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        // Solo in auto: apre CarWebWide, anche se nascosta dal menu di Android Auto. Solo l'icona, come
+                        // nella home della Wide (il suo «↗» per tornare alla Main): il testo "CarWebWide" sotto il titolo
+                        // allargava troppo quella colonna e spingeva l'orologio/meteo fuori dal centro (05/12/2026,
+                        // richiesta dell'utente dopo averlo provato lì: "mi piace di più il vedere solo l'icona senza
+                        // testo... allineiamo il comportamento" alla Wide).
                         if (onOpenWide != null) {
-                            TextButton(onClick = onOpenWide) {
+                            IconButton(onClick = onOpenWide) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
+                                    contentDescription = stringResource(R.string.wide_app_name),
                                     tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(R.string.wide_app_name),
-                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
                                 )
                             }
                         }

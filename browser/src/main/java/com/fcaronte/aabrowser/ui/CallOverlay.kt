@@ -229,29 +229,33 @@ fun HomeClock(modifier: Modifier = Modifier, showWeather: Boolean = true) {
     }
     val weather = androidx.compose.runtime.produceState<com.fcaronte.aabrowser.utils.WeatherData?>(null) {
         while (true) {
-            value = com.fcaronte.aabrowser.utils.fetchWeather(context) ?: value
-            kotlinx.coroutines.delay(15 * 60_000L)
+            // Cache condivisa con la Wide (`WeatherCache`, 05/12/2026): stesso dato, mai due numeri diversi.
+            value = com.fcaronte.aabrowser.utils.WeatherCache.get(context) ?: value
+            kotlinx.coroutines.delay(60_000L)
         }
     }
     val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(now.value)
     val date = java.text.SimpleDateFormat("EEEE d MMMM", androidx.compose.ui.text.intl.Locale.current.platformLocale).format(now.value)
         .replaceFirstChar { it.titlecase() }
-    Row(modifier = modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+    // Dimensioni ridotte rispetto alle prime versioni (05/12/2026, richiesta dell'utente dopo lo screenshot della Main
+    // senza meteo: "forse è da rimpicciolire un pelo"): la soglia `showWeather` nella Main (DashboardScreen) è una
+    // larghezza minima in dp, e un blocco più stretto ci sta con più margine agli stessi dp.
+    Row(modifier = modifier, verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(time, color = MaterialTheme.colorScheme.onBackground, fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp)
-            Text(date, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1)
+            Text(time, color = MaterialTheme.colorScheme.onBackground, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
+            Text(date, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 13.sp, lineHeight = 17.sp, maxLines = 1)
         }
         weather.value?.takeIf { showWeather }?.let { w ->
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     androidx.compose.material3.Icon(
                         imageVector = w.icon, contentDescription = null,
                         tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier.size(28.dp)
                     )
-                    Text("%.0f°".format(w.temperature), color = MaterialTheme.colorScheme.onBackground, fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp)
+                    Text("%.0f°".format(w.temperature), color = MaterialTheme.colorScheme.onBackground, fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp)
                 }
-                Text(w.description, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1)
+                Text(w.description, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f), fontSize = 13.sp, lineHeight = 17.sp, maxLines = 1)
             }
         }
     }

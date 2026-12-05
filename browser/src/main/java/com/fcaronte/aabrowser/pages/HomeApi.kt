@@ -122,20 +122,14 @@ object HomeApi {
     // Dati: preferiti, app del telefono, avviso di aggiornamento
     // ------------------------------------------------------------------
 
-    // Il meteo per l'orologio della home (stesso dato della Main, dalla stessa funzione); in memoria 15 minuti
-    @Volatile private var weatherAt = 0L
-    @Volatile private var weatherCache: JSONObject? = null
-
+    // Il meteo per l'orologio della home: stessa cache della Main (`WeatherCache`, 15 minuti), non più una propria,
+    // altrimenti le due partivano in momenti diversi e potevano mostrare temperature diverse (05/12/2026).
     private fun weather(context: Context): JSONObject {
-        val now = System.currentTimeMillis()
-        weatherCache?.takeIf { now - weatherAt < 15 * 60_000L }?.let { return it }
-        val data = kotlinx.coroutines.runBlocking { com.fcaronte.aabrowser.utils.fetchWeather(context) }
-        val result = if (data == null) JSONObject().put("ok", false) else JSONObject().put("ok", true)
+        val data = kotlinx.coroutines.runBlocking { com.fcaronte.aabrowser.utils.WeatherCache.get(context) }
+        return if (data == null) JSONObject().put("ok", false) else JSONObject().put("ok", true)
             .put("temp", Math.round(data.temperature).toInt()).put("text", data.description)
             .put("code", data.weatherCode).put("day", data.isDay)
             .put("icon", com.fcaronte.aabrowser.utils.ImageVectorSvg.pathData(data.icon))
-        if (data != null) { weatherCache = result; weatherAt = now }
-        return result
     }
 
     internal fun snapshot(context: Context): JSONObject {

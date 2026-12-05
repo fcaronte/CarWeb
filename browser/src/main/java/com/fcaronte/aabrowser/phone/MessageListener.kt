@@ -12,7 +12,7 @@ class MessageListener : NotificationListenerService() {
     override fun onListenerConnected() {
         connected = true
         MessageStore.clear()
-        activeNotifications?.forEach { MessageStore.onPosted(this, it) }
+        if (PhoneMessagesGate.wanted) activeNotifications?.forEach { MessageStore.onPosted(this, it) }
     }
 
     override fun onListenerDisconnected() {
@@ -24,6 +24,8 @@ class MessageListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         noteIfCall(sbn)
+        // Il componente resta sempre acceso (vedi PhoneMessagesGate): fuori dall'auto si ignora qui, non si spegne il listener
+        if (!PhoneMessagesGate.wanted) return
         MessageStore.onPosted(this, sbn)
     }
 
