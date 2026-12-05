@@ -4,11 +4,14 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.SurfaceTexture
 import android.os.Handler
+import android.util.Log
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.Surface
 import android.view.TextureView
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageButton
@@ -19,6 +22,11 @@ import androidx.car.app.CarContext
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.smartphone.BlackFrame
+import com.fcaronte.aabrowser.smartphone.MirrorMotionBridge
+import com.fcaronte.aabrowser.smartphone.MirrorTouchTracker
+import com.fcaronte.aabrowser.smartphone.ScreenMirror
+import com.fcaronte.aabrowser.smartphone.ScreenMirrorAccessibilityService
+import com.fcaronte.aabrowser.smartphone.ScreenMirrorDimOverlay
 import com.fcaronte.aabrowser.smartphone.ShizukuManager
 import com.fcaronte.aabrowser.smartphone.VirtualAppSession
 import com.fcaronte.aabrowser.smartphone.VirtualApps
@@ -41,6 +49,14 @@ import kotlin.math.abs
  * Schermo diviso ([isSplit], VirtualSplit): la vista occupa solo il pannello dell'app (lo decide la Wide, che gli dà i margini)
  * e la pagina resta visibile e toccabile nell'altro. L'host non dà la posizione del dito per scorrimenti e pizzico: vanno al
  * pannello toccato per ultimo ([receivesGestures]). Il display è sempre in verticale.
+ *
+ * **Senza Shizuku** (`ShizukuManager.status` non pronto, controllato a ogni [open]): mirroring invece del display virtuale
+ * per app, con la stessa barra e la stessa logica della scheda "Altre App" della Main (`VirtualAppTab.MirrorAppContent`,
+ * richiesta dell'utente, 06/12/2026). [VirtualTouch] rifà comunque tocco/scorrimento/fling/pizzico da quello che manda
+ * l'host, ma con [touch] che punta al telefono vero ([ScreenMirror.mirrorSizeFor], non al display virtuale): i suoi eventi
+ * sintetici, già in quello spazio, vanno a [MirrorTouchTracker] via [MirrorMotionBridge], esattamente come i tocchi veri
+ * della Main. Nessun display virtuale, nessuna sessione Shizuku: il mirroring è un oggetto condiviso con la Main
+ * ([ScreenMirror]), un consenso vale per tutte le app aperte dopo (sulla Main o sulla Wide). Non ancora provato in auto.
  */
 class WideVirtualApp(
     private val carContext: CarContext,
@@ -79,9 +95,16 @@ class WideVirtualApp(
     // La barra sta sempre accanto all'app (il display si restringe e niente è coperto)
     private var barWidth = 0
     private var splitButton: ImageButton? = null
+    private var homeButton: ImageButton? = null
+    private var keyboardButton: ImageButton? = null
+    private var recentsButton: ImageButton? = null
+    private var rotateButton: ImageButton? = null
+    private var brightnessButton: ImageButton? = null
+    private var stretchButton: ImageButton? = null
 
     // Dove comincia il display nella vista: dopo la barra (a sinistra) e, nello schermo diviso, dopo la banda nera che centra
-    // il display in verticale. Serve a rifare le coordinate dei tocchi
+    // il display in verticale. Serve a rifare le coordinate dei tocchi (solo display virtuale Shizuku: il mirroring legge
+    // direttamente la posizione vera della TextureView, bande comprese, vedi mirrorTouchPoint)
     private var appOffset = 0
 
     // Schermo diviso: l'host non dà la posizione del dito per scorrimenti e pizzico, quindi vanno al pannello toccato per ultimo
@@ -90,7 +113,7 @@ class WideVirtualApp(
     // Il telefono si spegne o si riaccende (tasto di blocco): lo stato sullo schermo dell'auto si aggiorna
     private val powerListener: () -> Unit = { handler.post { updateStatus() } }
 
-    // Shizuku che si accende o dà il permesso mentre si guarda l'errore: l'apertura riprova da sola
+    // Shizuku che si accende o dà il permesso mentre si guarda l'errore: l'apertura riprova da sola (solo display virtuale)
     private var removeShizukuListeners: (() -> Unit)? = null
 
     // L'app è quella davanti (anche se le viste non ci sono ancora: la Presentation si può ricreare)
@@ -104,8 +127,26 @@ class WideVirtualApp(
     private var right = 0
     private var bottom = 0
 
+    // ------------------------------------------------------------------ mirroring (senza Shizuku)
+
+    // Vero dall'apertura in corso (o dall'ultima): deciso in open(), non cambia da solo finché l'app non si chiude e si
+    // riapre (Shizuku che si accende o si spegne a metà sessione non sposta l'app già aperta da una modalità all'altra)
+    private var mirroring = false
+    private var mirrorPackageName: String? = null
+    private var mirrorGranted = false
+    private var mirrorTracker: MirrorTouchTracker? = null
+    private val mirrorBridgeState = MirrorMotionBridge.State()
+    private var mirrorRotation = Surface.ROTATION_90
+    private var mirrorBrightnessDimmed = false
+    // Forza il riempimento del pannello invece delle proporzioni vere del telefono (come il tasto della Main, 06/12/2026)
+    private var mirrorStretchForced = false
+    // Ultima misura chiesta per il display condiviso del mirroring (vedi resizeMirrorDisplay): null = nessuna ancora, mai la stessa misura due volte di fila
+    private var mirrorDisplaySize: Triple<Int, Int, Int>? = null
+    // L'avviso "solo visione" sparisce da solo dopo qualche secondo invece di restare per sempre (come nella Main)
+    private var viewOnlyNoticeDismissed = false
+
     val isShown: Boolean get() = wantShown && layer != null
-    val packageName: String? get() = session?.packageName
+    val packageName: String? get() = if (mirroring) mirrorPackageName else session?.packageName
 
     /** Schermo diviso con l'app davanti: la pagina resta visibile accanto, la vista è il pannello dell'app. */
     val isSplit: Boolean get() = isShown && AppSettings.virtualSplitEnabled.value
@@ -153,9 +194,15 @@ class WideVirtualApp(
         barWidth = sidebarWidthPx
         splitButton = addButton(ctx, bar, R.drawable.ic_vapp_split, s.getString(R.string.vapp_split_on), sidebarWidthPx) { toggleSplit() }
         addButton(ctx, bar, R.drawable.ic_vapp_back, s.getString(R.string.vapp_back), sidebarWidthPx) { back() }
-        addButton(ctx, bar, R.drawable.ic_vapp_home, s.getString(R.string.home_button), sidebarWidthPx) { session?.openHome() }
+        homeButton = addButton(ctx, bar, R.drawable.ic_vapp_home, s.getString(R.string.home_button), sidebarWidthPx) { homeAction() }
+        recentsButton = addButton(ctx, bar, R.drawable.ic_vapp_recents, s.getString(R.string.vapp_mirror_recents), sidebarWidthPx) {
+            navAction { ScreenMirrorAccessibilityService.recents() }
+        }
         addButton(ctx, bar, R.drawable.ic_apps, s.getString(R.string.apps_title), sidebarWidthPx) { callbacks.openAppsPage() }
-        addButton(ctx, bar, R.drawable.ic_vapp_keyboard, s.getString(R.string.vapp_keyboard), sidebarWidthPx) { toggleKeyboard() }
+        keyboardButton = addButton(ctx, bar, R.drawable.ic_vapp_keyboard, s.getString(R.string.vapp_keyboard), sidebarWidthPx) { toggleKeyboard() }
+        rotateButton = addButton(ctx, bar, R.drawable.ic_vapp_rotate, s.getString(R.string.vapp_mirror_rotate), sidebarWidthPx) { toggleMirrorRotation() }
+        brightnessButton = addButton(ctx, bar, R.drawable.ic_vapp_brightness, s.getString(R.string.vapp_mirror_brightness), sidebarWidthPx) { toggleMirrorBrightness() }
+        stretchButton = addButton(ctx, bar, R.drawable.ic_vapp_stretch, s.getString(R.string.vapp_mirror_stretch_on), sidebarWidthPx) { toggleMirrorStretch() }
         addButton(ctx, bar, R.drawable.ic_vapp_close, s.getString(R.string.vapp_close), sidebarWidthPx) { close() }
         frame.addView(bar, FrameLayout.LayoutParams(sidebarWidthPx, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START))
 
@@ -163,11 +210,14 @@ class WideVirtualApp(
         textureView = texture
         sidebar = bar
         statusView = status
-        touch = VirtualTouch(handler) { event -> session?.touch(event) }
+        // mirroring decide a ogni evento se usare session?.touch (display virtuale) o dispatchMirrorEvent (Accessibilità)
+        touch = VirtualTouch(handler) { event -> if (mirroring) dispatchMirrorEvent(event) else session?.touch(event) }
         // Il pannello cambia misura (schermo diviso, sidebar, fasce dell'host): il display si rimette in verticale e centrato
         frame.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
             if (r - l != or - ol || b - t != ob - ot) frame.post { applyDock() }
         }
+        applyMirrorButtonVisibility()
+        applyMirrorToggleTint()
         applyDock()
         applySplitButton()
         VirtualScreenPower.addListener(powerListener)
@@ -189,9 +239,24 @@ class WideVirtualApp(
         return button
     }
 
+    /** Solo nel mirroring: tastiera (niente display virtuale dove trovare un campo) sparisce, recenti/ruota/luminosità/stretch compaiono. */
+    private fun applyMirrorButtonVisibility() {
+        keyboardButton?.visibility = if (mirroring) View.GONE else View.VISIBLE
+        recentsButton?.visibility = if (mirroring) View.VISIBLE else View.GONE
+        rotateButton?.visibility = if (mirroring) View.VISIBLE else View.GONE
+        brightnessButton?.visibility = if (mirroring) View.VISIBLE else View.GONE
+        stretchButton?.visibility = if (mirroring) View.VISIBLE else View.GONE
+    }
+
+    private fun applyMirrorToggleTint() {
+        if (mirrorBrightnessDimmed) brightnessButton?.setColorFilter(0xFF8AB4F8.toInt()) else brightnessButton?.clearColorFilter()
+        if (mirrorStretchForced) stretchButton?.setColorFilter(0xFF8AB4F8.toInt()) else stretchButton?.clearColorFilter()
+        stretchButton?.contentDescription = strings().getString(if (mirrorStretchForced) R.string.vapp_mirror_stretch_off else R.string.vapp_mirror_stretch_on)
+    }
+
     /** La Presentation sparisce: le viste vanno via, l'app resta aperta (si riattacca alla vista nuova). */
     fun release() {
-        session?.detach()
+        if (mirroring) ScreenMirror.detachMirror() else session?.detach()
         VirtualScreenPower.removeListener(powerListener)
         textureView?.surfaceTextureListener = null
         surface?.release()
@@ -201,14 +266,25 @@ class WideVirtualApp(
         sidebar = null
         statusView = null
         splitButton = null
+        homeButton = null
+        keyboardButton = null
+        recentsButton = null
+        rotateButton = null
+        brightnessButton = null
+        stretchButton = null
         touch = null
     }
 
-    /** La Wide si chiude: chiude anche l'app e il suo display. */
+    /** La Wide si chiude: chiude anche l'app e il suo display (o il mirroring, tornando alla home del telefono). */
     fun shutdown() {
         release()
-        session?.close()
-        session = null
+        if (mirroring) {
+            closeMirror()
+            ScreenMirrorAccessibilityService.home()
+        } else {
+            session?.close()
+            session = null
+        }
         wantShown = false
         removeShizukuListeners?.invoke()
         removeShizukuListeners = null
@@ -232,8 +308,21 @@ class WideVirtualApp(
 
     // ------------------------------------------------------------------ apertura e chiusura
 
-    /** Apre l'app davanti (o la riporta davanti se è già quella): la vista si mostra e il display ci disegna. */
+    /** Apre l'app davanti (o la riporta davanti se è già quella): la vista si mostra e il display (o il mirroring) ci disegna. */
     fun open(packageName: String) {
+        val nowMirroring = ShizukuManager.status(carContext) != ShizukuManager.Status.READY
+        if (nowMirroring != mirroring) {
+            // Cambio di modalità da un'apertura all'altra (Shizuku si accende o si spegne fra due aperture): si chiude
+            // quello che c'era dell'altra modalità prima di aprire con quella nuova
+            Log.i(TAG, "open: mode switch mirroring=$mirroring -> $nowMirroring (stretch was $mirrorStretchForced)")
+            if (mirroring) closeMirror() else { session?.close(); session = null }
+            mirroring = nowMirroring
+            applyMirrorButtonVisibility()
+        }
+        if (mirroring) openMirror(packageName) else openSession(packageName)
+    }
+
+    private fun openSession(packageName: String) {
         val current = session
         if (current == null || current.packageName != packageName) {
             session?.close()
@@ -259,13 +348,83 @@ class WideVirtualApp(
         show()
     }
 
+    /**
+     * Come [MirrorAppContent][com.fcaronte.aabrowser.ui.VirtualAppTab] della Main: apre per davvero l'app sul telefono
+     * (il mirroring specchia tutto lo schermo, non una sola app), chiede o riusa il consenso di condivisione schermo e,
+     * una volta dato, attacca la superficie al display condiviso di [ScreenMirror]. Orizzontale a schermo intero,
+     * verticale nel pannello, come il tasto Ruota può sempre cambiare dopo.
+     */
+    private fun openMirror(packageName: String) {
+        // Solo il valore, mai la chiamata vera (sotto, in onMirrorGranted/toggle...): ruotare il telefono VERO mentre
+        // la finestra di sistema del consenso è ancora in attesa di risposta la fa ricreare, e il consenso viene
+        // chiesto una seconda volta anche se l'utente l'ha già dato (segnalato dall'utente, 06/12/2026: "mi chiede
+        // di dare il consenso anche se lo do non compare l'app... ricompare un'altra richiesta di mirroring")
+        mirrorRotation = if (AppSettings.virtualSplitEnabled.value) Surface.ROTATION_0 else Surface.ROTATION_90
+        if (mirrorPackageName != packageName) {
+            mirrorPackageName = packageName
+            mirrorGranted = com.fcaronte.aabrowser.direct.ProjectionAudio.isActive()
+            viewOnlyNoticeDismissed = false
+            mirrorTracker = MirrorTouchTracker(ViewConfiguration.get(carContext).scaledTouchSlop.toFloat())
+            if (packageName != VirtualApps.HOME) ScreenMirror.launchAppOnPhone(carContext, packageName)
+            ScreenMirror.requestMirroring(carContext)
+            if (mirrorGranted) onMirrorGranted() else pollMirrorConsent()
+        } else if (mirrorGranted) {
+            // Riapertura della stessa app già specchiata (il consenso c'era già): applica subito l'eventuale nuova rotazione
+            ScreenMirror.forceRotation(carContext, mirrorRotation)
+            refreshMirrorTouchArea()
+        }
+        wantShown = true
+        focusOnApp = true
+        applyDock()
+        show()
+    }
+
+    /** Il consenso è un'attività di sistema a parte: nessun modo diretto di saperlo finito da qui, si controlla ogni 300 ms. */
+    private fun pollMirrorConsent() {
+        if (!mirroring || mirrorPackageName == null || mirrorGranted) return
+        if (com.fcaronte.aabrowser.direct.ProjectionAudio.isActive()) {
+            onMirrorGranted()
+        } else {
+            handler.postDelayed({ pollMirrorConsent() }, 300)
+        }
+    }
+
+    private fun onMirrorGranted() {
+        mirrorGranted = true
+        updateStatus()
+        // Niente senza il permesso "Visualizza sopra altre app" (controllato dentro start); richiamarla con la finestra già aperta non fa niente
+        ScreenMirrorDimOverlay.start(carContext)
+        // L'avviso "solo visione" (senza l'Accessibilità) sparisce da solo dopo 6 s, come nella Main
+        handler.postDelayed({ viewOnlyNoticeDismissed = true; updateStatus() }, 6000)
+        // Solo ora, col consenso già dato: prima avrebbe fatto ricreare la finestra di sistema del consenso (vedi openMirror)
+        ScreenMirror.forceRotation(carContext, mirrorRotation)
+        refreshMirrorTouchArea()
+        val ready = surface
+        if (ready != null && ready.isValid) attachMirrorSurface()
+        applyDock()
+    }
+
+    /** Il permesso dato una volta deve bastare per le app aperte dopo (richiesta dell'utente, 29/11/2026): si stacca solo la superficie. */
+    private fun closeMirror() {
+        if (mirrorStretchForced) Log.i(TAG, "closeMirror: resetting stretch (was on)")
+        mirrorPackageName = null
+        mirrorGranted = false
+        mirrorTracker = null
+        mirrorBrightnessDimmed = false
+        mirrorStretchForced = false
+        ScreenMirror.restoreBrightness(carContext)
+        ScreenMirror.restoreRotation(carContext)
+    }
+
     private fun show() {
         val view = layer ?: return
         view.visibility = View.VISIBLE
         updateStatus()
         // Con la vista già pronta (app riaperta) il display si riattacca subito; altrimenti ci pensa la texture quando arriva
         val ready = surface
-        if (ready != null && ready.isValid && surfaceWidth > 0) {
+        if (mirroring) {
+            if (ready != null && ready.isValid && mirrorGranted) attachMirrorSurface()
+        } else if (ready != null && ready.isValid && surfaceWidth > 0) {
             session?.attach(ready, surfaceWidth, surfaceHeight, dpi)
             session?.bringToFront()
         }
@@ -278,27 +437,33 @@ class WideVirtualApp(
      * Senza un'app aperta, o se è già davanti, non fa niente.
      */
     fun reshowIfRunning() {
-        if (wantShown || layer == null || session == null) return
+        if (wantShown || layer == null) return
+        if (mirroring) { if (mirrorPackageName == null) return } else if (session == null) return
         wantShown = true
         focusOnApp = true
         show()
     }
 
-    /** L'app esce di scena (home, un'altra pagina): la vista sparisce, il display si ferma e l'app resta aperta. */
+    /** L'app esce di scena (home, un'altra pagina): la vista sparisce, il display (o il mirroring) si ferma e l'app resta aperta. */
     fun hide() {
         if (!wantShown && layer?.visibility != View.VISIBLE) return
         wantShown = false
         layer?.visibility = View.GONE
         touch?.cancel()
-        session?.detach()
+        if (mirroring) ScreenMirror.detachMirror() else session?.detach()
         callbacks.onShownChanged(false)
     }
 
-    /** Chiude l'app e il suo display (il tasto Chiudi della barra). */
+    /** Chiude l'app e il suo display (il tasto Chiudi della barra), o ferma il mirroring di questa scheda e torna alla home del telefono. */
     fun close() {
-        session?.close()
-        session = null
         hide()
+        if (mirroring) {
+            closeMirror()
+            ScreenMirrorAccessibilityService.home()
+        } else {
+            session?.close()
+            session = null
+        }
     }
 
     /**
@@ -325,6 +490,13 @@ class WideVirtualApp(
         AppSettings.setVirtualSplitEnabled(carContext, !AppSettings.virtualSplitEnabled.value)
         focusOnApp = true
         applySplitButton()
+        if (mirroring) {
+            mirrorRotation = if (AppSettings.virtualSplitEnabled.value) Surface.ROTATION_0 else Surface.ROTATION_90
+            if (mirrorGranted) {
+                ScreenMirror.forceRotation(carContext, mirrorRotation)
+                refreshMirrorTouchArea()
+            }
+        }
         callbacks.onSplitChanged()
     }
 
@@ -341,9 +513,13 @@ class WideVirtualApp(
         applyDock()
     }
 
+    private fun applyDock() {
+        if (mirroring) applyMirrorDock() else applySessionDock()
+    }
+
     // La barra sta sempre accanto all'app: il display comincia dopo di lei (a destra della barra; a sinistra in RTL). Nello
     // schermo diviso è in verticale (VirtualSplit.displayWidth): un pannello largo lascia bande nere ai lati e il display sta in mezzo
-    private fun applyDock() {
+    private fun applySessionDock() {
         val texture = textureView ?: return
         val params = texture.layoutParams as? FrameLayout.LayoutParams ?: return
         val offset = if (sidebarVisible) barWidth else 0
@@ -356,15 +532,71 @@ class WideVirtualApp(
         val rtl = callbacks.isRtl()
         val gravity = if (width == ViewGroup.LayoutParams.MATCH_PARENT) FrameLayout.LayoutParams.UNSPECIFIED_GRAVITY
         else if (rtl) Gravity.CENTER_HORIZONTAL else Gravity.START
-        if (params.marginStart != offset || params.width != width || params.gravity != gravity) {
+        if (params.marginStart != offset || params.width != width || params.height != ViewGroup.LayoutParams.MATCH_PARENT || params.gravity != gravity) {
             params.marginStart = offset
             params.width = width
+            params.height = ViewGroup.LayoutParams.MATCH_PARENT
             params.gravity = gravity
             texture.layoutParams = params
         }
         // Nei tocchi: l'app comincia dopo la barra solo se la barra sta a sinistra, e dopo la banda nera che la centra
         val shift = if (width == ViewGroup.LayoutParams.MATCH_PARENT || !rtl) 0 else (available - width) / 2
         appOffset = (if (callbacks.isRtl()) 0 else offset) + shift
+    }
+
+    /**
+     * Come la Main (`BoxWithConstraints` di `MirrorAppContent`): la vista segue le proporzioni VERE del telefono
+     * ([ScreenMirror.mirrorSizeFor]), centrata nell'area libera, bande nere sui lati o sopra/sotto se non coincidono —
+     * salvo «Forza lo stretch» ([mirrorStretchForced]), che riempie tutta l'area deformando l'immagine. Il tocco resta
+     * corretto comunque: [mirrorTouchPoint] e [mirrorScale] leggono sempre la misura vera della TextureView al momento
+     * del tocco, mai una misura calcolata qui e magari non più attuale.
+     */
+    private fun applyMirrorDock() {
+        val texture = textureView ?: return
+        val params = texture.layoutParams as? FrameLayout.LayoutParams ?: return
+        // marginStart si gira da sola sul lato giusto in RTL (come applySessionDock): niente calcolo manuale qui
+        val offset = if (sidebarVisible) barWidth else 0
+        val availableW = ((layer?.width ?: 0) - offset).coerceAtLeast(0)
+        val availableH = (layer?.height ?: 0).coerceAtLeast(0)
+        if (mirrorStretchForced || availableW <= 0 || availableH <= 0) {
+            if (params.marginStart != offset || params.width != ViewGroup.LayoutParams.MATCH_PARENT || params.height != ViewGroup.LayoutParams.MATCH_PARENT) {
+                params.marginStart = offset
+                params.width = ViewGroup.LayoutParams.MATCH_PARENT
+                params.height = ViewGroup.LayoutParams.MATCH_PARENT
+                params.gravity = Gravity.TOP or Gravity.START
+                texture.layoutParams = params
+            }
+            if (mirrorStretchForced && availableW > 0 && availableH > 0) {
+                val stretchDpi = ScreenMirror.mirrorSizeFor(carContext, mirrorRotation)?.third ?: dpi
+                resizeMirrorDisplay(availableW, availableH, stretchDpi)
+            }
+            return
+        }
+        val (targetW, targetH, mirrorDpi) = ScreenMirror.mirrorSizeFor(carContext, mirrorRotation) ?: Triple(availableW, availableH, dpi)
+        resizeMirrorDisplay(targetW, targetH, mirrorDpi)
+        val scale = if (targetW > 0 && targetH > 0) minOf(availableW.toFloat() / targetW, availableH.toFloat() / targetH) else 1f
+        val width = (targetW * scale).toInt().coerceAtLeast(1).coerceAtMost(availableW)
+        val height = (targetH * scale).toInt().coerceAtLeast(1).coerceAtMost(availableH)
+        if (params.marginStart != offset || params.width != width || params.height != height || params.gravity != Gravity.CENTER) {
+            params.marginStart = offset
+            params.width = width
+            params.height = height
+            params.gravity = Gravity.CENTER
+            texture.layoutParams = params
+        }
+    }
+
+    /**
+     * Il display CONDIVISO del mirroring (`ScreenMirror`, non uno per app) manda i fotogrammi nelle proporzioni che
+     * gli diciamo qui: senza, «Forza lo stretch» cambiava solo le misure della `TextureView` e il display continuava
+     * a mandare le proporzioni vere del telefono, lasciando l'immagine proporzionata (con lo spazio nero spostato
+     * invece di sparire: segnalato dall'utente, 07/12/2026). Mai la stessa misura due volte di fila: `VirtualDisplay.resize`
+     * non è gratis, e questa funzione è chiamata a ogni passaggio di `applyMirrorDock`.
+     */
+    private fun resizeMirrorDisplay(width: Int, height: Int, dpi: Int) {
+        val size = Triple(width, height, dpi)
+        if (mirrorDisplaySize == size) return
+        if (ScreenMirror.resizeMirror(width, height, dpi)) mirrorDisplaySize = size
     }
 
     /**
@@ -386,7 +618,19 @@ class WideVirtualApp(
 
     /** Indietro dentro l'app (tasto della barra, tasto Indietro di Wide e dell'auto). */
     fun back() {
-        session?.key(KeyEvent.KEYCODE_BACK)
+        if (mirroring) navAction { ScreenMirrorAccessibilityService.back() } else session?.key(KeyEvent.KEYCODE_BACK)
+    }
+
+    private fun homeAction() {
+        if (mirroring) navAction { ScreenMirrorAccessibilityService.home() } else session?.openHome()
+    }
+
+    /**
+     * Indietro, Home e Recenti passano dall'Accessibilità di Android: senza il permesso dato a mano nelle Impostazioni di
+     * Accessibilità non fanno nulla, in silenzio. Un avviso lo dice, invece di lasciare il tasto muto (come la Main, 06/12/2026).
+     */
+    private fun navAction(action: () -> Unit) {
+        if (ScreenMirrorAccessibilityService.isRunning()) action() else callbacks.message(strings().getString(R.string.vapp_mirror_nav_needs_accessibility))
     }
 
     private fun toggleKeyboard() {
@@ -401,8 +645,42 @@ class WideVirtualApp(
         }
     }
 
+    private fun toggleMirrorRotation() {
+        mirrorRotation = if (mirrorRotation == Surface.ROTATION_90) Surface.ROTATION_0 else Surface.ROTATION_90
+        // La barra è visibile anche in attesa del consenso: mai ruotare il telefono prima (vedi openMirror)
+        if (mirrorGranted) {
+            ScreenMirror.forceRotation(carContext, mirrorRotation)
+            refreshMirrorTouchArea()
+        }
+        applyDock()
+    }
+
+    private fun toggleMirrorBrightness() {
+        mirrorBrightnessDimmed = !mirrorBrightnessDimmed
+        if (mirrorGranted) {
+            if (mirrorBrightnessDimmed) ScreenMirror.setBrightnessPercent(carContext, MIRROR_DIM_PERCENT) else ScreenMirror.restoreBrightness(carContext)
+        }
+        applyMirrorToggleTint()
+    }
+
+    /**
+     * «Forza lo stretch»: riempie tutta l'area dell'app invece delle proporzioni vere del telefono, a costo di deformare
+     * l'immagine (video a schermo intero sullo smartphone con proporzioni diverse da quelle dell'auto, come il tasto
+     * della Main, 06/12/2026).
+     */
+    private fun toggleMirrorStretch() {
+        mirrorStretchForced = !mirrorStretchForced
+        Log.i(TAG, "stretch=$mirrorStretchForced")
+        applyMirrorToggleTint()
+        applyDock()
+    }
+
     private fun updateStatus() {
         val view = statusView ?: return
+        if (mirroring) {
+            updateMirrorStatus(view)
+            return
+        }
         val current = session
         val s = strings()
         val problem = current?.problem
@@ -418,6 +696,18 @@ class WideVirtualApp(
         view.visibility = if (text == null) View.GONE else View.VISIBLE
     }
 
+    /** Stato del mirroring: in attesa del consenso, poi l'avviso "solo visione" finché non si dà l'Accessibilità (6 s, poi sparisce comunque). */
+    private fun updateMirrorStatus(view: TextView) {
+        val s = strings()
+        val text = when {
+            !mirrorGranted -> s.getString(R.string.vapp_mirror_waiting_consent)
+            !ScreenMirrorAccessibilityService.isRunning() && !viewOnlyNoticeDismissed -> s.getString(R.string.vapp_mirror_view_only)
+            else -> null
+        }
+        view.text = text
+        view.visibility = if (text == null) View.GONE else View.VISIBLE
+    }
+
     // ------------------------------------------------------------------ superficie
 
     private val textureListener = object : TextureView.SurfaceTextureListener {
@@ -426,25 +716,76 @@ class WideVirtualApp(
             surface = Surface(surfaceTexture)
             surfaceWidth = width
             surfaceHeight = height
-            touch?.area(width, height, dpi)
-            if (wantShown) surface?.let { session?.attach(it, width, height, dpi) }
+            if (mirroring) {
+                if (mirrorGranted) attachMirrorSurface()
+            } else {
+                touch?.area(width, height, dpi)
+                if (wantShown) surface?.let { session?.attach(it, width, height, dpi) }
+            }
         }
 
         override fun onSurfaceTextureSizeChanged(surfaceTexture: SurfaceTexture, width: Int, height: Int) {
             surfaceWidth = width
             surfaceHeight = height
-            touch?.area(width, height, dpi)
-            if (wantShown) surface?.let { session?.attach(it, width, height, dpi) }
+            if (mirroring) {
+                if (mirrorGranted) attachMirrorSurface()
+            } else {
+                touch?.area(width, height, dpi)
+                if (wantShown) surface?.let { session?.attach(it, width, height, dpi) }
+            }
         }
 
         override fun onSurfaceTextureDestroyed(surfaceTexture: SurfaceTexture): Boolean {
-            session?.detach()
+            if (mirroring) ScreenMirror.detachMirror() else session?.detach()
             surface?.release()
             surface = null
             return true
         }
 
         override fun onSurfaceTextureUpdated(surfaceTexture: SurfaceTexture) {}
+    }
+
+    /** Dà la superficie al display del mirroring condiviso, nelle misure VERE del telefono (mai quelle della TextureView: sarebbero quelle dell'auto). */
+    private fun attachMirrorSurface() {
+        val s = surface ?: return
+        val (w, h, d) = ScreenMirror.mirrorSizeFor(carContext, mirrorRotation) ?: Triple(surfaceWidth, surfaceHeight, dpi)
+        ScreenMirror.attachMirror(s, w, h, d)
+    }
+
+    /** [VirtualTouch.area] deve restare sulle misure vere del telefono: diverse da quelle della TextureView, che segue il pannello. */
+    private fun refreshMirrorTouchArea() {
+        val (w, h, d) = ScreenMirror.mirrorSizeFor(carContext, mirrorRotation) ?: return
+        touch?.area(w, h, d)
+    }
+
+    /** Un `MotionEvent` sintetico di [VirtualTouch] (già nello spazio del telefono): alla stessa strada della Main. */
+    private fun dispatchMirrorEvent(event: MotionEvent) {
+        val tracker = mirrorTracker ?: return
+        MirrorMotionBridge.dispatch(tracker, event, mirrorBridgeState)
+    }
+
+    /**
+     * Il punto della superficie dell'host dentro la vista dell'app, scalato nello spazio del telefono: legge la misura
+     * VERA della TextureView al momento del tocco (mai una calcolata altrove, che potrebbe non essere più quella giusta
+     * dopo un cambio di misura). Null se il tocco è fuori dalla TextureView (bande nere di `applyMirrorDock`) o se le
+     * misure non si conoscono ancora.
+     */
+    private fun mirrorTouchPoint(hostX: Float, hostY: Float): Pair<Float, Float>? {
+        val view = textureView ?: return null
+        if (view.width <= 0 || view.height <= 0) return null
+        val localX = hostX - left - view.left
+        val localY = hostY - top - view.top
+        if (localX < 0f || localY < 0f || localX >= view.width || localY >= view.height) return null
+        val (w, h, _) = ScreenMirror.mirrorSizeFor(carContext, mirrorRotation) ?: return null
+        return (localX * w / view.width) to (localY * h / view.height)
+    }
+
+    /** Fattore (x, y) per passare una distanza o una velocità dai pixel della superficie dell'host a quelli del telefono. */
+    private fun mirrorScale(): Pair<Float, Float>? {
+        val view = textureView ?: return null
+        if (view.width <= 0 || view.height <= 0) return null
+        val (w, h, _) = ScreenMirror.mirrorSizeFor(carContext, mirrorRotation) ?: return null
+        return (w.toFloat() / view.width) to (h.toFloat() / view.height)
     }
 
     // ------------------------------------------------------------------ gesti di Android Auto
@@ -470,22 +811,46 @@ class WideVirtualApp(
             best?.performClick()
             return
         }
-        touch?.click(localX - appOffset, localY)
+        if (mirroring) {
+            mirrorTouchPoint(x, y)?.let { (px, py) -> touch?.click(px, py) }
+        } else {
+            touch?.click(localX - appOffset, localY)
+        }
     }
 
     fun onScroll(distanceX: Float, distanceY: Float) {
         VirtualScreenPower.touchOnCar()
-        touch?.scroll(distanceX, distanceY)
+        if (mirroring) {
+            val (sx, sy) = mirrorScale() ?: return
+            touch?.scroll(distanceX * sx, distanceY * sy)
+        } else {
+            touch?.scroll(distanceX, distanceY)
+        }
     }
 
     fun onFling(velocityX: Float, velocityY: Float) {
         VirtualScreenPower.touchOnCar()
-        touch?.fling(velocityX, velocityY)
+        if (mirroring) {
+            val (sx, sy) = mirrorScale() ?: return
+            touch?.fling(velocityX * sx, velocityY * sy)
+        } else {
+            touch?.fling(velocityX, velocityY)
+        }
     }
 
     fun onScale(focusX: Float, focusY: Float, factor: Float) {
         // Il doppio tocco dell'host arriva come un salto brusco (2.0 o 0.5): un pizzico vero cambia poco a ogni passo
         if (abs(factor - 1f) > 0.35f) return
-        touch?.scale(focusX - left - appOffset, focusY - top, factor)
+        if (mirroring) {
+            val point = mirrorTouchPoint(focusX, focusY) ?: return
+            touch?.scale(point.first, point.second, factor)
+        } else {
+            touch?.scale(focusX - left - appOffset, focusY - top, factor)
+        }
+    }
+
+    companion object {
+        private const val TAG = "WideVirtualApp"
+        private const val MIRROR_DIM_PERCENT = 1
     }
 }

@@ -505,9 +505,10 @@
     <string name="apps_favorite_remove">पसंदीदा से हटाएँ</string>
     <string name="apps_hint_phone">फ़ोन पर Shizuku शुरू करें और CarWeb को अनुमति दें।</string>
     <string name="apps_shizuku_required">कार की स्क्रीन पर फ़ोन के ऐप्स केवल Shizuku के साथ चलते हैं, जिसे इंस्टॉल और चालू होना चाहिए।</string>
-    <string name="apps_shizuku_releases">Shizuku Next के रिलीज़ खोलें</string>
+    <string name="apps_shizuku_releases">Shizuku डाउनलोड करें</string>
     <string name="vapp_back">वापस</string>
     <string name="vapp_keyboard">कीबोर्ड</string>
+    <string name="vapp_standby_now">फ़ोन की स्क्रीन मंद करें</string>
     <string name="vapp_close">ऐप बंद करें</string>
     <string name="vapp_sidebar_show">पट्टी दिखाएँ</string>
     <string name="vapp_sidebar_hide">पट्टी छिपाएँ</string>
@@ -554,12 +555,15 @@
     <string name="vapp_mirror_notification_title">CarWeb फ़ोन की स्क्रीन मिरर कर रहा है</string>
     <string name="vapp_mirror_notification_stop">मिररिंग रोकें</string>
     <string name="vapp_mirror_view_only">सिर्फ़ देखने के लिए: चलाने के लिए फ़ोन को छुएँ</string>
+    <string name="vapp_mirror_nav_needs_accessibility">वापस, होम और हाल ही के ऐप्स तभी काम करते हैं जब CarWeb की Accessibility चालू हो</string>
     <string name="vapp_mirror_waiting_consent">फ़ोन पर स्क्रीन शेयर करने की सहमति दें</string>
     <string name="vapp_mirror_rotate">घुमाएँ</string>
     <string name="vapp_mirror_recents">हाल की ऐप्स</string>
     <string name="vapp_mirror_brightness_down">चमक घटाएँ</string>
     <string name="vapp_mirror_brightness_up">चमक बढ़ाएँ</string>
     <string name="vapp_mirror_brightness">चमक</string>
+    <string name="vapp_mirror_stretch_on">भरने के लिए खींचें (काली पट्टियाँ नहीं)</string>
+    <string name="vapp_mirror_stretch_off">मूल अनुपात बहाल करें</string>
     <string name="vapp_mirror_overlay_label">अन्य ऐप्स के ऊपर दिखाएं (अपने-आप मंद होना)</string>
     <string name="vapp_mirror_overlay_desc">मिररिंग को कुछ देर तक कोई तोच न होने पर फ़ोन की असली स्क्रीन अपने-आप मंद करने देता है, और पहले तोच पर तुरंत वापस लौटाता है।</string>
     <string name="vapp_mirror_overlay_open">अनुमति खोलें</string>

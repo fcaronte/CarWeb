@@ -506,9 +506,10 @@
     <string name="apps_favorite_remove">Remover dos favoritos</string>
     <string name="apps_hint_phone">Inicie o Shizuku e autorize o CarWeb no telemóvel.</string>
     <string name="apps_shizuku_required">As apps do telemóvel no ecrã do carro só funcionam com o Shizuku, que tem de estar instalado e iniciado.</string>
-    <string name="apps_shizuku_releases">Abrir as versões do Shizuku Next</string>
+    <string name="apps_shizuku_releases">Transferir o Shizuku</string>
     <string name="vapp_back">Voltar</string>
     <string name="vapp_keyboard">Teclado</string>
+    <string name="vapp_standby_now">Escurecer o ecrã do telemóvel</string>
     <string name="vapp_close">Fechar a app</string>
     <string name="vapp_sidebar_show">Mostrar a barra</string>
     <string name="vapp_sidebar_hide">Ocultar a barra</string>
@@ -555,12 +556,15 @@
     <string name="vapp_mirror_notification_title">O CarWeb está a espelhar o ecrã do telemóvel</string>
     <string name="vapp_mirror_notification_stop">Parar o mirroring</string>
     <string name="vapp_mirror_view_only">Só visão: toque no telemóvel para o controlar</string>
+    <string name="vapp_mirror_nav_needs_accessibility">Voltar, Início e Recentes só funcionam com a Acessibilidade do CarWeb ativada</string>
     <string name="vapp_mirror_waiting_consent">Dê o consentimento para partilhar o ecrã no telemóvel</string>
     <string name="vapp_mirror_rotate">Rodar</string>
     <string name="vapp_mirror_recents">Apps recentes</string>
     <string name="vapp_mirror_brightness_down">Diminuir o brilho</string>
     <string name="vapp_mirror_brightness_up">Aumentar o brilho</string>
     <string name="vapp_mirror_brightness">Brilho</string>
+    <string name="vapp_mirror_stretch_on">Esticar para preencher (sem barras pretas)</string>
+    <string name="vapp_mirror_stretch_off">Repor as proporções</string>
     <string name="vapp_mirror_overlay_label">Mostrar sobre outras apps (escurecimento automático)</string>
     <string name="vapp_mirror_overlay_desc">Permite que o mirroring baixe sozinho o brilho real do telemóvel ao fim de um tempo sem toques, e o traga logo de volta ao primeiro toque.</string>
     <string name="vapp_mirror_overlay_open">Abrir a permissão</string>

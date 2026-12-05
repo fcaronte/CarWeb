@@ -507,9 +507,10 @@
     <string name="apps_favorite_remove">Убрать из избранного</string>
     <string name="apps_hint_phone">Запустите Shizuku и разрешите CarWeb на телефоне.</string>
     <string name="apps_shizuku_required">Приложения телефона на экране автомобиля работают только с Shizuku: он должен быть установлен и запущен.</string>
-    <string name="apps_shizuku_releases">Открыть релизы Shizuku Next</string>
+    <string name="apps_shizuku_releases">Скачать Shizuku</string>
     <string name="vapp_back">Назад</string>
     <string name="vapp_keyboard">Клавиатура</string>
+    <string name="vapp_standby_now">Погасить экран телефона</string>
     <string name="vapp_close">Закрыть приложение</string>
     <string name="vapp_sidebar_show">Показать панель</string>
     <string name="vapp_sidebar_hide">Скрыть панель</string>
@@ -556,12 +557,15 @@
     <string name="vapp_mirror_notification_title">CarWeb дублирует экран телефона</string>
     <string name="vapp_mirror_notification_stop">Остановить дублирование</string>
     <string name="vapp_mirror_view_only">Только просмотр: коснитесь телефона, чтобы управлять им</string>
+    <string name="vapp_mirror_nav_needs_accessibility">«Назад», «Домой» и «Недавние» работают только при включённых специальных возможностях CarWeb</string>
     <string name="vapp_mirror_waiting_consent">Дайте согласие на демонстрацию экрана на телефоне</string>
     <string name="vapp_mirror_rotate">Повернуть</string>
     <string name="vapp_mirror_recents">Недавние приложения</string>
     <string name="vapp_mirror_brightness_down">Уменьшить яркость</string>
     <string name="vapp_mirror_brightness_up">Увеличить яркость</string>
     <string name="vapp_mirror_brightness">Яркость</string>
+    <string name="vapp_mirror_stretch_on">Растянуть на весь экран (без чёрных полос)</string>
+    <string name="vapp_mirror_stretch_off">Восстановить пропорции</string>
     <string name="vapp_mirror_overlay_label">Отображение поверх других приложений (автоматическое затемнение)</string>
     <string name="vapp_mirror_overlay_desc">Позволяет дублированию экрана самому приглушать настоящую яркость телефона после паузы без касаний и сразу возвращать её при первом касании.</string>
     <string name="vapp_mirror_overlay_open">Открыть разрешение</string>

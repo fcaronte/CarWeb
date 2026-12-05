@@ -117,6 +117,22 @@ object VirtualScreenPower {
     }
 
     /**
+     * Tasto della barra laterale: rimette da subito la schermata di attesa, senza aspettare che il telefono si
+     * spenga da solo né chiudere e riaprire l'app. Serve anche a sbloccare lo "sfarfallio" ([FLICKER_COUNT]): chi ha
+     * usato il telefono a lungo (accensioni/spegnimenti ravvicinati) poteva restare senza il ritorno automatico allo
+     * standby, con l'unico modo per riaverlo che era chiudere e riaprire l'app sull'auto.
+     */
+    fun requestStandby() {
+        val context = appContext ?: return
+        if (!active) return
+        Log.i(TAG, "standby requested from the car: re-arming the wake lock and showing the standby screen again")
+        offTimes.clear()
+        main.removeCallbacks(wakeStep)
+        ShizukuAppBridge.keepPhoneAwake(context, true)
+        startStandby()
+    }
+
+    /**
      * Un tocco sullo schermo dell'auto (la Main o la Wide, con un'app davanti): se il telefono dorme si riaccende, come
      * quando lo schermo si è spento da solo ma il risveglio non è riuscito. Dal thread principale.
      */

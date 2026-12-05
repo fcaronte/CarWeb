@@ -464,9 +464,10 @@
     <string name="apps_favorite_remove">Togli dai preferiti</string>
     <string name="apps_hint_phone">Avvia Shizuku e autorizza CarWeb dal telefono.</string>
     <string name="apps_shizuku_required">Le app del telefono sullo schermo dell\'auto funzionano solo con Shizuku, che deve essere installato e avviato.</string>
-    <string name="apps_shizuku_releases">Apri le release di Shizuku Next</string>
+    <string name="apps_shizuku_releases">Scarica Shizuku</string>
     <string name="vapp_back">Indietro</string>
     <string name="vapp_keyboard">Tastiera</string>
+    <string name="vapp_standby_now">Spegni lo schermo del telefono</string>
     <string name="vapp_close">Chiudi l\'app</string>
     <string name="vapp_sidebar_show">Mostra la barra</string>
     <string name="vapp_sidebar_hide">Nascondi la barra</string>
@@ -513,12 +514,15 @@
     <string name="vapp_mirror_notification_title">CarWeb sta facendo il mirroring dello schermo del telefono</string>
     <string name="vapp_mirror_notification_stop">Ferma il mirroring</string>
     <string name="vapp_mirror_view_only">Solo visione: tocca il telefono per comandarlo</string>
+    <string name="vapp_mirror_nav_needs_accessibility">Indietro, Home e Recenti funzionano solo con l\'Accessibilità di CarWeb attiva</string>
     <string name="vapp_mirror_waiting_consent">Dai il consenso alla condivisione dello schermo sul telefono</string>
     <string name="vapp_mirror_rotate">Ruota</string>
     <string name="vapp_mirror_recents">App recenti</string>
     <string name="vapp_mirror_brightness_down">Abbassa la luminosità</string>
     <string name="vapp_mirror_brightness_up">Alza la luminosità</string>
     <string name="vapp_mirror_brightness">Luminosità</string>
+    <string name="vapp_mirror_stretch_on">Forza il riempimento (niente bordi neri)</string>
+    <string name="vapp_mirror_stretch_off">Ripristina le proporzioni</string>
     <string name="vapp_mirror_overlay_label">Visualizza sopra altre app (oscuramento automatico)</string>
     <string name="vapp_mirror_overlay_desc">Permette al mirroring di abbassare da solo la luminosità vera del telefono dopo un po\' senza tocchi, e di riportarla su subito al primo tocco.</string>
     <string name="vapp_mirror_overlay_open">Apri il permesso</string>

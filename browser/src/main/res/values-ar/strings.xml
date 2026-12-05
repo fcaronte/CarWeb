@@ -509,9 +509,10 @@
     <string name="apps_favorite_remove">أزل من المفضلة</string>
     <string name="apps_hint_phone">شغّل Shizuku وامنح CarWeb الإذن من الهاتف.</string>
     <string name="apps_shizuku_required">تعمل تطبيقات الهاتف على شاشة السيارة مع Shizuku فقط، ويجب تثبيته وتشغيله.</string>
-    <string name="apps_shizuku_releases">فتح إصدارات Shizuku Next</string>
+    <string name="apps_shizuku_releases">تنزيل Shizuku</string>
     <string name="vapp_back">رجوع</string>
     <string name="vapp_keyboard">لوحة المفاتيح</string>
+    <string name="vapp_standby_now">أعتم شاشة الهاتف</string>
     <string name="vapp_close">أغلق التطبيق</string>
     <string name="vapp_sidebar_show">إظهار الشريط</string>
     <string name="vapp_sidebar_hide">إخفاء الشريط</string>
@@ -558,12 +559,15 @@
     <string name="vapp_mirror_notification_title">CarWeb يستنسخ شاشة الهاتف</string>
     <string name="vapp_mirror_notification_stop">إيقاف الاستنساخ</string>
     <string name="vapp_mirror_view_only">عرض فقط: المس الهاتف للتحكم فيه</string>
+    <string name="vapp_mirror_nav_needs_accessibility">تعمل أزرار رجوع والصفحة الرئيسية والتطبيقات الحديثة فقط عند تفعيل خدمة إمكانية الوصول الخاصة بـ CarWeb</string>
     <string name="vapp_mirror_waiting_consent">امنح موافقة مشاركة الشاشة على الهاتف</string>
     <string name="vapp_mirror_rotate">تدوير</string>
     <string name="vapp_mirror_recents">التطبيقات الأخيرة</string>
     <string name="vapp_mirror_brightness_down">خفض السطوع</string>
     <string name="vapp_mirror_brightness_up">رفع السطوع</string>
     <string name="vapp_mirror_brightness">السطوع</string>
+    <string name="vapp_mirror_stretch_on">تمديد الشاشة لملء الإطار (بدون أشرطة سوداء)</string>
+    <string name="vapp_mirror_stretch_off">استعادة النسب الأصلية</string>
     <string name="vapp_mirror_overlay_label">العرض فوق التطبيقات الأخرى (تعتيم تلقائي)</string>
     <string name="vapp_mirror_overlay_desc">يتيح لاستنساخ الشاشة أن يخفض سطوع شاشة الهاتف الحقيقية بمفرده بعد فترة بدون لمس، ويعيده فورًا عند أول لمسة.</string>
     <string name="vapp_mirror_overlay_open">فتح الإذن</string>

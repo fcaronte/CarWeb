@@ -513,9 +513,10 @@
     <string name="apps_favorite_remove">Remove from favorites</string>
     <string name="apps_hint_phone">Start Shizuku and allow CarWeb on the phone.</string>
     <string name="apps_shizuku_required">Phone apps on the car screen only work with Shizuku, which must be installed and running.</string>
-    <string name="apps_shizuku_releases">Open Shizuku Next releases</string>
+    <string name="apps_shizuku_releases">Download Shizuku</string>
     <string name="vapp_back">Back</string>
     <string name="vapp_keyboard">Keyboard</string>
+    <string name="vapp_standby_now">Dim the phone screen</string>
     <string name="vapp_close">Close the app</string>
     <string name="vapp_sidebar_show">Show the bar</string>
     <string name="vapp_sidebar_hide">Hide the bar</string>
@@ -562,12 +563,15 @@
     <string name="vapp_mirror_notification_title">CarWeb is mirroring the phone screen</string>
     <string name="vapp_mirror_notification_stop">Stop mirroring</string>
     <string name="vapp_mirror_view_only">View-only: touch the phone to control it</string>
+    <string name="vapp_mirror_nav_needs_accessibility">Back, Home and Recents only work with CarWeb\'s Accessibility turned on</string>
     <string name="vapp_mirror_waiting_consent">Give the screen-sharing consent on the phone</string>
     <string name="vapp_mirror_rotate">Rotate</string>
     <string name="vapp_mirror_recents">Recent apps</string>
     <string name="vapp_mirror_brightness_down">Lower brightness</string>
     <string name="vapp_mirror_brightness_up">Raise brightness</string>
     <string name="vapp_mirror_brightness">Brightness</string>
+    <string name="vapp_mirror_stretch_on">Stretch to fill (no black bars)</string>
+    <string name="vapp_mirror_stretch_off">Restore proportions</string>
     <string name="vapp_mirror_overlay_label">Display over other apps (automatic dimming)</string>
     <string name="vapp_mirror_overlay_desc">Lets mirroring dim the phone\'s real screen by itself after a while with no touch on it, and bring it straight back on the first touch.</string>
     <string name="vapp_mirror_overlay_open">Open permission</string>

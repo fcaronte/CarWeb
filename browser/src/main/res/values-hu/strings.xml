@@ -505,9 +505,10 @@
     <string name="apps_favorite_remove">Eltávolítás a kedvencek közül</string>
     <string name="apps_hint_phone">Indítsd el a Shizukut, és engedélyezd a CarWebet a telefonon.</string>
     <string name="apps_shizuku_required">A telefon alkalmazásai az autó kijelzőjén csak a Shizukuval működnek, amelynek telepítve és elindítva kell lennie.</string>
-    <string name="apps_shizuku_releases">A Shizuku Next kiadásainak megnyitása</string>
+    <string name="apps_shizuku_releases">Shizuku letöltése</string>
     <string name="vapp_back">Vissza</string>
     <string name="vapp_keyboard">Billentyűzet</string>
+    <string name="vapp_standby_now">Telefon képernyőjének elhalványítása</string>
     <string name="vapp_close">Alkalmazás bezárása</string>
     <string name="vapp_sidebar_show">Sáv megjelenítése</string>
     <string name="vapp_sidebar_hide">Sáv elrejtése</string>
@@ -554,12 +555,15 @@
     <string name="vapp_mirror_notification_title">A CarWeb tükrözi a telefon kijelzőjét</string>
     <string name="vapp_mirror_notification_stop">Mirroring leállítása</string>
     <string name="vapp_mirror_view_only">Csak megtekintés: érintse meg a telefont az irányításhoz</string>
+    <string name="vapp_mirror_nav_needs_accessibility">A Vissza, Kezdőlap és Legutóbbiak csak a CarWeb Kisegítő lehetőségek bekapcsolásával működik</string>
     <string name="vapp_mirror_waiting_consent">Adja meg a képernyőmegosztás engedélyét a telefonon</string>
     <string name="vapp_mirror_rotate">Forgatás</string>
     <string name="vapp_mirror_recents">Legutóbbi appok</string>
     <string name="vapp_mirror_brightness_down">Fényerő csökkentése</string>
     <string name="vapp_mirror_brightness_up">Fényerő növelése</string>
     <string name="vapp_mirror_brightness">Fényerő</string>
+    <string name="vapp_mirror_stretch_on">Kitöltés nyújtással (fekete sávok nélkül)</string>
+    <string name="vapp_mirror_stretch_off">Eredeti arány visszaállítása</string>
     <string name="vapp_mirror_overlay_label">Megjelenítés más appok felett (automatikus elhalványítás)</string>
     <string name="vapp_mirror_overlay_desc">Lehetővé teszi, hogy a mirroring magától elhalványítsa a telefon valódi kijelzőjét egy kis érintés nélküli idő után, és az első érintésre azonnal visszaállítsa.</string>
     <string name="vapp_mirror_overlay_open">Engedély megnyitása</string>

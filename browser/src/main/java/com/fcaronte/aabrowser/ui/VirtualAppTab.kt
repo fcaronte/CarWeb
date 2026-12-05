@@ -21,8 +21,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Brightness6
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Tab
@@ -118,6 +120,7 @@ fun VirtualAppTab(
             isActive = isActive,
             onOpenApps = onOpenApps,
             onClose = onClose,
+            onShowFeedback = onShowFeedback,
             split = split,
             onToggleSplit = onToggleSplit,
             sidebarVisible = sidebarVisible,
@@ -257,7 +260,11 @@ fun VirtualAppTab(
             onToggleTabBar = if (com.fcaronte.aabrowser.settings.AppSettings.tabBarMode.value != com.fcaronte.aabrowser.settings.TabBarMode.OFF) {
                 { TabBarToggle.hidden.value = !TabBarToggle.hidden.value }
             } else null,
-            tabBarHidden = TabBarToggle.hidden.value
+            tabBarHidden = TabBarToggle.hidden.value,
+            // Solo in questa scheda (il display virtuale di Shizuku: la schermata di attesa non esiste nel
+            // mirroring, che non la usa): rimette lo standby da subito, senza aspettare lo spegnimento automatico
+            // né chiudere e riaprire l'app (VirtualScreenPower.requestStandby ignora il tocco se non serve)
+            onStandby = { VirtualScreenPower.requestStandby() }
         )
     }
 
@@ -337,6 +344,7 @@ private fun MirrorAppContent(
     isActive: Boolean,
     onOpenApps: () -> Unit,
     onClose: () -> Unit,
+    onShowFeedback: (String) -> Unit,
     split: Boolean,
     onToggleSplit: () -> Unit,
     sidebarVisible: Boolean,
@@ -347,6 +355,19 @@ private fun MirrorAppContent(
     // nel pannello dello schermo diviso verticale (come un telefono), e il tasto della barra li scambia a mano
     var rotation by remember { mutableIntStateOf(if (split) Surface.ROTATION_0 else Surface.ROTATION_90) }
     var brightnessDimmed by remember { mutableStateOf(false) }
+    // Forza il riempimento del pannello invece delle proporzioni vere del telefono (utente, 06/12/2026: un video a
+    // schermo intero sullo smartphone con proporzioni diverse da quelle dell'auto lascia bordi neri): spento di
+    // serie (le proporzioni vere restano il comportamento giusto per il resto dell'interfaccia del telefono)
+    var stretchForced by remember { mutableStateOf(false) }
+    // L'avviso "solo visione" (senza il permesso di accessibilità) sparisce da solo dopo qualche secondo invece di
+    // restare per sempre (richiesta dell'utente, 06/12/2026: "mi sta bene che esca... ma poi deve andare via la
+    // scritta altrimenti rompe le scatole"): senza accessibilità `isRunning()` non diventa mai vero da solo, quindi
+    // serve un timer a parte, non legato allo stato del servizio
+    var viewOnlyNoticeDismissed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(6000)
+        viewOnlyNoticeDismissed = true
+    }
 
     LaunchedEffect(Unit) {
         // L'app va aperta per davvero sul telefono (il mirroring specchia tutto lo schermo, non una sola app): senza,
@@ -369,8 +390,13 @@ private fun MirrorAppContent(
     // verticale nel pannello (richiesta dell'utente, 29/11/2026: «quando avvio le app si ruotano orizzontali se sono
     // a schermo intero, se schiaccio il tasto per andare [nel pannello, a destra di serie] me le deve rimettere in
     // verticale»). `forceRotation` ridimensiona anche il display del mirroring già creato, sulle misure vere del
-    // telefono nel nuovo orientamento.
-    LaunchedEffect(split) {
+    // telefono nel nuovo orientamento. Solo dopo il consenso (`granted`): ruotare il telefono VERO mentre la finestra
+    // di sistema del consenso è ancora in attesa di risposta la fa ricreare, e il consenso viene chiesto una seconda
+    // volta anche se l'utente l'ha già dato (segnalato dall'utente, 06/12/2026: "mi chiede di dare il consenso anche
+    // se lo do non compare l'app... ricompare un'altra richiesta di mirroring"). Rieseguito anche quando `granted`
+    // diventa vero, per applicare la rotazione di partenza appena il consenso arriva
+    LaunchedEffect(split, granted) {
+        if (!granted) return@LaunchedEffect
         rotation = if (split) Surface.ROTATION_0 else Surface.ROTATION_90
         ScreenMirror.forceRotation(context, rotation)
     }
@@ -390,24 +416,38 @@ private fun MirrorAppContent(
         }
     }
 
+    // Indietro, Home e Recenti passano dall'Accessibilità di Android (`ScreenMirrorAccessibilityService`): senza il
+    // permesso dato a mano nelle Impostazioni di Accessibilità non fanno nulla, in silenzio (segnalato dall'utente,
+    // 06/12/2026: "sono i tasti home recenti ecc che non stanno funzionando"). Un avviso al tocco lo dice, invece di
+    // lasciare il tasto muto
+    val needsAccessibilityNotice = stringResource(R.string.vapp_mirror_nav_needs_accessibility)
+    val navAction: (() -> Unit) -> Unit = { action ->
+        if (ScreenMirrorAccessibilityService.isRunning()) action() else onShowFeedback(needsAccessibilityNotice)
+    }
     val sidebar: @Composable (Modifier) -> Unit = { modifier ->
         VirtualAppSidebar(
             modifier = modifier,
             split = split,
             onToggleSplit = onToggleSplit,
-            onBack = { ScreenMirrorAccessibilityService.back() },
-            onHome = { ScreenMirrorAccessibilityService.home() },
-            onRecents = { ScreenMirrorAccessibilityService.recents() },
+            onBack = { navAction { ScreenMirrorAccessibilityService.back() } },
+            onHome = { navAction { ScreenMirrorAccessibilityService.home() } },
+            onRecents = { navAction { ScreenMirrorAccessibilityService.recents() } },
             onApps = onOpenApps,
             onClose = onClose,
             onRotate = {
                 rotation = if (rotation == Surface.ROTATION_90) Surface.ROTATION_0 else Surface.ROTATION_90
-                ScreenMirror.forceRotation(context, rotation)
+                // Mai prima del consenso: la barra è visibile anche in attesa, ma ruotare il telefono mentre la
+                // finestra di sistema del consenso aspetta risposta la fa ricreare (vedi sopra, LaunchedEffect(split, granted))
+                if (granted) ScreenMirror.forceRotation(context, rotation)
             },
             onBrightness = {
                 brightnessDimmed = !brightnessDimmed
-                if (brightnessDimmed) ScreenMirror.setBrightnessPercent(context, MIRROR_DIM_PERCENT) else ScreenMirror.restoreBrightness(context)
+                if (granted) {
+                    if (brightnessDimmed) ScreenMirror.setBrightnessPercent(context, MIRROR_DIM_PERCENT) else ScreenMirror.restoreBrightness(context)
+                }
             },
+            onToggleStretch = { stretchForced = !stretchForced },
+            stretchForced = stretchForced,
         )
     }
 
@@ -441,7 +481,7 @@ private fun MirrorAppContent(
                     // verticale. Centrata (Alignment.Center), bande nere sui lati o sopra/sotto se il pannello non ha
                     // esattamente le stesse proporzioni
                     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                        val (targetW, targetH, _) = ScreenMirror.mirrorSizeFor(context, rotation)
+                        val (targetW, targetH, targetDpi) = ScreenMirror.mirrorSizeFor(context, rotation)
                             ?: Triple(
                                 context.resources.displayMetrics.widthPixels,
                                 context.resources.displayMetrics.heightPixels,
@@ -454,8 +494,28 @@ private fun MirrorAppContent(
                         } else 1f
                         val renderedWidth = with(density) { (targetW * scale).toDp() }
                         val renderedHeight = with(density) { (targetH * scale).toDp() }
+                        // Il display CONDIVISO manda i fotogrammi nelle proporzioni vere del telefono finché non
+                        // gli si chiede altro: senza questo, «Forza lo stretch» cambiava solo le misure della
+                        // `TextureView` e l'immagine restava proporzionata (spazio nero spostato, non sparito:
+                        // segnalato dall'utente, 07/12/2026, sia qui che nella Wide, stesso meccanismo condiviso)
+                        LaunchedEffect(stretchForced, boxWidthPx, boxHeightPx, targetW, targetH, targetDpi) {
+                            if (stretchForced && boxWidthPx > 0 && boxHeightPx > 0) {
+                                ScreenMirror.resizeMirror(boxWidthPx.toInt(), boxHeightPx.toInt(), targetDpi)
+                            } else {
+                                ScreenMirror.resizeMirror(targetW, targetH, targetDpi)
+                            }
+                        }
+                        // «Forza lo stretch» (tasto della barra): riempie tutto il pannello invece delle proporzioni
+                        // vere del telefono, a costo di deformare l'immagine — utile quando un video a schermo intero
+                        // sullo smartphone lascia bordi neri per via delle proporzioni diverse dell'auto. Il tocco
+                        // resta corretto comunque (sotto, `phonePoint` scala sempre sulle misure vere della vista)
+                        val textureModifier = if (stretchForced) {
+                            Modifier.fillMaxSize()
+                        } else {
+                            Modifier.align(Alignment.Center).width(renderedWidth).height(renderedHeight)
+                        }
                         AndroidView(
-                            modifier = Modifier.align(Alignment.Center).width(renderedWidth).height(renderedHeight),
+                            modifier = textureModifier,
                             factory = { ctx ->
                             TextureView(ctx).apply {
                                 surfaceTextureListener = object : TextureView.SurfaceTextureListener {
@@ -539,7 +599,7 @@ private fun MirrorAppContent(
                         },
                         )
                     }
-                    if (!ScreenMirrorAccessibilityService.isRunning()) {
+                    if (!ScreenMirrorAccessibilityService.isRunning() && !viewOnlyNoticeDismissed) {
                         Text(
                             text = stringResource(R.string.vapp_mirror_view_only),
                             color = Color.White,
@@ -585,11 +645,17 @@ private fun VirtualAppSidebar(
     onKeyboard: (() -> Unit)? = null,
     onToggleTabBar: (() -> Unit)? = null,
     tabBarHidden: Boolean = false,
+    // Solo col display virtuale di Shizuku: rimette subito la schermata di attesa sul telefono
+    onStandby: (() -> Unit)? = null,
     // Solo nel mirroring: i tasti di navigazione di Android (Home sopra riusa onHome, Recenti qui) con l'Accessibilità,
     // e ruota/luminosità vere del telefono ("Modifica impostazioni di sistema")
     onRecents: (() -> Unit)? = null,
     onRotate: (() -> Unit)? = null,
     onBrightness: (() -> Unit)? = null,
+    // Solo nel mirroring: forza il riempimento del pannello quando le proporzioni vere del telefono lasciano bordi
+    // neri (un video a schermo intero sullo smartphone, per esempio)
+    onToggleStretch: (() -> Unit)? = null,
+    stretchForced: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -615,8 +681,17 @@ private fun VirtualAppSidebar(
         if (onRecents != null) SidebarButton(Icons.Default.Window, R.string.vapp_mirror_recents, onRecents)
         SidebarButton(Icons.Default.Apps, R.string.apps_title, onApps)
         if (onKeyboard != null) SidebarButton(Icons.Default.Keyboard, R.string.vapp_keyboard, onKeyboard)
+        if (onStandby != null) SidebarButton(Icons.Default.DarkMode, R.string.vapp_standby_now, onStandby)
         if (onRotate != null) SidebarButton(Icons.Default.ScreenRotation, R.string.vapp_mirror_rotate, onRotate)
         if (onBrightness != null) SidebarButton(Icons.Default.Brightness6, R.string.vapp_mirror_brightness, onBrightness)
+        if (onToggleStretch != null) {
+            SidebarButton(
+                Icons.Default.AspectRatio,
+                if (stretchForced) R.string.vapp_mirror_stretch_off else R.string.vapp_mirror_stretch_on,
+                onToggleStretch,
+                tint = if (stretchForced) Color(0xFF8AB4F8) else Color.White
+            )
+        }
         // La barra delle schede della Main: nascosta (azzurro) per dare più spazio all'app
         if (onToggleTabBar != null) {
             SidebarButton(
