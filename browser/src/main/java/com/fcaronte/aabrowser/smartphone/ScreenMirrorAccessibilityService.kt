@@ -4,6 +4,7 @@ package com.fcaronte.aabrowser.smartphone
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
+import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 
 /**
@@ -16,9 +17,14 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        Log.i(TAG, "connected")
     }
 
     override fun onDestroy() {
+        // Se questo capita mentre il mirroring è ancora in uso, i tocchi dopo spariscono senza che l'app lo veda
+        // (segnalato dall'utente, 05/12/2026: "sembrava andare poi ad un tratto ha smesso di rispondere", nessuna
+        // traccia nel log perché prima tap()/moveFingers() fallivano in silenzio)
+        Log.i(TAG, "destroyed (disconnected by the user or by the system)")
         if (instance === this) instance = null
         strokes[0] = null
         strokes[1] = null
@@ -27,22 +33,42 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
 
-    override fun onInterrupt() {}
+    override fun onInterrupt() {
+        Log.i(TAG, "interrupted")
+    }
 
     companion object {
+        private const val TAG = "ScreenMirrorAccessibility"
+
         @Volatile
         private var instance: ScreenMirrorAccessibilityService? = null
 
         fun isRunning(): Boolean = instance != null
 
+        // Il primo tocco perso per servizio non connesso si segna nel log; i successivi no (altrimenti ogni tocco
+        // dopo la disconnessione ne scriverebbe uno): si azzera quando il servizio si riconnette
+        @Volatile
+        private var loggedMissingService = false
+
+        private fun missingService(): Boolean {
+            if (!loggedMissingService) {
+                loggedMissingService = true
+                Log.w(TAG, "touch ignored: the accessibility service is not connected")
+            }
+            return false
+        }
+
         /** Un tocco nel punto ([x], [y]) in pixel dello schermo del telefono. Vero se il gesto è partito. */
         fun tap(x: Float, y: Float): Boolean {
-            val service = instance ?: return false
+            val service = instance ?: return missingService()
+            loggedMissingService = false
             val path = Path().apply { moveTo(x, y) }
             val gesture = GestureDescription.Builder()
                 .addStroke(GestureDescription.StrokeDescription(path, 0, TAP_DURATION_MS))
                 .build()
-            return service.dispatchGesture(gesture, null, null)
+            val started = service.dispatchGesture(gesture, null, null)
+            if (!started) Log.w(TAG, "tap rejected by dispatchGesture")
+            return started
         }
 
         // Lo stroke in corso di ogni dito (0 e 1, per il pizzico): null = quel dito non sta scorrendo in questo momento
@@ -55,7 +81,8 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
          * comincia uno nuovo. Vero se il gesto è partito.
          */
         fun moveFingers(moves: List<MirrorTouchTracker.Segment>, durationMs: Long): Boolean {
-            val service = instance ?: return false
+            val service = instance ?: return missingService()
+            loggedMissingService = false
             if (moves.isEmpty()) return false
             val builder = GestureDescription.Builder()
             for (move in moves) {
@@ -66,7 +93,9 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
                 strokes[move.slot] = if (move.willContinue) stroke else null
                 builder.addStroke(stroke)
             }
-            return service.dispatchGesture(builder.build(), null, null)
+            val started = service.dispatchGesture(builder.build(), null, null)
+            if (!started) Log.w(TAG, "move rejected by dispatchGesture")
+            return started
         }
 
         /** Il tasto Indietro di sistema, per quando il mirroring non ha un suo modo di tornare indietro. */
