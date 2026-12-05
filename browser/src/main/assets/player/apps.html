@@ -20,15 +20,14 @@
     <button class="text-button" id="authorize" hidden></button>
     <!-- La schermata Home del telefono sul display virtuale: da lì si aprono le app che si vogliono -->
     <button class="text-button" id="homeButton"></button>
+    <!-- Dove scaricare Shizuku: nella barra, non solo nell'avviso sotto (04/12/2026, richiesta dell'utente) -->
+    <button class="text-button" id="releases"></button>
     <!-- La ricerca sta sempre qui, a destra dello stato di Shizuku: niente tasto con la lente da toccare prima -->
     <input class="search" id="search" type="search" autocomplete="off">
 </header>
 
 <div class="apps-hint" id="hint" hidden>
     <div id="hintText"></div>
-    <div class="hint-actions">
-        <button class="text-button" id="releases"></button>
-    </div>
 </div>
 
 <main class="apps-grid" id="grid"></main>

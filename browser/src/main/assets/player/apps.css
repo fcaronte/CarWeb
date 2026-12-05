@@ -11,8 +11,9 @@ body {
     position: sticky;
     top: 0;
     z-index: 2;
-    /* Su uno schermo stretto lo stato di Shizuku e la ricerca vanno su due righe */
-    flex-wrap: wrap;
+    /* Stato, Home, scarica Shizuku e ricerca stanno sempre sulla stessa riga: si ritagliano invece di andare a capo
+       (04/12/2026, richiesta dell'utente) */
+    flex-wrap: nowrap;
 }
 
 .shizuku {
@@ -24,7 +25,23 @@ body {
     border-radius: 24px;
     background: var(--soft);
     font-weight: 600;
+    /* Non deve mangiarsi tutto lo spazio della barra: il testo (lungo in alcune lingue) si ritaglia quando serve
+       davvero, non sempre (niente max-width fisso: a schermo largo resta per intero, 04/12/2026). Non cresce: lo
+       spazio che avanza va alla ricerca, non a lui */
+    flex: 0 1 auto;
+    min-width: 150px;
 }
+
+.shizuku-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+/* Il tasto Home (e Autorizza) restano alla loro dimensione naturale, sempre leggibili per intero: il testo è
+   corto, non serve farlo ritagliare, e a restringersi quando manca spazio sono lo stato di Shizuku, il tasto
+   per scaricarlo e la ricerca (04/12/2026, richiesta dell'utente) */
 
 .shizuku.tappable {
     cursor: pointer;
@@ -55,10 +72,22 @@ body {
     color: #ef4444;
 }
 
-/* Nella barra, a destra dello stato di Shizuku: prende lo spazio che resta */
+/* Nella barra, a destra dello stato di Shizuku: più stretta (04/12/2026, richiesta dell'utente) per lasciare
+   posto al tasto per scaricare Shizuku, ora anche lui nella barra; è l'unica a crescere quando c'è spazio in
+   più, quindi è anche la prima a restringersi quando manca */
 .bar .search {
-    flex: 1 1 180px;
-    min-width: 0;
+    flex: 1 1 100px;
+    min-width: 40px;
+}
+
+/* Il tasto per scaricare Shizuku: testo lungo in molte lingue, si ritaglia ma non cresce (lo spazio in più va
+   alla ricerca) */
+#releases {
+    flex: 0 1 auto;
+    min-width: 70px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .search {
@@ -77,10 +106,6 @@ body {
     padding: 10px 16px;
     color: var(--muted);
     font-size: 15px;
-}
-
-.hint-actions {
-    margin-top: 8px;
 }
 
 .qr-overlay {
@@ -135,6 +160,36 @@ body {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
     gap: 10px;
     padding: 14px;
+}
+
+/* Telefono stretto in verticale: stato, Home, scarica Shizuku e ricerca stanno tutti sulla stessa riga solo
+   restringendo anche loro (ritaglio con i puntini), non solo la ricerca (04/12/2026, richiesta dell'utente) */
+@media (max-width: 480px) {
+    .bar {
+        gap: 6px;
+        padding: 8px 8px;
+    }
+
+    .shizuku {
+        padding: 0 10px;
+        gap: 6px;
+        min-width: 44px;
+    }
+
+    /* Testo più corto anche per Home, che non si ritaglia mai: meno spazio sprecato di contorno */
+    .bar .text-button {
+        padding: 0 10px;
+    }
+
+    #releases {
+        min-width: 32px;
+    }
+
+    .bar .search {
+        flex-basis: 28px;
+        min-width: 24px;
+        padding: 0 10px;
+    }
 }
 
 .app {
