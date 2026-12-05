@@ -14,6 +14,12 @@ import com.fcaronte.aabrowser.settings.AppSettings
 class DirectConnectActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Senza questo, con lo schermo bloccato o spento l'attività resta in coda dietro il blocco schermo (o il
+        // telefono addormentato) e il collegamento parte solo quando l'utente sblocca per conto suo (segnalato
+        // dall'utente, 06/12/2026: "devo sbloccare il telefono per farlo partire quasi a primo colpo"); stesso
+        // schema già usato da `StandbyActivity`/`MainActivity` per le attività aperte dalla shell mentre è bloccato
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
         AppSettings.init(applicationContext)
         val chosen = DirectCars.target().orEmpty()
         if (!AppSettings.directMode.value || chosen.isEmpty()) {

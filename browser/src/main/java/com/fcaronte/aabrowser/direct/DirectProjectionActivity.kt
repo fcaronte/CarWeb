@@ -21,6 +21,11 @@ import com.fcaronte.aabrowser.settings.AppSettings
 class DirectProjectionActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Come DirectConnectActivity: senza questo il consenso resta in coda dietro il blocco schermo invece di
+        // comparire subito (06/12/2026). Su un blocco con PIN/sequenza l'utente deve comunque sbloccare per
+        // rispondere al consenso di sistema (Android non lo permette altrimenti), ma almeno compare da solo
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
         AppSettings.init(applicationContext)
         val thenApply = intent?.getBooleanExtra(EXTRA_THEN_APPLY, false) == true
         val refreshAudio = intent?.getBooleanExtra(EXTRA_REFRESH_AUDIO, false) == true
