@@ -29,6 +29,7 @@ class VirtualTouch(private val handler: Handler, private val sink: (MotionEvent)
     private var width = 1
     private var height = 1
     private var slop = 10f
+    private var edgeMargin = 0f
     private var centerX = 0f
     private var centerY = 0f
     private var mode = IDLE
@@ -58,6 +59,13 @@ class VirtualTouch(private val handler: Handler, private val sink: (MotionEvent)
             this.width = max(1, width)
             this.height = max(1, height)
             slop = 10f * dpi / 160f // un po' più degli 8 dp di soglia di ViewConfiguration
+            // Mai un tocco esatto sul bordo: il gesto di sistema a scorrimento dal margine (Indietro/Home) lo vede e
+            // cancella il tocco in corso sull'app bersaglio, lasciando il nostro dispatchGesture a continuare uno
+            // stroke di una sessione che il sistema ha già tagliato via — rifiutato per sempre fino al riavvio del
+            // telefono (segnalato dall'utente, 06/12/2026: pizzico/trascinamento che arriva al bordo, poi più niente;
+            // nel log di sistema, nell'istante esatto: "InputDispatcher: ... t=0 +(-96,1080)" e subito dopo
+            // "HoneySpace.GestureInputHandler: reset" / "InputSession: close" sull'app che stava mostrando)
+            edgeMargin = EDGE_MARGIN_DP * dpi / 160f
             centerX = clampX(this.width / 2f)
             centerY = clampY(this.height / 2f)
         }
@@ -196,8 +204,8 @@ class VirtualTouch(private val handler: Handler, private val sink: (MotionEvent)
         }
     }
 
-    private fun clampX(value: Float) = max(0f, min(width - 1f, value))
-    private fun clampY(value: Float) = max(0f, min(height - 1f, value))
+    private fun clampX(value: Float) = max(edgeMargin, min(width - 1f - edgeMargin, value))
+    private fun clampY(value: Float) = max(edgeMargin, min(height - 1f - edgeMargin, value))
 
     companion object {
         const val TAP_MS = 40L
@@ -205,6 +213,7 @@ class VirtualTouch(private val handler: Handler, private val sink: (MotionEvent)
         const val PINCH_END_MS = 200L
         private const val FLING_STEP_MS = 8L
         private const val FLING_STEPS = 4
+        private const val EDGE_MARGIN_DP = 32f
         private const val IDLE = 0
         private const val TAP = 1
         private const val DRAG = 2

@@ -534,12 +534,17 @@ private fun MirrorAppContent(
                                 var lastTouchTime = 0L
                                 var loggedViewOnlyTouch = false
                                 fun phonePoint(view: android.view.View, event: MotionEvent, index: Int): Pair<Float, Float> {
-                                    val (w, h, _) = ScreenMirror.mirrorSizeFor(context, rotation) ?: return 0f to 0f
+                                    val (w, h, dpi) = ScreenMirror.mirrorSizeFor(context, rotation) ?: return 0f to 0f
                                     // Un dito può uscire dai bordi della vista durante uno scorrimento: un gesto fuori
                                     // dai limiti veri dello schermo fa crashare GestureDescription ("Path bounds must
-                                    // not be negative", visto nel registro dell'utente, 29/11/2026)
-                                    val x = (event.getX(index) * w / view.width).coerceIn(0f, (w - 1).toFloat())
-                                    val y = (event.getY(index) * h / view.height).coerceIn(0f, (h - 1).toFloat())
+                                    // not be negative", visto nel registro dell'utente, 29/11/2026). Mai però un punto
+                                    // esatto sul bordo: il gesto di sistema a scorrimento dal margine (Indietro/Home)
+                                    // lo vede e cancella il tocco in corso sull'app, bloccando anche i gesti dopo fino
+                                    // al riavvio del telefono (segnalato dall'utente, 06/12/2026, sulla Wide — stesso
+                                    // rischio qui: VirtualTouch.EDGE_MARGIN_DP)
+                                    val margin = 32f * dpi / 160f
+                                    val x = (event.getX(index) * w / view.width).coerceIn(margin, (w - 1).toFloat() - margin)
+                                    val y = (event.getY(index) * h / view.height).coerceIn(margin, (h - 1).toFloat() - margin)
                                     return x to y
                                 }
                                 setOnTouchListener { view, event ->
