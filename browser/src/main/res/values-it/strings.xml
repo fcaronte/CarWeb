@@ -512,6 +512,7 @@
     <string name="screen_mirror_accessibility_desc">Usato solo quando Altre App è in mirroring (senza Shizuku): tocca e scorre lo schermo del telefono per l\'app mostrata specchiata in auto. Non legge quello che c\'è sullo schermo.</string>
     <string name="vapp_mirror_notification_channel">Mirroring dello schermo del telefono</string>
     <string name="vapp_mirror_notification_title">CarWeb sta facendo il mirroring dello schermo del telefono</string>
+    <string name="vapp_mirror_guard_notification_title">CarWeb sta aspettando il permesso di condivisione dello schermo</string>
     <string name="vapp_mirror_notification_stop">Ferma il mirroring</string>
     <string name="vapp_mirror_view_only">Solo visione: tocca il telefono per comandarlo</string>
     <string name="vapp_mirror_nav_needs_accessibility">Indietro, Home e Recenti funzionano solo con l\'Accessibilità di CarWeb attiva</string>

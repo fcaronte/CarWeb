@@ -19,6 +19,10 @@ import com.fcaronte.aabrowser.settings.AppSettings
  * prima della risposta.
  */
 class DirectProjectionActivity : Activity() {
+    /** Vero se questa istanza ha avviato [com.fcaronte.aabrowser.smartphone.ScreenMirrorService.guard]: solo allora va fermato
+     * se il consenso non arriva (altrimenti si fermerebbe una condivisione già in corso di qualcun altro). */
+    private var guardStarted = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Come DirectConnectActivity: senza questo il consenso resta in coda dietro il blocco schermo invece di
@@ -42,6 +46,12 @@ class DirectProjectionActivity : Activity() {
             return
         }
         Toast.makeText(this, R.string.direct_projection_hint, Toast.LENGTH_LONG).show()
+        // Tiene il processo in primo piano mentre si aspetta il consenso: su alcuni telefoni, se nel frattempo un'altra app
+        // torna in primo piano, questa attività viene eliminata dal sistema prima che il consenso arrivi (log del 05/12/2026:
+        // "recent-task-trimmed"), perdendo in silenzio un consenso che l'utente ha dato. Se una condivisione è già attiva
+        // (un'altra app aperta prima) non serve, ed è anche l'unico caso in cui non va fermata dopo (non è nostra)
+        guardStarted = mirror && !ProjectionAudio.isActive()
+        if (guardStarted) com.fcaronte.aabrowser.smartphone.ScreenMirrorService.guard(this)
         val manager = getSystemService(MediaProjectionManager::class.java)
         // Android 14+: il consenso per tutto lo schermo del telefono, senza la scelta di una sola app
         val request = if (Build.VERSION.SDK_INT >= 34) {
@@ -54,6 +64,7 @@ class DirectProjectionActivity : Activity() {
             startActivityForResult(request, REQUEST)
         } catch (error: Exception) {
             Log.w("DirectMode", "screen sharing request failed: ${error.javaClass.simpleName}")
+            if (guardStarted) com.fcaronte.aabrowser.smartphone.ScreenMirrorService.stop(this)
             finish()
         }
     }
@@ -80,6 +91,7 @@ class DirectProjectionActivity : Activity() {
                 }
             } else {
                 Log.i("DirectMode", "screen sharing refused: no link started")
+                if (guardStarted) com.fcaronte.aabrowser.smartphone.ScreenMirrorService.stop(this)
             }
         }
         finish()

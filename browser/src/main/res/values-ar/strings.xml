@@ -557,6 +557,7 @@
     <string name="screen_mirror_accessibility_desc">يُستخدم فقط عندما تكون «تطبيقات أخرى» في وضع استنساخ الشاشة (بدون Shizuku): يلمس ويسحب على شاشة الهاتف من أجل التطبيق المعروض في السيارة. لا يقرأ ما هو معروض على الشاشة.</string>
     <string name="vapp_mirror_notification_channel">استنساخ شاشة الهاتف</string>
     <string name="vapp_mirror_notification_title">CarWeb يستنسخ شاشة الهاتف</string>
+    <string name="vapp_mirror_guard_notification_title">CarWeb ينتظر إذن مشاركة الشاشة</string>
     <string name="vapp_mirror_notification_stop">إيقاف الاستنساخ</string>
     <string name="vapp_mirror_view_only">عرض فقط: المس الهاتف للتحكم فيه</string>
     <string name="vapp_mirror_nav_needs_accessibility">تعمل أزرار رجوع والصفحة الرئيسية والتطبيقات الحديثة فقط عند تفعيل خدمة إمكانية الوصول الخاصة بـ CarWeb</string>

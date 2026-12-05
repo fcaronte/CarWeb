@@ -553,6 +553,7 @@
     <string name="screen_mirror_accessibility_desc">Csak akkor használt, amikor az Egyéb appok mirroringban van (Shizuku nélkül): megérinti és húzza a telefon kijelzőjét az autóban tükrözött app számára. Nem olvassa, mi van a kijelzőn.</string>
     <string name="vapp_mirror_notification_channel">Telefon kijelzőjének mirroringja</string>
     <string name="vapp_mirror_notification_title">A CarWeb tükrözi a telefon kijelzőjét</string>
+    <string name="vapp_mirror_guard_notification_title">A CarWeb a képernyőmegosztás engedélyére várakozik</string>
     <string name="vapp_mirror_notification_stop">Mirroring leállítása</string>
     <string name="vapp_mirror_view_only">Csak megtekintés: érintse meg a telefont az irányításhoz</string>
     <string name="vapp_mirror_nav_needs_accessibility">A Vissza, Kezdőlap és Legutóbbiak csak a CarWeb Kisegítő lehetőségek bekapcsolásával működik</string>

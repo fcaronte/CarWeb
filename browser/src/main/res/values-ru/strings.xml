@@ -555,6 +555,7 @@
     <string name="screen_mirror_accessibility_desc">Используется, только когда «Другие приложения» в режиме дублирования экрана (без Shizuku): касается и проводит по экрану телефона для приложения, показанного в автомобиле. Не считывает, что на экране.</string>
     <string name="vapp_mirror_notification_channel">Дублирование экрана телефона</string>
     <string name="vapp_mirror_notification_title">CarWeb дублирует экран телефона</string>
+    <string name="vapp_mirror_guard_notification_title">CarWeb ожидает разрешения на демонстрацию экрана</string>
     <string name="vapp_mirror_notification_stop">Остановить дублирование</string>
     <string name="vapp_mirror_view_only">Только просмотр: коснитесь телефона, чтобы управлять им</string>
     <string name="vapp_mirror_nav_needs_accessibility">«Назад», «Домой» и «Недавние» работают только при включённых специальных возможностях CarWeb</string>

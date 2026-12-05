@@ -552,6 +552,7 @@
     <string name="screen_mirror_accessibility_desc">仅在“其他应用”处于镜像模式（没有 Shizuku）时使用：为车机中显示的镜像应用，在手机屏幕上点按和滑动。不会读取屏幕上的内容。</string>
     <string name="vapp_mirror_notification_channel">手机屏幕镜像</string>
     <string name="vapp_mirror_notification_title">CarWeb 正在镜像手机屏幕</string>
+    <string name="vapp_mirror_guard_notification_title">CarWeb 正在等待屏幕共享权限</string>
     <string name="vapp_mirror_notification_stop">停止镜像</string>
     <string name="vapp_mirror_view_only">仅查看：触摸手机即可操作</string>
     <string name="vapp_mirror_nav_needs_accessibility">只有开启 CarWeb 的无障碍功能后，返回、主页和最近使用才能生效</string>

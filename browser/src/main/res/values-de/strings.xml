@@ -553,6 +553,7 @@
     <string name="screen_mirror_accessibility_desc">Nur verwendet, wenn Andere Apps im Mirroring ist (ohne Shizuku): tippt und wischt auf dem Telefonbildschirm für die im Auto gespiegelte App. Liest nicht, was auf dem Bildschirm ist.</string>
     <string name="vapp_mirror_notification_channel">Mirroring des Telefonbildschirms</string>
     <string name="vapp_mirror_notification_title">CarWeb spiegelt den Telefonbildschirm</string>
+    <string name="vapp_mirror_guard_notification_title">CarWeb wartet auf die Berechtigung zur Bildschirmfreigabe</string>
     <string name="vapp_mirror_notification_stop">Mirroring beenden</string>
     <string name="vapp_mirror_view_only">Nur Ansicht: zum Steuern das Telefon berühren</string>
     <string name="vapp_mirror_nav_needs_accessibility">Zurück, Start und Zuletzt verwendet funktionieren nur mit aktivierter Bedienungshilfe von CarWeb</string>
