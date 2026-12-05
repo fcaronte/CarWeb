@@ -30,46 +30,40 @@ object TabManager {
     val activeTab: TabState?
         get() = if (activeTabIndex in tabs.indices) tabs[activeTabIndex] else null
 
-    // Due schede affiancate (pagine web o app del telefono) nello schermo diviso della Main: la scheda attiva e la sua compagna. Vale finché la scheda
-    // attiva è una delle due; chiudendo una delle due, o passando a una terza scheda, la coppia finisce
-    private var sideBySide by mutableStateOf<Pair<String, String>?>(null)
+    // Scheda affiancata (pagina web) nello schermo diviso della Main: una scheda fissata a fianco, indipendente da
+    // quale sia la scheda attiva (utente, 06/12/2026: "quando attivo la split quella pagina rimanga fissata a
+    // destra e il resto dell'app vada avanti nello spazio a disposizione" - come lo schermo diviso con l'app del
+    // telefono). Niente "ultima scheda non affiancata" da ricordare: lo spazio libero mostra semplicemente la
+    // scheda attiva, qualunque essa sia, mentre quella fissata resta ferma; se l'attiva è proprio quella fissata
+    // (l'utente l'ha selezionata direttamente) sideBySidePartnerId() non restituisce compagna e si torna a
+    // schermo intero finché non si passa a un'altra scheda
+    private var sideBySidePartner by mutableStateOf<String?>(null)
 
-    /** La scheda affiancata alla scheda attiva, se la coppia è valida (due pagine web, entrambe aperte). */
+    /** True se l'affiancamento è acceso (una scheda è fissata a fianco), a prescindere da quale sia la scheda attiva. */
+    fun isSideBySideOn(): Boolean = sideBySidePartner != null
+
+    /** La scheda da mostrare a fianco di quella attiva, se è fissata e non è proprio la scheda attiva. */
     fun sideBySidePartnerId(): String? {
-        val pair = sideBySide ?: return null
-        val active = activeTab?.id ?: return null
-        val partner = when (active) {
-            pair.first -> pair.second
-            pair.second -> pair.first
-            else -> return null
-        }
-        val ok = tabs.any { it.id == partner }
-        return partner.takeIf { ok }
+        val partner = sideBySidePartner?.takeIf { id -> tabs.any { it.id == id } } ?: return null
+        return partner.takeIf { it != activeTab?.id }
     }
 
-    /** «Affianca» o «Togli dal fianco» per la scheda [index], dal gestore delle schede: la coppia è la scheda attiva e questa. */
+    /** Fissa [id] come scheda affiancata, sostituendo quella di prima se c'era. */
+    fun pinSideBySide(id: String) {
+        if (tabs.any { it.id == id }) sideBySidePartner = id
+    }
+
+    /** «Affianca» o «Togli dal fianco» per la scheda [index], dal gestore delle schede. */
     fun toggleSideBySide(index: Int) {
         val target = tabs.getOrNull(index) ?: return
-        val active = activeTab ?: return
-        val pair = sideBySide
-        if (pair != null && target.id in pair.toList()) {
-            sideBySide = null
-        } else if (target.id != active.id) {
-            sideBySide = active.id to target.id
-        }
+        if (sideBySidePartner == target.id) clearSideBySide() else sideBySidePartner = target.id
     }
 
     fun clearSideBySide() {
-        sideBySide = null
+        sideBySidePartner = null
     }
 
-    fun isSideBySide(id: String): Boolean = sideBySide?.let { id == it.first || id == it.second } == true
-
-    // La coppia finisce quando la scheda attiva non ne fa più parte
-    private fun dropSideBySideIfLeft() {
-        val pair = sideBySide ?: return
-        if (activeTab?.id !in pair.toList()) sideBySide = null
-    }
+    fun isSideBySide(id: String): Boolean = sideBySidePartner == id
 
     fun addTab(
         url: String,
@@ -91,7 +85,6 @@ object TabManager {
         tabs.add(newTab)
         if (setActive) {
             activeTabIndex = tabs.size - 1
-            dropSideBySideIfLeft()
         }
         return newTab
     }
@@ -195,8 +188,7 @@ object TabManager {
 
     fun closeTab(index: Int) {
         if (index in tabs.indices) {
-            val pair = sideBySide
-            if (pair != null && tabs[index].id in pair.toList()) sideBySide = null
+            if (tabs[index].id == sideBySidePartner) clearSideBySide()
             removeTabAt(index)
         }
     }
@@ -216,7 +208,6 @@ object TabManager {
     fun switchTab(index: Int) {
         if (index in tabs.indices) {
             activeTabIndex = index
-            dropSideBySideIfLeft()
         }
     }
 
@@ -244,6 +235,6 @@ object TabManager {
     fun closeAllTabs() {
         tabs.clear()
         activeTabIndex = -1
-        sideBySide = null
+        clearSideBySide()
     }
 }

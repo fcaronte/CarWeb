@@ -588,11 +588,18 @@ fun MainScreen(
                         if (activeIsApp) lastAppTabId = activeTab.id else lastWebTabId = activeTab.id
                     }
                 }
+                // Aprire un'app sostituisce due pagine web affiancate, non si aggiunge a loro (utente, 06/12/2026: "se apro
+                // un'app Shizuku con split view, deve sostituirsi a quella che avevo aperto di YouTube"): l'affiancamento
+                // web+web si spegne per sempre (non solo nascosto finché si guarda l'app), così tornando a una pagina web
+                // non resuscita la vecchia coppia
+                LaunchedEffect(activeIsApp) {
+                    if (activeIsApp) TabManager.clearSideBySide()
+                }
                 // L'app dello schermo diviso: la scheda scelta se è un'app, altrimenti l'ultima app usata finché la sua scheda c'è:
                 // lo schermo diviso resta cambiando scheda (utente, 15/11/2026: «dovrebbe essere persistente»; prima l'app si
                 // staccava e tornava solo riscegliendo la sua scheda)
                 // Due pagine web affiancate (dal gestore delle schede): hanno la precedenza sull'app, che non c'è in quel caso
-                val pairPartnerId = if (isBrowserVisible) TabManager.sideBySidePartnerId() else null
+                val pairPartnerId = if (isBrowserVisible && !activeIsApp) TabManager.sideBySidePartnerId() else null
                 val pairMode = pairPartnerId != null
                 val splitAppId = if (!pairMode && splitOn && isBrowserVisible) {
                     if (activeIsApp) activeTab?.id
@@ -909,15 +916,16 @@ fun MainScreen(
                                 },
                                 appBarVisible = appBarTabId?.let { it !in hiddenAppBars },
                                 onPairPages = {
-                                    val active = TabManager.activeTab
-                                    if (active != null && TabManager.isSideBySide(active.id)) {
+                                    if (TabManager.isSideBySideOn()) {
                                         TabManager.clearSideBySide()
-                                    } else if (active != null) {
-                                        // La pagina aperta resta e a fianco si apre una scheda nuova sulla home, da cui scegliere il secondo sito
-                                        TabManager.addTab(url = homeUrlRes, setActive = false)
-                                        val second = TabManager.tabs.lastIndex
-                                        TabManager.toggleSideBySide(second)
-                                        TabManager.switchTab(second)
+                                    } else {
+                                        val active = TabManager.activeTab
+                                        if (active != null) {
+                                            // La pagina aperta resta fissata a fianco; nello spazio libero si apre una scheda
+                                            // nuova sulla home, da cui scegliere (e poi navigare liberamente) il secondo sito
+                                            TabManager.pinSideBySide(active.id)
+                                            TabManager.addTab(url = homeUrlRes, setActive = true)
+                                        }
                                     }
                                     onInteraction()
                                 },
