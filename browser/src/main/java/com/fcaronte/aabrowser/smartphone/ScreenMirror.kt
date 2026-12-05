@@ -45,18 +45,41 @@ object ScreenMirror {
         startOnPhoneDisplay(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
+    // Una richiesta di consenso è già partita e non ha ancora avuto risposta: ne basta una (vedi requestMirroring).
+    @Volatile
+    private var mirrorRequestPending = false
+
     /**
      * Chiede (o riusa) la condivisione dello schermo per il mirroring: se una sessione diretta ce l'ha già
      * ([com.fcaronte.aabrowser.direct.ProjectionAudio.isActive]), non chiede nulla — chi chiama può usarla subito.
      * Altrimenti apre la richiesta di consenso (vale anche con Android Auto classico, non solo in modalità diretta).
+     * **Una richiesta già in attesa di risposta ne blocca una seconda**: `DirectProjectionActivity` non ha
+     * `launchMode="singleTask"` (`taskAffinity=""`), quindi un'altra richiesta prima che l'utente risponda a quella
+     * aperta (per esempio aprendo due app di Altre App di fila, col telefono non controllato subito) ne crea una
+     * SECONDA istanza, che chiede un SECONDO `MediaProjection` al sistema sullo stesso processo: quando Android
+     * risponde a entrambe, la seconda proiezione sostituisce la prima dentro `ProjectionAudio` prima che la prima
+     * abbia mai attaccato una superficie, e il tentativo successivo di `createVirtualDisplay` su quella rimasta
+     * orfana (o comunque già usata) viene rifiutato da Android ("multiple captures"), che poi chiude la condivisione
+     * da solo — da cui "niente doppia richiesta ma devo chiudere e riaprire per vedere l'app" (utente, 07/12/2026).
      */
     fun requestMirroring(context: Context) {
-        if (com.fcaronte.aabrowser.direct.ProjectionAudio.isActive()) return
-        startOnPhoneDisplay(
-            context,
-            Intent(context, com.fcaronte.aabrowser.direct.DirectProjectionActivity::class.java)
-                .putExtra(com.fcaronte.aabrowser.direct.DirectProjectionActivity.EXTRA_MIRROR, true)
-        )
+        if (com.fcaronte.aabrowser.direct.ProjectionAudio.isActive() || mirrorRequestPending) return
+        mirrorRequestPending = true
+        try {
+            startOnPhoneDisplay(
+                context,
+                Intent(context, com.fcaronte.aabrowser.direct.DirectProjectionActivity::class.java)
+                    .putExtra(com.fcaronte.aabrowser.direct.DirectProjectionActivity.EXTRA_MIRROR, true)
+            )
+        } catch (error: Exception) {
+            // Mai bloccata per sempre: senza l'attività aperta non arriverà mai una risposta che la liberi
+            mirrorRequestPending = false
+        }
+    }
+
+    /** La richiesta ha avuto risposta (concessa o rifiutata): una nuova può partire. */
+    fun mirrorRequestResolved() {
+        mirrorRequestPending = false
     }
 
     /**
@@ -126,6 +149,7 @@ object ScreenMirror {
     fun onMirroringStopped(context: Context) {
         mirrorSession?.stop()
         mirrorSession = null
+        mirrorRequestPending = false
         ScreenMirrorDimOverlay.stop(context)
         restoreBrightness(context)
         restoreRotation(context)

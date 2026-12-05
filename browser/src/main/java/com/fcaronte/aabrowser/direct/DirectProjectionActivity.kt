@@ -63,6 +63,9 @@ class DirectProjectionActivity : Activity() {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST) {
+            // Libera subito il blocco di ScreenMirror.requestMirroring, concessa o no (vale solo per il mirroring
+            // di Altre App: senza EXTRA_MIRROR non era mai stato alzato, quindi qui è sempre un no-op sicuro)
+            com.fcaronte.aabrowser.smartphone.ScreenMirror.mirrorRequestResolved()
             if (resultCode == RESULT_OK && data != null) {
                 Log.i("DirectMode", "screen sharing allowed")
                 ProjectionAudio.setConsent(resultCode, data)
