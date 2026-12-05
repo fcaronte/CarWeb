@@ -137,7 +137,16 @@ internal class DirectSession(
                                 }
                             }
                         })
-                        service.hasNavigationStatusService() -> NavigationStatusChannel(service)
+                        service.hasNavigationStatusService() -> {
+                            // Diagnostico per il cockpit (progetto in TODO, 07/12/2026): il canale esiste ma non manda
+                            // ancora niente. Serve sapere se le auto usate dichiarano il cluster a IMMAGINI (unico modo
+                            // per mandarci qualcosa di nostro) o solo a ENUM/testo (navigazione nativa, inutile per noi)
+                            val nav = service.navigationStatusService
+                            val type = if (nav.hasType()) nav.type.name else "not given"
+                            val images = if (nav.hasImageOptions()) "${nav.imageOptions.width}x${nav.imageOptions.height} ${nav.imageOptions.colourDepthBits} bit" else "none"
+                            android.util.Log.i(TAG, "navigation status service: cluster type=$type minInterval=${nav.minimumIntervalMs}ms imageOptions=$images")
+                            NavigationStatusChannel(service)
+                        }
                         service.hasMediaPlaybackService() -> MediaPlaybackChannel(service)
                         else -> null
                     }
