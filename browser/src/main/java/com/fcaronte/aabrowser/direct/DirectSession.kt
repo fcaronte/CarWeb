@@ -78,6 +78,9 @@ internal class DirectSession(
     @Volatile
     private var videoProjected = true
 
+    /** Vero mentre la marcia è la retromarcia: per sapere quando se ne esce (vedi [onSensors] del canale sensori). */
+    private var wasReverseGear = false
+
     private val session = AapSession(
         transport, identity,
         PhoneDescription(Build.MODEL ?: "Android", "CarWeb", instanceId = "carweb-direct"),
@@ -118,6 +121,20 @@ internal class DirectSession(
                             override fun onSensors(batch: SensorBatch) {
                                 // Stato di guida dell'autoradio: lo stesso dato che dava Android Auto (0 = ferma, altro = in movimento)
                                 batch.drivingStatusDataList.lastOrNull()?.let { DrivingState.onStatus(it.status, "direct") }
+                                // La retromarcia toglie il focus video (l'autoradio mostra la telecamera): alcune autoradio,
+                                // uscendo dalla retromarcia, non lo richiedono mai indietro da sole (segnalato dall'utente,
+                                // 05/12/2026: "quando tolgo la retromarcia non si riapre l'app"). La marcia è un segnale
+                                // chiaro e indipendente dal video (a differenza di un NATIVE qualunque, che può anche
+                                // essere l'uscita voluta verso un'altra schermata dell'autoradio): si richiede di nuovo il
+                                // proiettato solo quando si esce DAVVERO dalla retromarcia, e solo se non lo avevamo già
+                                batch.gearDataList.lastOrNull()?.gear?.let { gear ->
+                                    val isReverse = gear == aap_protobuf.service.sensorsource.message.GearOuterClass.Gear.GEAR_REVERSE
+                                    if (wasReverseGear && !isReverse && !videoProjected) {
+                                        android.util.Log.i(TAG, "reverse gear ended: asking for the projected video focus back")
+                                        video?.requestProjectedFocus()
+                                    }
+                                    wasReverseGear = isReverse
+                                }
                             }
                         })
                         service.hasNavigationStatusService() -> NavigationStatusChannel(service)
