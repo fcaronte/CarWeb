@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
+import com.fcaronte.aabrowser.utils.DiagnosticLog as Log
 import aap_protobuf.service.control.message.ServiceDiscoveryResponseOuterClass.ServiceDiscoveryResponse
 import aap_protobuf.service.inputsource.message.InputReportOuterClass.InputReport
 import aap_protobuf.service.media.sink.message.AudioStreamTypeOuterClass.AudioStreamType
@@ -58,7 +58,7 @@ internal class DirectSession(
     private val videoLane = DirectDelay.Lane()
     private val audio: DirectAudio = DirectAudio(context) { on ->
         soundOn = on
-        android.util.Log.i(TAG, "audio focus ${if (on) "GAIN" else "RELEASE"} requested")
+        Log.i(TAG, "audio focus ${if (on) "GAIN" else "RELEASE"} requested")
         session.requestAudioFocus(
             if (on) AudioFocusRequestType.AUDIO_FOCUS_GAIN else AudioFocusRequestType.AUDIO_FOCUS_RELEASE
         )
@@ -130,7 +130,7 @@ internal class DirectSession(
                                 batch.gearDataList.lastOrNull()?.gear?.let { gear ->
                                     val isReverse = gear == aap_protobuf.service.sensorsource.message.GearOuterClass.Gear.GEAR_REVERSE
                                     if (wasReverseGear && !isReverse && !videoProjected) {
-                                        android.util.Log.i(TAG, "reverse gear ended: asking for the projected video focus back")
+                                        Log.i(TAG, "reverse gear ended: asking for the projected video focus back")
                                         video?.requestProjectedFocus()
                                     }
                                     wasReverseGear = isReverse
@@ -144,7 +144,7 @@ internal class DirectSession(
                             val nav = service.navigationStatusService
                             val type = if (nav.hasType()) nav.type.name else "not given"
                             val images = if (nav.hasImageOptions()) "${nav.imageOptions.width}x${nav.imageOptions.height} ${nav.imageOptions.colourDepthBits} bit" else "none"
-                            android.util.Log.i(TAG, "navigation status service: cluster type=$type minInterval=${nav.minimumIntervalMs}ms imageOptions=$images")
+                            Log.i(TAG, "navigation status service: cluster type=$type minInterval=${nav.minimumIntervalMs}ms imageOptions=$images")
                             NavigationStatusChannel(service)
                         }
                         service.hasMediaPlaybackService() -> MediaPlaybackChannel(service)
@@ -159,7 +159,7 @@ internal class DirectSession(
 
             override fun onAudioFocus(session: AapSession, notification: AudioFocusNotification) {
                 val state = notification.focusState
-                android.util.Log.i(TAG, "head unit audio focus: $state sound=$soundOn")
+                Log.i(TAG, "head unit audio focus: $state sound=$soundOn")
                 val lost = state == AudioFocusStateType.AUDIO_FOCUS_STATE_LOSS ||
                     state == AudioFocusStateType.AUDIO_FOCUS_STATE_LOSS_TRANSIENT
                 if (lost && soundOn) {
@@ -185,14 +185,14 @@ internal class DirectSession(
     private val videoListener = object : VideoChannel.Listener {
         override fun chooseConfiguration(configs: List<VideoConfiguration>, preferred: List<Int>): Int {
             configs.forEachIndexed { i, c ->
-                android.util.Log.i(TAG, "video config $i: codec=${if (c.hasVideoCodecType()) c.videoCodecType.name else "not given"} ${c.codecResolution} ${c.frameRate} density=${c.density} margins=${c.widthMargin}x${c.heightMargin} ui=${if (c.hasUiConfig()) c.uiConfig.toString().replace("\n", " ") else "none"}")
+                Log.i(TAG, "video config $i: codec=${if (c.hasVideoCodecType()) c.videoCodecType.name else "not given"} ${c.codecResolution} ${c.frameRate} density=${c.density} margins=${c.widthMargin}x${c.heightMargin} ui=${if (c.hasUiConfig()) c.uiConfig.toString().replace("\n", " ") else "none"}")
             }
             // Solo le configurazioni del codec scelto (H.265 se parte, altrimenti quelle senza H.265); se non ce ne sono, tutte
             val allowed = configs.indices.filter { (configs[it].hasVideoCodecType() && configs[it].videoCodecType == MediaCodecType.MEDIA_CODEC_VIDEO_H265) == useHevc }
                 .ifEmpty { configs.indices.toList() }
             val chosen = pickByUser(allowed.map { configs[it] })?.let { allowed[it] }
                 ?: preferred.firstOrNull { it in allowed } ?: allowed.first()
-            android.util.Log.i(TAG, "video config chosen: $chosen (setting ${com.fcaronte.aabrowser.settings.AppSettings.directResolution.value})")
+            Log.i(TAG, "video config chosen: $chosen (setting ${com.fcaronte.aabrowser.settings.AppSettings.directResolution.value})")
             return chosen
         }
 
@@ -209,7 +209,7 @@ internal class DirectSession(
         }
 
         override fun onVideoFocus(projected: Boolean) {
-            android.util.Log.i(TAG, "video focus: ${if (projected) "projected" else "native"}")
+            Log.i(TAG, "video focus: ${if (projected) "projected" else "native"}")
             videoProjected = projected
             if (projected) encoder?.requestKeyFrame()
         }
@@ -255,7 +255,7 @@ internal class DirectSession(
 
     private fun applyInsets(edges: IntArray) {
         coverLeft = edges[0]; coverRight = edges[2]
-        android.util.Log.i(TAG, "head unit covers: left=${edges[0]} top=${edges[1]} right=${edges[2]} bottom=${edges[3]} px")
+        Log.i(TAG, "head unit covers: left=${edges[0]} top=${edges[1]} right=${edges[2]} bottom=${edges[3]} px")
         projection.setInsets(edges[0], edges[1], edges[2], edges[3])
     }
 
@@ -271,7 +271,7 @@ internal class DirectSession(
         // Densità a piacere (solo modalità diretta): la risoluzione resta, cambia la grandezza di tutto quello che si vede.
         // Ricordata per auto (DirectCars.dpiFor), non solo come valore globale: così un'auto non eredita la scelta di un'altra.
         val dpi = (baseDpi * DirectCars.dpiFor(DirectState.connectedCarAddress) / 100).coerceIn(80, 640)
-        android.util.Log.i(TAG, "display density: head unit $baseDpi -> $dpi")
+        Log.i(TAG, "display density: head unit $baseDpi -> $dpi")
         // Il telefono che dorme ferma la Main sull'autoradio (il display virtuale sta nel suo gruppo di display): lo si tiene
         // sveglio, con la schermata di attesa nera, finché la sessione c'è (come per le app del telefono sull'auto)
         if (com.fcaronte.aabrowser.settings.AppSettings.directKeepAwake.value) VirtualScreenPower.setInUse(context, this, true)
@@ -280,7 +280,7 @@ internal class DirectSession(
         com.fcaronte.aabrowser.mediaservice.ResumeHost.stop("a direct session started")
         com.fcaronte.aabrowser.voice.ResumeGate.reset()
         DirectState.leaveToHeadUnit = {
-            android.util.Log.i(TAG, "exit: asking the head unit to show its own screen (the link stays up)")
+            Log.i(TAG, "exit: asking the head unit to show its own screen (the link stays up)")
             video?.requestNativeFocus()
         }
         applyInsets(insetsOf(if (config.hasUiConfig()) config.uiConfig else null, config.widthMargin, config.heightMargin))
@@ -306,7 +306,7 @@ internal class DirectSession(
             newEncoder.start()
             projection.show(newEncoder.inputSurface ?: return, w, h, dpi)
         } catch (error: Exception) {
-            android.util.Log.w(TAG, "projection failed: ${error.javaClass.simpleName} ${error.message}")
+            Log.w(TAG, "projection failed: ${error.javaClass.simpleName} ${error.message}")
             // H.265 che non parte: le prossime volte si resta su H.264 (fino al riavvio dell'app)
             if (useHevc) DirectState.hevcFailed = true
             stop()
@@ -338,12 +338,12 @@ internal class DirectSession(
                 touch = it
                 // Per capire i tocchi sfalsati (autoradio in verticale con i margini): cosa dichiara il pannello e a cosa va
                 val all = inputChannel?.let { c -> c.touchscreens.joinToString { t -> "${t.width}x${t.height}${if (t.isSecondary) " secondary" else ""}" } }
-                android.util.Log.i(TAG, "touch: panel ${panel?.width}x${panel?.height} (all: $all) -> display ${width}x$height, head unit covers $coverLeft/$coverRight px left/right, touch offset $touchOffsetX,$touchOffsetY")
+                Log.i(TAG, "touch: panel ${panel?.width}x${panel?.height} (all: $all) -> display ${width}x$height, head unit covers $coverLeft/$coverRight px left/right, touch offset $touchOffsetX,$touchOffsetY")
             }
             if (event.action == aap_protobuf.service.inputsource.message.PointerActionOuterClass.PointerAction.ACTION_DOWN && touchesLogged < 40) {
                 touchesLogged++
                 val first = event.pointerDataList.firstOrNull()
-                android.util.Log.i(TAG, "touch down ${first?.x},${first?.y} (panel ${panel?.width}x${panel?.height})")
+                Log.i(TAG, "touch down ${first?.x},${first?.y} (panel ${panel?.width}x${panel?.height})")
             }
             mapper.convert(event)?.let { projection.dispatch(it) }
         }
@@ -359,12 +359,12 @@ internal class DirectSession(
         // Solo il codice (un numero): serve a sapere quale tasto manda l'autoradio per il microfono
         if (keysLogged < 60) {
             keysLogged++
-            android.util.Log.i(TAG, "head unit key $code ${if (down) "down" else "up"}")
+            Log.i(TAG, "head unit key $code ${if (down) "down" else "up"}")
         }
         when (code) {
             // Tasto microfono del volante: l'assistente di CarWeb ascolta (microfono dell'auto), alla pressione
             android.view.KeyEvent.KEYCODE_VOICE_ASSIST, android.view.KeyEvent.KEYCODE_SEARCH ->
-                if (down && !com.fcaronte.aabrowser.voice.VoiceCommandRouter.startListening()) android.util.Log.i(TAG, "voice key: no screen to listen")
+                if (down && !com.fcaronte.aabrowser.voice.VoiceCommandRouter.startListening()) Log.i(TAG, "voice key: no screen to listen")
             // Tasti del volante «rispondi» e «chiudi»: alla pressione, come i tasti della scheda della chiamata
             android.view.KeyEvent.KEYCODE_CALL, android.view.KeyEvent.KEYCODE_ENDCALL -> if (down) wheelCallKey(code)
             android.view.KeyEvent.KEYCODE_MEDIA_PLAY, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE,
@@ -389,7 +389,7 @@ internal class DirectSession(
                 com.fcaronte.aabrowser.phone.PhoneCalls.hangUp(context)
             else -> false
         }
-        android.util.Log.i(TAG, "wheel call key $code, call state $state -> ${if (done) "done" else "nothing"}")
+        Log.i(TAG, "wheel call key $code, call state $state -> ${if (done) "done" else "nothing"}")
     }
 
     private fun end() {
@@ -450,11 +450,11 @@ internal class DirectSession(
         val offered = sink.videoConfigsList.any { it.hasVideoCodecType() && it.videoCodecType == MediaCodecType.MEDIA_CODEC_VIDEO_H265 } ||
             sink.availableType == MediaCodecType.MEDIA_CODEC_VIDEO_H265
         val phone = DirectVideo.encoders()
-        android.util.Log.i(TAG, "codecs: head unit service type ${if (sink.hasAvailableType()) sink.availableType.name else "not given"}, " +
+        Log.i(TAG, "codecs: head unit service type ${if (sink.hasAvailableType()) sink.availableType.name else "not given"}, " +
             "configs ${if (types.isEmpty()) "none say" else types.joinToString()}; phone encoders $phone")
         val wanted = com.fcaronte.aabrowser.settings.AppSettings.directCodec.value == "h265"
         val use = wanted && offered && phone.contains("H.265") && !DirectState.hevcFailed
-        android.util.Log.i(TAG, "codec chosen: ${if (use) "H.265" else "H.264"} (setting ${if (wanted) "H.265" else "H.264"}, offered $offered, failed before ${DirectState.hevcFailed})")
+        Log.i(TAG, "codec chosen: ${if (use) "H.265" else "H.264"} (setting ${if (wanted) "H.265" else "H.264"}, offered $offered, failed before ${DirectState.hevcFailed})")
         return use
     }
 

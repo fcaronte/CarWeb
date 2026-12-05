@@ -260,11 +260,13 @@ private fun changeLanguage(context: Context) {
 }
 
 /**
- * Log dell'app (logcat, filtrato per UID, non per PID: un servizio che fa ripartire il processo tra la prova e la
- * condivisione — es. una riconnessione della modalità diretta — con `--pid` avrebbe tagliato fuori tutto quello di
- * prima, segnalato dall'utente il 29/11/2026 con un log vuoto di tutto tranne l'avvio dell'app) in un file da
- * condividere. La lettura di logcat può durare qualche secondo: fuori dal thread principale, poi la scelta dell'app
- * su quello principale.
+ * Log dell'app in un file da condividere: prima [com.fcaronte.aabrowser.utils.DiagnosticLog] (scritto solo da noi,
+ * mai toccato dal rumore di altre app o del sistema: con quello condiviso di `logcat` le righe utili venivano quasi
+ * sempre spinte fuori prima della condivisione, segnalato più volte il 05-06/12/2026 con log che non contenevano mai
+ * il momento del problema), poi il resto di `logcat` (filtrato per UID, non per PID: un servizio che fa ripartire il
+ * processo tra la prova e la condivisione — es. una riconnessione della modalità diretta — con `--pid` avrebbe
+ * tagliato fuori tutto quello di prima, segnalato dall'utente il 29/11/2026) per il contesto di sistema intorno.
+ * La lettura di logcat può durare qualche secondo: fuori dal thread principale, poi la scelta dell'app sul principale.
  */
 private fun exportAndShareLogs(context: Context, scope: CoroutineScope) {
     scope.launch {
@@ -273,7 +275,12 @@ private fun exportAndShareLogs(context: Context, scope: CoroutineScope) {
                 val logFile = File(context.cacheDir, "CarWeb_logs.txt")
                 val process = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "--uid=${android.os.Process.myUid()}"))
                 val logText = process.inputStream.bufferedReader().use { it.readText() }
-                logFile.writeText(logText.ifBlank { "No logs captured." })
+                val diagnostic = com.fcaronte.aabrowser.utils.DiagnosticLog.readAll()
+                val combined = "----- DiagnosticLog (solo CarWeb, mai perso) -----\n" +
+                    diagnostic.ifBlank { "(vuoto)" } +
+                    "\n\n----- logcat (tutto il telefono, può essere incompleto) -----\n" +
+                    logText.ifBlank { "No logs captured." }
+                logFile.writeText(combined)
                 FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", logFile)
             }
         }

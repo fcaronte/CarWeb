@@ -4,7 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.SurfaceTexture
 import android.os.Handler
-import android.util.Log
+import com.fcaronte.aabrowser.utils.DiagnosticLog as Log
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -722,9 +722,18 @@ class WideVirtualApp(
         touch?.area(w, h, d)
     }
 
+    // Conferma che il gesto arriva fin qui (il solo punto di passaggio di ogni tocco sintetico del mirroring, prima
+    // del ponte verso l'Accessibilità): utile a distinguere "il gesto non parte nemmeno" da "parte e si blocca dopo"
+    // (segnalato dall'utente, 06/12/2026: il tocco si blocca ancora dopo un pizzico, anche col margine dal bordo)
+    private var mirrorEventsLogged = 0
+
     /** Un `MotionEvent` sintetico di [VirtualTouch] (già nello spazio del telefono): alla stessa strada della Main. */
     private fun dispatchMirrorEvent(event: MotionEvent) {
         val tracker = mirrorTracker ?: return
+        if (mirrorEventsLogged < 60) {
+            mirrorEventsLogged++
+            Log.i(TAG, "mirror event action=${event.actionMasked} pointers=${event.pointerCount} x=${event.getX(0).toInt()} y=${event.getY(0).toInt()}")
+        }
         MirrorMotionBridge.dispatch(tracker, event, mirrorBridgeState)
     }
 

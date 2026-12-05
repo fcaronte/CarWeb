@@ -4,7 +4,7 @@ package com.fcaronte.aabrowser.smartphone
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.projection.MediaProjection
-import android.util.Log
+import com.fcaronte.aabrowser.utils.DiagnosticLog as Log
 import android.view.Surface
 import com.fcaronte.aabrowser.direct.ProjectionAudio
 

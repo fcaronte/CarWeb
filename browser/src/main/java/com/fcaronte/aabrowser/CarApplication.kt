@@ -18,6 +18,7 @@ import com.google.android.material.color.DynamicColors
 class CarApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        com.fcaronte.aabrowser.utils.DiagnosticLog.init(this)
         AppSettings.init(this)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         DynamicColors.applyToActivitiesIfAvailable(this)

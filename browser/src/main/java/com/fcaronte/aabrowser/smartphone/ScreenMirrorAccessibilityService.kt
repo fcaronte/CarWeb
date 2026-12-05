@@ -4,7 +4,7 @@ package com.fcaronte.aabrowser.smartphone
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
-import android.util.Log
+import com.fcaronte.aabrowser.utils.DiagnosticLog as Log
 import android.view.accessibility.AccessibilityEvent
 
 /**

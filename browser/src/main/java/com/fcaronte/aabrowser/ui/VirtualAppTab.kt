@@ -584,7 +584,7 @@ private fun MirrorAppContent(
                                         // dall'utente, 05/12/2026: "il tocco non arriva nell'app in mirroring", log senza
                                         // nessuna riga ScreenMirrorAccessibility). Un avviso solo, non uno per tocco
                                         loggedViewOnlyTouch = true
-                                        android.util.Log.w(
+                                        com.fcaronte.aabrowser.utils.DiagnosticLog.w(
                                             "ScreenMirrorAccessibility",
                                             "touch ignored in MirrorAppContent: the accessibility service is not connected",
                                         )
