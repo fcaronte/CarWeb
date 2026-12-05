@@ -382,7 +382,10 @@
         let desc = row.desc;
         if (row.descOn || row.descOff) desc = on ? row.descOn : row.descOff;
         if (blocked && row.blockedDesc) desc = row.blockedDesc;
-        const node = element('div', 'row');
+        // L'interruttore va sempre a capo sotto il testo, anche quando il testo è corto e ci starebbe a fianco:
+        // altrimenti alcune righe hanno l'interruttore a fianco e altre sotto, a seconda della lunghezza del
+        // testo, con un aspetto incoerente (05/12/2026, richiesta dell'utente)
+        const node = element('div', 'row switch-row');
         node.appendChild(labelBlock(row.label, desc));
         node.appendChild(switchNode(on, row.label, false, () => {
             if (blocked) return notice(row.blockedDesc);

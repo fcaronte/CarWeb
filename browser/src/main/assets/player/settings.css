@@ -214,6 +214,13 @@ body {
     opacity: 0.45;
 }
 
+/* L'interruttore va sempre a capo sotto il testo, anche col testo corto che ci starebbe a fianco: coerenza visiva
+   tra tutte le righe con un interruttore, invece che a fianco su alcune e sotto su altre (05/12/2026, richiesta
+   dell'utente) */
+.row.switch-row .text {
+    flex-basis: 100%;
+}
+
 /* --- Scelte --- */
 
 .choices {
