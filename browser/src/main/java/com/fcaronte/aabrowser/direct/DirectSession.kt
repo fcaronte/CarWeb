@@ -68,6 +68,9 @@ internal class DirectSession(
     private var video: VideoChannel? = null
     private var inputChannel: InputChannel? = null
     private var touch: DirectTouch? = null
+
+    /** Il canale video del cluster, se l'autoradio ne dichiara uno (vedi [DirectCluster]). */
+    private var cluster: DirectCluster? = null
     private var width = 0
     private var height = 0
 
@@ -85,9 +88,16 @@ internal class DirectSession(
         transport, identity,
         PhoneDescription(Build.MODEL ?: "Android", "CarWeb", instanceId = "carweb-direct"),
         object : AapSession.Callbacks {
-            override fun onServiceDiscovery(session: AapSession, response: ServiceDiscoveryResponse): List<ServiceChannel> =
-                response.channelsList.mapNotNull { service ->
+            override fun onServiceDiscovery(session: AapSession, response: ServiceDiscoveryResponse): List<ServiceChannel> {
+                logVideoSinks(response)
+                val mainVideo = mainVideoService(response)
+                return response.channelsList.mapNotNull { service ->
                     when {
+                        // Un servizio video che non è lo schermo principale (cluster, ausiliario) non tocca [video], la
+                        // proiezione né i tocchi: prima ogni servizio video li prendeva e l'ultimo vinceva (visto nel log del
+                        // DHU del 06/12/2026: il cluster partiva e subito dopo veniva smontato dal principale)
+                        service.hasMediaSinkService() && service.mediaSinkService.videoConfigsCount > 0 && service !== mainVideo ->
+                            DirectCluster.channelFor(service, context, main) { cluster = it }
                         service.hasMediaSinkService() && service.mediaSinkService.videoConfigsCount > 0 -> {
                             useHevc = decideCodec(service.mediaSinkService)
                             VideoChannel(
@@ -151,6 +161,7 @@ internal class DirectSession(
                         else -> null
                     }
                 }
+            }
 
             override fun onRunning(session: AapSession) {
                 AppLog.i(TAG, "running with head unit ${session.headUnitVersion}")
@@ -405,6 +416,8 @@ internal class DirectSession(
             stats?.stop()
             encoder?.stop()
             encoder = null
+            cluster?.release()
+            cluster = null
             projection.release()
             onEnded(this)
         }
@@ -427,24 +440,38 @@ internal class DirectSession(
         }
     }
 
-    private fun sizeOf(resolution: VideoCodecResolutionType): Pair<Int, Int> = when (resolution) {
-        VideoCodecResolutionType.VIDEO_800x480 -> 800 to 480
-        VideoCodecResolutionType.VIDEO_1280x720 -> 1280 to 720
-        VideoCodecResolutionType.VIDEO_1920x1080 -> 1920 to 1080
-        VideoCodecResolutionType.VIDEO_2560x1440 -> 2560 to 1440
-        VideoCodecResolutionType.VIDEO_3840x2160 -> 3840 to 2160
-        VideoCodecResolutionType.VIDEO_720x1280 -> 720 to 1280
-        VideoCodecResolutionType.VIDEO_1080x1920 -> 1080 to 1920
-        VideoCodecResolutionType.VIDEO_1440x2560 -> 1440 to 2560
-        VideoCodecResolutionType.VIDEO_2160x3840 -> 2160 to 3840
-        else -> 800 to 480
-    }
 
     /**
      * Il codec dell'immagine: H.264 di serie. Con l'opzione H.265 si usa solo se l'autoradio lo offre (in una configurazione o come
      * tipo del servizio), il telefono ha un codificatore e non è già fallito in questa esecuzione dell'app. Il registro dice sempre
      * cosa offre l'autoradio e cosa sa fare il telefono.
      */
+    /**
+     * Lo schermo principale tra i servizi video dichiarati: quello di tipo MAIN o senza tipo (autoradio che non lo dicono:
+     * come prima), altrimenti il primo. Gli altri (cluster, ausiliario) li gestisce [DirectCluster].
+     */
+    private fun mainVideoService(response: ServiceDiscoveryResponse): aap_protobuf.service.ServiceOuterClass.Service? {
+        val sinks = response.channelsList.filter { it.hasMediaSinkService() && it.mediaSinkService.videoConfigsCount > 0 }
+        return sinks.firstOrNull { !it.mediaSinkService.hasDisplayType() || it.mediaSinkService.displayType == aap_protobuf.service.media.sink.message.DisplayTypeOuterClass.DisplayType.DISPLAY_TYPE_MAIN }
+            ?: sinks.firstOrNull()
+    }
+
+    /**
+     * Diagnostica per "invia al cockpit" (07/12/2026): ogni servizio video che l'autoradio dichiara, con il suo tipo di
+     * display (principale, cluster, ausiliario). Serve a sapere se la sua autoradio offre un canale video per il cluster.
+     * Solo log: oggi ogni servizio video diventa un [VideoChannel] e l'ultimo prende il posto di [video].
+     */
+    private fun logVideoSinks(response: ServiceDiscoveryResponse) {
+        val sinks = response.channelsList.filter { it.hasMediaSinkService() && it.mediaSinkService.videoConfigsCount > 0 }
+        Log.i(TAG, "video services declared: ${sinks.size}")
+        sinks.forEachIndexed { index, service ->
+            val sink = service.mediaSinkService
+            val display = if (sink.hasDisplayType()) sink.displayType.name else "not given"
+            val configs = sink.videoConfigsList.joinToString { "${it.codecResolution.name}/${it.frameRate.name}/${it.density}dpi" }
+            Log.i(TAG, "video service #$index: display=$display configs=${sink.videoConfigsCount} [$configs]")
+        }
+    }
+
     private fun decideCodec(sink: aap_protobuf.service.media.sink.MediaSinkServiceOuterClass.MediaSinkService): Boolean {
         val types = sink.videoConfigsList.mapNotNull { if (it.hasVideoCodecType()) it.videoCodecType.name else null }.distinct()
         val offered = sink.videoConfigsList.any { it.hasVideoCodecType() && it.videoCodecType == MediaCodecType.MEDIA_CODEC_VIDEO_H265 } ||
@@ -470,5 +497,18 @@ internal class DirectSession(
     companion object {
         private const val TAG = "DirectSession"
         private const val HEADROOM = 10
+
+        internal fun sizeOf(resolution: VideoCodecResolutionType): Pair<Int, Int> = when (resolution) {
+            VideoCodecResolutionType.VIDEO_800x480 -> 800 to 480
+            VideoCodecResolutionType.VIDEO_1280x720 -> 1280 to 720
+            VideoCodecResolutionType.VIDEO_1920x1080 -> 1920 to 1080
+            VideoCodecResolutionType.VIDEO_2560x1440 -> 2560 to 1440
+            VideoCodecResolutionType.VIDEO_3840x2160 -> 3840 to 2160
+            VideoCodecResolutionType.VIDEO_720x1280 -> 720 to 1280
+            VideoCodecResolutionType.VIDEO_1080x1920 -> 1080 to 1920
+            VideoCodecResolutionType.VIDEO_1440x2560 -> 1440 to 2560
+            VideoCodecResolutionType.VIDEO_2160x3840 -> 2160 to 3840
+            else -> 800 to 480
+        }
     }
 }

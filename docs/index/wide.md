@@ -31,6 +31,8 @@ argomento, non in `WideScreen.kt`.
 | `WideWhatsNewScreen.kt` | novità versione, messaggio lungo |
 | `WideDashboardScreen.kt` | indirizzo/comandi della home (vedi `docs/index/home-favorites.md`) |
 | `CarServiceWide.kt` | il `CarAppService`/validator dell'host |
+| `ClusterSession.kt` | sessione sul cluster (quadro strumenti) di Android Auto: prende la `Surface` e mostra `cockpit/CockpitWebHost` (inerte: `FEATURE_CLUSTER` non è nel manifest finché non c'è il tasto "Invia al cockpit") |
+| `../cockpit/CockpitWebHost.kt`, `../cockpit/CockpitSource.kt` | WebView su una `Surface` data da fuori (cluster di Android Auto o encoder della modalità diretta); sorgente del cockpit |
 | `MainHandOver.kt` | passaggio Wide → Main ("Ok Google, apri CarWeb", tasto player) |
 
 ## Cose da NON rompere
