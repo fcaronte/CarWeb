@@ -178,6 +178,12 @@
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
                 <category android:name="androidx.car.app.category.NAVIGATION" />
+                <!-- TODO "invia al cockpit" (06/12/2026): provato in auto reale (non solo nel DHU), la dichiarazione
+                     FEATURE_CLUSTER fa arrivare davvero onCreateSession(SessionInfo) con DISPLAY_TYPE_CLUSTER (utile
+                     saperlo), ma finché ClusterSession non disegna niente di vero sul cluster, l'host mostra nero al
+                     posto della sua icona di app di serie (utente, 06/12/2026: "con ultima apk in android auto il
+                     secondo scemro sta nero invece di mostrare icona app"). Tolta per ora: va rimessa solo insieme a
+                     un contenuto vero (passo 3+ del TODO). -->
             </intent-filter>
             <meta-data
                 android:name="androidx.car.app.minCarApiLevel"

@@ -531,7 +531,7 @@ private fun MirrorAppContent(
                                 // tocco-e-trascina di Maps per lo zoom, segnalato dall'utente, 29/11/2026) né il
                                 // pizzico (due dita viste una alla volta, mai insieme).
                                 val tracker = MirrorTouchTracker(android.view.ViewConfiguration.get(context).scaledTouchSlop.toFloat())
-                                var lastTouchTime = 0L
+                                val bridgeState = com.fcaronte.aabrowser.smartphone.MirrorMotionBridge.State()
                                 var loggedViewOnlyTouch = false
                                 fun phonePoint(view: android.view.View, event: MotionEvent, index: Int): Pair<Float, Float> {
                                     val (w, h, dpi) = ScreenMirror.mirrorSizeFor(context, rotation) ?: return 0f to 0f
@@ -550,33 +550,8 @@ private fun MirrorAppContent(
                                 setOnTouchListener { view, event ->
                                     if (ScreenMirrorAccessibilityService.isRunning()) {
                                         loggedViewOnlyTouch = false
-                                        when (event.actionMasked) {
-                                            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                                                val index = event.actionIndex
-                                                val (x, y) = phonePoint(view, event, index)
-                                                tracker.down(event.getPointerId(index), x, y)
-                                                lastTouchTime = event.eventTime
-                                            }
-                                            MotionEvent.ACTION_MOVE -> {
-                                                val points = (0 until event.pointerCount).associate { i ->
-                                                    event.getPointerId(i) to phonePoint(view, event, i)
-                                                }
-                                                val segments = tracker.move(points)
-                                                if (segments.isNotEmpty()) {
-                                                    val duration = (event.eventTime - lastTouchTime).coerceIn(16L, 200L)
-                                                    ScreenMirrorAccessibilityService.moveFingers(segments, duration)
-                                                }
-                                                lastTouchTime = event.eventTime
-                                            }
-                                            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
-                                                when (val result = tracker.up(event.getPointerId(event.actionIndex))) {
-                                                    is MirrorTouchTracker.UpResult.Tap -> ScreenMirrorAccessibilityService.tap(result.x, result.y)
-                                                    is MirrorTouchTracker.UpResult.EndDrag ->
-                                                        ScreenMirrorAccessibilityService.moveFingers(listOf(result.segment), 16L)
-                                                    null -> Unit
-                                                }
-                                            }
-                                            MotionEvent.ACTION_CANCEL -> tracker.cancelAll()
+                                        com.fcaronte.aabrowser.smartphone.MirrorMotionBridge.dispatch(tracker, event, bridgeState) { e, i ->
+                                            phonePoint(view, e, i)
                                         }
                                     } else if (!loggedViewOnlyTouch) {
                                         // Prima questo ramo non lasciava traccia: un tocco ignorato perché il servizio di

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.SurfaceTexture
 import android.os.Handler
+import android.os.SystemClock
 import com.fcaronte.aabrowser.utils.DiagnosticLog as Log
 import android.view.Gravity
 import android.view.KeyEvent
@@ -724,15 +725,23 @@ class WideVirtualApp(
 
     // Conferma che il gesto arriva fin qui (il solo punto di passaggio di ogni tocco sintetico del mirroring, prima
     // del ponte verso l'Accessibilità): utile a distinguere "il gesto non parte nemmeno" da "parte e si blocca dopo"
-    // (segnalato dall'utente, 06/12/2026: il tocco si blocca ancora dopo un pizzico, anche col margine dal bordo)
+    // (segnalato dall'utente, 06/12/2026: il tocco si blocca ancora dopo un pizzico, anche col margine dal bordo).
+    // Il tetto a 60 di prima tagliava via proprio gli ultimi secondi di un trascinamento lungo (visto nel log dello
+    // stesso giorno: l'ultima riga era quasi un secondo prima della cancellazione del sistema) senza mai mostrare le
+    // coordinate vere al momento del blocco: ogni MOVE conta ma si scrive solo ogni 4, i DOWN/UP/CANCEL sempre, fino
+    // a un tetto molto più alto che una sola prova non può raggiungere.
     private var mirrorEventsLogged = 0
+    private var mirrorMoveCount = 0
 
     /** Un `MotionEvent` sintetico di [VirtualTouch] (già nello spazio del telefono): alla stessa strada della Main. */
     private fun dispatchMirrorEvent(event: MotionEvent) {
         val tracker = mirrorTracker ?: return
-        if (mirrorEventsLogged < 60) {
+        val action = event.actionMasked
+        val isMove = action == MotionEvent.ACTION_MOVE
+        if (isMove) mirrorMoveCount++
+        if (mirrorEventsLogged < 2000 && (!isMove || mirrorMoveCount % 4 == 0)) {
             mirrorEventsLogged++
-            Log.i(TAG, "mirror event action=${event.actionMasked} pointers=${event.pointerCount} x=${event.getX(0).toInt()} y=${event.getY(0).toInt()}")
+            Log.i(TAG, "mirror event action=$action pointers=${event.pointerCount} x=${event.getX(0).toInt()} y=${event.getY(0).toInt()}")
         }
         MirrorMotionBridge.dispatch(tracker, event, mirrorBridgeState)
     }
@@ -785,17 +794,45 @@ class WideVirtualApp(
             return
         }
         if (mirroring) {
-            mirrorTouchPoint(x, y)?.let { (px, py) -> touch?.click(px, py) }
+            mirrorTouchPoint(x, y)?.let { (px, py) ->
+                touch?.click(px, py)
+                lastClickAt = SystemClock.uptimeMillis()
+                lastClickPoint = px to py
+            }
         } else {
             touch?.click(localX - appOffset, localY)
         }
+    }
+
+    // Niente pizzico sintetico nel mirroring (tolto il 06/12/2026): un doppio tocco seguito da un trascinamento
+    // verticale, senza alzare il dito, lo imita con un solo dito (lo stesso gesto che molte app di mappe già
+    // riconoscono): se lo scorrimento comincia entro [DOUBLE_TAP_ZOOM_MS] da un tocco, resta giù nello stesso punto
+    // invece di spostarsi (pan), finché gli scorrimenti si fermano per un momento.
+    private var lastClickAt = 0L
+    private var lastClickPoint: Pair<Float, Float>? = null
+    private var zoomDragActive = false
+    private val zoomDragEnd = Runnable {
+        zoomDragActive = false
+        touch?.releaseHeld()
     }
 
     fun onScroll(distanceX: Float, distanceY: Float) {
         VirtualScreenPower.touchOnCar()
         if (mirroring) {
             val (sx, sy) = mirrorScale() ?: return
-            touch?.scroll(distanceX * sx, distanceY * sy)
+            if (!zoomDragActive && SystemClock.uptimeMillis() - lastClickAt < DOUBLE_TAP_ZOOM_MS) {
+                lastClickPoint?.let { (px, py) ->
+                    zoomDragActive = true
+                    touch?.pressAndHold(px, py)
+                }
+            }
+            if (zoomDragActive) {
+                handler.removeCallbacks(zoomDragEnd)
+                touch?.moveHeld(0f, -distanceY * sy)
+                handler.postDelayed(zoomDragEnd, DOUBLE_TAP_ZOOM_END_MS)
+            } else {
+                touch?.scroll(distanceX * sx, distanceY * sy)
+            }
         } else {
             touch?.scroll(distanceX, distanceY)
         }
@@ -803,6 +840,10 @@ class WideVirtualApp(
 
     fun onFling(velocityX: Float, velocityY: Float) {
         VirtualScreenPower.touchOnCar()
+        if (zoomDragActive) {
+            handler.removeCallbacks(zoomDragEnd)
+            zoomDragEnd.run()
+        }
         if (mirroring) {
             val (sx, sy) = mirrorScale() ?: return
             touch?.fling(velocityX * sx, velocityY * sy)
@@ -811,19 +852,44 @@ class WideVirtualApp(
         }
     }
 
+    // Pizzico nel mirroring: niente dito per dito nel tempo (quello rompe la coda dei gesti dell'Accessibilità,
+    // 06/12/2026: "i tocchi singoli e swipe funzionano sempre... dopodiché non funziona più nulla finché non riavvio
+    // il telefono", provati tutti i tempi senza esito). Letto il codice di un'app concorrente di mirroring
+    // (decompilata dall'utente lo stesso giorno, `MirrorAccessibilityService`): anche lei non segue mai un pizzico
+    // vero dito per dito, spara solo un colpo sintetico fisso, una volta, senza mai continuarlo. Qui si accumulano i
+    // fattori del pizzico vero (`pinchAccum`) finché superano una soglia, poi si spara UN colpo di
+    // [ScreenMirrorAccessibilityService.pinchBurst] nella direzione giusta e si riparte da 1, con un tempo minimo fra
+    // un colpo e l'altro (altrimenti un pizzico lungo del dito vero ne spara decine di fila).
+    private var pinchAccum = 1f
+    private var lastPinchBurstAt = 0L
+
     fun onScale(focusX: Float, focusY: Float, factor: Float) {
         // Il doppio tocco dell'host arriva come un salto brusco (2.0 o 0.5): un pizzico vero cambia poco a ogni passo
         if (abs(factor - 1f) > 0.35f) return
         if (mirroring) {
-            val point = mirrorTouchPoint(focusX, focusY) ?: return
-            touch?.scale(point.first, point.second, factor)
-        } else {
-            touch?.scale(focusX - left - appOffset, focusY - top, factor)
+            mirrorTouchPoint(focusX, focusY)?.let { (px, py) ->
+                pinchAccum *= factor
+                val now = SystemClock.uptimeMillis()
+                if (now - lastPinchBurstAt < PINCH_BURST_COOLDOWN_MS) return
+                if (pinchAccum > PINCH_BURST_THRESHOLD || pinchAccum < 1f / PINCH_BURST_THRESHOLD) {
+                    val (sx, _) = mirrorScale() ?: return
+                    ScreenMirrorAccessibilityService.pinchBurst(px, py, PINCH_BURST_SPAN_PX * sx, pinchAccum > 1f)
+                    pinchAccum = 1f
+                    lastPinchBurstAt = now
+                }
+            }
+            return
         }
+        touch?.scale(focusX - left - appOffset, focusY - top, factor)
     }
 
     companion object {
         private const val TAG = "WideVirtualApp"
         private const val MIRROR_DIM_PERCENT = 1
+        private const val DOUBLE_TAP_ZOOM_MS = 350L
+        private const val DOUBLE_TAP_ZOOM_END_MS = 200L
+        private const val PINCH_BURST_THRESHOLD = 1.15f
+        private const val PINCH_BURST_COOLDOWN_MS = 500L
+        private const val PINCH_BURST_SPAN_PX = 160f
     }
 }

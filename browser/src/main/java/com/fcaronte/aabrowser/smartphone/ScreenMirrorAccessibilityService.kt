@@ -17,6 +17,14 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        // Il tetto di "gesture completed" non si azzerava da solo (una variabile dell'object, viva per tutto il
+        // processo): due prove nella stessa sessione dell'app sembravano fermarsi allo stesso numero di successi
+        // prima della cancellazione, ma era solo perché il log dei successi aveva già smesso di scrivere da un pezzo
+        // (segnalato dall'utente, 06/12/2026, e scoperto riletto il codice: coincidenza del tetto, non un limite
+        // vero di Android). Ora si azzera a ogni (ri)connessione, così una nuova prova riparte sempre da zero.
+        gestureResultsLogged = 0
+        consecutiveCancels = 0
+        touchJammed = false
         Log.i(TAG, "connected")
     }
 
@@ -65,16 +73,38 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
         // Indietro/Home/Recenti, che usano `performGlobalAction` e non `dispatchGesture`, funzionassero)
         private var gestureResultsLogged = 0
 
+        // Il sistema (su alcuni telefoni Samsung, visto nei log del 06/12/2026) può mettersi a rifiutare ogni
+        // gesto per un po', indipendentemente da noi: prima l'utente lo scopriva solo provando a toccare senza
+        // risultato, senza nessun avviso, finendo per riavviare il telefono "a tentativi". Tre cancellazioni di
+        // fila senza nessun successo in mezzo = "bloccato": lo si dice subito (vedi [WideVirtualApp]) invece di
+        // lasciare che l'utente se ne accorga da solo; un solo successo lo sblocca di nuovo.
+        @Volatile
+        var touchJammed = false
+            private set
+        private var consecutiveCancels = 0
+        var onJamChanged: ((Boolean) -> Unit)? = null
+
         private val resultCallback = object : android.accessibilityservice.AccessibilityService.GestureResultCallback() {
             override fun onCompleted(gestureDescription: GestureDescription?) {
-                if (gestureResultsLogged < 40) {
+                if (gestureResultsLogged < 200) {
                     gestureResultsLogged++
                     Log.i(TAG, "gesture completed")
+                }
+                consecutiveCancels = 0
+                if (touchJammed) {
+                    touchJammed = false
+                    onJamChanged?.invoke(false)
                 }
             }
 
             override fun onCancelled(gestureDescription: GestureDescription?) {
                 Log.w(TAG, "gesture cancelled by the system")
+                consecutiveCancels++
+                if (consecutiveCancels >= 3 && !touchJammed) {
+                    touchJammed = true
+                    Log.w(TAG, "touch jammed: 3 cancellations in a row")
+                    onJamChanged?.invoke(true)
+                }
             }
         }
 
@@ -139,7 +169,84 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
                 strokes[1] = null
                 false
             }
-            if (!started) Log.w(TAG, "move rejected by dispatchGesture")
+            if (!started) {
+                // `dispatchGesture` che torna false (rifiutato, nessuna eccezione) lasciava comunque `strokes[]`
+                // con il riferimento appena assegnato qui sopra (`willContinue`): il tocco dopo avrebbe continuato
+                // uno stroke che il sistema ha già scartato, probabile causa del blocco visto dall'utente
+                // (06/12/2026). Un'app concorrente di mirroring (decompilata dall'utente, letta il 06/12/2026) fa
+                // la stessa cosa: azzera il suo stroke salvato appena `dispatchGesture` torna false, non solo
+                // sull'eccezione.
+                Log.w(TAG, "move rejected by dispatchGesture")
+                strokes[0] = null
+                strokes[1] = null
+            }
+            return started
+        }
+
+        /**
+         * Chiude per davvero uno stroke a un dito ancora "in corso" (`willContinue=true`, da [moveFingers]) prima di
+         * un pizzico vero: [pinchBurst] non lo continua mai (non passa da [strokes]), quindi senza questa chiusura lo
+         * stroke di prima resta aperto lato sistema e blocca i tocchi a un dito dopo, finché un altro gesto qualunque
+         * non lo libera per caso (segnalato dall'utente, 06/12/2026: "quando uso le 2 dita poi sembra smettere di
+         * andare il tocco singolo... come se rimanga un tocco a 2 dita sospeso e finché non finisce non sblocca il
+         * dito singolo"). Il punto d'arrivo del path non conta (`continueStroke` parte sempre da dove finiva lo
+         * stroke precedente): basta un segmento di 1 ms con `willContinue=false`.
+         */
+        private fun endOpenStrokes() {
+            if (strokes[0] == null && strokes[1] == null) return
+            val builder = GestureDescription.Builder()
+            var any = false
+            try {
+                for (slot in 0..1) {
+                    val previous = strokes[slot] ?: continue
+                    val path = Path().apply { moveTo(0f, 0f); lineTo(0f, 0f) }
+                    builder.addStroke(previous.continueStroke(path, 0, 1L, false))
+                    any = true
+                }
+            } catch (error: Exception) {
+                Log.w(TAG, "endOpenStrokes continueStroke failed: ${error.javaClass.simpleName} ${error.message}")
+                strokes[0] = null
+                strokes[1] = null
+                return
+            }
+            strokes[0] = null
+            strokes[1] = null
+            if (!any) return
+            try {
+                instance?.dispatchGesture(builder.build(), resultCallback, null)
+            } catch (error: Exception) {
+                Log.w(TAG, "endOpenStrokes dispatchGesture failed: ${error.javaClass.simpleName} ${error.message}")
+            }
+        }
+
+        /**
+         * Un pizzico sintetico: un solo colpo di [PINCH_BURST_MS], mai continuato con `continueStroke`. Stesso schema
+         * di un'app concorrente di mirroring (decompilata dall'utente, letta il 06/12/2026, `MirrorAccessibilityService`
+         * con `RunnableC0293et` caso 3): non prova mai a seguire il pizzico vero dito per dito nel tempo (quello rompe
+         * la coda dei gesti dell'Accessibilità, vedi [moveFingers]), ma costruisce due stroke di durata fissa una sola
+         * volta e li lascia andare, senza nemmeno salvarli in [strokes] (non c'è niente da continuare dopo). Chiude
+         * prima ogni stroke a un dito ancora aperto ([endOpenStrokes]). Vero se il gesto è partito.
+         */
+        fun pinchBurst(x: Float, y: Float, spanPx: Float, zoomIn: Boolean): Boolean {
+            endOpenStrokes()
+            val service = instance ?: return missingService()
+            loggedMissingService = false
+            val half = spanPx.coerceAtLeast(20f) / 2f
+            val near = half * 0.4f
+            val (start, end) = if (zoomIn) near to half else half to near
+            val path1 = Path().apply { moveTo(x - start, y); lineTo(x - end, y) }
+            val path2 = Path().apply { moveTo(x + start, y); lineTo(x + end, y) }
+            val gesture = GestureDescription.Builder()
+                .addStroke(GestureDescription.StrokeDescription(path1, 0, PINCH_BURST_MS))
+                .addStroke(GestureDescription.StrokeDescription(path2, 0, PINCH_BURST_MS))
+                .build()
+            val started = try {
+                service.dispatchGesture(gesture, resultCallback, null)
+            } catch (error: Exception) {
+                Log.w(TAG, "pinchBurst dispatchGesture failed: ${error.javaClass.simpleName} ${error.message}")
+                false
+            }
+            if (!started) Log.w(TAG, "pinchBurst rejected by dispatchGesture")
             return started
         }
 
@@ -153,5 +260,6 @@ class ScreenMirrorAccessibilityService : AccessibilityService() {
         fun recents(): Boolean = instance?.performGlobalAction(GLOBAL_ACTION_RECENTS) ?: false
 
         private const val TAP_DURATION_MS = 50L
+        private const val PINCH_BURST_MS = 200L
     }
 }
