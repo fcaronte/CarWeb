@@ -251,22 +251,46 @@ When modifying code, refactoring, or generating files for AABrowser, strictly ad
 
 \### Release Changelog Generation Standard
 
-When tasked with creating release updates, strictly follow this format:
-
-\- \*\*Bi-lingual\*\*: Provide notes in \*\*Italian (🇮🇹)\*\* first, followed by \*\*English (🇬🇧)\*\*.
-
-\- \*\*Widescreen Disclaimer\*\*: If referencing Wide Mode features, highlight the constraints imposed by Android Auto (e.g., keyboard/zoom limits). Since 2.4 Wide Mode is no longer labeled \*\*Beta\*\*.
-
-\- \*\*Donation Section\*\*: End EVERY release note in both languages with styled clickable Markdown links (do NOT output raw URLs in text):
+When tasked with creating release updates (GitHub release page), strictly follow this format (fixed by the user, 06/12/2026 — reuse this exact structure, only the version number, download link, bullet points and note change):
 
 \`\`\`markdown
+\#\# ⬇️ Scarica / Download
+
+\*\*\[📥 Scarica CarWeb X.Y (APK) / Download CarWeb X.Y (APK)\](https://github.com/fcaronte/CarWeb/releases/download/X.Y/CarWeb-vX.Y.apk)\*\*
+
+---
+
+\#\# 🇮🇹 CarWeb X.Y
+
+- \*\*Titolo della novità\*\*: descrizione in italiano.
+- ...altre voci...
+
+\> Avviso breve se serve (es. una funzione sperimentale, un limite di Android Auto): stesso contenuto della nota inglese sotto.
+
+\#\# 🇬🇧 CarWeb X.Y
+
+- \*\*Feature title\*\*: English description.
+- ...other items...
+
+\> Short notice if needed, matching the Italian one above.
+
+---
 
 \# ☕ Supporta il Progetto / Support the Project
 
 Se ti piace usare l'applicazione e desideri supportare lo sviluppo, puoi farlo tramite i seguenti link:
+If you like the app and want to support its development, you can do so with the following links:
 
-\- \*\*\[Dona tramite PayPal\](https://www.paypal.com/paypalme/FCaronte/4)\*\*
+- \*\*\[Dona tramite PayPal\](https://www.paypal.com/paypalme/FCaronte/4)\*\*
+- \*\*\[Offrimi un Caffè (Buy Me a Coffee)\](http://buymeacoffee.com/fcaronte)\*\*
+\`\`\`
 
-\- \*\*\[Offr
+\- \*\*Download link\*\*: always first, both languages in the one link line; the URL follows GitHub's own release-asset pattern (`releases/download/<tag>/<asset name>`), tag and asset name match the release being made.
 
-imi un Caffè (Buy Me a Coffee)\](http://buymeacoffee.com/fcaronte)\*\*
+\- \*\*Bi-lingual\*\*: Italian (🇮🇹) section first, full bullet list, then English (🇬🇧) section, same bullets translated — never interleaved line by line.
+
+\- \*\*Short note (blockquote) after each language's bullets\*\*: only when there is something that needs saying beyond the bullets themselves (a new feature still untried in most cars, a driving-safety caveat, an Android Auto constraint). Omit it if there is nothing to add; never pad it with filler.
+
+\- \*\*Widescreen Disclaimer\*\*: If referencing Wide Mode features, highlight the constraints imposed by Android Auto (e.g., keyboard/zoom limits). Since 2.4 Wide Mode is no longer labeled \*\*Beta\*\*.
+
+\- \*\*Donation Section\*\*: End EVERY release note with the styled, clickable Markdown links above (never raw URLs in text) — one shared section after both languages, not duplicated per language.
