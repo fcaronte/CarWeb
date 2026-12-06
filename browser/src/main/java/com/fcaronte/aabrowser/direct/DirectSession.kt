@@ -457,7 +457,7 @@ internal class DirectSession(
     }
 
     /**
-     * Diagnostica per "invia al cockpit" (07/12/2026): ogni servizio video che l'autoradio dichiara, con il suo tipo di
+     * Diagnostica per "invia al cockpit" (06/12/2026): ogni servizio video che l'autoradio dichiara, con il suo tipo di
      * display (principale, cluster, ausiliario). Serve a sapere se la sua autoradio offre un canale video per il cluster.
      * Solo log: oggi ogni servizio video diventa un [VideoChannel] e l'ultimo prende il posto di [video].
      */

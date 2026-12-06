@@ -20,7 +20,7 @@ import com.fcaronte.aabrowser.utils.DiagnosticLog
 
 /**
  * Sessione sul cluster (quadro strumenti) di Android Auto, se e quando l'auto lo offre (`FEATURE_CLUSTER`, vedi
- * [CarServiceWide.onCreateSession]). Prototipo "invia al cockpit" (07/12/2026): prende la superficie del cluster e vi
+ * [CarServiceWide.onCreateSession]). Prototipo "invia al cockpit" (06/12/2026): prende la superficie del cluster e vi
  * mostra la WebView di [CockpitWebHost] (il logo a riposo, o la pagina di [CockpitSource]). `NavigationTemplate` è
  * l'unico template che la libreria accetta sul cluster, con la sola scritta "CarWeb" nell'ActionStrip.
  */

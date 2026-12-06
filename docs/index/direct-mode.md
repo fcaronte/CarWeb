@@ -35,7 +35,7 @@ il codice". Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/di
 - `DirectAndroidAuto.kt` — disattiva/riattiva Android Auto con Shizuku (convivenza stesso accessorio USB).
 - `UsbAccessoryTransport.kt`, `LocalSocketTransport.kt`, `wireless/HeadUnitNetwork.kt`,
   `wireless/WirelessConnector.kt`, `wireless/HandshakeChoice.kt` — i trasporti.
-- `DirectCluster.kt` — canale video `DISPLAY_TYPE_CLUSTER` (quadro strumenti) con un encoder suo; parte solo se `cockpit/CockpitSource` ha un url. `DirectSession.mainVideoService()` sceglie lo schermo principale tra i servizi video; gli altri non lo toccano (prototipo "invia al cockpit", 07/12/2026, vedi `PROJECT_MEMORY.md`).
+- `DirectCluster.kt` — canale video `DISPLAY_TYPE_CLUSTER` (quadro strumenti) con un encoder suo; parte solo se `cockpit/CockpitSource` ha un url. `DirectSession.mainVideoService()` sceglie lo schermo principale tra i servizi video; gli altri non lo toccano (prototipo "invia al cockpit", 06/12/2026, vedi `PROJECT_MEMORY.md`).
 - `HeadUnitProbe.kt` — prova sperimentale: CarWeb come CLIENT verso il server di sviluppo di Android Auto vero
   (127.0.0.1:5277), primo passo del punto 7 (Android Auto nativo in finestra).
 - `CarStats.kt` / `DirectStats.kt` — statistiche di sistema/sessione nel registro.

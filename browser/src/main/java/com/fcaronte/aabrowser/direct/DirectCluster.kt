@@ -14,7 +14,7 @@ import net.prototux.aare.aap.channels.VideoChannel
 /**
  * Il canale video del cluster (quadro strumenti) di un'autoradio in modalità diretta, se la sua risposta alla scoperta dei
  * servizi ne dichiara uno (`DISPLAY_TYPE_CLUSTER`: il DHU lo fa, 800x480; sulle autoradio vere è ancora da vedere).
- * Prototipo "invia al cockpit" (07/12/2026): un codificatore suo ([DirectVideo]) che legge la superficie su cui la
+ * Prototipo "invia al cockpit" (06/12/2026): un codificatore suo ([DirectVideo]) che legge la superficie su cui la
  * WebView di [CockpitWebHost] disegna (logo a riposo, o la pagina di [CockpitSource]). Niente tocchi (il cluster non li ha) e
  * niente a che fare con lo schermo principale ([DirectSession.startProjection]). Solo thread principale, salvo i callback
  * del protocollo che passano da [Handler].

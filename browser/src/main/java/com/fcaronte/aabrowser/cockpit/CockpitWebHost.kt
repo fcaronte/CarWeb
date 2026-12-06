@@ -15,7 +15,7 @@ import android.webkit.WebView
 import android.widget.FrameLayout
 
 /**
- * Prototipo "invia al cockpit" (07/12/2026): una WebView su un display virtuale che scrive nella [Surface] del
+ * Prototipo "invia al cockpit" (06/12/2026): una WebView su un display virtuale che scrive nella [Surface] del
  * cluster di Android Auto, con la stessa tecnica della Wide (`WideScreen.createVirtualDisplayAndPresentation`).
  * La WebView è sua e non di una scheda della Main: questa non compone niente quando è dietro (vedi PROJECT_MEMORY).
  * Solo thread principale.

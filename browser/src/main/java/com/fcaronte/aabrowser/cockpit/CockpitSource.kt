@@ -3,7 +3,7 @@ package com.fcaronte.aabrowser.cockpit
 
 /**
  * Cosa mostra il cockpit (il quadro strumenti): per ora solo l'indirizzo della pagina, `null` = nessuna sorgente
- * (schermata a riposo). Prototipo del 07/12/2026: lo stato vero (titolo, posizione, Interrompi) viene dopo.
+ * (schermata a riposo). Prototipo del 06/12/2026: lo stato vero (titolo, posizione, Interrompi) viene dopo.
  */
 object CockpitSource {
     @Volatile

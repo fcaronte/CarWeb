@@ -178,7 +178,7 @@
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
                 <category android:name="androidx.car.app.category.NAVIGATION" />
-                <!-- "Invia al cockpit" (07/12/2026): FEATURE_CLUSTER NON dichiarata di proposito. Provata nel DHU con il
+                <!-- "Invia al cockpit" (06/12/2026): FEATURE_CLUSTER NON dichiarata di proposito. Provata nel DHU con il
                      prototipo (ClusterSession + CockpitWebHost) funziona, ma dichiararla cambia il cluster di chiunque
                      l'abbia (nero invece dell'icona dell'app, 06/12/2026) finché non c'è un tasto che manda qualcosa:
                      va rimessa insieme al tasto "Invia al cockpit". Vedi PROJECT_MEMORY.md. -->
