@@ -113,7 +113,7 @@ from the misuse of this application. Use at your own risk.
   Widevine L1) stays black: Android does not allow it on a virtual screen. Apps that hide their windows (Poste, banks) are shown when the
   phone allows it (CarWeb always asks) and otherwise stay black, as in AnyAuto: CarWeb tells you when an app stays black. The size of the apps is a choice in Settings. Portrait-only apps are shown with side bands. The idea comes
   from [AnyAuto](https://github.com/GitMag/AnyAuto); the code is ours. Not every phone allows it: see the status at the top of the page. Split view (Settings > Other Apps) puts the browser and the app side by side, 65/35 by default; in CarWebWide Android Auto gives no finger position for drags, so scrolling and Back go to the panel you touched last.
-  **Without Shizuku (new in 3.0):** apps show through Android's own screen mirroring instead (one system permission the first time, covering every app opened afterwards), with a side bar for recents/back/home (needs the Accessibility permission), rotate, dim the phone screen, and "Force stretch" to fill the car screen without black bars on a phone with different proportions than the car's. A video played full screen on the phone follows. Android turns the Accessibility permission off by itself every time the app is killed or updated: if the side bar's recents/back/home stop working, turn it back on for CarWeb in the phone's Accessibility settings.
+  **Without Shizuku (new in 3.0):** apps show through Android's own screen mirroring instead (one system permission the first time, covering every app opened afterwards), with a side bar for recents/back/home (needs the Accessibility permission), rotate and dim the phone screen. A video played full screen on the phone follows. Android turns the Accessibility permission off by itself every time the app is killed or updated: if the side bar's recents/back/home stop working, turn it back on for CarWeb in the phone's Accessibility settings.
 * **Tab bar buttons (new in 2.8):** in Settings you choose which buttons show at the right of the tab bar, in what order and how many are
   visible together; the others are one swipe away.
 * **Audio boost (new in 2.8):** Settings > Audio boost raises the volume of pages and compatible media from 0 to +15 dB (it may not work on
@@ -415,11 +415,10 @@ proprio rischio e pericolo.
   quando un'app resta nera. La dimensione delle app si sceglie nelle Impostazioni. Le app solo verticali si vedono con
   due bande ai lati. L'idea viene da [AnyAuto](https://github.com/GitMag/AnyAuto); il codice è nostro. Non tutti i telefoni lo permettono: lo stato
   è in alto nella pagina. Lo schermo diviso (Impostazioni > Altre App) mette il browser e l'app uno accanto all'altra, 65/35 di serie; in CarWebWide Android Auto non dà la posizione del dito nei trascinamenti, quindi scorrimento e Indietro vanno al pannello toccato per ultimo.
-  **Senza Shizuku (novità 3.0):** le app si vedono con lo specchio dello schermo di Android (un solo
+  **Senza Shizuku (novità 3.0):** le app si vedono con il mirroring di Android (un solo
   permesso di sistema la prima volta, valido per ogni app aperta dopo), con una barra laterale per
-  recenti/indietro/home (serve il permesso di Accessibilità), ruota, abbassa lo schermo del telefono e «Forza lo
-  stretch» per riempire lo schermo dell'auto senza bande nere su un telefono con proporzioni diverse da quelle
-  dell'auto. Un video a schermo intero sul telefono segue. Android spegne da solo il permesso di Accessibilità ogni
+  recenti/indietro/home (serve il permesso di Accessibilità), ruota e abbassa lo schermo del telefono. Un video a
+  schermo intero sul telefono segue. Android spegne da solo il permesso di Accessibilità ogni
   volta che l'app viene chiusa del tutto (kill) o aggiornata: se la barra laterale smette di rispondere a
   recenti/indietro/home, va riacceso per CarWeb nelle Impostazioni di Accessibilità del telefono.
 * **Pulsanti della barra delle schede (novità 2.8):** nelle Impostazioni scegli quali pulsanti mostrare a destra della barra delle schede, in che
@@ -441,7 +440,7 @@ proprio rischio e pericolo.
   Un'auto associata che offre Android Auto senza fili può essere riconosciuta e collegata da sola da allora in poi
   (Impostazioni > Modalità diretta > «Riconosci le auto da sola»), o scelta a mano; una connessione senza fili
   caduta viene riprovata da sola per qualche minuto mentre l'auto è ancora nel raggio. Il suono arriva all'auto da
-  solo con [Shizuku](https://shizuku.rikka.app) attivo; senza, con lo specchio dello schermo di Android (un
+  solo con [Shizuku](https://shizuku.rikka.app) attivo; senza, con il mirroring di Android (un
   consenso dato una volta sul telefono). Spenta di serie, con la sua sezione nelle Impostazioni; provata finora su
   una Ford SYNC 3.2, un'Opel e una Skoda, ma è ancora nuova e non provata nella maggior parte delle auto — chi
   guida non deve ancora farci affidamento. Si può provare anche senza un'auto vera: accendi il server di sviluppo
