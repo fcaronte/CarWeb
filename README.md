@@ -113,7 +113,7 @@ from the misuse of this application. Use at your own risk.
   Widevine L1) stays black: Android does not allow it on a virtual screen. Apps that hide their windows (Poste, banks) are shown when the
   phone allows it (CarWeb always asks) and otherwise stay black, as in AnyAuto: CarWeb tells you when an app stays black. The size of the apps is a choice in Settings. Portrait-only apps are shown with side bands. The idea comes
   from [AnyAuto](https://github.com/GitMag/AnyAuto); the code is ours. Not every phone allows it: see the status at the top of the page. Split view (Settings > Other Apps) puts the browser and the app side by side, 65/35 by default; in CarWebWide Android Auto gives no finger position for drags, so scrolling and Back go to the panel you touched last.
-  **Without Shizuku (new in 3.0):** apps show through Android's own screen mirroring instead (one system permission the first time, covering every app opened afterwards), with a side bar for recents/back/home (needs the Accessibility permission), rotate and dim the phone screen. A video played full screen on the phone follows. Android turns the Accessibility permission off by itself every time the app is killed or updated: if the side bar's recents/back/home stop working, turn it back on for CarWeb in the phone's Accessibility settings.
+  **Without Shizuku (new in 3.0):** apps show through Android's own screen mirroring instead: see [Screen mirroring](#screen-mirroring-without-shizuku).
 * **Tab bar buttons (new in 2.8):** in Settings you choose which buttons show at the right of the tab bar, in what order and how many are
   visible together; the others are one swipe away.
 * **Audio boost (new in 2.8):** Settings > Audio boost raises the volume of pages and compatible media from 0 to +15 dB (it may not work on
@@ -171,6 +171,36 @@ from the misuse of this application. Use at your own risk.
 * **And more:** weather on the Android Auto player when nothing plays (only in the car),
   pause on reverse gear, 11 languages, log sharing from Settings (long press on the GitHub logo), updates
   through KingInstaller.
+
+## Screen mirroring (without Shizuku)
+
+New in 3.0. Without Shizuku, "Other Apps" shows the phone's own screen on the car screen: a tapped app really opens on the phone
+and the car mirrors it. Android asks once for permission to share the screen, which covers every app opened afterwards. A side bar
+offers recents, back, home, rotate and dim the phone screen, and a video played full screen on the phone follows.
+
+To touch the phone from the car (and for recents, back and home) enable the **Accessibility** service **CarWeb mirroring**;
+without it, mirroring is view-only. It taps and swipes for you and does not read what is on screen.
+
+### How to enable Accessibility
+
+Because CarWeb is installed from an APK, Android may show the entry greyed out ("restricted setting"). The pictures come from a
+Pixel in Italian; names and positions can differ on other phones.
+
+1. In the phone's **Settings > Accessibility**, tap **CarWeb mirroring** (greyed out).
+2. Android says access was denied: tap **Close**.
+3. On the home screen, long-press the CarWeb icon and tap **ⓘ** (App info).
+4. Tap the **⋮** menu at the top right.
+5. Choose **Allow restricted settings** (Android may ask for your PIN or fingerprint).
+6. A message confirms that restricted settings are allowed.
+7. Go back to **Accessibility** and tap **CarWeb mirroring**.
+8. Turn on **Use CarWeb mirroring**.
+9. Tap **Allow**.
+10. Done: the switch is on.
+
+If the entry is not greyed out, start from step 7. Android turns this permission off by itself every time the app is killed or
+updated: if touch or the side bar stop working, turn it on again.
+
+<img src="assets/accessibility-setup.gif" alt="The ten steps to enable CarWeb's Accessibility service" width="320">
 
 ## Voice commands
 
@@ -415,12 +445,7 @@ proprio rischio e pericolo.
   quando un'app resta nera. La dimensione delle app si sceglie nelle Impostazioni. Le app solo verticali si vedono con
   due bande ai lati. L'idea viene da [AnyAuto](https://github.com/GitMag/AnyAuto); il codice è nostro. Non tutti i telefoni lo permettono: lo stato
   è in alto nella pagina. Lo schermo diviso (Impostazioni > Altre App) mette il browser e l'app uno accanto all'altra, 65/35 di serie; in CarWebWide Android Auto non dà la posizione del dito nei trascinamenti, quindi scorrimento e Indietro vanno al pannello toccato per ultimo.
-  **Senza Shizuku (novità 3.0):** le app si vedono con il mirroring di Android (un solo
-  permesso di sistema la prima volta, valido per ogni app aperta dopo), con una barra laterale per
-  recenti/indietro/home (serve il permesso di Accessibilità), ruota e abbassa lo schermo del telefono. Un video a
-  schermo intero sul telefono segue. Android spegne da solo il permesso di Accessibilità ogni
-  volta che l'app viene chiusa del tutto (kill) o aggiornata: se la barra laterale smette di rispondere a
-  recenti/indietro/home, va riacceso per CarWeb nelle Impostazioni di Accessibilità del telefono.
+  **Senza Shizuku (novità 3.0):** le app si vedono con il mirroring di Android: vedi [Mirroring](#mirroring-senza-shizuku).
 * **Pulsanti della barra delle schede (novità 2.8):** nelle Impostazioni scegli quali pulsanti mostrare a destra della barra delle schede, in che
   ordine e quanti vedere insieme; gli altri sono a uno scorrimento di distanza.
 * **Potenziamento audio (novità 2.8):** Impostazioni > Potenziamento audio alza il volume delle pagine e dei contenuti compatibili da 0 a +15 dB
@@ -482,6 +507,37 @@ proprio rischio e pericolo.
 * **E poi:** meteo sul player di Android Auto quando non suona nulla (solo in auto), pausa
   con la retromarcia, 11 lingue, condivisione del log dalle Impostazioni (tieni premuto il logo GitHub),
   aggiornamenti tramite KingInstaller.
+
+## Mirroring (senza Shizuku)
+
+Novità 3.0. Senza Shizuku, «Altre App» mostra sullo schermo dell'auto lo schermo del telefono: l'app toccata si apre davvero sul
+telefono e l'auto la rispecchia. Android chiede una volta il consenso a condividere lo schermo, valido per ogni app aperta dopo.
+Una barra laterale offre recenti, indietro, home, ruota e abbassa lo schermo del telefono, e un video a schermo intero sul
+telefono segue.
+
+Per toccare il telefono dall'auto (e per recenti, indietro e home) va attivato il servizio di **Accessibilità** **Mirroring di
+CarWeb**; senza, il mirroring è di sola visione. Tocca e scorre al posto tuo e non legge quello che c'è sullo schermo.
+
+### Come attivare l'Accessibilità
+
+Siccome CarWeb si installa da un APK, Android può mostrare la voce in grigio («impostazioni con restrizioni»). Le immagini vengono
+da un Pixel; su altri telefoni nomi e posizioni possono cambiare.
+
+1. In **Impostazioni > Accessibilità** del telefono tocca **Mirroring di CarWeb** (in grigio).
+2. Android dice che l'accesso è stato negato: tocca **Chiudi**.
+3. Nella schermata Home tieni premuta l'icona di CarWeb e tocca **ⓘ** (Informazioni app).
+4. Tocca il menu **⋮** in alto a destra.
+5. Scegli **Consenti impostazioni con limitazioni** (Android può chiedere PIN o impronta).
+6. Un messaggio conferma che le impostazioni con limitazioni sono consentite.
+7. Torna in **Accessibilità** e tocca **Mirroring di CarWeb**.
+8. Attiva **Usa Mirroring di CarWeb**.
+9. Tocca **Consenti**.
+10. Fatto: l'interruttore è acceso.
+
+Se la voce non è in grigio, parti dal passo 7. Android spegne da solo questo permesso ogni volta che l'app viene chiusa del tutto
+o aggiornata: se il tocco o la barra laterale smettono di rispondere, riaccendilo.
+
+<img src="assets/accessibility-setup.gif" alt="I dieci passaggi per attivare il servizio di Accessibilità di CarWeb" width="320">
 
 ## Comandi vocali
 
