@@ -249,6 +249,11 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     internal var popupOverlayReference: FrameLayout? = null
     internal var sidebarContainerReference: LinearLayout? = null
 
+    // La seconda colonna del dock (WideDockOverflow) e il tasto ⋯ che la apre
+    internal var dockOverflowReference: LinearLayout? = null
+    internal var dockMoreButton: ImageButton? = null
+    internal val closeDockOverflowLater = Runnable { closeDockOverflow() }
+
     // I tasti del dock, per azione: si ricostruiscono quando l'utente cambia quali mostrare (SidebarAction)
     internal val dockButtons = LinkedHashMap<SidebarAction, ImageButton>()
 
@@ -865,6 +870,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // rispondevano. Nello schermo diviso la vista è solo il pannello dell'app: il resto è della pagina, e dal tocco si sa
         // a quale pannello vanno poi scorrimenti e Indietro. Un video a schermo intero nello schermo diviso riempie solo il
         // pannello del browser (layoutCustomView): l'app resta toccabile, e il resto va al video
+        if (handleDockOverflowTap(x, y)) return
+
         val onApp = virtualApp.isShown && virtualApp.contains(x, y)
         if (virtualApp.isSplit) {
             val onPage = !onApp && inBrowserPanel(x, y)
@@ -933,6 +940,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     override fun onScroll(distanceX: Float, distanceY: Float) {
         if (BuildConfig.DEBUG) WideTouchProbe.hostScroll(distanceX, distanceY)
+        closeDockOverflow()
         if (isInputPopupVisible || isPageCovered()) return
         // Nello schermo diviso con un video a schermo intero nel pannello del browser l'app resta usabile: lo scorrimento va a lei
         // se è il pannello attivo (il video non scorre)
@@ -1110,6 +1118,9 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                         gravity = Gravity.TOP
                     }
                     sidebarContainerReference = sidebarContainer
+                    val dockOverflow = buildDockOverflow(ctx)
+                    dockOverflowReference = dockOverflow
+                    dockMoreButton = buildDockMoreButton(ctx)
                     fillDock(sidebarContainer)
 
                     val qrOverlay = buildQrOverlay(ctx, dp)
@@ -1125,6 +1136,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     // L'app del telefono sullo schermo virtuale: sopra pagina e dock, sotto popup, tastiera e copertura
                     frame.addView(virtualApp.install(ctx, sidebarWidthPx()), FrameLayout.LayoutParams(-1, -1))
                     virtualApp.setSidebarVisible(dockVisible)
+                    // La seconda colonna del dock: sopra l'app del telefono, sotto popup, tastiera e copertura
+                    frame.addView(dockOverflow, FrameLayout.LayoutParams(-2, -2))
                     // Il segno del pannello attivo nello schermo diviso (non prende tocchi)
                     val focusMark = View(ctx).apply {
                         setBackgroundColor(0xCC8AB4F8.toInt())
@@ -1243,6 +1256,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         handler.removeCallbacks(applyAreaSettledRunnable)
         popupOverlayReference = null
         sidebarContainerReference = null
+        dockOverflowReference = null
+        dockMoreButton = null
         passengerKeyboard = null
         closeKeyboardOnBack.isEnabled = false
         driveLockReference = null

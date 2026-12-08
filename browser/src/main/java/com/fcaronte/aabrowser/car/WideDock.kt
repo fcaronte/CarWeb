@@ -29,6 +29,7 @@ import java.util.UUID
 /** Mostra o nasconde il dock e, insieme, la barra dell'app del telefono se ce n'è una aperta: la pagina si riadatta. */
 internal fun WideScreen.toggleDock() {
     dockVisible = !dockVisible
+    closeDockOverflow()
     virtualApp.setSidebarVisible(dockVisible)
     applyVisibleArea()
     // L'icona del tasto in alto a destra cambia (tre righe / X): il modello va richiesto di nuovo
@@ -42,7 +43,12 @@ internal fun WideScreen.dockActions(): List<SidebarAction> =
 /** Mette nel dock i tasti scelti dall'utente, al posto di quelli che c'erano. */
 internal fun WideScreen.fillDock(sb: LinearLayout) {
     val ctx = sb.context
+    closeDockOverflow()
     sb.removeAllViews()
+    dockOverflowReference?.let { panel ->
+        for (c in 0 until panel.childCount) (panel.getChildAt(c) as LinearLayout).removeAllViews()
+        panel.removeAllViews()
+    }
     dockButtons.clear()
     for (action in dockActions()) {
         val button = ImageButton(ctx).apply {

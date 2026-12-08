@@ -14,6 +14,7 @@ import android.view.Gravity
 import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import com.fcaronte.aabrowser.settings.DockOverflow
 import kotlinx.coroutines.flow.first
 
 /** Sidebar size and position, the host's button bands that the layout learns. */
@@ -47,22 +48,30 @@ internal fun WideScreen.layoutSidebar(sb: LinearLayout, width: Int, edgeInset: I
     val bottom = stableArea?.bottom ?: surfaceHeight
     val edge = if (panel > 0) SIDEBAR_MIN_EDGE_PX else (surfaceHeight - bottom).coerceAtLeast(SIDEBAR_MIN_EDGE_PX)
     val height = (availableHeight - 2 * edge).coerceAtLeast(1)
-    val count = sb.childCount
-    if (count == 0) return
+    val total = dockButtons.size
+    if (total == 0) return
+    // Quando il tasto obbligatorio è a sinistra (DPI bassi), abbassiamo i bottoni per evitare sovrapposizione
     var icon = minOf((SIDEBAR_ICON_DP * scale).toInt(), width)
     var gap = (SIDEBAR_GAP_DP * scale).toInt()
+    val buttonOffset = if (buttonOnLeft && !rtl) (icon + 24) else 0
+    // I tasti restano della loro misura (si stringe solo lo spazio, fino a un quarto): quelli che non ci stanno vanno
+    // nella seconda colonna del ⋯
+    val tightGap = (gap / 4).coerceAtLeast(SIDEBAR_MIN_GAP_PX)
+    val capacity = DockOverflow.capacity((height - buttonOffset).toFloat(), icon.toFloat(), tightGap.toFloat())
+    splitDockButtons(sb, DockOverflow.inBar(total, capacity), capacity)
+    val count = sb.childCount
+    val columnIcon = icon
     if (count * icon + (count - 1) * gap > height) {
-        gap = ((height - count * icon) / (count - 1)).coerceAtLeast(SIDEBAR_MIN_GAP_PX)
+        // Solo su uno schermo troppo basso anche per due tasti si rimpiccioliscono
+        gap = ((height - count * icon) / (count - 1).coerceAtLeast(1)).coerceAtLeast(SIDEBAR_MIN_GAP_PX)
         icon = minOf(icon, (height - (count - 1) * gap) / count).coerceAtLeast(1)
     }
-    val total = count * icon + (count - 1) * gap
-    val firstTop = ((availableHeight - total) / 2).coerceAtLeast(0)
-    // Quando il tasto obbligatorio è a sinistra (DPI bassi), abbassiamo i bottoni per evitare sovrapposizione
-    val buttonOffset = if (buttonOnLeft && !rtl) (icon + 24) else 0
-    val adjustedFirstTop = (firstTop + buttonOffset).coerceAtLeast(0)
+    val used = count * icon + (count - 1) * gap
+    val firstTop = ((availableHeight - used) / 2).coerceAtLeast(0)
+    val adjustedFirstTop = (firstTop + buttonOffset).coerceAtMost((availableHeight - used).coerceAtLeast(0)).coerceAtLeast(0)
     Log.d(
         TAG,
-        "dock count=$count icon=$icon gap=$gap total=$total first=$adjustedFirstTop edge=$edge surfaceHeight=$surfaceHeight buttonOffset=$buttonOffset"
+        "dock count=$total inBar=$count icon=$icon gap=$gap total=$used first=$adjustedFirstTop edge=$edge surfaceHeight=$surfaceHeight buttonOffset=$buttonOffset"
     )
     val iconPadding = icon / 10
     for (i in 0 until count) {
@@ -74,6 +83,7 @@ internal fun WideScreen.layoutSidebar(sb: LinearLayout, width: Int, edgeInset: I
             gravity = Gravity.CENTER_HORIZONTAL
         }
     }
+    layoutDockOverflow(width, edgeInset, rtl, columnIcon, tightGap, adjustedFirstTop + used)
 }
 
 /**

@@ -101,6 +101,7 @@ internal fun WideScreen.showCustomView(view: View, callback: WebChromeClient.Cus
     // Il dock (il video di CarWeb Media ci va sotto), il codice QR, popup, tastiera passeggero, copertura in movimento
     // e ascolto restano sopra il video
     if (dockVisible) sidebarContainerReference?.bringToFront()
+    dockOverflowReference?.bringToFront()
     qrOverlayReference?.bringToFront()
     popupOverlayReference?.bringToFront()
     passengerKeyboard?.view?.bringToFront()

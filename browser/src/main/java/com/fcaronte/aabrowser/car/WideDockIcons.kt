@@ -5,7 +5,10 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.vector.VectorGroup
 import androidx.compose.ui.graphics.vector.VectorPath
@@ -28,10 +31,18 @@ internal object WideDockIcons {
      * è in modalità desktop (telefono al posto del monitor).
      */
     fun bitmap(action: SidebarAction, state: Boolean = false): Bitmap {
-        val vector = action.dockIcon(
-            adBlockOff = if (action == SidebarAction.ADBLOCK) state else null,
-            desktopModeOn = if (action == SidebarAction.DESKTOP) state else null
+        return draw(
+            action.dockIcon(
+                adBlockOff = if (action == SidebarAction.ADBLOCK) state else null,
+                desktopModeOn = if (action == SidebarAction.DESKTOP) state else null
+            )
         )
+    }
+
+    /** Il tasto ⋯ della seconda colonna. */
+    fun more(): Bitmap = draw(Icons.Default.MoreHoriz)
+
+    private fun draw(vector: ImageVector): Bitmap {
         val bitmap = createBitmap(SIZE, SIZE)
         val canvas = Canvas(bitmap)
         canvas.scale(SIZE / vector.viewportWidth, SIZE / vector.viewportHeight)

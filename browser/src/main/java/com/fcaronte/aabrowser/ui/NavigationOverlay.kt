@@ -263,9 +263,7 @@ fun NavigationOverlay(
                 desktopModeOn = desktopModeOn,
                 onAction = performDockAction,
                 onTurnOff = onDisableDock,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(top = dockTop)
+                modifier = Modifier.padding(top = dockTop)
             )
         }
 
