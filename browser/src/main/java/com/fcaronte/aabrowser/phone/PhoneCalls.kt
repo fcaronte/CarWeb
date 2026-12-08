@@ -64,14 +64,15 @@ object PhoneCalls {
     /** Comincia ad ascoltare lo stato del telefono (serve READ_PHONE_STATE; il numero chiede anche READ_CALL_LOG). */
     @Synchronized
     fun start(context: Context) {
+        lastAsked = android.os.SystemClock.elapsedRealtime()
         if (startLogs < 4) {
             startLogs++
             Log.i("PhoneCalls", "start: listener registered=$registered, READ_PHONE_STATE=${granted(context, Manifest.permission.READ_PHONE_STATE)}")
         }
-        watchAudioMode(context.applicationContext)
-        if (registered) return
         val app = context.applicationContext
         appContext = app
+        watchAudioMode(app)
+        if (registered) return
         if (!granted(context, Manifest.permission.READ_PHONE_STATE)) {
             // Senza il permesso lo stato vero non c'è: la chiamata si riconosce dal modo audio del sistema (squilla, in chiamata),
             // che non chiede permessi; il numero lo sa solo chi ha chiamato da qui
@@ -127,6 +128,14 @@ object PhoneCalls {
     }
 
     private var watching = false
+    private var lastAsked = 0L
+    private const val IDLE_WATCH_MS = 60_000L
+
+    /** Di nuovo collegati all'auto: il controllo fermato fuori dall'auto riparte (se qualcuno l'aveva avviato). */
+    @Synchronized
+    fun resumeWatching() {
+        appContext?.let(::watchAudioMode)
+    }
     private var lastMode = -1
     private var modeCalls = 0
     private var idleCalls = 0
@@ -146,6 +155,13 @@ object PhoneCalls {
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
         handler.post(object : Runnable {
             override fun run() {
+                // Fuori dall'auto, senza chiamate e senza richieste da un po', il controllo si ferma: prima girava per sempre
+                if (!PhoneMessagesGate.wanted && state == State.IDLE &&
+                    android.os.SystemClock.elapsedRealtime() - lastAsked > IDLE_WATCH_MS
+                ) {
+                    watching = false
+                    return
+                }
                 val mode = audio.mode
                 if (mode != lastMode) {
                     lastMode = mode

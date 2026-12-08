@@ -111,6 +111,8 @@ class CarMediaService : MediaBrowserServiceCompat() {
         com.fcaronte.aabrowser.car.MainHandOver.noteCarConnected()
         // Nuovo collegamento: la ripresa automatica può ripartire (una sola schermata la fa)
         com.fcaronte.aabrowser.voice.ResumeGate.reset()
+        com.fcaronte.aabrowser.ui.WideMirror.reset()
+        MediaSessionManager.resumingForWide(null)
         // Prova: con "Riproduzione automatica media" la pagina ricordata si apre sullo schermo del telefono,
         // rimandata subito dietro. Android 10+ può rifiutare l'avvio dallo sfondo: il rifiuto è nel log di sistema.
         // Si apre sempre se c'è una pagina da riprendere (anche se il video è già suonando).
@@ -563,6 +565,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
     private class MediaSessionCallback(private val service: CarMediaService) :
         MediaSessionCompat.Callback() {
         override fun onPlay() {
+            com.fcaronte.aabrowser.utils.BackgroundRest.wake("the player")
             val currentTitle = service.mMediacontrollercompat?.metadata?.getString(MediaMetadataCompat.METADATA_KEY_TITLE) ?: ""
             // Scheda del meteo, anche mentre carica o mentre il player mostra "In ascolto…": ▶ aggiorna il meteo.
             // Fuori dall'auto il meteo non c'è: ▶ (es. cuffie) va alla pagina
@@ -643,11 +646,13 @@ class CarMediaService : MediaBrowserServiceCompat() {
         }
 
         override fun onSkipToPrevious() {
+            com.fcaronte.aabrowser.utils.BackgroundRest.wake("the player")
             AppLog.d(TAG, "Transport: skip to previous")
             service.broadcastPlaybackAction(PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS)
         }
 
         override fun onSkipToNext() {
+            com.fcaronte.aabrowser.utils.BackgroundRest.wake("the player")
             AppLog.d(TAG, "Transport: skip to next")
             service.broadcastPlaybackAction(PlaybackStateCompat.ACTION_SKIP_TO_NEXT)
         }
@@ -690,6 +695,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
 
         // Tasti multimediali (anche quelli al volante), col log di cosa manda l'auto
         override fun onMediaButtonEvent(mediaButtonEvent: Intent?): Boolean {
+            com.fcaronte.aabrowser.utils.BackgroundRest.wake("the player")
             val event = mediaButtonEvent?.let { IntentCompat.getParcelableExtra(it, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java) }
             if (event != null) {
                 AppLog.d(
@@ -734,6 +740,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
         // "Ok Google, metti … su AABrowser" (Assistente o Gemini): va alla Wide o alla Main aperta, che cerca
         // su YouTube e fa partire il primo risultato. Richiesta vuota ("metti la musica su AABrowser") = riprendi
         override fun onPlayFromSearch(query: String?, extras: Bundle?) {
+            com.fcaronte.aabrowser.utils.BackgroundRest.wake("the player")
             AppLog.d(TAG, "onPlayFromSearch (empty=${query.isNullOrBlank()})")
             AppLog.d(
                 VoiceCommandRouter.DEBUG_TAG,
@@ -760,12 +767,14 @@ class CarMediaService : MediaBrowserServiceCompat() {
         // Tasto 🎤 del player col meteo: il microfono della schermata aperta, come il doppio tocco su ⏮ ma anche
         // quando in AABrowser non ha ancora suonato niente
         override fun onCustomAction(action: String?, extras: Bundle?) {
+            com.fcaronte.aabrowser.utils.BackgroundRest.wake("the player")
             if (action != VOICE_CUSTOM_ACTION) return
             AppLog.d(TAG, "Player button: voice command")
             if (!VoiceCommandRouter.startListening()) service.showVoiceCommandNeedsApp()
         }
 
         override fun onSeekTo(pos: Long) {
+            com.fcaronte.aabrowser.utils.BackgroundRest.wake("the player")
             val bundle = Bundle().apply {
                 putLong(PLAYBACK_ACTION, PlaybackStateCompat.ACTION_SEEK_TO)
                 putLong("SeekPosition", pos)

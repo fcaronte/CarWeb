@@ -1,8 +1,8 @@
 package com.fcaronte.aabrowser.phone
 
-import android.content.ComponentName
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.fcaronte.aabrowser.utils.DiagnosticLog
 
 /**
  * Legge le notifiche del telefono (serve il permesso «accesso alle notifiche», che l'utente dà dalle Impostazioni di Android) per
@@ -10,21 +10,39 @@ import android.service.notification.StatusBarNotification
  */
 class MessageListener : NotificationListenerService() {
     override fun onListenerConnected() {
-        connected = true
+        instance = this
+        DiagnosticLog.i(TAG, "notification listener connected")
         MessageStore.clear()
-        if (PhoneMessagesGate.wanted) activeNotifications?.forEach { MessageStore.onPosted(this, it) }
+        if (PhoneMessagesGate.wanted) readActive()
+        PhoneMessagesGate.listenerChanged()
     }
 
     override fun onListenerDisconnected() {
-        connected = false
+        instance = null
+        DiagnosticLog.i(TAG, "notification listener disconnected")
         MessageStore.clear()
-        // Android lo ricollega da solo; se no, lo si chiede
-        runCatching { requestRebind(ComponentName(this, MessageListener::class.java)) }
+        // Lo scollegamento può essere voluto (fuori dall'auto): se serve ancora, lo richiede il gate
+        PhoneMessagesGate.listenerChanged()
+    }
+
+    override fun onDestroy() {
+        if (instance === this) instance = null
+        super.onDestroy()
+    }
+
+    /** Le notifiche già nella tendina: i messaggi arrivati mentre non si ascoltava e una chiamata in corso. */
+    fun readActive() {
+        runCatching {
+            activeNotifications?.forEach {
+                noteIfCall(it)
+                MessageStore.onPosted(this, it)
+            }
+        }.onFailure { DiagnosticLog.w(TAG, "cannot read the active notifications: ${it.javaClass.simpleName}") }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         noteIfCall(sbn)
-        // Il componente resta sempre acceso (vedi PhoneMessagesGate): fuori dall'auto si ignora qui, non si spegne il listener
+        // Fuori dall'auto, nell'attesa prima dello scollegamento (vedi PhoneMessagesGate), si ignora
         if (!PhoneMessagesGate.wanted) return
         MessageStore.onPosted(this, sbn)
     }
@@ -43,8 +61,13 @@ class MessageListener : NotificationListenerService() {
     }
 
     companion object {
+        private const val TAG = "PhoneGate"
+
+        /** Il servizio collegato adesso, null se scollegato. */
         @Volatile
-        var connected = false
+        var instance: MessageListener? = null
             private set
+
+        val connected: Boolean get() = instance != null
     }
 }

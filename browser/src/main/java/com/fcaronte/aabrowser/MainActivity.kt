@@ -40,6 +40,9 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
 
+        // Una Main nuova: se è per la ripresa lo dice più sotto, prima che disegni le schede
+        com.fcaronte.aabrowser.ui.MainResume.phoneForResumeOnly.value = false
+
         setContent {
             MainScreen()
         }
@@ -52,6 +55,7 @@ class MainActivity : ComponentActivity() {
         // un avvio dallo sfondo: il rifiuto resta nel log di sistema, qui si vede solo se l'apertura è arrivata
         if (intent?.getBooleanExtra(EXTRA_RESUME_BEHIND, false) == true || com.fcaronte.aabrowser.ui.MainResume.consumeBehind()) {
             Log.i(RESUME_TAG, "Phone screen opened for the media resume: sending it behind")
+            com.fcaronte.aabrowser.ui.MainResume.phoneForResumeOnly.value = true
             scheduleMoveToBack()
         }
 
@@ -126,9 +130,18 @@ class MainActivity : ComponentActivity() {
                 }
                 resumeBehindRunning = false
                 val moved = moveTaskToBack(true)
+                // Rimasta davanti: l'utente la vede, servono tutte le schede
+                if (!moved) com.fcaronte.aabrowser.ui.MainResume.phoneForResumeOnly.value = false
                 Log.i(RESUME_TAG, "Phone screen sent behind: $moved (playing=$playing)")
             }
         }, 1000L)
+    }
+
+    // Un tocco durante la ripresa: l'utente sta usando questa schermata, servono tutte le schede. Non onUserInteraction:
+    // scatta anche quando la schermata va dietro
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        com.fcaronte.aabrowser.ui.MainResume.phoneForResumeOnly.value = false
+        return super.dispatchTouchEvent(event)
     }
 
     // "Ok Google, metti … su AABrowser" sul telefono, sui sistemi che aprono l'app con l'intent invece di usare la
@@ -146,6 +159,9 @@ class MainActivity : ComponentActivity() {
             Log.i(RESUME_TAG, "Phone screen brought to the front by the shell for the media resume")
             com.fcaronte.aabrowser.ui.MainResume.request()
             scheduleMoveToBack()
+        } else if (!resumeBehindRunning) {
+            // Portata davanti dall'utente (non è la ripresa): si caricano tutte le schede
+            com.fcaronte.aabrowser.ui.MainResume.phoneForResumeOnly.value = false
         }
     }
 

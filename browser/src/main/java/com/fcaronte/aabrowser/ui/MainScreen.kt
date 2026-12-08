@@ -99,7 +99,9 @@ fun MainScreen(
     carInputManager: CarInputManager? = null,
     isAutomotive: Boolean = false,
     bringToFront: (() -> Unit)? = null,
-    openWide: (() -> Unit)? = null
+    openWide: (() -> Unit)? = null,
+    // La Main nascosta della ripresa automatica (ResumeHost): carica solo la scheda da riprendere
+    resumeOnly: Boolean = false
 ) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
@@ -217,11 +219,34 @@ fun MainScreen(
         feedbackMessage = null
     }
 
+    // La scheda di una Main che serve solo alla ripresa, fissata a fine avvio: la scheda attiva è condivisa con l'auto, e
+    // seguendola un cambio di scheda in auto toglierebbe da qui la pagina che suona
+    var resumeTabId by remember { mutableStateOf<String?>(null) }
+
+    var startupDone by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         runMainStartup(
             context,
             MainStartupHost(favoritesViewModel, { commandOpenedPage }, { currentScreen = it }, inCar = isAutomotive),
         )
+        resumeTabId = TabManager.activeTab?.id
+        startupDone = true
+    }
+
+    // Main già aperta che torna davanti mentre suona la Wide: apre il suo specchio (come all'avvio, con la ripresa accesa)
+    val mainLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(mainLifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && startupDone && !resumeOnly &&
+                !(!isAutomotive && MainResume.phoneForResumeOnly.value) && AppSettings.autoplayMedia.value &&
+                com.fcaronte.aabrowser.voice.ResumeGate.mayResume(isAutomotive) && WideMirror.offer()
+            ) {
+                currentScreen = Screen.Browser
+            }
+        }
+        mainLifecycle.lifecycle.addObserver(observer)
+        onDispose { mainLifecycle.lifecycle.removeObserver(observer) }
     }
 
     // Main già aperta e riportata avanti alla riconnessione (Android Auto): rifà la ripresa automatica
@@ -232,6 +257,8 @@ fun MainScreen(
                 context,
                 MainStartupHost(favoritesViewModel, { commandOpenedPage }, { currentScreen = it }, inCar = isAutomotive),
             )
+            // La ripresa rifatta può aver scelto un'altra scheda
+            resumeTabId = TabManager.activeTab?.id
         }
     }
 
@@ -646,7 +673,11 @@ fun MainScreen(
                             else -> 0
                         }
                     }
+                    // Una Main aperta solo per la ripresa crea la sola pagina che le serve: le schede sono condivise e
+                    // ogni schermata caricava anche tutte le altre (rallentamenti con il precaricamento)
+                    val onlyResumeTab = resumeOnly || (!isAutomotive && MainResume.phoneForResumeOnly.value)
                     sortedTabs.forEach { tab ->
+                        if (onlyResumeTab && tab.id != resumeTabId) return@forEach
                         val isTabActive = activeTab?.id == tab.id
                         // Il browser dello schermo diviso si vede e si usa come una scheda scelta (riproduzione, schermata); l'app
                         // dello schermo diviso resta davanti e toccabile anche se la scheda scelta è un'altra

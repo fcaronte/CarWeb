@@ -287,6 +287,7 @@ internal class DirectSession(
         // sveglio, con la schermata di attesa nera, finché la sessione c'è (come per le app del telefono sull'auto)
         if (com.fcaronte.aabrowser.settings.AppSettings.directKeepAwake.value) VirtualScreenPower.setInUse(context, this, true)
         DirectState.active.value = true
+        com.fcaronte.aabrowser.utils.BackgroundRest.check()
         com.fcaronte.aabrowser.phone.PhoneMessagesGate.update(context)
         com.fcaronte.aabrowser.mediaservice.ResumeHost.stop("a direct session started")
         com.fcaronte.aabrowser.voice.ResumeGate.reset()

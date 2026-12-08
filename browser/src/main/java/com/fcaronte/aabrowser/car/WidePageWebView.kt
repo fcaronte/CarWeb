@@ -65,6 +65,8 @@ import com.fcaronte.aabrowser.web.YouTubeManager
 /** The WebView of a page of the Wide (settings, clients, bridge, downloads, popups); [secondary] is the second page of the two-page split. */
 // [secondary]: la seconda pagina dello schermo diviso a due pagine (con la sua sessione multimediale)
 internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popupOverlay: FrameLayout): WebView = WebView(ctx).apply {
+    // I timer sono di tutto il processo: se la Main era a riposo, vanno riaccesi
+    com.fcaronte.aabrowser.utils.BackgroundRest.wake("the Wide")
     val msm = if (secondary) mediaSessionManagerB else mediaSessionManager
     settings.apply {
         javaScriptEnabled = true
@@ -98,6 +100,7 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
     }
     // Titolo della pagina finché il sito non invia i metadati del media
     msm.fallbackTitle = { title }
+    msm.pageUrl = { url }
 
     // Script all'inizio di ogni pagina. L'AdBlock di YouTube NON va qui:
     // lo inietta WebViewScriptRouter solo sui domini YouTube.

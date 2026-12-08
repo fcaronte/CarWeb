@@ -26,7 +26,11 @@ import com.fcaronte.aabrowser.ui.MainScreen
  * Il contenuto è la Main di CarWeb (schede, dock, schermo diviso: M2), o con l'opzione «pagina di prova» una pagina con bersagli
  * da toccare, per separare i problemi del collegamento da quelli della Main.
  */
-internal class DirectProjection(private val context: Context) {
+internal class DirectProjection(
+    private val context: Context,
+    // La finestra nascosta della ripresa automatica: la Main carica solo la scheda da riprendere
+    private val resumeOnly: Boolean = false,
+) {
     private var display: VirtualDisplay? = null
     private var presentation: Presentation? = null
     private var webView: WebView? = null
@@ -84,7 +88,13 @@ internal class DirectProjection(private val context: Context) {
                         setViewTreeViewModelStoreOwner(host)
                         setViewTreeSavedStateRegistryOwner(host)
                         // Senza la tastiera di Android Auto: il gestore vuoto fa usare la tastiera dell'app (passeggero)
-                        setContent { MainScreen(carInputManager = com.fcaronte.aabrowser.CarInputManager(null), isAutomotive = true) }
+                        setContent {
+                            MainScreen(
+                                carInputManager = com.fcaronte.aabrowser.CarInputManager(null),
+                                isAutomotive = true,
+                                resumeOnly = resumeOnly
+                            )
+                        }
                     }
                     val container = FrameLayout(context).also { root = it }
                     container.setPadding(insets[0], insets[1], insets[2], insets[3])

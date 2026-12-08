@@ -62,7 +62,7 @@ internal class BrowserBridge(
 
     // Il punto d'ascolto della pagina (per riprendere dopo che l'auto si è spenta)
     override fun rememberPlayback(isPlaying: Boolean, time: Float, minIntervalMs: Long) {
-        rememberResumePoint(context, tabId, isPlaying, time, lifecycleOwner.lifecycle.currentState, minIntervalMs)
+        rememberResumePoint(context, tabId, isPlaying, time, { lifecycleOwner.lifecycle.currentState }, minIntervalMs)
     }
 
     // Titolo e icona della pagina sulla sua scheda

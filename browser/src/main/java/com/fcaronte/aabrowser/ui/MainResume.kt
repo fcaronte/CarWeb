@@ -2,6 +2,7 @@
 package com.fcaronte.aabrowser.ui
 
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 
 /**
  * Chiede alla Main già aperta di fare la ripresa automatica (la prima apertura la fa `runMainStartup`): alla riconnessione con
@@ -10,6 +11,12 @@ import androidx.compose.runtime.mutableIntStateOf
  */
 object MainResume {
     val tick = mutableIntStateOf(0)
+
+    /**
+     * La Main del telefono è stata aperta solo per la ripresa (poi va dietro): carica la sola scheda da riprendere. Torna
+     * falso quando l'utente la porta davanti, e allora si caricano anche le altre (MainActivity).
+     */
+    val phoneForResumeOnly = mutableStateOf(false)
 
     fun request() {
         tick.intValue++

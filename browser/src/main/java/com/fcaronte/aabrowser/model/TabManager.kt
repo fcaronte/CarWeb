@@ -145,6 +145,24 @@ object TabManager {
         }
     }
 
+    /**
+     * La pagina iniziale ha trovato una scheda dello stesso sito appena precaricata da un altro preferito (per esempio
+     * YouTube, e la pagina iniziale è una playlist): la scheda prende l'indirizzo e le scelte di [favorite], che altrimenti
+     * non si apriva mai. Solo per schede appena precaricate, non ancora disegnate: mai per quelle che l'utente sta usando.
+     */
+    fun showStartFavorite(index: Int, favorite: FavoriteSite) {
+        val tab = tabs.getOrNull(index) ?: return
+        if (tab.url == favorite.url) return
+        tabs[index] = tab.copy(
+            url = favorite.url,
+            title = favorite.name,
+            faviconUrl = favorite.faviconUrl,
+            desktopModeOverride = favorite.isDesktopMode,
+            mobileZoomOverride = favorite.mobileZoom,
+            desktopZoomOverride = favorite.desktopZoom
+        )
+    }
+
     fun findTabIndexByUrlOrHost(targetUrl: String): Int {
         if (targetUrl.isBlank()) return -1
         // Un'app del telefono (app://pacchetto): la scheda dello stesso pacchetto, mai un sito

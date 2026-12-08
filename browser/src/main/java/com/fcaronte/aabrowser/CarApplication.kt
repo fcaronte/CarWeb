@@ -32,6 +32,8 @@ class CarApplication : Application() {
         AdBlockLists.init(this)
         CarShareTarget.watch(this)
         PhoneMessagesGate.watch(this)
+        com.fcaronte.aabrowser.utils.BackgroundReport.start(this)
+        com.fcaronte.aabrowser.utils.BackgroundRest.start(this)
         WebStateRepository.init(this)
         watchStartupStalls()
         // Modalità diretta: se è accesa (server di sviluppo) il servizio riparte con l'app

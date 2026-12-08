@@ -13,6 +13,7 @@ import android.util.Log
 import android.support.v4.media.session.MediaControllerCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.voice.WideSync
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.web.UrlUtils
@@ -39,6 +40,10 @@ class MediaSessionManager(
     private val context: Context,
     override val source: MediaFocusManager.Source = MediaFocusManager.Source.MAIN_APP
 ) : MediaFocusManager.MediaClient {
+
+    init {
+        com.fcaronte.aabrowser.utils.BackgroundReport.pages.add(this)
+    }
 
     override fun pauseMedia() {
         // Già in pausa: niente script, su alcuni siti il tasto play/pausa è un interruttore e la farebbe ripartire
@@ -72,6 +77,26 @@ class MediaSessionManager(
     // non può prendersi il player e viene messa in pausa
     var canTakeFocus: () -> Boolean = { true }
 
+    // Pagina della Main aperta o tornata davanti mentre suona la Wide: non parte da sola e non le toglie l'audio finché
+    // l'utente non la tocca (o lo chiede a voce)
+    @Volatile
+    private var heldForWide = false
+
+    /** La Main si apre o torna davanti: se la Wide sta suonando, questa pagina aspetta l'utente. */
+    fun holdIfWidePlays() {
+        if (source != MediaFocusManager.Source.MAIN_APP || !wideIsPlaying()) return
+        if (!heldForWide) android.util.Log.i(TAG, "the Wide is playing: the Main page waits for the user")
+        heldForWide = true
+    }
+
+    /** L'utente ha toccato la pagina, o ha chiesto lui di farla partire. */
+    fun userTookOver() {
+        heldForWide = false
+    }
+
+    /** Vero finché la pagina aspetta l'utente e la Wide suona ancora. */
+    fun waitsForUser(): Boolean = heldForWide && wideIsPlaying()
+
     // La scheda di questa WebView (Main): la stessa scheda può avere due pagine, sul telefono e sull'auto
     override var tabKey: String? = null
 
@@ -80,6 +105,17 @@ class MediaSessionManager(
 
     // La Main nascosta della ripresa senza Shizuku (ResumeHost): quando parte la pagina della Main vera, questa si chiude
     var isHiddenHost = false
+
+    // L'indirizzo della pagina (Wide): per la scheda della Main che le fa da specchio. Dal thread principale
+    var pageUrl: () -> String? = { null }
+
+    // La Main ha appena preso il player dalla Wide: dov'era la Wide in quel momento
+    var onTakingOverWide: ((Snapshot) -> Unit)? = null
+
+    private var lastPositionAt = 0L
+
+    /** La pagina e il punto della Wide. */
+    class Snapshot(val url: String, val positionMs: Long)
 
     // Titolo provvisorio (es. titolo della pagina) da mostrare finché la pagina non invia i metadati
     var fallbackTitle: () -> String? = { null }
@@ -307,6 +343,7 @@ class MediaSessionManager(
             lastState = state
             lastPosition = position
             lastSpeed = speed
+            lastPositionAt = android.os.SystemClock.elapsedRealtime()
 
             // Passaggio al volo: la pagina della Main vera suona, la finestra nascosta può chiudersi
             if (isPlaying && !isHiddenHost && ResumeHost.handOverPending) ResumeHost.realMainPlays()
@@ -332,7 +369,10 @@ class MediaSessionManager(
                 // Riproduzione appena avviata qui: il player passa a questa WebView e la precedente
                 // viene messa in pausa (onFocusGained ha già inviato metadati e stato)
                 val isNewPlayback = isPlaybackStart || !wasPlaying
-                if (isNewPlayback && canTakeFocus() && MediaFocusManager.requestMediaFocus(this)) {
+                // Preso dalla Wide: va letto prima, dopo il passaggio il player non è più suo
+                val wide = if (source == MediaFocusManager.Source.MAIN_APP) wideSnapshot() else null
+                if (isNewPlayback && !waitsForUser() && !(isHiddenHost && wideIsPlaying()) && canTakeFocus() && MediaFocusManager.requestMediaFocus(this)) {
+                    wide?.let { onTakingOverWide?.invoke(it) }
                     return@runOnMain
                 }
 
@@ -582,6 +622,9 @@ class MediaSessionManager(
         canSkipPrevious = false
     }
 
+    /** La pagina sta suonando (o sta caricando per farlo). */
+    val isPlaying: Boolean get() = isPlayingState(lastState)
+
     private fun isPlayingState(state: Int): Boolean =
         state == PlaybackStateCompat.STATE_PLAYING || state == PlaybackStateCompat.STATE_BUFFERING
 
@@ -624,6 +667,48 @@ class MediaSessionManager(
     companion object {
         /** Le schede che hanno la loro pagina sull'auto adesso (la Main in auto, anche in modalità diretta). */
         internal val carTabKeys = HashSet<String>()
+
+        // Il punto della Wide che una schermata in background (telefono, finestra nascosta) sta riprendendo al posto suo
+        private var wideResumeInBackground: String? = null
+
+        fun resumingForWide(url: String?) {
+            wideResumeInBackground = url
+        }
+
+        /**
+         * La Wide si apre e la sua ripresa la sta facendo una schermata in background: l'indirizzo da cui continuare lei.
+         * Null se non è così, se l'utente ha messo in pausa o se l'audio è ormai della Main sull'auto. Dal thread principale.
+         */
+        fun takeResumeForWide(): String? {
+            val saved = wideResumeInBackground ?: return null
+            wideResumeInBackground = null
+            // Ancora in caricamento: parte dal punto salvato
+            val owner = MediaFocusManager.activeClient() as? MediaSessionManager ?: return saved
+            if (owner.source != MediaFocusManager.Source.MAIN_APP) return null
+            if (owner.isCarPage && !owner.isHiddenHost) return null
+            if (!owner.isPlayingState(owner.lastState)) return null
+            val url = owner.pageUrl()?.takeIf { WideSync.canMirror(it) } ?: return saved
+            val since = ((android.os.SystemClock.elapsedRealtime() - owner.lastPositionAt) * owner.lastSpeed).toLong()
+            return WideSync.urlAt(url, (owner.lastPosition + since.coerceAtLeast(0L)) / 1000)
+        }
+
+        /** La Wide ha il player e sta suonando. */
+        fun wideIsPlaying(): Boolean {
+            val owner = MediaFocusManager.activeClient() as? MediaSessionManager ?: return false
+            return owner.source == MediaFocusManager.Source.WIDE_APP && owner.isPlayingState(owner.lastState)
+        }
+
+        /** Dov'è la Wide, se il player è suo (anche in pausa); dal thread principale. */
+        fun wideSnapshot(): Snapshot? {
+            val owner = MediaFocusManager.activeClient() as? MediaSessionManager ?: return null
+            if (owner.source != MediaFocusManager.Source.WIDE_APP) return null
+            val url = owner.pageUrl() ?: return null
+            // L'ultima posizione ha qualche secondo: se suona, si aggiunge il tempo passato
+            val since = if (owner.isPlayingState(owner.lastState)) {
+                ((android.os.SystemClock.elapsedRealtime() - owner.lastPositionAt) * owner.lastSpeed).toLong()
+            } else 0L
+            return Snapshot(url, owner.lastPosition + since.coerceAtLeast(0L))
+        }
 
         fun setCarTab(tabKey: String, present: Boolean) {
             synchronized(carTabKeys) { if (present) carTabKeys.add(tabKey) else carTabKeys.remove(tabKey) }

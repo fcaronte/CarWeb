@@ -118,6 +118,8 @@ internal class BrowserWebViewClient(
         if (currentIsTabActive() && ResumeGate.mayResume(inCar) && VoiceCommandRouter.isResumeTarget(VoiceCommandRouter.Target.MAIN, url)) {
             voiceAutoplay = true
         }
+        // Chiesto dall'utente (a voce, o un video condiviso): parte anche se suona la Wide
+        if (voiceAutoplay) mediaSessionManager?.userTookOver()
         // Le pagine di CarWeb Media partono solo se glielo si chiede (tocco o comando vocale)
         view?.settings?.mediaPlaybackRequiresUserGesture =
             !autoplayMedia() && !isDaznUrl(url) && !voiceAutoplay && !LocalPlayer.isPlayerUrl(url)
@@ -332,6 +334,7 @@ internal class BrowserWebViewClient(
                 // Ricerca su Spotify: il testo si scrive nel campo (la pagina non lo prende dall'indirizzo)
                 if (currentIsTabActive()) {
                     VoiceCommandRouter.consumeSearchFill(VoiceCommandRouter.Target.MAIN, url)?.let { (query, play) ->
+                        if (play) mediaSessionManager?.userTookOver()
                         webView.evaluateJavascript(SpotifyScripts.getFillSearchScript(query, play), null)
                         com.fcaronte.aabrowser.web.SpotifyTap.watch(webView, { synthetic -> syntheticTap.set(synthetic) })
                         for (delay in longArrayOf(4000, 12000, 25000)) {
@@ -349,6 +352,7 @@ internal class BrowserWebViewClient(
                     )
                 ) {
                     voiceAutoplay = true
+                    mediaSessionManager?.userTookOver()
                     webView.settings.mediaPlaybackRequiresUserGesture = false
                     webView.evaluateJavascript(YouTubeManager.getPlayFirstResultScript(), null)
                 }

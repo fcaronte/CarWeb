@@ -2,6 +2,7 @@ package com.fcaronte.aabrowser.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.fcaronte.aabrowser.web.RestableWebView
 import com.fcaronte.aabrowser.web.DesktopSpoofScripts
 import com.fcaronte.aabrowser.web.InputScripts
 import com.fcaronte.aabrowser.web.MediaCommandScripts
@@ -431,6 +432,8 @@ fun BrowserScreen(
 
     LaunchedEffect(isTabActive) {
         if (isTabActive) {
+            // Scheda specchio della Wide scelta adesso: si allinea
+            WideMirror.show(tabId, webViewReference, mediaSessionManager)
             // I tasti del player restano quelli della pagina: ogni scheda ha il suo MediaSessionManager
             webViewReference?.let { onWebViewCreated(it) }
         }
@@ -474,12 +477,17 @@ fun BrowserScreen(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> {
+                    mediaSessionManager?.holdIfWidePlays()
+                    if (mediaSessionManager?.waitsForUser() == true) {
+                        webViewReference?.settings?.mediaPlaybackRequiresUserGesture = true
+                    }
                     webViewReference?.let {
                         it.onResume()
                         it.invalidate()
                     }
                     // La scheda visibile deve tornare a disegnare, altrimenti la si nasconde e rimostra
                     webViewReference?.takeIf { currentIsTabActive }?.let { PageResumeCheck(it).start() }
+                    if (currentIsTabActive) WideMirror.show(tabId, webViewReference, mediaSessionManager)
                     if (isFullscreenPending) {
                         isFullscreenPending = false
                         // Solo la scheda visibile (una in background resta com'è), e a WebView di nuovo pronta
@@ -544,6 +552,7 @@ fun BrowserScreen(
     val mediaVoiceVersion by MediaVoice.version
     LaunchedEffect(isTabActive, mediaVoiceVersion) {
         if (isTabActive && MediaVoice.hasPending() && LocalPlayer.isPlayerUrl(webViewReference?.url)) {
+            mediaSessionManager?.userTookOver()
             webViewReference?.evaluateJavascript(MediaVoice.CHECK_SCRIPT, null)
         }
     }
@@ -630,20 +639,7 @@ fun BrowserScreen(
                     val pageHost = AtomicReference(Uri.parse(url).host)
                     // Finestre aperte dagli script di questa scheda: le pubblicità a ogni tocco (PopupGuard)
                     val popupAttempts = PopupGuard.Attempts()
-                    val webView = object : WebView(context) {
-                        override fun onPause() {
-                            // Impedito il blocco forzato
-                            return
-                        }
-                        override fun onWindowVisibilityChanged(visibility: Int) {
-                            Log.d(PageResumeCheck.TAG, "Window visibility $visibility")
-                            super.onWindowVisibilityChanged(VISIBLE)
-                            if (visibility == VISIBLE) {
-                                // Forza l'aggiornamento grafico al ritorno in primo piano
-                                invalidate()
-                            }
-                        }
-                    }.apply {
+                    val webView = RestableWebView(context).apply {
                         isFocusable = true
                         isFocusableInTouchMode = true
                         isClickable = true
@@ -666,15 +662,17 @@ fun BrowserScreen(
                         setOnTouchListener { _, _ ->
                             if (!syntheticTap.get()) {
                                 lastTouchAt.set(SystemClock.uptimeMillis())
+                                mediaSessionManager?.userTookOver()
                                 onInteraction()
                                 InactivityTracker.notifyInteraction(5000L, AppSettings.persistentNavigation.value)
                             }
                             false
                         }
 
+                        mediaSessionManager?.holdIfWidePlays()
                         configureTabWebView(
                             context = context,
-                            requiresUserGesture = !autoplayMedia && !isDaznUrl(url),
+                            requiresUserGesture = (!autoplayMedia || mediaSessionManager?.waitsForUser() == true) && !isDaznUrl(url),
                             multiWindow = multiWindowEnabled,
                             isNight = isAppDark,
                             darkPages = darkPages,
@@ -712,6 +710,9 @@ fun BrowserScreen(
                             }
                             // Solo la scheda visibile può prendersi il player avviando un media
                             canTakeFocus = { currentIsTabActive }
+                            pageUrl = { webViewReference?.url }
+                            // La scheda specchio della Wide continua da dove la Wide è arrivata
+                            onTakingOverWide = { wide -> WideMirror.takeOver(tabId, webViewReference, this, wide) }
                         }
                         // Titolo della pagina finché il sito non invia i metadati del media
                         mediaSessionManager?.fallbackTitle = { title }
@@ -781,7 +782,7 @@ fun BrowserScreen(
                             updateMediaCapabilities = { updateMediaCapabilities(it) },
                             isDaznUrl = { isDaznUrl(it) },
                             needsDesktopForUrl = { needsDesktopForUrl(it) },
-                            autoplayMedia = { autoplayMedia },
+                            autoplayMedia = { autoplayMedia && mediaSessionManager?.waitsForUser() != true },
                             darkPages = { darkPages },
                             isYouTubeAdBlockEnabled = { isYouTubeAdBlockEnabled },
                             forceMaxYouTubeQuality = { forceMaxYouTubeQuality },
@@ -814,7 +815,8 @@ fun BrowserScreen(
                         // nuova quella che stava suonando si ricaricava (video fermo, player di nuovo sul meteo)
                         val needsDesktop = needsDesktopForUrl(it.url)
                         it.settings.mediaPlaybackRequiresUserGesture =
-                            !autoplayMedia && !isDaznUrl(it.url) && !LocalPlayer.isPlayerUrl(it.url)
+                            (!autoplayMedia || mediaSessionManager?.waitsForUser() == true) &&
+                                !isDaznUrl(it.url) && !LocalPlayer.isPlayerUrl(it.url)
                         if (needsDesktop) {
                             setDesktopUserAgent(it, context)
                         } else {
@@ -973,10 +975,12 @@ internal fun rememberResumePoint(
     tabId: String,
     isPlaying: Boolean,
     time: Float,
-    state: androidx.lifecycle.Lifecycle.State,
+    currentState: () -> androidx.lifecycle.Lifecycle.State,
     minIntervalMs: Long = 0L
 ) {
     if (!AppSettings.autoplayMedia.value) return
+    if (isPlaying) com.fcaronte.aabrowser.voice.ResumeForget.cancel()
+    val state = currentState()
     val now = android.os.SystemClock.uptimeMillis()
     if (minIntervalMs > 0 && now - lastResumeSaveAt < minIntervalMs) return
     val pageUrl = liveTabUrls[tabId] ?: TabManager.tabs.firstOrNull { it.id == tabId }?.url ?: return
@@ -1008,8 +1012,19 @@ internal fun rememberResumePoint(
         !com.fcaronte.aabrowser.direct.DirectState.endedRecently()
     ) {
         // (una pausa arrivata subito dopo la fine del collegamento diretto è la finestra che sparisce, non l'utente)
-        resumeSavedByTab.remove(tabId)
-        AppSettings.setMainResumeUrl(context, "")
+        val atPause = AppSettings.mainResumeUrl.value
+        com.fcaronte.aabrowser.voice.ResumeForget.later(
+            inFront = { currentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) },
+            directEndedRecently = { com.fcaronte.aabrowser.direct.DirectState.endedRecently() }
+        ) {
+            // Nel frattempo un'altra pagina può avere scritto un punto più nuovo: quello resta
+            if (AppSettings.mainResumeUrl.value == atPause) {
+                resumeSavedByTab.remove(tabId)
+                AppSettings.setMainResumeUrl(context, "")
+            }
+        }
+    } else {
+        com.fcaronte.aabrowser.voice.ResumeForget.cancel()
     }
 }
 

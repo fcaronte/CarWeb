@@ -26,6 +26,7 @@ internal fun WideScreen.rememberWideResume(isPlaying: Boolean, time: Float) {
         val realPlayback = com.fcaronte.aabrowser.mediaservice.MediaFocusManager.getActiveSource() != null
         if (!VoiceCommandRouter.isResumable(pageUrl) && !(realPlayback && VoiceCommandRouter.isResumableSite(pageUrl))) return@post
         if (isPlaying) {
+            com.fcaronte.aabrowser.voice.ResumeForget.cancel()
             val section = VoiceCommands.mediaSectionOf(pageUrl)
             val saved = if (section != null) {
                 VoiceCommands.mediaSectionUrl(section)
@@ -38,7 +39,15 @@ internal fun WideScreen.rememberWideResume(isPlaying: Boolean, time: Float) {
             AppSettings.setWideResumeUrl(carContext, saved)
             com.fcaronte.aabrowser.smartphone.VirtualAppResume.forget(carContext)
         } else if (WideScreen.isWideResumed && !com.fcaronte.aabrowser.direct.DirectState.endedRecently()) {
-            AppSettings.setWideResumeUrl(carContext, "")
+            val atPause = AppSettings.wideResumeUrl.value
+            com.fcaronte.aabrowser.voice.ResumeForget.later(
+                inFront = { WideScreen.isWideResumed },
+                directEndedRecently = { com.fcaronte.aabrowser.direct.DirectState.endedRecently() }
+            ) {
+                if (AppSettings.wideResumeUrl.value == atPause) AppSettings.setWideResumeUrl(carContext, "")
+            }
+        } else {
+            com.fcaronte.aabrowser.voice.ResumeForget.cancel()
         }
     }
 }
@@ -48,7 +57,9 @@ internal fun WideScreen.rememberWideResume(isPlaying: Boolean, time: Float) {
  * [WideScreen.continueResume]). Solo a Wide nuova: una superficie ricreata riapre dov'era (`lastUrl`) e non riprende.
  */
 internal fun WideScreen.startResume(): Boolean {
-    val resumeUrl = AppSettings.wideResumeUrl.value
+    // La sua ripresa la sta facendo una schermata che non si vede: la prende la Wide, dal punto in cui è arrivata quella
+    val fromBackground = com.fcaronte.aabrowser.mediaservice.MediaSessionManager.takeResumeForWide()
+    val resumeUrl = fromBackground ?: AppSettings.wideResumeUrl.value
     AppLog.d("ResumePoint", "wide start: option=${AppSettings.autoplayMedia.value}, saved=${resumeUrl.isNotEmpty()}")
     // Un'app del telefono che suonava: si riapre sullo schermo (e si prova a premere play)
     VirtualAppResume.toOpenAtStart(carContext)?.takeIf { com.fcaronte.aabrowser.voice.ResumeGate.claim() }?.let { pkg ->
@@ -58,6 +69,13 @@ internal fun WideScreen.startResume(): Boolean {
         return true
     }
     if (!AppSettings.autoplayMedia.value || resumeUrl.isEmpty() || !VoiceCommandRouter.isResumableSite(resumeUrl)) return false
+    if (fromBackground != null) {
+        android.util.Log.i("ResumePoint", "wide: taking over the resume from the background screen")
+        // La Main in background non deve più premere play; la finestra nascosta si chiude quando la Wide suona
+        VoiceCommandRouter.finishResume(VoiceCommandRouter.Target.MAIN)
+        com.fcaronte.aabrowser.mediaservice.ResumeHost.handOverToRealMain()
+        com.fcaronte.aabrowser.voice.ResumeGate.reset()
+    }
     // Una sola schermata per collegamento: se la Main del telefono (dietro) l'ha già ripresa, la Wide non la ripete
     if (!com.fcaronte.aabrowser.voice.ResumeGate.claim()) {
         android.util.Log.i("ResumePoint", "wide: the resume was already done by another screen")

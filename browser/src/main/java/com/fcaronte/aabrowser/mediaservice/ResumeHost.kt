@@ -59,7 +59,7 @@ internal object ResumeHost {
             images.setOnImageAvailableListener({ source ->
                 runCatching { source.acquireLatestImage()?.close() }
             }, Handler(thread.looper))
-            val host = DirectProjection(context)
+            val host = DirectProjection(context, resumeOnly = true)
             host.show(images.surface, WIDTH, HEIGHT, DPI)
             if (!host.isShown) {
                 host.release()

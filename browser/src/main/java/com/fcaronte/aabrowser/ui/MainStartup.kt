@@ -45,7 +45,9 @@ internal suspend fun runMainStartup(context: Context, host: MainStartupHost) {
     val preloadLimit = AppSettings.preloadFavoritesCount.value
 
     // 1. Se il precaricamento è attivo e non ci sono tab, precarichiamo i preferiti
+    var preloadedNow = false
     if (TabManager.tabs.isEmpty() && isPreloadEnabled && favoritesViewModel.favorites.isNotEmpty()) {
+        preloadedNow = true
         TabManager.preloadFavorites(favoritesViewModel.favorites, preloadLimit)
     }
 
@@ -68,6 +70,7 @@ internal suspend fun runMainStartup(context: Context, host: MainStartupHost) {
         } else if (favorite != null) {
             val targetIndex = TabManager.findTabIndexByUrlOrHost(favorite.url)
             if (targetIndex != -1) {
+                if (preloadedNow) TabManager.showStartFavorite(targetIndex, favorite)
                 TabManager.switchTab(targetIndex)
             } else {
                 // Se non era tra i precaricati, lo aggiungiamo e lo attiviamo
@@ -110,8 +113,16 @@ internal suspend fun runMainStartup(context: Context, host: MainStartupHost) {
  * rimandata dietro alla riconnessione con Android Auto).
  */
 internal fun runMainResume(context: Context, host: MainStartupHost) {
+    // Con la Wide che suona la Main apre la pagina ma non le toglie l'audio: niente play, lo decide l'utente
+    val wideKeepsAudio = com.fcaronte.aabrowser.mediaservice.MediaSessionManager.wideIsPlaying()
+
+    // Questa Main non si vede: la finestra nascosta della ripresa, o quella del telefono mandata dietro
+    val background = if (host.inCar) {
+        com.fcaronte.aabrowser.mediaservice.ResumeHost.isRunning && !com.fcaronte.aabrowser.mediaservice.ResumeHost.handOverPending
+    } else true
+
     // 2b. L'app del telefono che suonava sullo schermo dell'auto (con Shizuku): si riapre e si prova a premere play
-    if (host.inCar && !host.commandOpenedPage && com.fcaronte.aabrowser.voice.ResumeGate.mayResume(true)) {
+    if (host.inCar && !host.commandOpenedPage && !wideKeepsAudio && com.fcaronte.aabrowser.voice.ResumeGate.mayResume(true)) {
         com.fcaronte.aabrowser.smartphone.VirtualAppResume.toOpenAtStart(context)?.takeIf { com.fcaronte.aabrowser.voice.ResumeGate.claim() }?.let { pkg ->
             com.fcaronte.aabrowser.smartphone.VirtualAppResume.pendingPlay = pkg
             TabManager.openOrSwitchTo(
@@ -127,20 +138,32 @@ internal fun runMainResume(context: Context, host: MainStartupHost) {
     // (la Main ricorda la sua pagina; se suonava la Wide, la pagina della Wide: la Main del telefono, rimandata dietro alla
     // riconnessione, la riprende in sottofondo e in auto resta il player di Android Auto)
     val resumeUrl = AppSettings.mainResumeUrl.value.ifEmpty { AppSettings.wideResumeUrl.value }
-    android.util.Log.i("ResumePoint", "start: option=${AppSettings.autoplayMedia.value}, saved=${resumeUrl.isNotEmpty()}, commandOpened=${host.commandOpenedPage}")
+    com.fcaronte.aabrowser.utils.DiagnosticLog.i("ResumePoint", "start: option=${AppSettings.autoplayMedia.value}, saved=${resumeUrl.isNotEmpty()}, commandOpened=${host.commandOpenedPage}")
     if (AppSettings.autoplayMedia.value && resumeUrl.isNotEmpty() && !host.commandOpenedPage &&
         VoiceCommandRouter.isResumableSite(resumeUrl) &&
         // Una sola schermata per collegamento, e sul telefono mai mentre l'auto ha la sessione diretta
-        com.fcaronte.aabrowser.voice.ResumeGate.mayResume(host.inCar) && com.fcaronte.aabrowser.voice.ResumeGate.claim()
+        // Con la Wide che suona non è una ripresa: si apre il suo specchio anche se la ripresa l'ha già fatta lei
+        com.fcaronte.aabrowser.voice.ResumeGate.mayResume(host.inCar) &&
+        (wideKeepsAudio || com.fcaronte.aabrowser.voice.ResumeGate.claim())
     ) {
-        val mediaSection = VoiceCommands.mediaSectionOf(resumeUrl)
-        if (mediaSection != null) {
-            // Radio, TV, Podcast, Media: la pagina chiede all'app "riprendi" (come "metti la radio") e riparte da sola
-            MediaVoice.submit(VoiceCommands.Plan.Media(mediaSection, play = true), VoiceCommandRouter.Target.MAIN)
-        } else if (VoiceCommands.isYouTubeUrl(resumeUrl)) {
-            VoiceCommandRouter.requestAutoplay(VoiceCommandRouter.Target.MAIN)
+        // La Wide sta già suonando: una Main che non si vede non ha niente da fare
+        if (wideKeepsAudio && background) return
+        // Il punto è della Wide e lo riprende una schermata che non si vede: se la Wide si apre, lo riprende lei
+        if (!wideKeepsAudio && background && AppSettings.mainResumeUrl.value.isEmpty()) {
+            com.fcaronte.aabrowser.mediaservice.MediaSessionManager.resumingForWide(resumeUrl)
         }
-        VoiceCommandRouter.requestResume(VoiceCommandRouter.Target.MAIN, resumeUrl)
+        if (wideKeepsAudio) {
+            android.util.Log.i("ResumePoint", "the Wide is playing: the page opens without starting")
+        } else {
+            val mediaSection = VoiceCommands.mediaSectionOf(resumeUrl)
+            if (mediaSection != null) {
+                // Radio, TV, Podcast, Media: la pagina chiede all'app "riprendi" (come "metti la radio") e riparte da sola
+                MediaVoice.submit(VoiceCommands.Plan.Media(mediaSection, play = true), VoiceCommandRouter.Target.MAIN)
+            } else if (VoiceCommands.isYouTubeUrl(resumeUrl)) {
+                VoiceCommandRouter.requestAutoplay(VoiceCommandRouter.Target.MAIN)
+            }
+            VoiceCommandRouter.requestResume(VoiceCommandRouter.Target.MAIN, resumeUrl)
+        }
         // Le schede restano in memoria finché il processo vive: quella già aperta sullo stesso sito si sostituisce.
         // Non è l'utente che la chiude: il punto di ripresa resta
         val old = TabManager.findTabIndexByUrlOrHost(resumeUrl)
@@ -162,6 +185,7 @@ internal fun runMainResume(context: Context, host: MainStartupHost) {
         } else {
             TabManager.addTab(url = resumeUrl, title = resumeTitle)
         }
+        if (wideKeepsAudio) WideMirror.link(TabManager.activeTab?.id, resumeUrl)
         host.currentScreen = Screen.Browser
     }
 }
