@@ -55,13 +55,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.fcaronte.aabrowser.CarInputManager
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.settings.FABLocation
+import com.fcaronte.aabrowser.settings.FanMenu
 import com.fcaronte.aabrowser.settings.SidebarAction
 import com.fcaronte.aabrowser.settings.SidebarHost
 import com.fcaronte.aabrowser.settings.TabBarMode
@@ -220,18 +223,16 @@ fun NavigationOverlay(
             if (minY <= maxY) offsetY = offsetY.coerceIn(minY, maxY)
         }
 
-        val currentX = startX + offsetX
-        val currentY = startY + offsetY
-
-        val isRightSide = currentX > screenWidth / 2f
-        val isBottomSide = currentY > screenHeight / 2f
-
-        val startAngle = when {
-            !isRightSide && !isBottomSide -> 0f
-            isRightSide && !isBottomSide -> 90f
-            isRightSide && isBottomSide -> 180f
-            else -> 270f
-        }
+        // La forma e la direzione del ventaglio dipendono da dove sta il centro del tasto (16 dp di margine più metà dei suoi 58)
+        val density = LocalDensity.current.density
+        val fabCenter = (16f + 29f) * density
+        val fanX = if (baseAlignment == Alignment.BottomEnd || baseAlignment == Alignment.TopEnd) {
+            screenWidth - fabCenter + offsetX
+        } else fabCenter + offsetX
+        val fanY = if (startsAtBottom) screenHeight - fabCenter + offsetY else fabCenter + offsetY
+        val fan = FanMenu.fan(fanX / density, fanY / density, screenWidth / density, screenHeight / density)
+        // Con le lingue da destra a sinistra gli spostamenti sono specchiati: lo è anche il dito che trascina
+        val dragDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
 
         // Sfondo per chiusura al tocco esterno quando il menu è aperto
         if (showMenu) {
@@ -328,37 +329,20 @@ fun NavigationOverlay(
                         }
                     }
 
-                    val sweepAngle = 90f
-                    val innerRadius = 85.dp
-                    val middleRadius = 145.dp
-                    val outerRadius = 205.dp
-                    val innerCount = 3
-                    val middleCount = 5
+                    val ringSizes = fan.rings(menuItems.size)
 
                     // Con il dock acceso non c'è il menu a ventaglio: i suoi tasti stanno nel dock
                     if (!dockMode) menuItems.forEachIndexed { index, item ->
-                        val ring = when {
-                            index < innerCount -> 0
-                            index < innerCount + middleCount -> 1
-                            else -> 2
+                        // In quale anello sta il tasto e a che posto
+                        var ring = 0
+                        var arcIndex = index
+                        while (ring < ringSizes.lastIndex && arcIndex >= ringSizes[ring]) {
+                            arcIndex -= ringSizes[ring]
+                            ring++
                         }
-                        val radius = when (ring) {
-                            0 -> innerRadius
-                            1 -> middleRadius
-                            else -> outerRadius
-                        }
-                        val arcIndex = when (ring) {
-                            0 -> index
-                            1 -> index - innerCount
-                            else -> index - innerCount - middleCount
-                        }
-                        val arcTotal = when (ring) {
-                            0 -> innerCount
-                            1 -> middleCount
-                            else -> menuItems.size - innerCount - middleCount
-                        }
+                        val radius = fan.radii[ring].dp
 
-                        val angle = startAngle + (sweepAngle / (arcTotal - 1).coerceAtLeast(1)) * arcIndex
+                        val angle = fan.angle(arcIndex, ringSizes[ring])
                         val angleRad = Math.toRadians(angle.toDouble())
 
                         val targetX = if (showMenu) (cos(angleRad) * radius.value).dp else 0.dp
@@ -389,6 +373,7 @@ fun NavigationOverlay(
                                 contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
                                 shape = CircleShape,
                                 modifier = Modifier
+                                    .align(Alignment.Center)
                                     .size(46.dp)
                                     .graphicsLayer(alpha = alpha)
                                     .offset {
@@ -428,7 +413,7 @@ fun NavigationOverlay(
                                             onInteraction()
                                             if (dockMode) onDockToggle() else onShowMenuChange(true)
                                         }
-                                        .pointerInput(baseAlignment, screenWidth, screenHeight) {
+                                        .pointerInput(baseAlignment, screenWidth, screenHeight, dragDirection) {
                                             detectDragGestures(onDragEnd = {
                                                 // Lasciato: la posizione si ricorda
                                                 AppSettings.setFabPosition(
@@ -439,7 +424,7 @@ fun NavigationOverlay(
                                                 change.consume()
                                                 onInteraction()
 
-                                                val newX = offsetX + dragAmount.x
+                                                val newX = offsetX + dragAmount.x * dragDirection
                                                 val newY = offsetY + dragAmount.y
 
                                                 val fabSize = 58f
