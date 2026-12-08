@@ -44,3 +44,4 @@ argomento, non in `WideScreen.kt`.
   (`WideLayout.pairMode`): il primo usa `smartphone/VirtualSplit.kt`, vedi `docs/index/virtual-apps-shizuku.md`.
 - `settings/SidebarAction.kt` è condiviso con la Main (stessa lista di tasti dock, un'unica scelta nelle
   Impostazioni).
+- `car/WideDockOverflow.kt`, `settings/DockOverflow.kt` — seconda colonna del dock (tasto ⋯) quando i tasti non ci stanno.

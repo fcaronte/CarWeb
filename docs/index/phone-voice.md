@@ -6,8 +6,11 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 - `phone/PhoneApi.kt` → `assets/player/phone.html|js|css|svg` — conversazioni, lettura a voce, risposta.
 - `phone/MessageListener.kt` — legge le notifiche (serve il permesso "accesso alle notifiche"); niente su disco,
   niente fuori dal telefono.
-- `phone/PhoneMessagesGate.kt` — accende/spegne `MessageListener` seguendo `CarConnection` (Android Auto classico)
-  e `direct/DirectState.active` (modalità diretta): fix 04/12/2026, il componente NON resta sempre collegato.
+- `phone/PhoneMessagesGate.kt` — collega (`requestRebind`) e scollega (`requestUnbind`, dopo 5 minuti) `MessageListener`
+  seguendo `CarConnection` (Android Auto classico) e `direct/DirectState.active` (modalità diretta); il componente non si
+  disabilita mai (Android toglierebbe il permesso). La decisione è in `phone/ListenerPolicy.kt` (con test).
+- `utils/BackgroundReport.kt` — diagnosi del consumo in background: righe `Background` nel registro ogni 15 minuti.
+- `utils/BackgroundRest.kt`, `utils/RestPolicy.kt`, `web/RestableWebView.kt` — pagine a riposo quando CarWeb non serve.
 - `phone/MessageStore.kt` — conversazioni in memoria (mai su disco), sincronizzato (più thread).
 - `phone/MessageSpeaker.kt` — legge a voce (voce "da navigatore": `phone/SpeechDucking.kt` abbassa la musica).
 - `phone/PhoneVoice.kt` — comandi vocali del telefono (rispondi/rifiuta/chiama/leggi/rispondi ai messaggi),
@@ -31,3 +34,4 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 ## Regola da non rompere
 I comandi vocali in auto hanno sempre priorità sul telefono (`VoiceCommandRouter` con `inCar`); link condivisi
 `carOnly` non vanno mai al telefono.
+- `voice/ResumeForget.kt` — quando una pausa fa davvero dimenticare il punto della ripresa automatica (dopo 8 s, non se se ne va l'auto).

@@ -15,7 +15,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
   - `ui/MainResume.kt` — ripresa chiesta alla Main già aperta (riconnessione Android Auto).
   - `ui/MainBtTarget.kt` — Main come target del mouse/tastiera Bluetooth.
   - `ui/MainDock.kt` — dock (sidebar), stessa lista di `SidebarAction` della Wide.
-  - `ui/NavigationOverlay.kt` — tasto rotondo / menu radiale (alternativa al dock).
+  - `ui/NavigationOverlay.kt` — tasto rotondo / menu radiale (alternativa al dock). La forma del ventaglio (angoli, lati, cerchio al centro) è in `settings/FanMenu.kt`.
   - `ui/MainSettingsShortcut.kt` — tasto rapido "Impostazioni" (pressione prolungata sull'icona app).
 
 ## Una scheda (WebView)
@@ -47,3 +47,4 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 
 ## Condivisione dal telefono verso CarWeb
 `ShareToCarActivity.kt`, `utils/CarShareTarget.kt`, `web/SharedLink.kt`, `player/SharedMedia.kt`.
+- `settings/DockOverflow.kt` — quando i tasti di `ui/MainDock.kt` non ci stanno: seconda colonna dal tasto ⋯.
