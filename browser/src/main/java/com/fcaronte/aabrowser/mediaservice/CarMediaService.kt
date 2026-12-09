@@ -109,6 +109,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
         val state = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
         AppLog.d(TAG, "New car connection (playback state=$state)")
         com.fcaronte.aabrowser.car.MainHandOver.noteCarConnected()
+        com.fcaronte.aabrowser.utils.StartupClock.carConnected()
         // Nuovo collegamento: la ripresa automatica può ripartire (una sola schermata la fa)
         com.fcaronte.aabrowser.voice.ResumeGate.reset()
         com.fcaronte.aabrowser.ui.WideMirror.reset()
@@ -153,6 +154,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
                 this, android.content.ComponentName(this, com.fcaronte.aabrowser.MainActivity::class.java)
             ) { ok, message ->
                 Log.i(TAG, "Media resume: the shell opened the phone screen: ${if (ok) "yes" else "NO ($message)"}")
+                com.fcaronte.aabrowser.utils.StartupClock.note("resume: the shell opened the phone screen: ${if (ok) "yes" else "no"}")
                 if (!ok) resumeWithoutShizuku()
             }
             return
@@ -164,6 +166,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
     private fun resumeWithoutShizuku() {
         if (ResumeHost.start(this)) {
             Log.i(TAG, "Media resume: the Main resumes in a hidden window")
+            com.fcaronte.aabrowser.utils.StartupClock.note("resume: hidden window started (no Shizuku)")
         } else {
             openWithPendingIntent()
         }

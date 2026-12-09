@@ -74,6 +74,7 @@ internal object ResumeHost {
             main.removeCallbacks(timeout)
             main.postDelayed(timeout, START_TIMEOUT_MS)
             Log.i(TAG, "started: the Main runs in a hidden window for the media resume")
+            com.fcaronte.aabrowser.utils.StartupClock.note("hidden window shown")
             true
         } catch (error: Throwable) {
             Log.w(TAG, "not started: ${error.javaClass.simpleName} ${error.message}")
@@ -94,6 +95,7 @@ internal object ResumeHost {
         runCatching { readerThread?.quitSafely() }
         readerThread = null
         Log.i(TAG, "stopped: $reason")
+        com.fcaronte.aabrowser.utils.StartupClock.note("hidden window stopped: $reason")
     }
 
     /**
@@ -103,8 +105,16 @@ internal object ResumeHost {
      */
     fun handOverToRealMain() {
         if (projection == null) return
-        handOverPending = true
         ResumeGate.reset()
+        // La finestra nascosta non suona ancora (telefono lento, pagina in caricamento): non si tiene aperta. Due Main che caricano
+        // insieme rallentano tutte e due (log del 09/12/2026: la Main vera si apriva mentre la nascosta caricava, schermo nero
+        // per un bel po'); la Main vera fa da sola la sua ripresa
+        if (!CarMediaService.isBrowserPlaying()) {
+            com.fcaronte.aabrowser.utils.StartupClock.note("the real Main opened before the hidden window played: it takes over")
+            stop("the real Main opened before the hidden window played")
+            return
+        }
+        handOverPending = true
         Log.i(TAG, "the real Main opened: the hidden window plays on until the real page does")
         main.postDelayed({ if (handOverPending) stop("the hand over timed out") }, HAND_OVER_TIMEOUT_MS)
     }

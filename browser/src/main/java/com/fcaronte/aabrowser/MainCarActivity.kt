@@ -218,12 +218,14 @@ class MainCarActivity : CarActivity(), LifecycleOwner, ViewModelStoreOwner,
     override fun onStart() {
         super.onStart()
         Log.d(PageResumeCheck.TAG, "Main in the car: start")
+        com.fcaronte.aabrowser.utils.StartupClock.note("Main in the car: start")
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
     }
 
     override fun onResume() {
         super.onResume()
         Log.d(PageResumeCheck.TAG, "Main in the car: resume")
+        com.fcaronte.aabrowser.utils.StartupClock.note("Main in the car: resume")
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         BtInputRouter.register(btTarget)
         com.fcaronte.aabrowser.direct.CarStats.start(this, "Main")
@@ -233,6 +235,7 @@ class MainCarActivity : CarActivity(), LifecycleOwner, ViewModelStoreOwner,
 
     override fun onPause() {
         Log.d(PageResumeCheck.TAG, "Main in the car: pause")
+        com.fcaronte.aabrowser.utils.StartupClock.note("Main in the car: pause")
         BtInputRouter.unregister(btTarget)
         knob.hide()
         com.fcaronte.aabrowser.direct.CarStats.stop("Main")

@@ -279,6 +279,7 @@ internal class BrowserWebViewClient(
             if (view?.url == url) {
                 if (LocalPlayer.isPlayerUrl(url)) com.fcaronte.aabrowser.pages.UiScale.apply(view, AppSettings.uiScale.value, force = true)
                 setLastReportedUrl(url)
+                com.fcaronte.aabrowser.utils.StartupClock.pageFinished()
                 // Niente updateMediaCapabilities qui: i tasti predefiniti li mette onPageStarted
                 // e a pagina caricata li aggiorna la pagina stessa (Media Session, playlist YouTube)
                 onPageFinished(url)

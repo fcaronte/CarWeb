@@ -19,6 +19,7 @@ class CarApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         com.fcaronte.aabrowser.utils.DiagnosticLog.init(this)
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i("Device", com.fcaronte.aabrowser.utils.DeviceInfo.line(this))
         AppSettings.init(this)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         DynamicColors.applyToActivitiesIfAvailable(this)
