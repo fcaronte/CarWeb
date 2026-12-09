@@ -4,7 +4,11 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import com.fcaronte.aabrowser.input.CarPad
+import com.fcaronte.aabrowser.ui.KnobPointer
+import com.fcaronte.aabrowser.utils.DiagnosticLog
 import com.fcaronte.aabrowser.utils.DiagnosticLog as Log
+import aap_protobuf.service.inputsource.message.PointerActionOuterClass.PointerAction
 import aap_protobuf.service.control.message.ServiceDiscoveryResponseOuterClass.ServiceDiscoveryResponse
 import aap_protobuf.service.inputsource.message.InputReportOuterClass.InputReport
 import aap_protobuf.service.media.sink.message.AudioStreamTypeOuterClass.AudioStreamType
@@ -67,6 +71,13 @@ internal class DirectSession(
     @Volatile private var useHevc = false
     private var video: VideoChannel? = null
     private var inputChannel: InputChannel? = null
+
+    /** Manopola e touchpad dell'autoradio (vedi [KnobPointer]). */
+    private val pointer: KnobPointer by lazy {
+        KnobPointer({ projection.window }, { projection.isShown }, { projection.covered }, main)
+    }
+    private var carPad: CarPad? = null
+    private var inputLogged = 0
     private var touch: DirectTouch? = null
 
     /** Il canale video del cluster, se l'autoradio ne dichiara uno (vedi [DirectCluster]). */
@@ -126,7 +137,10 @@ internal class DirectSession(
                         }).also { DirectMic.attach(it) }
                         service.hasInputSourceService() -> InputChannel(service, object : InputChannel.Listener {
                             override fun onInput(report: InputReport) = onTouchReport(report)
-                        }).also { inputChannel = it }
+                        }).also {
+                            inputChannel = it
+                            logInputService(it)
+                        }
                         service.hasSensorSourceService() -> SensorChannel(service, object : SensorChannel.Listener {
                             override fun onSensors(batch: SensorBatch) {
                                 // Stato di guida dell'autoradio: lo stesso dato che dava Android Auto (0 = ferma, altro = in movimento)
@@ -331,17 +345,64 @@ internal class DirectSession(
     private var coverLeft = 0
     private var coverRight = 0
 
+    // Cosa dichiara l'autoradio per i comandi: con il log di chi ha un'auto che non possiamo provare è l'unico modo di saperlo
+    private fun logInputService(channel: InputChannel) {
+        val pad = channel.touchPad
+        DiagnosticLog.i(
+            INPUT_TAG,
+            "car input: touchscreens=${channel.touchscreens.size} touchpad=" +
+                (pad?.let { "${it.width}x${it.height} uiNavigation=${it.uiNavigation} absolute=${it.uiAbsolute} tapAsSelect=${it.tapAsSelect} sensitivity=${it.sensitivity}" } ?: "none") +
+                " keys=${channel.keycodes}"
+        )
+    }
+
+    private fun logInput(text: String) {
+        if (inputLogged >= INPUT_LOG_LIMIT) return
+        inputLogged++
+        DiagnosticLog.i(INPUT_TAG, text)
+    }
+
+    private fun onRotary(report: InputReport) {
+        report.relativeEvent.dataList.forEach { rel ->
+            logInput("rotary key=${rel.keycode} delta=${rel.delta}")
+            if (!closed && projection.isShown && rel.delta != 0) {
+                VirtualScreenPower.touchOnCar()
+                pointer.rotate(rel.delta)
+            }
+        }
+    }
+
+    private fun onTouchPad(report: InputReport) {
+        val event = report.touchpadEvent
+        val action = when (event.action) {
+            PointerAction.ACTION_DOWN -> CarPad.Action.DOWN
+            PointerAction.ACTION_UP -> CarPad.Action.UP
+            PointerAction.ACTION_MOVED -> CarPad.Action.MOVE
+            PointerAction.ACTION_POINTER_DOWN, PointerAction.ACTION_POINTER_UP -> CarPad.Action.FINGERS
+            else -> return
+        }
+        val points = event.pointerDataList.map { it.x to it.y }
+        if (action != CarPad.Action.MOVE) logInput("touchpad $action ${points.joinToString()}")
+        if (closed || !projection.isShown) return
+        val pad = carPad ?: inputChannel?.touchPad.let { CarPad(it?.width ?: 0, it?.tapAsSelect == true) }.also { carPad = it }
+        val gesture = pad.handle(action, points, android.os.SystemClock.uptimeMillis()) ?: return
+        VirtualScreenPower.touchOnCar()
+        pointer.gesture(gesture)
+    }
+
     private fun onTouchReport(report: InputReport) {
         if (report.hasKeyEvent()) {
             val keys = report.keyEvent.keysList
             main.post { keys.forEach { onKey(it.keycode, it.down) } }
-            return
         }
+        if (report.hasRelativeEvent()) main.post { onRotary(report) }
+        if (report.hasTouchpadEvent()) main.post { onTouchPad(report) }
         if (!report.hasTouchEvent()) return
         val event = report.touchEvent
         main.post {
             if (closed || !projection.isShown) return@post
             VirtualScreenPower.touchOnCar()
+            pointer.hide()
             val panel = inputChannel?.touchScreen
             val mapper = touch ?: DirectTouch(
                 panel?.width?.takeIf { it > 0 } ?: width, panel?.height?.takeIf { it > 0 } ?: height, width, height,
@@ -352,7 +413,7 @@ internal class DirectSession(
                 val all = inputChannel?.let { c -> c.touchscreens.joinToString { t -> "${t.width}x${t.height}${if (t.isSecondary) " secondary" else ""}" } }
                 Log.i(TAG, "touch: panel ${panel?.width}x${panel?.height} (all: $all) -> display ${width}x$height, head unit covers $coverLeft/$coverRight px left/right, touch offset $touchOffsetX,$touchOffsetY")
             }
-            if (event.action == aap_protobuf.service.inputsource.message.PointerActionOuterClass.PointerAction.ACTION_DOWN && touchesLogged < 40) {
+            if (event.action == PointerAction.ACTION_DOWN && touchesLogged < 40) {
                 touchesLogged++
                 val first = event.pointerDataList.firstOrNull()
                 Log.i(TAG, "touch down ${first?.x},${first?.y} (panel ${panel?.width}x${panel?.height})")
@@ -363,16 +424,12 @@ internal class DirectSession(
 
     // Tasti dell'autoradio e del volante: i numeri sono quelli dei KeyEvent di Android. Indietro e le frecce vanno alla Main,
     // i tasti multimediali al lettore (CarMediaService) come se fossero cuffie
-    private var keysLogged = 0
-
     private fun onKey(code: Int, down: Boolean) {
         if (closed || code <= 0) return
         val event = android.view.KeyEvent(if (down) android.view.KeyEvent.ACTION_DOWN else android.view.KeyEvent.ACTION_UP, code)
-        // Solo il codice (un numero): serve a sapere quale tasto manda l'autoradio per il microfono
-        if (keysLogged < 60) {
-            keysLogged++
-            Log.i(TAG, "head unit key $code ${if (down) "down" else "up"}")
-        }
+        // Solo il codice (un numero): serve a sapere quali tasti manda l'autoradio
+        logInput("head unit key $code ${if (down) "down" else "up"}")
+        val touchScreen = inputChannel?.touchScreen != null
         when (code) {
             // Tasto microfono del volante: l'assistente di CarWeb ascolta (microfono dell'auto), alla pressione
             android.view.KeyEvent.KEYCODE_VOICE_ASSIST, android.view.KeyEvent.KEYCODE_SEARCH ->
@@ -388,7 +445,9 @@ internal class DirectSession(
             // si richiede di nuovo il focus video (29/11/2026, log dell'utente: una ventina di «head unit key 3»
             // e «head unit key 65537» dopo «Esci», senza che il video tornasse)
             android.view.KeyEvent.KEYCODE_HOME -> if (down && !videoProjected) video?.requestProjectedFocus()
-            else -> projection.dispatchKey(event)
+            // Frecce, conferma e manopola vanno al puntatore. Indietro sempre: un tasto mandato alla finestra non faceva
+            // niente (non c'è chi lo raccolga), serve il passo della Main
+            else -> if (!pointer.key(code, down, touchScreen, backAlways = true)) projection.dispatchKey(event)
         }
     }
 
@@ -413,6 +472,7 @@ internal class DirectSession(
             com.fcaronte.aabrowser.phone.PhoneMessagesGate.update(context)
             DirectState.endedAt = android.os.SystemClock.elapsedRealtime()
             DirectState.leaveToHeadUnit = null
+            pointer.hide()
             audio.stopAll()
             stats?.stop()
             encoder?.stop()
@@ -498,6 +558,8 @@ internal class DirectSession(
     companion object {
         private const val TAG = "DirectSession"
         private const val HEADROOM = 10
+        private const val INPUT_TAG = "DirectInput"
+        private const val INPUT_LOG_LIMIT = 150
 
         internal fun sizeOf(resolution: VideoCodecResolutionType): Pair<Int, Int> = when (resolution) {
             VideoCodecResolutionType.VIDEO_800x480 -> 800 to 480

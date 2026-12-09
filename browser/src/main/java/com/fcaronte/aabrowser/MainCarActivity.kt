@@ -5,7 +5,9 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.KeyEvent
 import android.view.View
+import android.widget.FrameLayout
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -23,6 +25,8 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.fcaronte.aabrowser.car.CarServiceWide
 import com.fcaronte.aabrowser.car.MainHandOver
 import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.ui.CarKnobFrame
+import com.fcaronte.aabrowser.ui.KnobPointer
 import com.fcaronte.aabrowser.ui.MainBtTarget
 import com.fcaronte.aabrowser.ui.MainScreen
 import com.fcaronte.aabrowser.ui.PageResumeCheck
@@ -69,6 +73,26 @@ class MainCarActivity : CarActivity(), LifecycleOwner, ViewModelStoreOwner,
         isResumed = { lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED) }
     )
 
+    // Manopola dell'auto (senza schermo da toccare): un puntatore sulla Main, vedi KnobPointer
+    private val knob = KnobPointer(
+        window = {
+            try {
+                getCarWindow()?.decorView
+            } catch (_: Exception) {
+                null
+            }
+        },
+        shown = { lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.RESUMED) }
+    )
+    private var knobFrame: CarKnobFrame? = null
+
+    // I tasti che non passano da nessuna vista (niente ha il focus) arrivano solo qui
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
+        knobFrame?.carKey(event) == true || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
+        knobFrame?.carKey(event) == true || super.onKeyUp(keyCode, event)
+
     override fun onCreate(bundle: Bundle?) {
         setTheme(R.style.AppTheme)
         super.onCreate(bundle)
@@ -113,7 +137,12 @@ class MainCarActivity : CarActivity(), LifecycleOwner, ViewModelStoreOwner,
             }
         }
 
-        setContentView(composeView)
+        val frame = CarKnobFrame(this, knob).also { knobFrame = it }
+        frame.setViewTreeLifecycleOwner(this)
+        frame.setViewTreeViewModelStoreOwner(this)
+        frame.setViewTreeSavedStateRegistryOwner(this)
+        frame.addView(composeView, FrameLayout.LayoutParams(-1, -1))
+        setContentView(frame)
 
         // Attempt to set tree owners on the decor view if accessible
         try {
@@ -205,6 +234,7 @@ class MainCarActivity : CarActivity(), LifecycleOwner, ViewModelStoreOwner,
     override fun onPause() {
         Log.d(PageResumeCheck.TAG, "Main in the car: pause")
         BtInputRouter.unregister(btTarget)
+        knob.hide()
         com.fcaronte.aabrowser.direct.CarStats.stop("Main")
         btTarget.release()
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)

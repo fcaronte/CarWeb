@@ -38,6 +38,12 @@ internal class DirectProjection(
 
     val isShown: Boolean get() = presentation != null
 
+    /** La radice della finestra sul display dell'auto, per il puntatore di [com.fcaronte.aabrowser.ui.KnobPointer]. */
+    val window: View? get() = presentation?.window?.decorView
+
+    /** Le fasce coperte dall'autoradio: sinistra, sopra, destra, sotto. */
+    val covered: List<Int> get() = insets.toList()
+
     /** Il contenitore della Main: il suo margine tiene l'app fuori da quello che l'autoradio copre con i suoi tasti. */
     private var root: FrameLayout? = null
     private var insets = intArrayOf(0, 0, 0, 0) // sinistra, sopra, destra, sotto, in pixel del video

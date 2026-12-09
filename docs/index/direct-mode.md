@@ -54,3 +54,4 @@ certificato autofirmato (errore 7), si prova con quello di `DirectCertificate`. 
 encoder), tradurre i tocchi in `InputReport` (vedi `HeadUnitSimulator.tap()`), una voce in "Altre App" per aprire
 questa sessione. Vincolo dell'utente (04/12/2026): il percorso Shizuku esistente (app come Waze aperte senza che
 rilevino Android Auto) deve restare come è, questo è un percorso AGGIUNTIVO.
+- `ui/KnobPointer.kt` e `input/CarPad.kt` — manopola e touchpad dell'auto (senza schermo tattile): puntatore sulla Main; registro `DirectInput`. In Android Auto `ui/CarKnobFrame.kt` (registro `CarKnob`).
