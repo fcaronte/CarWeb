@@ -61,14 +61,16 @@ internal fun WideScreen.layoutSidebar(sb: LinearLayout, width: Int, edgeInset: I
     splitDockButtons(sb, DockOverflow.inBar(total, capacity), capacity)
     val count = sb.childCount
     val columnIcon = icon
-    if (count * icon + (count - 1) * gap > height) {
+    // Lo spazio per i tasti è quello sotto il tasto dell'host, se sta a sinistra: contarlo qui evita che la colonna, riempito
+    // tutto lo schermo, finisca sotto di lui (segnalato dall'utente, 09/12/2026: a DPI bassi il tasto fisso copriva Home)
+    val usable = (height - buttonOffset).coerceAtLeast(1)
+    if (count * icon + (count - 1) * gap > usable) {
         // Solo su uno schermo troppo basso anche per due tasti si rimpiccioliscono
-        gap = ((height - count * icon) / (count - 1).coerceAtLeast(1)).coerceAtLeast(SIDEBAR_MIN_GAP_PX)
-        icon = minOf(icon, (height - (count - 1) * gap) / count).coerceAtLeast(1)
+        gap = ((usable - count * icon) / (count - 1).coerceAtLeast(1)).coerceAtLeast(SIDEBAR_MIN_GAP_PX)
+        icon = minOf(icon, (usable - (count - 1) * gap) / count).coerceAtLeast(1)
     }
     val used = count * icon + (count - 1) * gap
-    val firstTop = ((availableHeight - used) / 2).coerceAtLeast(0)
-    val adjustedFirstTop = (firstTop + buttonOffset).coerceAtMost((availableHeight - used).coerceAtLeast(0)).coerceAtLeast(0)
+    val adjustedFirstTop = DockOverflow.firstTop(availableHeight, edge, used, buttonOffset)
     Log.d(
         TAG,
         "dock count=$total inBar=$count icon=$icon gap=$gap total=$used first=$adjustedFirstTop edge=$edge surfaceHeight=$surfaceHeight buttonOffset=$buttonOffset"

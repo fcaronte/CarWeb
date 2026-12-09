@@ -11,5 +11,15 @@ object DockOverflow {
         if (item <= 0f) 2 else ((height + gap) / (item + gap)).toInt().coerceAtLeast(2)
 
     /** Quanti dei [count] tasti restano nella sidebar: tutti, oppure tutti i posti meno quello del ⋯. */
+    /**
+     * Dove parte la colonna di tasti: centrata; se il tasto dell'host sta a sinistra ([offset] > 0) non più in alto di
+     * [offset] + [edge], così non gli finisce sotto, ma senza abbassarla oltre il bisogno; senza uscire dal fondo (margine [edge]).
+     */
+    fun firstTop(availableHeight: Int, edge: Int, used: Int, offset: Int): Int {
+        val lowest = if (offset > 0) offset + edge else 0
+        val top = maxOf((availableHeight - used) / 2, lowest)
+        return maxOf(minOf(top, availableHeight - edge - used), lowest).coerceAtLeast(0)
+    }
+
     fun inBar(count: Int, capacity: Int): Int = if (count <= capacity) count else (capacity - 1).coerceAtLeast(1)
 }
