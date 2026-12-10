@@ -121,6 +121,8 @@ object SettingsApi {
             if (outcome != null) json(snapshot(context, withCache = false).put("result", outcome.toJson()))
             else response(ByteArray(0), "text/plain", 400, "Bad Request")
         }
+        // Tutte le app del telefono: solo quando si tocca «Aggiungi un'app», leggerle prende tempo
+        "/api/settings/apps" -> json(JSONObject().put("apps", appsJson(if (AppSettings.phoneAvailable()) MessageApps.all(context) else emptyList())))
         "/api/settings/qr" -> qr(context, url.getQueryParameter("link"))
         else -> null
     }
@@ -576,11 +578,15 @@ object SettingsApi {
 
     private fun setMessageApp(context: Context, id: String, value: String): Outcome? {
         val on = parseFlag(value) ?: return null
-        if (MessageApps.list(context).none { it.app == id }) return null
+        if (!MessageApps.isApp(context, id)) return null
         MessageApps.set(context, id, on)
         // Le sue notifiche già nella tendina compaiono o spariscono subito
         if (on) MessageListener.instance?.takeIf { PhoneMessagesGate.wanted }?.readActive() else MessageStore.removeApp(id)
         return Outcome()
+    }
+
+    private fun appsJson(apps: List<MessageApps.Entry>): JSONArray = JSONArray().apply {
+        apps.forEach { put(JSONObject().put("id", it.app).put("label", it.label).put("on", it.on).put("shown", it.shown)) }
     }
 
     private fun sectionOf(name: String): IptvSources.Section? =
@@ -644,6 +650,7 @@ object SettingsApi {
         .put("title", app.getString(R.string.settings_title))
         .put("back", app.getString(R.string.back_button))
         .put("search", app.getString(R.string.settings_search))
+        .put("searchApps", app.getString(R.string.phone_apps_search))
         .put("cancel", app.getString(android.R.string.cancel))
         .put("searchNone", app.getString(R.string.settings_search_none))
         .put("up", app.getString(R.string.tab_bar_action_up))
@@ -678,7 +685,7 @@ object SettingsApi {
     private val derived: Map<String, (Context, Context) -> String> = mapOf(
         "tab_bar_shown_count" to { _, _ -> AppSettings.tabBarActions.value.size.toString() },
         "tab_bar_has_choice" to { _, _ -> flagText(AppSettings.tabBarActions.value.size > 1) },
-        "message_apps_count" to { c, _ -> if (AppSettings.phoneAvailable()) MessageApps.list(c).count { it.on }.toString() else "0" },
+        "message_apps_count" to { c, _ -> if (AppSettings.phoneAvailable()) MessageApps.shown(c).count { it.on }.toString() else "0" },
         "sidebar_actions_count" to { _, _ -> AppSettings.sidebarActions.value.size.toString() },
         "has_whats_new" to { _, app -> flagText(WhatsNew.latest(app) != null) },
         "split_start_has_options" to { c, _ -> flagText(AutoOpenFavorite.splitOptions(c).isNotEmpty()) },
@@ -851,13 +858,7 @@ object SettingsApi {
         "iptv_radio" to { _, app, _ -> sourcesList(app, IptvSources.Section.RADIO) },
         "iptv_podcast" to { _, app, _ -> sourcesList(app, IptvSources.Section.PODCAST) },
         // Siti con una scelta: per ognuno i permessi, con il valore (consentito o bloccato)
-        "message_apps" to { c, _, _ ->
-            JSONArray().apply {
-                if (AppSettings.phoneAvailable()) {
-                    MessageApps.list(c).forEach { put(JSONObject().put("id", it.app).put("label", it.label).put("on", it.on).put("shown", it.shown)) }
-                }
-            }
-        },
+        "message_apps" to { c, _, _ -> appsJson(if (AppSettings.phoneAvailable()) MessageApps.shown(c) else emptyList()) },
         "site_permissions" to { c, app, _ ->
             JSONArray().apply {
                 SitePermissions.sites(c).forEach { (origin, choices) ->

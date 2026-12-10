@@ -772,9 +772,10 @@ body {
     font: inherit;
 }
 
-/* Alta sempre uguale: scrivendo, il riquadro non cambia misura */
+/* Alta sempre uguale: scrivendo, il riquadro non cambia misura. In pixel: nella WebView delle Impostazioni sul telefono
+   le unità vh valgono zero e l'elenco spariva */
 .picker-list {
-    height: 50vh;
+    height: 280px;
     overflow-y: auto;
 }
 

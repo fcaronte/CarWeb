@@ -835,4 +835,5 @@
     <string name="phone_apps_desc">Solo las notificaciones de las aplicaciones activadas aquí aparecen como mensajes. Las principales aplicaciones de mensajería ya están activadas.</string>
     <string name="phone_apps_summary">Aplicaciones activadas: %1$d</string>
     <string name="phone_apps_add">Añadir una aplicación</string>
+    <string name="phone_apps_search">Buscar aplicaciones</string>
 </resources>

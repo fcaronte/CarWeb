@@ -834,4 +834,5 @@
     <string name="phone_apps_desc">Csak az itt bekapcsolt alkalmazások értesítései jelennek meg üzenetként. A fő üzenetküldő alkalmazások már be vannak kapcsolva.</string>
     <string name="phone_apps_summary">Bekapcsolt alkalmazások: %1$d</string>
     <string name="phone_apps_add">Alkalmazás hozzáadása</string>
+    <string name="phone_apps_search">Alkalmazás keresése</string>
 </resources>

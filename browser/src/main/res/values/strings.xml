@@ -844,4 +844,5 @@
     <string name="phone_apps_desc">Only the notifications of the apps turned on here appear as messages. The main messaging apps are already on.</string>
     <string name="phone_apps_summary">Apps turned on: %1$d</string>
     <string name="phone_apps_add">Add an app</string>
+    <string name="phone_apps_search">Search apps</string>
 </resources>

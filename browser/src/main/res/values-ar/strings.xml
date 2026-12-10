@@ -842,4 +842,5 @@
     <string name="phone_apps_desc">تظهر كرسائل إشعارات التطبيقات المفعّلة هنا فقط. تطبيقات المراسلة الرئيسية مفعّلة بالفعل.</string>
     <string name="phone_apps_summary">التطبيقات المفعّلة: %1$d</string>
     <string name="phone_apps_add">إضافة تطبيق</string>
+    <string name="phone_apps_search">البحث عن تطبيق</string>
 </resources>

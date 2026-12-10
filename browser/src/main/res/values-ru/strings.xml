@@ -838,4 +838,5 @@
     <string name="phone_apps_desc">Как сообщения показываются только уведомления включённых здесь приложений. Основные мессенджеры уже включены.</string>
     <string name="phone_apps_summary">Включено приложений: %1$d</string>
     <string name="phone_apps_add">Добавить приложение</string>
+    <string name="phone_apps_search">Поиск приложений</string>
 </resources>

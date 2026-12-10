@@ -58,11 +58,33 @@ object MessageApps {
         }
     }
 
-    // I nomi delle app si leggono una volta: la pagina delle Impostazioni richiede l'elenco a ogni cambio
+    // I nomi delle app si leggono una volta
     private val labels = java.util.concurrent.ConcurrentHashMap<String, String>()
 
-    /** Le app del telefono con un'icona: prima quelle accese, poi per nome. */
-    fun list(context: Context): List<Entry> {
+    private val order = compareByDescending<Entry> { it.on }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.label }
+
+    /** Vero se è un'app di questo telefono che si può scegliere: installata, con un'icona, e non CarWeb. */
+    fun isApp(context: Context, app: String): Boolean =
+        app != context.packageName && context.packageManager.getLaunchIntentForPackage(app) != null
+
+    /**
+     * Solo le app dell'elenco delle Impostazioni (le principali installate e quelle aggiunte): si guardano una per una,
+     * senza leggere tutte le app del telefono, che rallentava l'apertura delle Impostazioni.
+     */
+    fun shown(context: Context): List<Entry> {
+        val packages = context.packageManager
+        val defaults = defaults(context)
+        val added = saved(context, ADDED)
+        val removed = saved(context, REMOVED)
+        return (defaults + added).filter { isApp(context, it) }.mapNotNull { app ->
+            val label = labels[app] ?: runCatching { packages.getApplicationInfo(app, 0).loadLabel(packages).toString() }
+                .getOrNull()?.also { labels[app] = it } ?: return@mapNotNull null
+            Entry(app, label, enabled(app, defaults, added, removed), true)
+        }.sortedWith(order)
+    }
+
+    /** Tutte le app del telefono con un'icona, per «Aggiungi un'app»: prima quelle accese, poi per nome. */
+    fun all(context: Context): List<Entry> {
         val packages = context.packageManager
         val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         val defaults = defaults(context)
@@ -77,6 +99,6 @@ object MessageApps {
                 val on = enabled(app, defaults, added, removed)
                 Entry(app, label, on, on || app in defaults)
             }
-            .sortedWith(compareByDescending<Entry> { it.on }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.label })
+            .sortedWith(order)
     }
 }

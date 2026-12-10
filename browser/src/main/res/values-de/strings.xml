@@ -834,4 +834,5 @@
     <string name="phone_apps_desc">Nur die Benachrichtigungen der hier eingeschalteten Apps erscheinen als Nachrichten. Die wichtigsten Nachrichten-Apps sind schon eingeschaltet.</string>
     <string name="phone_apps_summary">Eingeschaltete Apps: %1$d</string>
     <string name="phone_apps_add">App hinzufügen</string>
+    <string name="phone_apps_search">Apps suchen</string>
 </resources>

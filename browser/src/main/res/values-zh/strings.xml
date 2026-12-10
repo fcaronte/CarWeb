@@ -833,4 +833,5 @@
     <string name="phone_apps_desc">只有在此开启的应用的通知会作为消息显示。主要的聊天应用已默认开启。</string>
     <string name="phone_apps_summary">已开启的应用：%1$d</string>
     <string name="phone_apps_add">添加应用</string>
+    <string name="phone_apps_search">搜索应用</string>
 </resources>

@@ -165,3 +165,15 @@ test('tutte le parole devono esserci; niente scritto, niente risultati', () => {
     assert.deepEqual(labels('motore xyz'), []);
     assert.deepEqual(labels('  '), []);
 });
+
+test('aggiungi un\'app: senza testo le app fuori dall\'elenco, cercando anche quelle già dentro', () => {
+    const apps = [
+        { id: 'a', label: 'WhatsApp', on: true, shown: true },
+        { id: 'b', label: 'Banca', on: false, shown: false },
+        { id: 'c', label: 'Meteo', on: false, shown: false },
+    ];
+    const ids = (query) => globalThis.AABSettings.pickable(apps, query).map((app) => app.id);
+    assert.deepEqual(ids(''), ['b', 'c']);
+    assert.deepEqual(ids('what'), ['a']);
+    assert.deepEqual(ids('a'), ['a', 'b']);
+});

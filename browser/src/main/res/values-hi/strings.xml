@@ -834,4 +834,5 @@
     <string name="phone_apps_desc">केवल यहाँ चालू किए गए ऐप की सूचनाएँ संदेश के रूप में दिखती हैं। मुख्य मैसेजिंग ऐप पहले से चालू हैं।</string>
     <string name="phone_apps_summary">चालू ऐप: %1$d</string>
     <string name="phone_apps_add">ऐप जोड़ें</string>
+    <string name="phone_apps_search">ऐप खोजें</string>
 </resources>

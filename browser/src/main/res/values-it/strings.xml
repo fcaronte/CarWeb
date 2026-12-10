@@ -793,4 +793,5 @@
     <string name="phone_apps_desc">Solo le notifiche delle app accese qui compaiono come messaggi. Le principali app di messaggi sono già accese.</string>
     <string name="phone_apps_summary">App accese: %1$d</string>
     <string name="phone_apps_add">Aggiungi un\'app</string>
+    <string name="phone_apps_search">Cerca app</string>
 </resources>

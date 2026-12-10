@@ -100,6 +100,12 @@
         return texts.filter(Boolean).join(' ');
     }
 
+    /** Le app del riquadro «Aggiungi»: senza testo quelle fuori dall'elenco, cercando tutte quelle che corrispondono. */
+    function pickable(apps, query) {
+        const wanted = plain(query).trim();
+        return apps.filter((entry) => (wanted ? plain(entry.label).includes(wanted) : !entry.shown));
+    }
+
     /**
      * Le righe che parlano di [query] (tutte le parole), per sezione: [{ id, title, cards: [{ id, rows }] }]. Il nome della
      * sezione o il titoletto di una scheda trovati portano tutte le loro righe; una riga trovata si porta il titoletto
@@ -152,7 +158,7 @@
 
     root.AABSettings = {
         search: search, fmt: fmt, holds: holds, visible: visible, stepped: stepped, optionsOf: optionsOf, selectedLabel: selectedLabel,
-        shownIds: shownIds, toggled: toggled, moved: moved,
+        shownIds: shownIds, toggled: toggled, moved: moved, pickable: pickable,
     };
 
     if (typeof document === 'undefined') return;
@@ -666,24 +672,32 @@
         return node;
     }
 
+    // Tutte le app del telefono si chiedono solo qui. Senza scrivere si vedono quelle da aggiungere; cercando anche quelle
+    // già nell'elenco, con la spunta se sono accese
     function addModal(row) {
-        const others = (state.data[row.data] || []).filter((entry) => !entry.shown);
+        let apps = null;
         const body = element('div', 'picker');
         const field = element('input', 'picker-search');
         field.type = 'text';
         field.autocomplete = 'off';
-        field.placeholder = S.search || '';
+        field.placeholder = S.searchApps || '';
         const list = element('div', 'picker-list');
         const fill = () => {
-            const wanted = plain(field.value).trim();
             list.textContent = '';
-            const found = others.filter((entry) => plain(entry.label).includes(wanted));
+            if (!apps) {
+                list.appendChild(element('div', 'search-none', '…'));
+                return;
+            }
+            const found = pickable(apps, field.value);
             found.forEach((entry) => {
-                const choice = element('button', 'picker-item', entry.label);
+                const choice = element('button', 'picker-item', entry.on ? entry.label + '  ✓' : entry.label);
                 choice.addEventListener('click', () => {
                     closeModal();
-                    entry.on = true;
-                    entry.shown = true;
+                    if (entry.on) return;
+                    const shown = state.data[row.data] || [];
+                    const known = shown.find((other) => other.id === entry.id);
+                    if (known) known.on = true;
+                    else shown.push({ id: entry.id, label: entry.label, on: true, shown: true });
                     act(row.act, entry.id + '|1');
                     render();
                 });
@@ -702,6 +716,13 @@
         body.appendChild(field);
         body.appendChild(list);
         openModal(row.add, body, [{ text: S.cancel || 'OK' }]);
+        api('/api/settings/apps').then((data) => {
+            apps = data.apps || [];
+            fill();
+        }).catch(() => {
+            closeModal();
+            notice(S.error);
+        });
     }
 
     function groupRow(row) {
