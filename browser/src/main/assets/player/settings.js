@@ -82,8 +82,76 @@
         return shown.concat(hidden);
     }
 
+    // --- La ricerca ---
+
+    /** Minuscole e senza accenti: "citta" trova "Città". */
+    function plain(text) {
+        return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    }
+
+    /** Tutto quello che una riga mostra: nome, spiegazione, voci delle scelte, scritte dei pulsanti, elementi degli elenchi. */
+    function textsOf(row, data) {
+        const texts = [row.label, row.desc, row.descOn, row.descOff, row.format, row.button];
+        if (row.type === 'choice') optionsOf(row, data).forEach((option) => texts.push(option[1]));
+        if (row.type === 'buttons') (row.buttons || []).forEach((button) => texts.push(button.text));
+        if (row.type === 'actions') ((data && data[row.key]) || []).forEach((entry) => texts.push(entry.label));
+        if (row.type === 'items') ((data && data[row.data]) || []).forEach((item) => texts.push(item.title));
+        if (row.type === 'checks') ((data && data[row.data]) || []).forEach((option) => texts.push(option.label));
+        return texts.filter(Boolean).join(' ');
+    }
+
+    /**
+     * Le righe che parlano di [query] (tutte le parole), per sezione: [{ id, title, cards: [{ id, rows }] }]. Il nome della
+     * sezione o il titoletto di una scheda trovati portano tutte le loro righe; una riga trovata si porta il titoletto
+     * sotto cui sta; di un gruppo che non c'entra restano le righe trovate al suo interno.
+     */
+    function search(sections, values, data, query) {
+        const words = plain(query).split(/\s+/).filter(Boolean);
+        if (!words.length) return [];
+        const matches = (text) => {
+            const found = plain(text);
+            return words.every((word) => found.includes(word));
+        };
+        const rowsFor = (rows, context) => {
+            const out = [];
+            let heading = null;
+            let underHeading = false;
+            rows.forEach((row) => {
+                if (!visible(row.showIf, values)) return;
+                if (row.type === 'heading') {
+                    heading = row;
+                    underHeading = matches(context + ' ' + textsOf(row, data));
+                    if (underHeading) {
+                        out.push(row);
+                        heading = null;
+                    }
+                    return;
+                }
+                let found = underHeading || matches(context + ' ' + textsOf(row, data)) ? [row] : [];
+                if (!found.length && row.type === 'group') found = rowsFor(row.rows, context);
+                if (!found.length) return;
+                if (heading) {
+                    out.push(heading);
+                    heading = null;
+                }
+                out.push(...found);
+            });
+            return out;
+        };
+        const result = [];
+        (sections || []).forEach((section) => {
+            const title = section.title || '';
+            const cards = section.cards
+                .filter((card) => visible(card.showIf, values))
+                .map((card) => ({ id: card.id, rows: rowsFor(card.rows, matches(title) ? title : '') }))
+                .filter((card) => card.rows.length);
+            if (cards.length) result.push({ id: section.id, title: title, cards: cards });
+        });
+        return result;
+    }
+
     root.AABSettings = {
-        fmt: fmt, holds: holds, visible: visible, stepped: stepped, optionsOf: optionsOf, selectedLabel: selectedLabel,
+        search: search, fmt: fmt, holds: holds, visible: visible, stepped: stepped, optionsOf: optionsOf, selectedLabel: selectedLabel,
         shownIds: shownIds, toggled: toggled, moved: moved,
     };
 
@@ -125,6 +193,8 @@
         openLists: new Set(),
         checks: new Set(),
         armed: null,
+        searching: false,
+        query: '',
     };
 
     try {
@@ -162,6 +232,7 @@
     }
 
     const PATHS = {
+        search: 'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
         chevron: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z',
         refresh: 'M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A5.99 5.99 0 0 1 12 18a6 6 0 1 1 0-12c1.66 0 3.14.69 4.22 1.78L13 11h7V4z',
         remove: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
@@ -250,7 +321,10 @@
 
     /** Indietro del telefono: prima chiude il riquadro aperto; true = l'ha chiuso, la pagina resta. */
     root.aabSettingsBack = function () {
-        return closeModal();
+        if (closeModal()) return true;
+        if (!state.searching) return false;
+        setSearching(false);
+        return true;
     };
 
     // ------------------------------------------------------------------
@@ -288,7 +362,14 @@
         if (data.theme) byId('theme').textContent = data.theme;
         byId('title').textContent = S.title || 'Settings';
         byId('back').setAttribute('aria-label', S.back || 'Back');
+        nameSearch();
         render();
+    }
+
+    function nameSearch() {
+        byId('search').placeholder = S.search || '';
+        byId('search').setAttribute('aria-label', S.search || '');
+        byId('searchToggle').setAttribute('aria-label', S.search || '');
     }
 
     // Le richieste partono una dopo l'altra: due tocchi su + di fila non si sorpassano, e la pagina mostra lo stato dell'app
@@ -821,14 +902,86 @@
         if (!(phone && native('open_link:' + id))) qrModal(id);
     }
 
+    // ------------------------------------------------------------------
+    // La ricerca
+    // ------------------------------------------------------------------
+
+    const searchBox = byId('search');
+    const searchToggle = byId('searchToggle');
+
+    // In auto sulla Main la tastiera non si apre da sola: la chiede l'app (quella di Android Auto o quella passeggero).
+    // Sul telefono e nella Wide il campo fa come tutti i campi
+    function carKeyboard(action) {
+        if (hasNative && !phone) native(action);
+    }
+
+    function setSearching(on) {
+        state.searching = on;
+        state.query = '';
+        searchBox.value = '';
+        searchBox.hidden = !on;
+        byId('title').hidden = on;
+        searchToggle.setAttribute('aria-expanded', on ? 'true' : 'false');
+        byId('searchIcon').setAttribute('d', on ? PATHS.close : PATHS.search);
+        render();
+        window.scrollTo(0, 0);
+        if (on) {
+            searchBox.focus();
+            carKeyboard('keyboard');
+        } else {
+            searchBox.blur();
+            carKeyboard('keyboard_close');
+        }
+    }
+
+    function applyQuery() {
+        if (!state.searching || searchBox.value === state.query) return;
+        state.query = searchBox.value;
+        if (!state.snap) return;
+        render();
+        window.scrollTo(0, 0);
+    }
+
+    // Il testo scritto con la tastiera passeggero, che non passa dal campo
+    root.aabSettingsSearch = function (text) {
+        if (!state.searching) return;
+        searchBox.value = String(text);
+        applyQuery();
+    };
+
+    searchToggle.addEventListener('click', () => setSearching(!state.searching));
+    searchBox.addEventListener('click', () => carKeyboard('keyboard'));
+    // keyup e change: alcune tastiere dell'auto non mandano input
+    ['input', 'keyup', 'change'].forEach((name) => searchBox.addEventListener(name, applyQuery));
+
+    function resultNodes() {
+        const found = search(state.snap.sections, state.values, state.data, state.query);
+        if (!found.length) return [element('div', 'search-none', S.searchNone || '')];
+        return found.map((section) => {
+            const wrap = element('section', 'section');
+            if (section.title) wrap.appendChild(element('h2', 'search-section', section.title));
+            const body = element('div', 'sec-body');
+            section.cards.forEach((card) => {
+                // Le righe trovate sono già quelle visibili
+                const built = cardNode(card);
+                if (built) body.appendChild(built);
+            });
+            wrap.appendChild(body);
+            return wrap;
+        });
+    }
+
     function render() {
+        if (!state.snap) return;
         const box = byId('sections');
         const top = window.scrollY;
         box.textContent = '';
-        state.snap.sections.forEach((section) => box.appendChild(sectionNode(section)));
+        const filtering = state.searching && state.query.trim() !== '';
+        const nodes = filtering ? resultNodes() : state.snap.sections.map(sectionNode);
+        nodes.forEach((node) => box.appendChild(node));
         const footer = byId('footer');
         footer.textContent = '';
-        if (state.snap.footer) footer.appendChild(footerNode(state.snap.footer));
+        if (state.snap.footer && !filtering) footer.appendChild(footerNode(state.snap.footer));
         // La pagina si ricostruisce: la posizione resta dov'era
         window.scrollTo(0, top);
     }
@@ -853,5 +1006,6 @@
     });
     byId('title').textContent = S.title || 'Settings';
     byId('back').setAttribute('aria-label', S.back || 'Back');
+    nameSearch();
     load();
 })(typeof window !== 'undefined' ? window : globalThis);

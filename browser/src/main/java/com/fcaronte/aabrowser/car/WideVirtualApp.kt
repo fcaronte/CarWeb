@@ -98,6 +98,7 @@ class WideVirtualApp(
     private var splitButton: ImageButton? = null
     private var homeButton: ImageButton? = null
     private var keyboardButton: ImageButton? = null
+    private var standbyButton: ImageButton? = null
     private var recentsButton: ImageButton? = null
     private var rotateButton: ImageButton? = null
     private var brightnessButton: ImageButton? = null
@@ -196,6 +197,10 @@ class WideVirtualApp(
         }
         addButton(ctx, bar, R.drawable.ic_apps, s.getString(R.string.apps_title), sidebarWidthPx) { callbacks.openAppsPage() }
         keyboardButton = addButton(ctx, bar, R.drawable.ic_vapp_keyboard, s.getString(R.string.vapp_keyboard), sidebarWidthPx) { toggleKeyboard() }
+        // La schermata di attesa sul telefono da subito (come nella barra della Main)
+        standbyButton = addButton(ctx, bar, R.drawable.ic_vapp_standby, s.getString(R.string.vapp_standby_now), sidebarWidthPx) {
+            VirtualScreenPower.requestStandby()
+        }
         rotateButton = addButton(ctx, bar, R.drawable.ic_vapp_rotate, s.getString(R.string.vapp_mirror_rotate), sidebarWidthPx) { toggleMirrorRotation() }
         brightnessButton = addButton(ctx, bar, R.drawable.ic_vapp_brightness, s.getString(R.string.vapp_mirror_brightness), sidebarWidthPx) { toggleMirrorBrightness() }
         addButton(ctx, bar, R.drawable.ic_vapp_close, s.getString(R.string.vapp_close), sidebarWidthPx) { close() }
@@ -237,6 +242,7 @@ class WideVirtualApp(
     /** Solo nel mirroring: tastiera (niente display virtuale dove trovare un campo) sparisce, recenti/ruota/luminosità/stretch compaiono. */
     private fun applyMirrorButtonVisibility() {
         keyboardButton?.visibility = if (mirroring) View.GONE else View.VISIBLE
+        standbyButton?.visibility = if (mirroring) View.GONE else View.VISIBLE
         recentsButton?.visibility = if (mirroring) View.VISIBLE else View.GONE
         rotateButton?.visibility = if (mirroring) View.VISIBLE else View.GONE
         brightnessButton?.visibility = if (mirroring) View.VISIBLE else View.GONE
@@ -259,6 +265,7 @@ class WideVirtualApp(
         statusView = null
         splitButton = null
         homeButton = null
+        standbyButton = null
         keyboardButton = null
         recentsButton = null
         rotateButton = null
@@ -784,6 +791,7 @@ class WideVirtualApp(
             var distance = Float.MAX_VALUE
             for (i in 0 until bar.childCount) {
                 val child = bar.getChildAt(i)
+                if (child.visibility != View.VISIBLE) continue
                 val d = abs(localY - (child.top + child.bottom) / 2f)
                 if (d < distance) {
                     distance = d

@@ -171,7 +171,14 @@ internal object SettingsSchema {
                     Heading(R.string.vapp_shizuku_heading),
                     Switch("virtual_system_apps", R.string.vapp_system_label, R.string.vapp_system_desc),
                     Switch("virtual_standby", R.string.vapp_standby_label, R.string.vapp_standby_desc),
-                    Switch("virtual_standby_dark", R.string.vapp_standby_dark_label, R.string.vapp_standby_dark_desc, showIf = listOf(on("virtual_standby"))),
+                    Choice(
+                        "virtual_standby_style", R.string.vapp_standby_style_label, R.string.vapp_standby_style_desc,
+                        options = listOf(
+                            Option("text", R.string.vapp_standby_style_text),
+                            Option("black", R.string.vapp_standby_style_black),
+                        ),
+                        buttons = true, showIf = listOf(on("virtual_standby"))
+                    ),
                     Choice(
                         "virtual_app_scale", R.string.vapp_scale_label, R.string.vapp_scale_desc,
                         options = listOf(70, 85, 100, 125, 150).map { Option(it.toString(), text = "$it%") },

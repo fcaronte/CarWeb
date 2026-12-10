@@ -50,6 +50,38 @@ body {
     font-weight: 700;
 }
 
+/* La lente: il campo prende il posto del titolo */
+.settings-search {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--outline-c);
+    border-radius: 22px;
+    background: var(--soft);
+    color: var(--text);
+    font: inherit;
+    font-size: 17px;
+}
+
+.settings-title[hidden],
+.settings-search[hidden] {
+    display: none;
+}
+
+.search-section {
+    margin: 4px 4px 8px;
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.search-none {
+    padding: 32px 16px;
+    color: var(--muted);
+    text-align: center;
+}
+
 .settings {
     max-width: 760px;
     margin: 0 auto;

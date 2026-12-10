@@ -129,7 +129,8 @@ object VirtualScreenPower {
         offTimes.clear()
         main.removeCallbacks(wakeStep)
         ShizukuAppBridge.keepPhoneAwake(context, true)
-        startStandby()
+        // Chiesta a mano: si mostra anche con lo screensaver automatico spento, nello stile scelto
+        startStandby(asked = true)
     }
 
     /**
@@ -184,10 +185,13 @@ object VirtualScreenPower {
         notifyListeners()
     }
 
-    /** La schermata di attesa sul telefono (se l'utente la vuole), aperta dalla shell: anche sopra il blocco schermo. */
-    private fun startStandby() {
+    /**
+     * La schermata di attesa sul telefono (se l'utente la vuole, o l'ha chiesta ora: [asked]), aperta dalla shell: anche
+     * sopra il blocco schermo.
+     */
+    private fun startStandby(asked: Boolean = false) {
         val context = appContext ?: return
-        if (AppSettings.virtualStandby.value) {
+        if (asked || AppSettings.virtualStandby.value) {
             ShizukuAppBridge.startOnPhone(context, ComponentName(context, StandbyActivity::class.java))
         }
     }

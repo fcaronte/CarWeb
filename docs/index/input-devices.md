@@ -5,6 +5,8 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 ## Mouse e tastiera Bluetooth del telefono, verso lo schermo dell'auto
 - `input/BtInput.kt` — regole pure (senza Android, con test): tasti rapidi, limiti/velocità del puntatore,
   pulsanti, rotellina.
+- `input/PhoneTrackpad.kt` — lo schermo del telefono come trackpad: gesti puri, con test (1 dito muove, tocco =
+  clic, tocco e trascina, 2 dita scorrono, tocco a 2 = indietro, a 3 = home, dito fermo = rivede la scritta).
 - `input/BtInputRouter.kt` — smista verso lo schermo dell'auto davanti (Main o Wide): i due `Target` si
   registrano solo mentre sono davanti.
 - `BtInputActivity.kt` — la schermata del telefono che cattura davvero (serve sempre aperta: con Android Auto

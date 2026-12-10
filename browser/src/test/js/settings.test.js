@@ -122,3 +122,46 @@ test('il testo della voce scelta, o la prima se il valore non c\'è più', () =>
     assert.equal(selectedLabel(options, 'zzz'), 'Uno');
     assert.equal(selectedLabel([], 'a'), '');
 });
+
+const { search } = globalThis.AABSettings;
+
+const sections = [
+    { id: 'general', title: 'Generali', cards: [
+        { rows: [
+            { type: 'switch', label: 'Modalità città', desc: 'Strade' },
+            { type: 'choice', label: 'Motore di ricerca', options: [['g', 'Google'], ['d', 'DuckDuckGo']] },
+            { type: 'switch', label: 'Nascosta google', showIf: [{ k: 'x', eq: '1' }] }
+        ] }
+    ] },
+    { id: 'youtube', title: 'YouTube', cards: [
+        { rows: [
+            { type: 'heading', label: 'Pubblicità' },
+            { type: 'switch', label: 'Salta le parti' },
+            { type: 'group', id: 'g', label: 'Tasti', rows: [{ type: 'switch', label: 'Condividi' }] }
+        ] }
+    ] }
+];
+
+const labels = (query) => search(sections, {}, {}, query).flatMap((s) => s.cards.flatMap((c) => c.rows.map((r) => r.label)));
+
+test('la ricerca ignora maiuscole e accenti', () => {
+    assert.deepEqual(labels('CITTA'), ['Modalità città']);
+});
+
+test('trova anche le voci di una scelta, non le righe nascoste', () => {
+    assert.deepEqual(labels('google'), ['Motore di ricerca']);
+});
+
+test('il nome di una sezione porta tutte le sue righe', () => {
+    assert.deepEqual(labels('youtube'), ['Pubblicità', 'Salta le parti', 'Tasti']);
+});
+
+test('una riga trovata si porta il suo titoletto, e da un gruppo esce da sola', () => {
+    assert.deepEqual(labels('salta'), ['Pubblicità', 'Salta le parti']);
+    assert.deepEqual(labels('condividi'), ['Pubblicità', 'Condividi']);
+});
+
+test('tutte le parole devono esserci; niente scritto, niente risultati', () => {
+    assert.deepEqual(labels('motore xyz'), []);
+    assert.deepEqual(labels('  '), []);
+});

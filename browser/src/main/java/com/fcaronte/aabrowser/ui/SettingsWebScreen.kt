@@ -28,11 +28,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import com.fcaronte.aabrowser.CarInputManager
+import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.adblock.AdBlockLists
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.pages.LocalPlayer
+import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.web.SitePermissions
+import org.json.JSONObject
+import org.json.JSONTokener
 import java.io.ByteArrayInputStream
 import java.util.concurrent.atomic.AtomicReference
 
@@ -46,6 +52,8 @@ internal class SettingsNative {
     var phone: ((String) -> Unit)? = null
     var close: () -> Unit = {}
     var restart: () -> Unit = {}
+    // La tastiera per la ricerca, in auto: si apre e si chiude
+    var keyboard: (Boolean) -> Unit = {}
 
     fun accepts(action: String): Boolean {
         if (action in COMMON) return true
@@ -57,12 +65,14 @@ internal class SettingsNative {
         when (action) {
             "close" -> close()
             "restart" -> restart()
+            "keyboard" -> keyboard(true)
+            "keyboard_close" -> keyboard(false)
             else -> phone?.invoke(action)
         }
     }
 
     companion object {
-        val COMMON = setOf("close", "restart")
+        val COMMON = setOf("close", "restart", "keyboard", "keyboard_close")
 
         /** Le azioni che solo il telefono può fare: ogni `nat` dello schema deve starci, o il tocco viene scartato. */
         internal val PHONE = setOf(
@@ -94,6 +104,7 @@ private class SettingsBridge(private val native: SettingsNative, private val pag
 }
 
 private const val REFRESH_SCRIPT = "window.aabSettingsRefresh && window.aabSettingsRefresh();"
+private const val SEARCH_VALUE_SCRIPT = "(document.getElementById('search') || {}).value || ''"
 private const val BACK_SCRIPT = "window.aabSettingsBack ? window.aabSettingsBack() : false"
 
 /**
@@ -108,6 +119,7 @@ fun SettingsWebScreen(
     onBack: () -> Unit,
     onShowFeedback: (String) -> Unit,
     isCarMode: Boolean,
+    carInputManager: CarInputManager? = null,
 ) {
     val context = LocalContext.current
     // Il contesto di MainScreen è localizzato e non è l'Activity
@@ -120,11 +132,30 @@ fun SettingsWebScreen(
     val pageHost = remember { AtomicReference<String?>(null) }
     var webView by remember { mutableStateOf<WebView?>(null) }
     var pageLoaded by remember { mutableStateOf(false) }
+    // La tastiera passeggero aperta per la ricerca, con il testo di partenza
+    var passengerText by remember { mutableStateOf<String?>(null) }
+    val passengerKeys = carInputManager != null && (AppSettings.passengerKeyboard.value || AppSettings.directMode.value)
     val url = remember(focus) { LocalPlayer.SETTINGS_URL + (focus?.let { "?focus=" + it.name.lowercase() } ?: "") }
 
     SideEffect {
         native.close = onBack
         native.restart = { restartApp(context, activity) }
+        native.keyboard = { open ->
+            val view = webView
+            if (!open) {
+                passengerText = null
+                carInputManager?.stopInput()
+            } else if (view != null && carInputManager != null) {
+                if (passengerKeys) {
+                    view.evaluateJavascript(SEARCH_VALUE_SCRIPT) { value ->
+                        passengerText = runCatching { JSONTokener(value).nextValue() as? String }.getOrNull().orEmpty()
+                    }
+                } else {
+                    view.requestFocus()
+                    carInputManager.startInput(view)
+                }
+            }
+        }
     }
 
     // Indietro: prima chiude il riquadro aperto nella pagina, se c'è; poi lascia le Impostazioni
@@ -185,10 +216,22 @@ fun SettingsWebScreen(
                 com.fcaronte.aabrowser.pages.UiScale.apply(view, com.fcaronte.aabrowser.settings.AppSettings.uiScale.value)
             },
             onRelease = { view ->
+                if (carInputManager?.getTargetView() === view) carInputManager.stopInput()
                 webView = null
                 view.destroy()
             },
         )
+        passengerText?.let { initial ->
+            PassengerKeyboardPanel(
+                initialText = initial,
+                hint = stringResource(R.string.settings_search),
+                onDone = { text ->
+                    passengerText = null
+                    webView?.evaluateJavascript("window.aabSettingsSearch && window.aabSettingsSearch(${JSONObject.quote(text)});", null)
+                },
+                onClose = { passengerText = null },
+            )
+        }
     }
 
     if (phone) {

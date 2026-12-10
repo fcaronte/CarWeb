@@ -987,7 +987,8 @@ fun MainScreen(
                             focus = settingsLists,
                             onBack = { currentScreen = previousScreen },
                             onShowFeedback = { feedbackMessage = it },
-                            isCarMode = isAutomotive
+                            isCarMode = isAutomotive,
+                            carInputManager = carInputManager
                         )
                     }
 

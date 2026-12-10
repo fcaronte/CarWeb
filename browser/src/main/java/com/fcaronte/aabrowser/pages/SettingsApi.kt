@@ -343,7 +343,9 @@ object SettingsApi {
         flag("phone_auto_read", { AppSettings.phoneAutoRead.value }) { c, v -> AppSettings.setPhoneAutoRead(c, v) }
         flag("phone_hide_text", { AppSettings.phoneHideText.value }) { c, v -> AppSettings.setPhoneHideText(c, v) }
         flag("direct_test_page", { AppSettings.directTestPage.value }) { c, v -> AppSettings.setDirectTestPage(c, v) }
-        flag("virtual_standby_dark", { AppSettings.virtualStandbyDark.value }) { c, v -> AppSettings.setVirtualStandbyDark(c, v) }
+        pick("virtual_standby_style", { if (AppSettings.virtualStandbyDark.value) "black" else "text" }) { c, v ->
+            if (v == "text" || v == "black") { AppSettings.setVirtualStandbyDark(c, v == "black"); true } else false
+        }
         flag("virtual_system_apps", { AppSettings.virtualSystemApps.value }) { c, v -> AppSettings.setVirtualSystemApps(c, v) }
         flag("virtual_standby", { AppSettings.virtualStandby.value }) { c, v -> AppSettings.setVirtualStandby(c, v) }
         pick("virtual_app_scale", { AppSettings.virtualAppScale.value.toString() }) { c, v ->
@@ -622,6 +624,8 @@ object SettingsApi {
     private fun strings(app: Context): JSONObject = JSONObject()
         .put("title", app.getString(R.string.settings_title))
         .put("back", app.getString(R.string.back_button))
+        .put("search", app.getString(R.string.settings_search))
+        .put("searchNone", app.getString(R.string.settings_search_none))
         .put("up", app.getString(R.string.tab_bar_action_up))
         .put("down", app.getString(R.string.tab_bar_action_down))
         .put("mainOnly", app.getString(R.string.sidebar_action_main_only))

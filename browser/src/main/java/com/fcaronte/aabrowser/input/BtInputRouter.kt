@@ -9,7 +9,8 @@ import android.view.MotionEvent
 import com.fcaronte.aabrowser.settings.AppSettings
 
 /**
- * Smista il mouse e la tastiera Bluetooth del telefono verso lo schermo dell'auto che è davanti (la Main o la Wide).
+ * Smista il mouse e la tastiera Bluetooth del telefono, e il suo schermo usato come trackpad ([PhoneTrackpad]), verso lo
+ * schermo dell'auto che è davanti (la Main o la Wide).
  *
  * Chi riceve è `BtInputActivity`, sul telefono: finché è aperta cattura il puntatore (movimenti relativi, pulsanti,
  * rotellina) e i tasti, e li passa qui. Qui il puntatore ha una posizione sola, nelle coordinate dello schermo che lo riceve,
@@ -25,6 +26,10 @@ object BtInputRouter {
 
     // Le prime righe di log di ogni apertura bastano a capire cosa è arrivato e dove è andato
     private const val LOG_LIMIT = 40
+
+    // Quanto percorso del dito (in dp del telefono) attraversa lo schermo dell'auto, a velocità 100%
+    private const val PAD_SPAN_DP = 360f
+    private const val TAP_PRESS_MS = 40L
 
     enum class PointerAction { DOWN, MOVE, UP }
 
@@ -67,13 +72,27 @@ object BtInputRouter {
     private val consumedKeys = HashSet<Int>()
     private var logged = 0
 
+    // Il clic del trackpad: il pulsante si lascia un attimo dopo averlo premuto, come un mouse vero
+    private var tapRelease: Runnable? = null
+
     private val hideCursor = Runnable {
         if (!primaryDown) current?.cursor(x, y, false)
     }
 
-    /** La schermata del telefono che riceve è aperta: solo allora il resto del mondo la tiene in conto. */
-    var capturing = false
-        private set
+    private var screenOpen = false
+
+    /**
+     * La schermata del telefono è aperta e c'è una tastiera vera collegata: in auto si scrive con quella, e il riquadro e la
+     * tastiera dei campi di testo non servono. Col solo trackpad (o un mouse) invece compaiono come sempre.
+     */
+    val capturing: Boolean
+        get() = screenOpen && hasKeyboard()
+
+    private fun hasKeyboard(): Boolean = InputDevice.getDeviceIds().any { id ->
+        val device = InputDevice.getDevice(id)
+        device != null && !device.isVirtual && device.isExternal &&
+            device.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC
+    }
 
     fun register(target: Target) {
         if (target !in targets) targets.add(target)
@@ -82,6 +101,7 @@ object BtInputRouter {
     fun unregister(target: Target) {
         targets.remove(target)
         if (current === target) {
+            cancelTap()
             handler.removeCallbacks(hideCursor)
             target.cursor(x, y, false)
             current = null
@@ -92,14 +112,15 @@ object BtInputRouter {
 
     /** La schermata del telefono si apre o torna davanti. */
     fun startCapture() {
-        capturing = true
+        screenOpen = true
         logged = 0
         Log.d(TAG, "Capture started")
     }
 
     /** La schermata del telefono si chiude o va dietro: un pulsante rimasto premuto si lascia, il puntatore sparisce. */
     fun stopCapture() {
-        capturing = false
+        screenOpen = false
+        flushTap()
         handler.removeCallbacks(hideCursor)
         val target = current
         if (target != null) {
@@ -217,6 +238,85 @@ object BtInputRouter {
         val taken = target.key(event)
         log("key ${KeyEvent.keyCodeToString(code)} ${if (event.action == KeyEvent.ACTION_DOWN) "down" else "up"} -> $taken")
         return taken
+    }
+
+    // --- Il trackpad sullo schermo del telefono ---
+
+    /** Il puntatore spostato col dito, in dp del telefono: [PAD_SPAN_DP] attraversano tutto lo schermo dell'auto. */
+    fun padMove(dx: Float, dy: Float): Boolean = onTarget { target, size ->
+        val scale = size[0] / PAD_SPAN_DP
+        val point = BtInput.moved(x, y, dx * scale, dy * scale, AppSettings.btPointerSpeed.value, size[0], size[1])
+        x = point.x
+        y = point.y
+        if (primaryDown) target.pointer(x, y, PointerAction.MOVE)
+        showCursor(target)
+    }
+
+    fun padClick(): Boolean {
+        flushTap()
+        return onTarget { target, _ ->
+            log("pad click at ${x.toInt()},${y.toInt()}")
+            primaryDown = true
+            target.pointer(x, y, PointerAction.DOWN)
+            showCursor(target)
+            val release = Runnable {
+                tapRelease = null
+                release(target)
+            }
+            tapRelease = release
+            handler.postDelayed(release, TAP_PRESS_MS)
+        }
+    }
+
+    fun padDragStart(): Boolean {
+        flushTap()
+        return onTarget { target, _ ->
+            log("pad drag at ${x.toInt()},${y.toInt()}")
+            primaryDown = true
+            target.pointer(x, y, PointerAction.DOWN)
+            showCursor(target)
+        }
+    }
+
+    fun padDragEnd() {
+        current?.let { release(it) }
+    }
+
+    fun padScroll(horizontal: Float, vertical: Float): Boolean = onTarget { target, _ ->
+        target.wheel(x, y, horizontal, vertical)
+        showCursor(target)
+    }
+
+    fun padShortcut(shortcut: BtInput.Shortcut): Boolean {
+        flushTap()
+        val target = pick() ?: return false
+        log("pad $shortcut")
+        return target.shortcut(shortcut)
+    }
+
+    private fun onTarget(action: (Target, IntArray) -> Unit): Boolean {
+        val target = pick() ?: return false
+        val size = target.size() ?: return false
+        if (!select(target, size)) return false
+        action(target, size)
+        return true
+    }
+
+    private fun release(target: Target) {
+        if (!primaryDown) return
+        primaryDown = false
+        target.pointer(x, y, PointerAction.UP)
+    }
+
+    private fun flushTap() {
+        val release = tapRelease ?: return
+        handler.removeCallbacks(release)
+        release.run()
+    }
+
+    private fun cancelTap() {
+        tapRelease?.let { handler.removeCallbacks(it) }
+        tapRelease = null
     }
 
     private fun showCursor(target: Target) {
