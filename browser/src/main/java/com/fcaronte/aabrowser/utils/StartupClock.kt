@@ -12,14 +12,17 @@ import android.os.SystemClock
 object StartupClock {
     private const val WINDOW_MS = 3 * 60_000L
     private const val PAGES_LOGGED = 4
+    private const val AUDIO_CHANGES_LOGGED = 10
 
     @Volatile
     private var connectedAt = 0L
     private var pages = 0
+    private var audioChanges = 0
 
     fun carConnected() {
         connectedAt = SystemClock.elapsedRealtime()
         pages = 0
+        audioChanges = 0
         DiagnosticLog.i(TAG, "car connected")
     }
 
@@ -38,6 +41,14 @@ object StartupClock {
         if (connectedAt == 0L || since > WINDOW_MS) return
         pages++
         DiagnosticLog.i(TAG, "+${since} ms: page ${pages} finished loading")
+    }
+
+    /** L'audio di una pagina parte o si ferma ([where]: quale schermata): solo i primi cambi dopo il collegamento. */
+    @Synchronized
+    fun audio(playing: Boolean, where: String) {
+        if (audioChanges >= AUDIO_CHANGES_LOGGED) return
+        audioChanges++
+        note("audio ${if (playing) "playing" else "stopped"} ($where)")
     }
 
     private const val TAG = "Startup"

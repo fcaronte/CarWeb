@@ -832,4 +832,10 @@
     <string name="direct_audio_screen_sharing">Без Shizuku: звуку нужна трансляция экрана («Весь экран»); даётся заново при каждом подключении.</string>
     <string name="direct_phone_volume_label">Громкость телефона без Shizuku</string>
     <string name="direct_phone_volume_desc">Трансляция экрана сама по себе не отключает звук телефона: громкость снижается до этого процента от прежней (0 = без звука) и возвращается при отключении. Подтверждено (на проверенном пока телефоне): в автомобиле всё равно слышна полная громкость.</string>
+    <string name="check_updates_label">Проверять обновления</string>
+    <string name="check_updates_desc">CarWeb ищет новую версию на GitHub и сообщает о ней. Выключите, если хотите остаться на своей версии.</string>
+    <string name="phone_apps_label">Приложения для сообщений</string>
+    <string name="phone_apps_desc">Как сообщения показываются только уведомления включённых здесь приложений. Основные мессенджеры уже включены.</string>
+    <string name="phone_apps_summary">Включено приложений: %1$d</string>
+    <string name="phone_apps_add">Добавить приложение</string>
 </resources>

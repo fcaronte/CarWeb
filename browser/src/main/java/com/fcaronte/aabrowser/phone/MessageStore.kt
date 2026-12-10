@@ -148,13 +148,29 @@ object MessageStore {
         }
     }
 
+    // Una notifica normale: non fissa, e non una chiamata, un lettore, un avanzamento o un servizio in corso
+    private fun isOrdinary(notification: Notification): Boolean =
+        notification.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE) == 0 &&
+            notification.category !in setOf(
+                Notification.CATEGORY_CALL, Notification.CATEGORY_TRANSPORT, Notification.CATEGORY_PROGRESS,
+                Notification.CATEGORY_SERVICE, Notification.CATEGORY_NAVIGATION,
+            )
+
+    /** Un'app spenta dalle Impostazioni: le sue conversazioni spariscono subito. */
+    fun removeApp(app: String) {
+        synchronized(this) { conversations.values.removeAll { it.app == app } }
+        listeners.toList().forEach { it() }
+    }
+
     private fun parse(context: Context, sbn: StatusBarNotification): Conversation? {
         if (sbn.packageName == context.packageName) return null
+        // Solo le app scelte (MessageApps)
+        if (!MessageApps.accepts(context, sbn.packageName)) return null
         val notification = sbn.notification ?: return null
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
         val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification)
         val isMessage = notification.category == Notification.CATEGORY_MESSAGE || style != null
-        if (!isMessage) return null
+        if (!isMessage && !(MessageApps.isAdded(context, sbn.packageName) && isOrdinary(notification))) return null
 
         val extras = notification.extras
         val messages = if (style != null) {

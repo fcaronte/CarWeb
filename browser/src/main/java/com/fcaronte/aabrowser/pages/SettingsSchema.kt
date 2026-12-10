@@ -134,6 +134,12 @@ internal object SettingsSchema {
         override val showIf: List<Cond> = emptyList(),
     ) : Row()
 
+    /**
+     * Un elenco dall'app (`data[data]`) con un interruttore per voce: [act] riceve «id|1» o «id|0». Si vedono solo le voci
+     * segnate `shown`; le altre stanno in un riquadro con la ricerca, aperto dal pulsante [add].
+     */
+    class Toggles(val data: String, val act: String, val add: Int, override val showIf: List<Cond> = emptyList()) : Row()
+
     /** Caselle da spuntare ([data]) e un pulsante che esegue [act] su quelle scelte. */
     class Checks(
         val data: String,
@@ -490,6 +496,11 @@ internal object SettingsSchema {
                     // La lettura automatica è solo della modalità diretta; con Android Auto si legge a mano col tasto dell'app
                     Switch("phone_auto_read", R.string.phone_auto_read_label, R.string.phone_auto_read_desc, showIf = listOf(on("direct_mode"))),
                     Switch("phone_hide_text", R.string.phone_hide_text_label, R.string.phone_hide_text_desc),
+                    Group(
+                        "message_apps", R.string.phone_apps_label, R.string.phone_apps_desc,
+                        R.string.phone_apps_summary, "message_apps_count",
+                        listOf(Toggles("message_apps", "message_app", R.string.phone_apps_add))
+                    ),
                 ),
                 // Telefono e messaggi: con la modalità diretta o con l'interruttore «anche con Android Auto»
                 showIf = listOf(on("phone_available"))
@@ -822,6 +833,7 @@ internal object SettingsSchema {
     private fun more(debug: Boolean) = Section(
         "more", R.string.settings_title,
         buildList {
+            add(Card(listOf(Switch("check_updates", R.string.check_updates_label, R.string.check_updates_desc))))
             if (debug) {
                 add(Card(listOf(Switch("debug_update_test", R.string.debug_update_test_label, R.string.debug_update_test_desc))))
             }
@@ -876,6 +888,7 @@ internal object SettingsSchema {
             is Choice -> row.optionsData
             is Items -> row.data
             is Checks -> row.data
+            is Toggles -> row.data
             is Actions -> row.key
             else -> null
         }
@@ -941,6 +954,7 @@ internal object SettingsSchema {
                     is Heading -> { add(row.label); add(row.desc) }
                     is Group -> { add(row.label); add(row.desc); add(row.summary) }
                     is Items -> { add(row.empty); add(row.listLabel) }
+                    is Toggles -> add(row.add)
                     is Checks -> { add(row.label); add(row.desc); add(row.button); add(row.refresh) }
                     is Actions -> Unit
                 }

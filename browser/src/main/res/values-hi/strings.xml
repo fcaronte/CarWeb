@@ -828,4 +828,10 @@
     <string name="direct_audio_screen_sharing">Shizuku के बिना: ऑडियो को स्क्रीन शेयरिंग चाहिए («पूरी स्क्रीन» चुनें); हर कनेक्शन पर फिर से देना होता है।</string>
     <string name="direct_phone_volume_label">Shizuku के बिना फ़ोन की आवाज़</string>
     <string name="direct_phone_volume_desc">स्क्रीन शेयरिंग अपने आप फ़ोन को म्यूट नहीं करती: आवाज़ पहले की इस प्रतिशत तक कम हो जाती है (0 = मौन) और डिस्कनेक्ट करने पर वापस आ जाती है। पुष्टि हो चुकी है (अब तक जाँचे गए फ़ोन पर): कार में फिर भी पूरी आवाज़ सुनाई देती है।</string>
+    <string name="check_updates_label">अपडेट जाँचें</string>
+    <string name="check_updates_desc">CarWeb GitHub पर नया संस्करण खोजता है और आपको बताता है। अगर आप मौजूदा संस्करण रखना चाहते हैं तो इसे बंद करें।</string>
+    <string name="phone_apps_label">संदेश वाले ऐप</string>
+    <string name="phone_apps_desc">केवल यहाँ चालू किए गए ऐप की सूचनाएँ संदेश के रूप में दिखती हैं। मुख्य मैसेजिंग ऐप पहले से चालू हैं।</string>
+    <string name="phone_apps_summary">चालू ऐप: %1$d</string>
+    <string name="phone_apps_add">ऐप जोड़ें</string>
 </resources>

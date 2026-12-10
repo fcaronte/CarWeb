@@ -10,6 +10,10 @@ import android.os.Handler
 import android.os.Looper
 import android.webkit.WebResourceResponse
 import androidx.compose.runtime.snapshots.Snapshot
+import com.fcaronte.aabrowser.phone.MessageApps
+import com.fcaronte.aabrowser.phone.MessageListener
+import com.fcaronte.aabrowser.phone.MessageStore
+import com.fcaronte.aabrowser.phone.PhoneMessagesGate
 import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.phone.PhoneApi
@@ -411,6 +415,11 @@ object SettingsApi {
         flag("multi_window", { AppSettings.multiWindow.value }) { c, v -> AppSettings.setMultiWindow(c, v) }
         flag("auto_site_permissions", { AppSettings.autoSitePermissions.value }) { c, v -> AppSettings.setAutoSitePermissions(c, v) }
 
+        flag("check_updates", { AppSettings.checkUpdates.value }) { c, v ->
+            AppSettings.setCheckUpdates(c, v)
+            if (!v) UpdateManager.forgetUpdate(c)
+        }
+
         // Solo build di prova: l'aggiornamento come con una versione vecchia (banner, notifica, download)
         put("debug_update_test", Setting({ c -> flagText(BuildConfig.DEBUG && UpdateManager.isTestingOldVersion(c)) }) { c, v ->
             if (!BuildConfig.DEBUG) null else parseFlag(v)?.let { UpdateManager.setTestingOldVersion(c, it); OK }
@@ -560,8 +569,18 @@ object SettingsApi {
             }
             "cache_size" -> Outcome(cacheLabel = cacheLabel(context, app))
             "clear_data" -> clearData(context, app, arg.split(',').filter { it.isNotEmpty() }.toSet())
+            "message_app" -> setMessageApp(context, arg.substringBefore('|'), arg.substringAfter('|'))
             else -> null
         }
+    }
+
+    private fun setMessageApp(context: Context, id: String, value: String): Outcome? {
+        val on = parseFlag(value) ?: return null
+        if (MessageApps.list(context).none { it.app == id }) return null
+        MessageApps.set(context, id, on)
+        // Le sue notifiche già nella tendina compaiono o spariscono subito
+        if (on) MessageListener.instance?.takeIf { PhoneMessagesGate.wanted }?.readActive() else MessageStore.removeApp(id)
+        return Outcome()
     }
 
     private fun sectionOf(name: String): IptvSources.Section? =
@@ -625,6 +644,7 @@ object SettingsApi {
         .put("title", app.getString(R.string.settings_title))
         .put("back", app.getString(R.string.back_button))
         .put("search", app.getString(R.string.settings_search))
+        .put("cancel", app.getString(android.R.string.cancel))
         .put("searchNone", app.getString(R.string.settings_search_none))
         .put("up", app.getString(R.string.tab_bar_action_up))
         .put("down", app.getString(R.string.tab_bar_action_down))
@@ -658,6 +678,7 @@ object SettingsApi {
     private val derived: Map<String, (Context, Context) -> String> = mapOf(
         "tab_bar_shown_count" to { _, _ -> AppSettings.tabBarActions.value.size.toString() },
         "tab_bar_has_choice" to { _, _ -> flagText(AppSettings.tabBarActions.value.size > 1) },
+        "message_apps_count" to { c, _ -> if (AppSettings.phoneAvailable()) MessageApps.list(c).count { it.on }.toString() else "0" },
         "sidebar_actions_count" to { _, _ -> AppSettings.sidebarActions.value.size.toString() },
         "has_whats_new" to { _, app -> flagText(WhatsNew.latest(app) != null) },
         "split_start_has_options" to { c, _ -> flagText(AutoOpenFavorite.splitOptions(c).isNotEmpty()) },
@@ -830,6 +851,13 @@ object SettingsApi {
         "iptv_radio" to { _, app, _ -> sourcesList(app, IptvSources.Section.RADIO) },
         "iptv_podcast" to { _, app, _ -> sourcesList(app, IptvSources.Section.PODCAST) },
         // Siti con una scelta: per ognuno i permessi, con il valore (consentito o bloccato)
+        "message_apps" to { c, _, _ ->
+            JSONArray().apply {
+                if (AppSettings.phoneAvailable()) {
+                    MessageApps.list(c).forEach { put(JSONObject().put("id", it.app).put("label", it.label).put("on", it.on).put("shown", it.shown)) }
+                }
+            }
+        },
         "site_permissions" to { c, app, _ ->
             JSONArray().apply {
                 SitePermissions.sites(c).forEach { (origin, choices) ->

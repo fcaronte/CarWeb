@@ -94,6 +94,9 @@ sealed class Screen {
     object TabManager : Screen()
 }
 
+/** Questa composizione è la Main della finestra nascosta della ripresa senza Shizuku (ResumeHost). */
+internal val LocalHiddenHost = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 fun MainScreen(
     carInputManager: CarInputManager? = null,
@@ -372,6 +375,7 @@ fun MainScreen(
     val activityResultRegistryOwner = LocalActivityResultRegistryOwner.current
     val activityLocals = listOfNotNull(
         LocalActivity provides activity,
+        LocalHiddenHost provides resumeOnly,
         activityResultRegistryOwner?.let { LocalActivityResultRegistryOwner provides it },
     )
     CompositionLocalProvider(

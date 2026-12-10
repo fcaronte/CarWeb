@@ -91,12 +91,12 @@
 
     /** Tutto quello che una riga mostra: nome, spiegazione, voci delle scelte, scritte dei pulsanti, elementi degli elenchi. */
     function textsOf(row, data) {
-        const texts = [row.label, row.desc, row.descOn, row.descOff, row.format, row.button];
+        const texts = [row.label, row.desc, row.descOn, row.descOff, row.format, row.button, row.add];
         if (row.type === 'choice') optionsOf(row, data).forEach((option) => texts.push(option[1]));
         if (row.type === 'buttons') (row.buttons || []).forEach((button) => texts.push(button.text));
         if (row.type === 'actions') ((data && data[row.key]) || []).forEach((entry) => texts.push(entry.label));
         if (row.type === 'items') ((data && data[row.data]) || []).forEach((item) => texts.push(item.title));
-        if (row.type === 'checks') ((data && data[row.data]) || []).forEach((option) => texts.push(option.label));
+        if (row.type === 'checks' || row.type === 'toggles') ((data && data[row.data]) || []).forEach((option) => texts.push(option.label));
         return texts.filter(Boolean).join(' ');
     }
 
@@ -195,6 +195,7 @@
         armed: null,
         searching: false,
         query: '',
+        picker: null,
     };
 
     try {
@@ -268,6 +269,7 @@
         const was = !box.hidden;
         box.hidden = true;
         box.textContent = '';
+        state.picker = null;
         return was;
     }
 
@@ -641,6 +643,67 @@
         return node;
     }
 
+    // Un interruttore per voce (le app dei messaggi): in vista solo quelle che contano, le altre da un riquadro con la
+    // ricerca, per non allungare le Impostazioni con tutte le app del telefono
+    function togglesRow(row) {
+        const node = element('div', 'actions');
+        const all = state.data[row.data] || [];
+        all.filter((entry) => entry.shown).forEach((entry) => {
+            const line = element('div', 'action' + (entry.on ? '' : ' off'));
+            const name = element('div', 'action-name');
+            name.appendChild(element('span', null, entry.label));
+            line.appendChild(name);
+            line.appendChild(switchNode(entry.on, entry.label, false, () => {
+                entry.on = !entry.on;
+                act(row.act, entry.id + '|' + (entry.on ? '1' : '0'));
+                render();
+            }));
+            node.appendChild(line);
+        });
+        const add = element('button', 'btn toggles-add', row.add);
+        add.addEventListener('click', () => addModal(row));
+        node.appendChild(add);
+        return node;
+    }
+
+    function addModal(row) {
+        const others = (state.data[row.data] || []).filter((entry) => !entry.shown);
+        const body = element('div', 'picker');
+        const field = element('input', 'picker-search');
+        field.type = 'text';
+        field.autocomplete = 'off';
+        field.placeholder = S.search || '';
+        const list = element('div', 'picker-list');
+        const fill = () => {
+            const wanted = plain(field.value).trim();
+            list.textContent = '';
+            const found = others.filter((entry) => plain(entry.label).includes(wanted));
+            found.forEach((entry) => {
+                const choice = element('button', 'picker-item', entry.label);
+                choice.addEventListener('click', () => {
+                    closeModal();
+                    entry.on = true;
+                    entry.shown = true;
+                    act(row.act, entry.id + '|1');
+                    render();
+                });
+                list.appendChild(choice);
+            });
+            if (!found.length) list.appendChild(element('div', 'search-none', S.searchNone || ''));
+        };
+        ['input', 'keyup', 'change'].forEach((name) => field.addEventListener(name, fill));
+        field.addEventListener('click', () => carKeyboard('keyboard'));
+        // Il testo della tastiera passeggero non passa dal campo (aabSettingsSearch)
+        state.picker = (text) => {
+            field.value = text;
+            fill();
+        };
+        fill();
+        body.appendChild(field);
+        body.appendChild(list);
+        openModal(row.add, body, [{ text: S.cancel || 'OK' }]);
+    }
+
     function groupRow(row) {
         const open = state.openGroups.has(row.id);
         const node = element('div', 'group');
@@ -793,6 +856,7 @@
             case 'actions': return actionsRow(row);
             case 'items': return row.listLabel ? sitesRow(row) : itemsRow(row);
             case 'checks': return checksRow(row);
+            case 'toggles': return togglesRow(row);
             default: return null;
         }
     }
@@ -944,6 +1008,7 @@
 
     // Il testo scritto con la tastiera passeggero, che non passa dal campo
     root.aabSettingsSearch = function (text) {
+        if (state.picker) return state.picker(String(text));
         if (!state.searching) return;
         searchBox.value = String(text);
         applyQuery();

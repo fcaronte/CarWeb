@@ -787,4 +787,10 @@
     <string name="direct_audio_screen_sharing">Senza Shizuku: l\'audio ha bisogno della condivisione dello schermo (scegli «Tutto lo schermo»); si dà a ogni collegamento.</string>
     <string name="direct_phone_volume_label">Volume del telefono senza Shizuku</string>
     <string name="direct_phone_volume_desc">La condivisione dello schermo non zittisce da sola il telefono: il volume scende a questa percentuale di quello di prima (0 = muto), e torna quando ti disconnetti. Confermato (sul telefono provato finora): l\'auto continua a sentire il volume pieno comunque.</string>
+    <string name="check_updates_label">Controlla gli aggiornamenti</string>
+    <string name="check_updates_desc">CarWeb cerca su GitHub una versione nuova e ti avvisa. Spegnilo se vuoi tenere la versione che hai.</string>
+    <string name="phone_apps_label">App dei messaggi</string>
+    <string name="phone_apps_desc">Solo le notifiche delle app accese qui compaiono come messaggi. Le principali app di messaggi sono già accese.</string>
+    <string name="phone_apps_summary">App accese: %1$d</string>
+    <string name="phone_apps_add">Aggiungi un\'app</string>
 </resources>

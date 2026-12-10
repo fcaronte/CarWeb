@@ -3,6 +3,7 @@ import android.content.Context
 import com.fcaronte.aabrowser.pages.SettingsSchema.Actions
 import com.fcaronte.aabrowser.pages.SettingsSchema.Buttons
 import com.fcaronte.aabrowser.pages.SettingsSchema.Checks
+import com.fcaronte.aabrowser.pages.SettingsSchema.Toggles
 import com.fcaronte.aabrowser.pages.SettingsSchema.Choice
 import com.fcaronte.aabrowser.pages.SettingsSchema.Cond
 import com.fcaronte.aabrowser.pages.SettingsSchema.Group
@@ -110,6 +111,8 @@ internal object SettingsSchemaJson {
                     put(json, "empty", text(row.empty))
                     put(json, "listLabel", text(row.listLabel))
                 }
+                is Toggles -> json.put("type", "toggles").put("data", row.data).put("act", row.act)
+                    .put("add", app.getString(row.add))
                 is Checks -> {
                     json.put("type", "checks").put("data", row.data).put("act", row.act)
                         .put("label", app.getString(row.label)).put("desc", app.getString(row.desc))

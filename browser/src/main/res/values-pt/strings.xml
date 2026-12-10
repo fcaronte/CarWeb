@@ -829,4 +829,10 @@
     <string name="direct_audio_screen_sharing">Sem Shizuku: o áudio precisa da partilha de ecrã (escolha «Todo o ecrã»); dá-se a cada ligação.</string>
     <string name="direct_phone_volume_label">Volume do telefone sem Shizuku</string>
     <string name="direct_phone_volume_desc">A partilha de ecrã não silencia o telefone sozinha: o volume desce para esta percentagem do anterior (0 = silêncio) e volta ao desligar. Confirmado (no telemóvel testado até agora): o carro continua a ouvir o volume total na mesma.</string>
+    <string name="check_updates_label">Procurar atualizações</string>
+    <string name="check_updates_desc">O CarWeb procura uma versão nova no GitHub e avisa. Desative se quiser manter a versão que tem.</string>
+    <string name="phone_apps_label">Aplicações de mensagens</string>
+    <string name="phone_apps_desc">Apenas as notificações das aplicações ativadas aqui aparecem como mensagens. As principais aplicações de mensagens já estão ativadas.</string>
+    <string name="phone_apps_summary">Aplicações ativadas: %1$d</string>
+    <string name="phone_apps_add">Adicionar uma aplicação</string>
 </resources>

@@ -4,6 +4,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.SystemClock
 import android.util.Log
+import com.fcaronte.aabrowser.utils.StartupClock
 import com.fcaronte.aabrowser.voice.ResumeGuard
 import com.fcaronte.aabrowser.voice.VoiceCommands
 import kotlinx.coroutines.Job
@@ -30,6 +31,7 @@ internal fun CarMediaService.startResumeGuard(): Job? {
             if (action == ResumeGuard.Action.DONE) break
             if (action == ResumeGuard.Action.REPLAY) {
                 Log.i("ResumePoint", "another player took the audio right after the resume: playing again")
+                StartupClock.note("another app took the audio: playing again")
                 CarMediaService.sendPlayerCommand(VoiceCommands.PlayerAction.PLAY)
             }
         }

@@ -1,6 +1,7 @@
 package com.fcaronte.aabrowser.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.fcaronte.aabrowser.web.ChatSounds
 import com.fcaronte.aabrowser.web.FullscreenScripts
 import com.fcaronte.aabrowser.web.InputScripts
 import android.content.Context
@@ -114,6 +115,12 @@ internal fun WebView.configureTabWebView(
             this,
             VideoFit.script(context),
             setOf("*")
+        )
+        // WhatsApp Web e Telegram Web: i suoni dei messaggi restano muti (ChatSounds)
+        WebViewCompat.addDocumentStartJavaScript(
+            this,
+            ChatSounds.script(context),
+            ChatSounds.ORIGINS
         )
         WebViewCompat.addDocumentStartJavaScript(
             this,

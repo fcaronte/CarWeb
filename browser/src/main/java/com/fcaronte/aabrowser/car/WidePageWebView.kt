@@ -6,6 +6,7 @@ import com.fcaronte.aabrowser.car.WideScreen.Companion.HOME
 import com.fcaronte.aabrowser.car.WideScreen.Companion.INPUT_POPUP_TIMEOUT_MS
 import com.fcaronte.aabrowser.car.WideScreen.Companion.TAG
 import com.fcaronte.aabrowser.car.WideScreen.Companion.WIDE_DISPLAY_SCALE
+import com.fcaronte.aabrowser.web.ChatSounds
 import com.fcaronte.aabrowser.web.DesktopSpoofScripts
 import com.fcaronte.aabrowser.web.InputScripts
 import com.fcaronte.aabrowser.web.MediaCommandScripts
@@ -136,6 +137,8 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
         WebViewCompat.addDocumentStartJavaScript(this, PageGestureScripts.getDisableDoubleTapScript(), setOf("*"))
         // Video dei siti a schermo intero: Adatta, Riempi o Allunga (VideoFit)
         WebViewCompat.addDocumentStartJavaScript(this, VideoFit.script(carContext), setOf("*"))
+        // WhatsApp Web e Telegram Web: i suoni dei messaggi restano muti (ChatSounds)
+        WebViewCompat.addDocumentStartJavaScript(this, ChatSounds.script(carContext), ChatSounds.ORIGINS)
         // Identità desktop completa (platform, userAgentData, ...) prima degli script del sito,
         // solo sulle pagine chieste con lo user agent desktop: la Wide cambia sito nella stessa
         // WebView e da onPageStarted lo script arriva tardi (WhatsApp Web lo controlla subito)

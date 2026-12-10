@@ -20,6 +20,7 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
 import kotlinx.coroutines.Dispatchers
@@ -82,10 +83,19 @@ object UpdateManager {
         isNotificationAlreadyShown = false
     }
 
+    /** Il controllo è stato spento: via l'avviso già trovato e la sua notifica. */
+    fun forgetUpdate(context: Context) {
+        lastInfo = null
+        isNotificationAlreadyShown = false
+        (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(NOTIFICATION_ID)
+    }
+
     suspend fun checkForUpdates(context: Context): UpdateInfo {
         return withContext(Dispatchers.IO) {
             // L'app è ripartita: se c'era un aggiornamento pronto da installare, o è fatto o si ricomincia
             (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(READY_NOTIFICATION_ID)
+            // Spento dalle Impostazioni: non si chiede niente a GitHub
+            if (!AppSettings.checkUpdates.value) return@withContext UpdateInfo(false, "", "").also { lastInfo = it }
             try {
                 // Il repository ha cambiato nome (GitHubRepo): prima il nuovo, poi il vecchio. Il primo che ha una release
                 // decide anche i link che l'app apre

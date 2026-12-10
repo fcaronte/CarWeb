@@ -2,6 +2,60 @@ package com.fcaronte.aabrowser.adblock
 
 object AdBlockJavascript {
 
+    // Avviso al centro del player mentre l'app lavora sulla pubblicità: durante il caricamento lo schermo resta nero e
+    // sembra bloccato; i pallini che si muovono dicono che non lo è. Lo usano i due script (16x e rimozione anticipata).
+    // Solo DOM, textContent e element.animate (Trusted Types, CSP), non prende tocchi, sta dentro il player così si vede
+    // anche a schermo intero
+    private val AD_NOTICE_JS = """
+        const AD_NOTICE = {
+            it: 'Sto saltando la pubblicità, attendi', en: 'Skipping the ad, please wait',
+            de: 'Werbung wird übersprungen, bitte warten', fr: 'Je passe la publicité, patientez',
+            es: 'Saltando el anuncio, espera', pt: 'A saltar o anúncio, aguarda', ru: 'Пропускаю рекламу, подождите',
+            ar: 'جارٍ تخطي الإعلان، انتظر', hi: 'विज्ञापन छोड़ा जा रहा है, प्रतीक्षा करें',
+            hu: 'Hirdetés átugrása, kérlek várj', zh: '正在跳过广告，请稍候'
+        };
+        function adNoticeText() {
+            const l = (document.documentElement.lang || navigator.language || 'en').toLowerCase().slice(0, 2);
+            return AD_NOTICE[l] || AD_NOTICE.en;
+        }
+        function showAdNotice(player) {
+            if (!player) return;
+            let el = document.getElementById('aab-ad-notice');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'aab-ad-notice';
+                el.setAttribute('style', 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);' +
+                    'z-index:2147483647;box-sizing:border-box;width:max-content;max-width:90%;background:rgba(0,0,0,0.8);' +
+                    'color:#fff;font:600 18px/1.35 sans-serif;text-align:center;padding:14px 22px;border-radius:16px;' +
+                    'pointer-events:none;');
+                const text = document.createElement('div');
+                text.textContent = adNoticeText();
+                el.appendChild(text);
+                const dots = document.createElement('div');
+                dots.setAttribute('style', 'display:flex;justify-content:center;gap:10px;margin-top:12px;');
+                for (let i = 0; i < 3; i++) {
+                    const dot = document.createElement('span');
+                    dot.setAttribute('style', 'width:11px;height:11px;border-radius:50%;background:#fff;');
+                    dots.appendChild(dot);
+                    if (dot.animate) {
+                        dot.animate([
+                            { opacity: 0.25, transform: 'translateY(0)' },
+                            { opacity: 1, transform: 'translateY(-7px)', offset: 0.3 },
+                            { opacity: 0.25, transform: 'translateY(0)', offset: 0.6 },
+                            { opacity: 0.25, transform: 'translateY(0)' }
+                        ], { duration: 1100, delay: i * 180, iterations: Infinity });
+                    }
+                }
+                el.appendChild(dots);
+            }
+            if (el.parentNode !== player) player.appendChild(el);
+        }
+        function hideAdNotice() {
+            const el = document.getElementById('aab-ad-notice');
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+        }
+    """
+
     /** Origini dello script che toglie le pubblicità dai dati del player (inizio documento). */
     val YOUTUBE_ORIGINS = setOf(
         "https://youtube.com", "https://*.youtube.com",
@@ -97,9 +151,13 @@ object AdBlockJavascript {
 
         // Dopo una rimozione: quando parte davvero il video. Righe solo ai cambi (stato del player, media fermo o in
         // movimento), poi "content playing after N s": un nero lungo qui è la pubblicità inserita nel video
+        // Finché si aspetta (nero) c'è l'avviso con i pallini
+        $AD_NOTICE_JS
+
         let watchTimer = null;
         function watchStart(videoId) {
             if (watchTimer) clearInterval(watchTimer);
+            hideAdNotice();
             const startedAt = Date.now();
             let lastKey = '';
             let lastMedia = -1;
@@ -109,7 +167,7 @@ object AdBlockJavascript {
                 const player = document.querySelector('#movie_player');
                 const video = document.querySelector('#movie_player video') || document.querySelector('video');
                 if (!player || !video) {
-                    if (elapsed > 45) clearInterval(watchTimer);
+                    if (elapsed > 180) clearInterval(watchTimer);
                     return;
                 }
                 const content = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : -1;
@@ -128,9 +186,16 @@ object AdBlockJavascript {
                         (mediaMoving ? ' moving' : ' still') + ' content=' + content.toFixed(1) +
                         (contentMoving ? ' moving' : ' still'));
                 }
-                if (contentMoving || elapsed > 45) {
+                // Fermo ma non in pausa (o sta caricando): è l'attesa. Dal secondo giro, il primo non ha con cosa confrontare
+                if (!contentMoving && elapsed >= 2 && (!video.paused || state === 3)) {
+                    showAdNotice(player);
+                } else {
+                    hideAdNotice();
+                }
+                if (contentMoving || elapsed > 180) {
+                    hideAdNotice();
                     console.log('AABrowser: content ' + (contentMoving ? 'playing after ' + elapsed + ' s' :
-                        'not playing after 45 s') + ' video=' + videoId);
+                        'not playing after 180 s') + ' video=' + videoId);
                     clearInterval(watchTimer);
                 }
             }, 1000);
@@ -353,7 +418,7 @@ object AdBlockJavascript {
             const t = window.aabAdTrace;
             if (t && t.start) {
                 console.log('AABrowser AdBlock: ad ended after ' + Math.round((Date.now() - t.start) / 1000) + ' s' +
-                    (t.normal ? ' (it stalled at 16x: played at normal speed)' : ''));
+                    (t.normal ? ' (still loading at the end: played at normal speed)' : ''));
             }
             window.aabAdTrace = null;
         }
@@ -367,14 +432,7 @@ object AdBlockJavascript {
             const moved = t.media >= 0 && Math.abs(video.currentTime - t.media) > 0.2;
             t.last = now;
             t.media = video.currentTime;
-            let ahead = 0;
-            try {
-                for (let i = 0; i < video.buffered.length; i++) {
-                    if (video.buffered.start(i) <= video.currentTime && video.buffered.end(i) >= video.currentTime) {
-                        ahead = video.buffered.end(i) - video.currentTime;
-                    }
-                }
-            } catch (e) {}
+            const ahead = bufferedAhead(video);
             const key = [video.readyState, video.paused, moved, video.playbackRate, Math.round(ahead)].join(',');
             if (key === t.key) return;
             t.key = key;
@@ -383,23 +441,85 @@ object AdBlockJavascript {
                 ' ahead=' + ahead.toFixed(1) + ' media=' + video.currentTime.toFixed(1) + '/' + Math.round(video.duration || 0));
         }
 
-        // Velocità durante la pubblicità: 16x. Se il video della pubblicità arriva al passo del tempo reale (inserita dal
-        // server nel flusso), a 16x il buffer si svuota e il video si ferma: si vede nero fino alla fine. Se a 16x il video
-        // non avanza per un secondo e mezzo (dopo i primi due, che servono a caricare), per il resto di questa pubblicità
-        // si va a velocità normale: muta, ma si vede e non si ferma.
+        // YouTube mette più annunci di fila nello stesso stacco, senza uscire da "ad-showing": ognuno riparte da capo
+        function restartAdTrace(t, video) {
+            t.start = Date.now();
+            t.still = 0;
+            t.checkAt = Date.now();
+            t.checkMedia = video.currentTime;
+            t.normal = false;
+            t.key = '';
+        }
+
+        // Un annuncio nuovo si riconosce dalla durata che cambia o, se dura uguale, dalla posizione che torna indietro. Non è
+        // «l'annuncio che gira in cerchio» e non si salta alla fine: il salto lasciava il player senza video per secondi
+        // (registro del 10/12/2026, due annunci di 30 s). In cerchio è solo se ricomincia tre volte con la stessa durata
+        // (visto il 29/11/2026: 15 s di filmato che giravano da oltre 50 s)
+        function followAdBreak(video) {
+            const t = window.aabAdTrace;
+            const dur = video.duration;
+            if (!t || video.readyState === 0 || !isFinite(dur) || dur <= 0) return;
+            const cur = video.currentTime;
+            if (t.dur && Math.abs(dur - t.dur) > 0.5) {
+                console.log('AABrowser AdBlock: next ad of the same break (' + Math.round(dur) + ' s)');
+                restartAdTrace(t, video);
+                t.restarts = 0;
+                t.looped = false;
+            } else if (t.prev !== undefined && cur < t.prev - 2) {
+                t.restarts = (t.restarts || 0) + 1;
+                console.log('AABrowser AdBlock: the ad video starts over (' + t.restarts + ')');
+                if (t.restarts >= 3) {
+                    t.looped = true;
+                } else {
+                    restartAdTrace(t, video);
+                }
+            }
+            t.dur = dur;
+            t.prev = cur;
+        }
+
+        // Secondi già caricati davanti alla posizione
+        function bufferedAhead(video) {
+            let ahead = 0;
+            try {
+                for (let i = 0; i < video.buffered.length; i++) {
+                    if (video.buffered.start(i) <= video.currentTime && video.buffered.end(i) >= video.currentTime) {
+                        ahead = video.buffered.end(i) - video.currentTime;
+                    }
+                }
+            } catch (e) {}
+            return ahead;
+        }
+
+        // Velocità durante la pubblicità: 16x, lo stacco più corto. Dopo la fine di un annuncio mandato veloce YouTube fa
+        // comunque aspettare circa 5 s di nero, a qualsiasi velocità (provati 8x e 10x, registri del 10/12/2026): rallentare
+        // allunga soltanto. Se a 16x il video non avanza per un secondo e mezzo (dopo i primi due, che servono a caricare) va
+        // a velocità normale solo finché il caricamento si riprende: 10 s pronti, o tutto il resto. Restando a 1x fino alla
+        // fine un annuncio di 106 s ne faceva guardare 27 per mezzo secondo di buffer vuoto (registro del 10/12/2026). Se il
+        // filmato arriva al passo del tempo reale (inserito dal server nel flusso) il caricamento non si riprende e resta 1x
         function adSpeed(video) {
             const t = window.aabAdTrace;
             if (!t) return 16.0;
-            if (t.normal || t.clock) return 1.0;
             const now = Date.now();
-            // Annuncio che a 16x dovrebbe già essere finito (durata / 16, con margine) e non lo è: lo chiude l'orologio, non il
-            // filmato (visto nel registro del 29/11/2026: un annuncio di 10 s girava in cerchio a 16x per 13 s, sempre lo stesso
-            // pezzo). Accelerare non serve a niente e si vede solo che si ripete: velocità normale per il resto
-            const dur = video.duration;
-            if (isFinite(dur) && dur > 0 && now - t.start > dur * 1000 / 16 + 2500) {
-                t.clock = true; // niente salto alla fine: il filmato gira in cerchio e il salto lo farebbe solo ripartire
-                console.log('AABrowser AdBlock: the ad outlasts its length at 16x (timed by the clock), normal speed for the rest of this ad');
-                return 1.0;
+            if (t.normal) {
+                const ahead = bufferedAhead(video);
+                const left = video.duration - video.currentTime;
+                if (ahead < 10 && !(ahead > 0.5 && ahead >= left - 0.5)) return 1.0;
+                t.normal = false;
+                t.start += now - t.stalledAt;
+                t.still = 0;
+                t.checkAt = now;
+                t.checkMedia = video.currentTime;
+                console.log('AABrowser AdBlock: the ad video has loaded again, back to 16x');
+                return 16.0;
+            }
+            // Niente di caricato (YouTube sta cambiando filmato): non è la velocità che lo ferma
+            if (video.readyState === 0) {
+                t.start = now;
+                t.still = 0;
+                t.checkAt = now;
+                t.checkMedia = video.currentTime;
+                return 16.0;
             }
             if (now - t.start < 2000) {
                 t.checkAt = now;
@@ -413,40 +533,65 @@ object AdBlockJavascript {
                 t.checkMedia = video.currentTime;
                 if (t.still >= 1500) {
                     t.normal = true;
-                    console.log('AABrowser AdBlock: the ad video stalls at 16x, normal speed for the rest of this ad');
+                    t.stalledAt = now - t.still;
+                    console.log('AABrowser AdBlock: the ad video stalls when sped up, normal speed until it loads again');
                     return 1.0;
                 }
             }
             return 16.0;
         }
 
-        // Avviso sopra il player mentre l'app lavora sulla pubblicità: durante il caricamento lo schermo resta nero e sembra bloccato.
-        // Solo DOM e textContent (Trusted Types), non prende tocchi, sta dentro il player così si vede anche a schermo intero
-        const AD_NOTICE = {
-            it: 'Salto la pubblicità…', en: 'Skipping the ad…', de: 'Werbung wird übersprungen…', fr: 'Je passe la publicité…',
-            es: 'Saltando el anuncio…', pt: 'A saltar o anúncio…', ru: 'Пропускаю рекламу…', ar: 'جارٍ تخطي الإعلان…',
-            hi: 'विज्ञापन छोड़ा जा रहा है…', hu: 'Hirdetés átugrása…', zh: '正在跳过广告…'
-        };
-        function adNoticeText() {
-            const l = (document.documentElement.lang || navigator.language || 'en').toLowerCase().slice(0, 2);
-            return AD_NOTICE[l] || AD_NOTICE.en;
-        }
-        function showAdNotice(player) {
-            if (!player) return;
-            let el = document.getElementById('aab-ad-notice');
-            if (!el) {
-                el = document.createElement('div');
-                el.id = 'aab-ad-notice';
-                el.setAttribute('style', 'position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:2147483647;' +
-                    'background:rgba(0,0,0,0.75);color:#fff;font:600 14px sans-serif;padding:6px 14px;border-radius:16px;' +
-                    'pointer-events:none;white-space:nowrap;');
-                el.textContent = adNoticeText();
+        // La pubblicità in pausa si fa ripartire, ma non quando è finita: play() su un video finito lo ricomincia da capo, e a
+        // 16x lo stesso annuncio girava in cerchio, uno ogni secondo, invece di lasciare il posto al seguito (registro del
+        // 10/12/2026). Se dopo 1 s YouTube non è andato avanti, si riprova come prima
+        function resumeAd(video) {
+            const t = window.aabAdTrace;
+            const dur = video.duration;
+            const atEnd = video.ended || (isFinite(dur) && dur > 0 && video.currentTime >= dur - 0.2);
+            if (t && !atEnd) t.endedAt = 0;
+            if (!video.paused) return;
+            if (t && atEnd) {
+                const now = Date.now();
+                if (!t.endedAt) {
+                    t.endedAt = now;
+                    console.log('AABrowser AdBlock: the ad is over, waiting for YouTube');
+                }
+                if (now - t.endedAt < 1000) return;
+                t.endedAt = now;
+                console.log('AABrowser AdBlock: still on the finished ad, playing it again');
             }
-            if (el.parentNode !== player) player.appendChild(el);
+            video.play().catch(() => {});
         }
-        function hideAdNotice() {
-            const el = document.getElementById('aab-ad-notice');
-            if (el && el.parentNode) el.parentNode.removeChild(el);
+
+        $AD_NOTICE_JS
+
+        // Finita la pubblicità il video vero può metterci ancora parecchi secondi (8 nel registro del 10/12/2026): l'avviso
+        // resta finché non si muove, o è pronto e in pausa, al massimo 20 s. Se parte un altro annuncio ci pensa lui
+        let noticeTimer = null;
+        function hideAdNoticeWhenPlaying() {
+            if (noticeTimer) clearInterval(noticeTimer);
+            const since = Date.now();
+            let last = -1;
+            noticeTimer = setInterval(function() {
+                if (window.aabIsAdPlaying) {
+                    clearInterval(noticeTimer);
+                    return;
+                }
+                const player = document.querySelector('#movie_player') || document.querySelector('.html5-video-player') || document.querySelector('ytmusic-player');
+                const video = getMainVideo(player);
+                const ready = video && video.readyState >= 3;
+                const playing = ready && last >= 0 && video.currentTime > last + 0.05;
+                const pausedByChoice = ready && video.paused && Date.now() - since > 1500;
+                last = ready ? video.currentTime : -1;
+                if (!video || playing || pausedByChoice || Date.now() - since > 20000) {
+                    clearInterval(noticeTimer);
+                    hideAdNotice();
+                    console.log('AABrowser AdBlock: notice removed ' + Math.round((Date.now() - since) / 1000) + ' s after the ad');
+                } else {
+                    showAdNotice(player);
+                }
+            }, 300);
+            if (window.aabIntervals) window.aabIntervals.push(noticeTimer);
         }
 
         // Controllo della pubblicità: lo chiamano l'observer (subito), gli eventi di navigazione e il giro ogni 500 ms
@@ -515,6 +660,7 @@ object AdBlockJavascript {
                     video.muted = true;
                     video.dataset.aabAdMuted = 'true';
                 }
+                followAdBreak(video);
                 video.playbackRate = adSpeed(video);
                 traceAd(video);
                 showAdNotice(player);
@@ -524,21 +670,11 @@ object AdBlockJavascript {
                 // Solo se lo dice il player stesso (classe letta adesso), mai su un video che non è pubblicità
                 const classAd = player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting'));
                 const adDuration = video.duration;
-                // Salto solo se serve: annuncio lungo (oltre 60 s, a 16x durerebbe troppo) o fermo a caricare (adSpeed è tornata a 1x).
-                // Quelli brevi vanno al 16x e si vedono scorrere: il salto subito alla fine lasciava lo schermo nero
+                // Salto alla fine solo se serve davvero, perché dopo il salto il player resta nero finché YouTube non carica il
+                // seguito: annuncio lunghissimo (oltre 120 s), che gira in cerchio, o ancora lì ben oltre la sua durata
                 const t0 = window.aabAdTrace;
-                // Un annuncio che ricomincia da capo (la posizione torna indietro di oltre 2 s) è già stato visto tutto: YouTube non lo
-                // chiude (registro del 29/11/2026: 15 s di filmato che giravano da oltre 50 s a velocità normale). Si porta alla fine
-                // così «finisce» davvero; solo dopo il primo giro, quindi niente schermo nero subito
-                if (t0) {
-                    const cur = video.currentTime;
-                    if (t0.prev !== undefined && cur < t0.prev - 2 && !t0.looped) {
-                        t0.looped = true;
-                        console.log('AABrowser AdBlock: the ad video starts over (looping), jumping to its end');
-                    }
-                    t0.prev = cur;
-                }
-                const needsJump = adDuration > 60 || (t0 && (t0.normal || t0.looped));
+                const overdue = t0 && video.readyState > 0 && Date.now() - t0.start > adDuration * 1000 + 8000;
+                const needsJump = adDuration > 120 || (t0 && t0.looped) || overdue;
                 if (classAd && needsJump && isFinite(adDuration) && adDuration > 1 && video.currentTime < adDuration - 1) {
                     try { video.currentTime = adDuration - 0.1; } catch (e) {}
                 }
@@ -555,12 +691,12 @@ object AdBlockJavascript {
                     }
                 }
 
-                if (video.paused) video.play().catch(() => {});
+                resumeAd(video);
             } else {
                 if (window.aabIsAdPlaying) {
                     window.aabIsAdPlaying = false;
                     endAdTrace();
-                    hideAdNotice();
+                    hideAdNoticeWhenPlaying();
 
                     // Ritardo di assestamento per permettere a YouTube di ripristinare il timing del video principale
                     // ed evitare il salto a inizio video o il disalignamento della seekbar.

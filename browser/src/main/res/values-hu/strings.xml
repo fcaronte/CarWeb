@@ -828,4 +828,10 @@
     <string name="direct_audio_screen_sharing">Shizuku nélkül: a hangnak képernyőmegosztás kell («Teljes képernyő»); minden csatlakozáskor újra meg kell adni.</string>
     <string name="direct_phone_volume_label">Telefon hangereje Shizuku nélkül</string>
     <string name="direct_phone_volume_desc">A képernyőmegosztás önmagában nem némítja el a telefont: a hangerő erre a százalékra csökken az előzőhöz képest (0 = néma), és visszaáll a kapcsolat bontásakor. Megerősítve (az eddig kipróbált telefonon): az autó így is a teljes hangerőt hallja.</string>
+    <string name="check_updates_label">Frissítések keresése</string>
+    <string name="check_updates_desc">A CarWeb új verziót keres a GitHubon, és szól róla. Kapcsolja ki, ha meg szeretné tartani a mostani verziót.</string>
+    <string name="phone_apps_label">Üzenetküldő alkalmazások</string>
+    <string name="phone_apps_desc">Csak az itt bekapcsolt alkalmazások értesítései jelennek meg üzenetként. A fő üzenetküldő alkalmazások már be vannak kapcsolva.</string>
+    <string name="phone_apps_summary">Bekapcsolt alkalmazások: %1$d</string>
+    <string name="phone_apps_add">Alkalmazás hozzáadása</string>
 </resources>

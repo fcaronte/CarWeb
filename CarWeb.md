@@ -259,6 +259,10 @@ When tasked with creating release updates (GitHub release page), strictly follow
 
 \*\*\[📥 Scarica CarWeb X.Y (APK) / Download CarWeb X.Y (APK)\](https://github.com/fcaronte/CarWeb/releases/download/X.Y/CarWeb-vX.Y.apk)\*\*
 
+\> ⚠️ \*\*Installa e aggiorna sempre con \[KingInstaller\](https://github.com/fcaronte/KingInstaller/releases)\*\*: apri KingInstaller e seleziona l'APK da lì (salvo che tu usi solo la modalità diretta).
+\>
+\> ⚠️ \*\*Always install and update with \[KingInstaller\](https://github.com/fcaronte/KingInstaller/releases)\*\*: open KingInstaller and select the APK from there (unless you only use direct mode).
+
 ---
 
 \#\# 🇮🇹 CarWeb X.Y

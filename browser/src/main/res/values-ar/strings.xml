@@ -836,4 +836,10 @@
     <string name="direct_audio_screen_sharing">بدون Shizuku: يحتاج الصوت إلى مشاركة الشاشة (اختر «الشاشة بالكامل»)؛ يُمنح عند كل اتصال من جديد.</string>
     <string name="direct_phone_volume_label">مستوى صوت الهاتف بدون Shizuku</string>
     <string name="direct_phone_volume_desc">مشاركة الشاشة لا تكتم صوت الهاتف من تلقائها: ينخفض المستوى إلى هذه النسبة من السابق (0 = صامت) ويعود عند قطع الاتصال. تم التأكيد (على الهاتف الذي جُرِّب حتى الآن): لا تزال السيارة تسمع الصوت كاملاً رغم ذلك.</string>
+    <string name="check_updates_label">البحث عن تحديثات</string>
+    <string name="check_updates_desc">يبحث CarWeb عن إصدار جديد على GitHub وينبهك. أوقفه إذا أردت الاحتفاظ بالإصدار الحالي.</string>
+    <string name="phone_apps_label">تطبيقات الرسائل</string>
+    <string name="phone_apps_desc">تظهر كرسائل إشعارات التطبيقات المفعّلة هنا فقط. تطبيقات المراسلة الرئيسية مفعّلة بالفعل.</string>
+    <string name="phone_apps_summary">التطبيقات المفعّلة: %1$d</string>
+    <string name="phone_apps_add">إضافة تطبيق</string>
 </resources>

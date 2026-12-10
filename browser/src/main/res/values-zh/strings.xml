@@ -827,4 +827,10 @@
     <string name="direct_audio_screen_sharing">没有 Shizuku 时：音频需要屏幕共享（选择「整个屏幕」）；每次连接都要重新授权。</string>
     <string name="direct_phone_volume_label">无 Shizuku 时的手机音量</string>
     <string name="direct_phone_volume_desc">屏幕共享本身不会让手机静音：音量会降到之前的这个百分比（0 = 静音），断开连接后恢复。已确认（在目前测试过的手机上）：车里听到的音量依然不受影响。</string>
+    <string name="check_updates_label">检查更新</string>
+    <string name="check_updates_desc">CarWeb 会在 GitHub 上查找新版本并通知你。如果想保留当前版本，请关闭。</string>
+    <string name="phone_apps_label">消息应用</string>
+    <string name="phone_apps_desc">只有在此开启的应用的通知会作为消息显示。主要的聊天应用已默认开启。</string>
+    <string name="phone_apps_summary">已开启的应用：%1$d</string>
+    <string name="phone_apps_add">添加应用</string>
 </resources>

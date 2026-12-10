@@ -251,7 +251,8 @@ fun BrowserScreen(
     val voicePrompt = stringResource(R.string.voice_prompt)
     // Questa BrowserScreen è quella dell'auto (Main in auto, anche in modalità diretta), non quella del telefono
     val inCarScreen = carInputManager != null || LocalActivity.current == null
-    val hiddenHostScreen = inCarScreen && LocalActivity.current == null && !com.fcaronte.aabrowser.direct.DirectState.active.value
+    // La finestra nascosta si dichiara da sé: «nessuna attività» non basta, non ne ha neanche la Main di Android Auto
+    val hiddenHostScreen = LocalHiddenHost.current
 
     // Ogni scheda ha il suo collegamento al player di Android Auto: lo controlla l'ultima che avvia un media
     val mediaSessionManager = remember(tabId) {

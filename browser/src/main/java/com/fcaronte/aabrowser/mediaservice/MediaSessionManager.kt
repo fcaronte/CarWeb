@@ -345,6 +345,16 @@ class MediaSessionManager(
             lastSpeed = speed
             lastPositionAt = android.os.SystemClock.elapsedRealtime()
 
+            if (isPlaying != wasPlaying) {
+                val where = when {
+                    source != MediaFocusManager.Source.MAIN_APP -> "Wide"
+                    isHiddenHost -> "hidden window"
+                    isCarPage -> "Main in the car"
+                    else -> "phone"
+                }
+                com.fcaronte.aabrowser.utils.StartupClock.audio(isPlaying, where)
+            }
+
             // Passaggio al volo: la pagina della Main vera suona, la finestra nascosta può chiudersi
             if (isPlaying && !isHiddenHost && ResumeHost.handOverPending) ResumeHost.realMainPlays()
 

@@ -220,6 +220,10 @@ object AppSettings {
     val directKeepAwake: State<Boolean> = _directKeepAwake
     private val _directCarMic = mutableStateOf(true)
     val directCarMic: State<Boolean> = _directCarMic
+    // Cercare da soli le versioni nuove su GitHub (spento: chi si trova bene con la sua non vede più avvisi)
+    private val _checkUpdates = mutableStateOf(true)
+    val checkUpdates: State<Boolean> = _checkUpdates
+
     private val _homeClock = mutableStateOf(false)
     val homeClock: State<Boolean> = _homeClock
     private val _directClock = mutableStateOf("top_end")
@@ -409,6 +413,7 @@ object AppSettings {
         _directKeepAwake.value = prefs.getBoolean("direct_keep_awake", false)
         _directCarMic.value = prefs.getBoolean("direct_car_mic", true)
         _homeClock.value = prefs.getBoolean("home_clock", false)
+        _checkUpdates.value = prefs.getBoolean("check_updates", true)
         _directClock.value = prefs.getString("direct_clock", "top_end") ?: "top_end"
         _directResolution.value = prefs.getString("direct_resolution", "auto") ?: "auto"
         _directFpsLimit.value = prefs.getString("direct_fps_limit", "auto") ?: "auto"
@@ -683,6 +688,11 @@ object AppSettings {
     fun setHomeClock(context: Context, enabled: Boolean) {
         _homeClock.value = enabled
         saveBoolean(context, "home_clock", enabled)
+    }
+
+    fun setCheckUpdates(context: Context, enabled: Boolean) {
+        _checkUpdates.value = enabled
+        saveBoolean(context, "check_updates", enabled)
     }
 
     fun setDirectCarMic(context: Context, enabled: Boolean) {

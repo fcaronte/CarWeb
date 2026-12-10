@@ -828,4 +828,10 @@
     <string name="direct_audio_screen_sharing">Ohne Shizuku: Der Ton braucht die Bildschirmfreigabe (wähle «Gesamter Bildschirm»); bei jeder Verbindung neu zu geben.</string>
     <string name="direct_phone_volume_label">Telefonlautstärke ohne Shizuku</string>
     <string name="direct_phone_volume_desc">Die Bildschirmfreigabe schaltet das Telefon nicht von selbst stumm: Die Lautstärke sinkt auf diesen Prozentsatz des vorherigen Werts (0 = stumm) und kehrt beim Trennen zurück. Bestätigt (auf dem bisher getesteten Telefon): Das Auto hört trotzdem die volle Lautstärke.</string>
+    <string name="check_updates_label">Nach Updates suchen</string>
+    <string name="check_updates_desc">CarWeb sucht auf GitHub nach einer neuen Version und sagt dir Bescheid. Schalte es aus, wenn du deine Version behalten willst.</string>
+    <string name="phone_apps_label">Apps für Nachrichten</string>
+    <string name="phone_apps_desc">Nur die Benachrichtigungen der hier eingeschalteten Apps erscheinen als Nachrichten. Die wichtigsten Nachrichten-Apps sind schon eingeschaltet.</string>
+    <string name="phone_apps_summary">Eingeschaltete Apps: %1$d</string>
+    <string name="phone_apps_add">App hinzufügen</string>
 </resources>

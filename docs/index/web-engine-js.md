@@ -21,6 +21,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
   automatica (click da script, poi tocco vero se non basta).
 - `web/VideoFit.kt` → `assets/scripts/video-fit.js` — Adatta/Riempi/Allunga sui video a schermo intero dei siti.
 - `web/SponsorBlock.kt` → `assets/scripts/sponsorblock.js` — salta gli sponsor su YouTube.
+- `web/ChatSounds.kt` → `assets/scripts/chat-sounds.js` — suoni dei messaggi muti su WhatsApp Web e Telegram Web.
 - `assets/scripts/audio-boost.js` / `player/AudioBoost.kt` — amplificazione audio.
 
 ## AdBlock e popup pubblicitari
