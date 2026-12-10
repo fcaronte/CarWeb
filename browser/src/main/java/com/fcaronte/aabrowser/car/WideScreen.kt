@@ -852,6 +852,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         }
 
         passengerKeyboard?.takeIf { it.isVisible }?.let { keyboard ->
+            keyboard.clearSelection()
             dispatchTouchToOverlay(keyboard.view, MotionEvent.ACTION_DOWN, x, y)
             dispatchTouchToOverlay(keyboard.view, MotionEvent.ACTION_UP, x, y)
             return

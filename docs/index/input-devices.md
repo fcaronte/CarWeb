@@ -18,7 +18,8 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 ## Tastiera passeggero (disegnata dall'app, non quella di Android Auto)
 - `input/PassengerKeyboard.kt` — layout QWERTY + lingue (AZERTY, QWERTZ, russo, arabo), lettere accentate.
 - `ui/PassengerKeyboardKeys.kt` — misure delle righe di tasti.
-- `car/WidePassengerKeyboard.kt` — disegnata sulla superficie della Wide.
+- `car/WidePassengerKeyboard.kt` — disegnata in basso sulla superficie della Wide; frecce e conferma da tastierino.
+- `input/KeyboardCursor.kt` — il tasto scelto con le frecce su una tastiera disegnata.
 
 ## Stato di guida (blocco mentre l'auto è in movimento)
 - `input/DrivingState.kt` — legge Android Auto (`DRIVING_STATUS`): l'unica fonte, mai controlli nostri (GPS,

@@ -11,6 +11,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.webkit.WebView
+import androidx.core.view.isVisible
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.input.BtInputRouter
@@ -112,6 +113,10 @@ internal fun WideScreen.btSearchKey(event: KeyEvent): Boolean {
  * ripetizioni comprese; il rilascio non fa niente.
  */
 internal fun WideScreen.btKey(event: KeyEvent): Boolean {
+    // La tastiera passeggero copre la pagina e i tasti sono suoi
+    if (!isDriveLocked() && qrOverlayReference?.isVisible != true) {
+        passengerKeyboard?.takeIf { it.isVisible }?.let { return it.handleKey(event) }
+    }
     if (isPageCovered()) return false
     val wv = webView ?: return false
     if (isBtSearchOpen) return btSearchKey(event)
