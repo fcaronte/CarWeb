@@ -976,9 +976,13 @@ internal fun rememberResumePoint(
     isPlaying: Boolean,
     time: Float,
     currentState: () -> androidx.lifecycle.Lifecycle.State,
-    minIntervalMs: Long = 0L
+    minIntervalMs: Long = 0L,
+    // La pagina suona in sottofondo il punto della Wide: resta della Wide, se no al viaggio dopo la Wide non trova niente
+    forWide: Boolean = false
 ) {
     if (!AppSettings.autoplayMedia.value) return
+    // Una pausa di quella pagina non è dell'utente (è la Wide che le ha preso l'audio, o l'auto che si stacca)
+    if (forWide && !isPlaying) return
     if (isPlaying) com.fcaronte.aabrowser.voice.ResumeForget.cancel()
     val state = currentState()
     val now = android.os.SystemClock.uptimeMillis()
@@ -1004,8 +1008,12 @@ internal fun rememberResumePoint(
         } else {
             pageUrl
         }
-        resumeSavedByTab[tabId] = saved
-        AppSettings.setMainResumeUrl(context, saved)
+        if (forWide) {
+            AppSettings.setWideResumeUrl(context, saved)
+        } else {
+            resumeSavedByTab[tabId] = saved
+            AppSettings.setMainResumeUrl(context, saved)
+        }
         // Un solo punto di ripresa alla volta: l'ultimo che ha suonato (una pagina, non più un'app del telefono)
         com.fcaronte.aabrowser.smartphone.VirtualAppResume.forget(context)
     } else if (state.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) &&

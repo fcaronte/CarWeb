@@ -671,8 +671,17 @@ class MediaSessionManager(
         // Il punto della Wide che una schermata in background (telefono, finestra nascosta) sta riprendendo al posto suo
         private var wideResumeInBackground: String? = null
 
+        /**
+         * In questo collegamento una schermata in background sta suonando il punto della Wide: quello che salva resta della
+         * Wide (anche dopo che la Wide se l'è preso).
+         */
+        @Volatile
+        var backgroundPlaysForWide = false
+            private set
+
         fun resumingForWide(url: String?) {
             wideResumeInBackground = url
+            backgroundPlaysForWide = url != null
         }
 
         /**

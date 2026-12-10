@@ -2,7 +2,6 @@
 package com.fcaronte.aabrowser.car
 
 import com.fcaronte.aabrowser.settings.AppSettings
-import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.player.MediaVoice
 import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 import com.fcaronte.aabrowser.voice.VoiceCommands
@@ -60,7 +59,10 @@ internal fun WideScreen.startResume(): Boolean {
     // La sua ripresa la sta facendo una schermata che non si vede: la prende la Wide, dal punto in cui è arrivata quella
     val fromBackground = com.fcaronte.aabrowser.mediaservice.MediaSessionManager.takeResumeForWide()
     val resumeUrl = fromBackground ?: AppSettings.wideResumeUrl.value
-    AppLog.d("ResumePoint", "wide start: option=${AppSettings.autoplayMedia.value}, saved=${resumeUrl.isNotEmpty()}")
+    com.fcaronte.aabrowser.utils.DiagnosticLog.i(
+        "ResumePoint",
+        "wide start: option=${AppSettings.autoplayMedia.value}, saved=${resumeUrl.isNotEmpty()}, fromBackground=${fromBackground != null}"
+    )
     // Un'app del telefono che suonava: si riapre sullo schermo (e si prova a premere play)
     VirtualAppResume.toOpenAtStart(carContext)?.takeIf { com.fcaronte.aabrowser.voice.ResumeGate.claim() }?.let { pkg ->
         VirtualAppResume.pendingPlay = pkg
@@ -78,7 +80,7 @@ internal fun WideScreen.startResume(): Boolean {
     }
     // Una sola schermata per collegamento: se la Main del telefono (dietro) l'ha già ripresa, la Wide non la ripete
     if (!com.fcaronte.aabrowser.voice.ResumeGate.claim()) {
-        android.util.Log.i("ResumePoint", "wide: the resume was already done by another screen")
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i("ResumePoint", "wide: the resume was already done by another screen")
         return false
     }
     val section = VoiceCommands.mediaSectionOf(resumeUrl)

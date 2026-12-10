@@ -62,7 +62,10 @@ internal class BrowserBridge(
 
     // Il punto d'ascolto della pagina (per riprendere dopo che l'auto si è spenta)
     override fun rememberPlayback(isPlaying: Boolean, time: Float, minIntervalMs: Long) {
-        rememberResumePoint(context, tabId, isPlaying, time, { lifecycleOwner.lifecycle.currentState }, minIntervalMs)
+        // Una schermata che non si vede (finestra nascosta, telefono mandato dietro) che suona al posto della Wide
+        val unseen = mediaSessionManager.let { it?.isHiddenHost == true || (it?.isCarPage == false && MainResume.phoneForResumeOnly.value) }
+        val forWide = unseen && MediaSessionManager.backgroundPlaysForWide
+        rememberResumePoint(context, tabId, isPlaying, time, { lifecycleOwner.lifecycle.currentState }, minIntervalMs, forWide)
     }
 
     // Titolo e icona della pagina sulla sua scheda
