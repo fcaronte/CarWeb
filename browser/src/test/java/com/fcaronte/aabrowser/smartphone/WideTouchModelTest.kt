@@ -155,6 +155,22 @@ class WideTouchModelTest {
     }
 
     @Test
+    fun dumpsysIsParsedAlsoWithTheNameInItsOwnQuotes() {
+        val line = """mBaseDisplayInfo=DisplayInfo{"Car screen", displayId 12, displayGroupId 0, type VIRTUAL, real 575 x 1207, owner com.google.android.projection.gearhead (uid 10150)}"""
+        val display = DumpsysDisplays.parse(line).single()
+        assertEquals(12, display.id)
+        assertEquals("Car screen", display.name)
+        assertEquals("com.google.android.projection.gearhead", display.owner)
+        assertEquals(575, display.width)
+    }
+
+    @Test
+    fun rawLinesHideTheOtherApps() {
+        val raw = DumpsysDisplays.rawLines("x displayId 3 ownerPackageName com.example.bank\ny displayId 4 com.google.android.projection.gearhead")
+        assertEquals(listOf("x displayId 3 ownerPackageName other-app", "y displayId 4 com.google.android.projection.gearhead"), raw)
+    }
+
+    @Test
     fun pickerChoosesAndroidAutoNotOurDisplays() {
         val choice = AaDisplayPicker.pick(DumpsysDisplays.parse(sample))!!
         assertEquals(7, choice.display.id)

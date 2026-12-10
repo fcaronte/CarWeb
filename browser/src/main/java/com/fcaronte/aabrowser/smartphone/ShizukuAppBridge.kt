@@ -230,7 +230,8 @@ object ShizukuAppBridge {
     fun startTouchMonitor(context: Context, displayId: Int, callback: IWideTouchCallback, onResult: (String) -> Unit) {
         run(context.applicationContext, onFailure = { message -> main.post { onResult("ERROR:$message") } }) { service ->
             val reply = service.startTouchMonitor(callback, displayId)
-            Log.i(TAG, "startTouchMonitor -> ${reply.lineSequence().firstOrNull().orEmpty().take(300)}")
+            // Tutta la risposta, una riga per volta: dopo la prima ci sono i display trovati
+            reply.lineSequence().take(40).forEach { Log.i(TAG, "startTouchMonitor -> ${it.take(450)}") }
             main.post { onResult(reply) }
         }
     }

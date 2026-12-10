@@ -852,6 +852,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         }
 
         passengerKeyboard?.takeIf { it.isVisible }?.let { keyboard ->
+            logKeyboardTap("tap")
             keyboard.clearSelection()
             dispatchTouchToOverlay(keyboard.view, MotionEvent.ACTION_DOWN, x, y)
             dispatchTouchToOverlay(keyboard.view, MotionEvent.ACTION_UP, x, y)
@@ -1002,8 +1003,30 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         return (host == "youtube.com" || host.endsWith(".youtube.com")) && uri.path == "/watch"
     }
 
+    private var keyboardTapAt = 0L
+    private var keyboardTapsLogged = 0
+
+    // Solo il tipo di tocco e il tempo dal precedente (mai la posizione: direbbe cosa si scrive), per capire dai log
+    // se la tastiera perde tocchi
+    private fun logKeyboardTap(kind: String) {
+        if (keyboardTapsLogged >= SPLIT_TAP_LOG_LIMIT) return
+        keyboardTapsLogged++
+        val now = SystemClock.uptimeMillis()
+        Log.d(TAG, "keyboard $kind +${now - keyboardTapAt} ms")
+        keyboardTapAt = now
+    }
+
     override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) {
         if (BuildConfig.DEBUG) WideTouchProbe.hostScale(focusX, focusY, scaleFactor)
+        // Scrivendo veloce, il secondo di due tocchi ravvicinati arriva dall'host come doppio tocco (un salto di scala):
+        // sulla tastiera passeggero è un tasto premuto, scartarlo perdeva la lettera
+        if (passengerKeyboard?.isVisible == true && !isDriveLocked()) {
+            if (abs(scaleFactor - 1.0f) > 0.35f) {
+                logKeyboardTap("double")
+                onClick(focusX, focusY)
+            }
+            return
+        }
         // Il pizzico ha la posizione delle dita: nello schermo diviso va al pannello sotto di loro, e quel pannello riceve poi
         // anche scorrimenti e Indietro
         val onApp = if (virtualApp.isSplit) {

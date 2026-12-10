@@ -40,10 +40,11 @@ data class DisplayDesc(
 
 /** Legge i display dall'uscita di `dumpsys display` (l'unico posto dove la shell vede anche i display privati di altre app). */
 object DumpsysDisplays {
-    private val header = Regex("DisplayInfo\\{\"(.*?), displayId (\\d+)\"")
+    // Le versioni di Android scrivono `{"Nome, displayId 3"` oppure `{"Nome", displayId 3`
+    private val header = Regex("DisplayInfo\\{\"(.*?)\"?, displayId (\\d+)")
     private val real = Regex("real (\\d+) x (\\d+)")
     private val type = Regex("\\btype ([A-Z_]+)")
-    private val owner = Regex("ownerPackageName ([^,}\\s]+)")
+    private val owner = Regex("(?:ownerPackageName|\\bowner) ([^,}\\s(]+)")
     private val flags = Regex("flags (.*?)(?:, [a-z]|\\})")
 
     /** Un elemento per id (il primo: `mBaseDisplayInfo` viene prima di quello con le modifiche). Righe che non si leggono si saltano. */
@@ -67,6 +68,28 @@ object DumpsysDisplays {
         }
         return seen.values.toList()
     }
+
+    private val packageName = Regex("\\b[a-z][a-z0-9_]*(?:\\.[A-Za-z0-9_]+){2,}")
+
+    /**
+     * Le righe grezze dei display, per il registro quando la lettura non trova quello che serve. I pacchetti che non sono di
+     * Google, di Android o nostri sono nascosti (dati personali).
+     */
+    fun rawLines(text: String): List<String> = text.lineSequence()
+        .filter { "displayId" in it }
+        .map { line ->
+            packageName.replace(line.trim()) { match ->
+                val name = match.value
+                if (name.startsWith("com.google.android.") || name.startsWith("com.android.") || name.startsWith("android.") ||
+                    name == DisplayDesc.OWN_PACKAGE) name else "other-app"
+            }.take(RAW_LINE_CHARS)
+        }
+        .distinct()
+        .take(RAW_LINES)
+        .toList()
+
+    private const val RAW_LINES = 20
+    private const val RAW_LINE_CHARS = 400
 }
 
 /** Sceglie il display di proiezione di Android Auto fra quelli trovati. */

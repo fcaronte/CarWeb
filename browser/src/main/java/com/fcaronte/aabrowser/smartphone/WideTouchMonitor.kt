@@ -35,6 +35,7 @@ internal class WideTouchMonitor(private val displayManager: () -> DisplayManager
     private var callback: IWideTouchCallback? = null
     private var chosen: DisplayDesc? = null
     private var lastDisplays: List<DisplayDesc> = emptyList()
+    private var rawDump: List<String> = emptyList()
     private var lastResult = "not started"
     private var total = 0L
     private var logged = 0
@@ -57,7 +58,7 @@ internal class WideTouchMonitor(private val displayManager: () -> DisplayManager
         } else {
             AaDisplayPicker.pick(displays)
         }
-        val listing = displays.joinToString("\n") { it.describeForLog() }
+        val listing = (displays.map { it.describeForLog() } + rawDump.map { "raw: $it" }).joinToString("\n")
         if (choice == null) {
             return fail("no display of Android Auto found among ${displays.size} displays (none is virtual and not ours)", listing)
         }
@@ -132,8 +133,11 @@ internal class WideTouchMonitor(private val displayManager: () -> DisplayManager
     /** I display: prima `dumpsys display` (vede anche i privati, con il proprietario), poi quelli che dà l'API, se mancano. */
     private fun listDisplays(): List<DisplayDesc> {
         val found = LinkedHashMap<Int, DisplayDesc>()
+        rawDump = emptyList()
         try {
-            DumpsysDisplays.parse(runDumpsys()).forEach { found[it.id] = it }
+            val dump = runDumpsys()
+            rawDump = DumpsysDisplays.rawLines(dump).ifEmpty { listOf("no displayId line in ${dump.length} chars") }
+            DumpsysDisplays.parse(dump).forEach { found[it.id] = it }
         } catch (error: Throwable) {
             Log.w(TAG, "dumpsys display failed: ${error.javaClass.simpleName}: ${error.message.orEmpty().take(120)}")
         }
