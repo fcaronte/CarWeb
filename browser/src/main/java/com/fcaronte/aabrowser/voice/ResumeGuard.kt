@@ -36,7 +36,7 @@ class ResumeGuard(
         if (userPaused || now - startedAt > windowMs) return Action.DONE
         if (playerCount > players) newPlayerAt = now
         players = playerCount
-        // Una chiamata: non si tocca niente
+        // Una chiamata o l'assistente che ascolta o parla: non si tocca niente
         if (busy) return Action.WAIT
         if (browserPlaying) {
             wasPlaying = true

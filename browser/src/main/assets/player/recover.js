@@ -7,8 +7,10 @@
  * Qui c'è solo la decisione, senza DOM (si prova con node --test): ogni secondo la pagina dice com'è il video e il modulo
  * risponde null, 'play' (un play() semplice) o 'restart' (ricarica il flusso, come cambiare canale e rimetterlo), con attese
  * crescenti tra un riavvio e l'altro (1,5 s, 3, 6, 12, 20, poi ogni 30 s: un canale morto non consuma niente di rilevante).
- *  - in pausa senza averla chiesta: dopo un attimo un play(), poi ancora ogni qualche secondo; se resta fermo si riavvia. Se
- *    un'altra app sta suonando (otherAudio) non si prende l'audio a nessuno: si aspetta che smetta;
+ *  - in pausa senza averla chiesta, dopo che suonava: di solito è un'altra voce che ha preso l'audio (Gemini, l'assistente),
+ *    che tace mentre ascolta e mentre pensa. Si aspettano parecchi secondi di silenzio, poi un play(), poi ancora ogni tanto;
+ *    se resta fermo si riavvia. Finché qualcun altro usa l'audio (otherAudio) non si prende a nessuno: si aspetta che smetta.
+ *    Un canale che non è mai partito invece si riprova subito;
  *  - in riproduzione ma fermo (il tempo non avanza): si riavvia dopo qualche secondo, più pazienti all'avvio (un canale lento);
  *  - un errore del flusso (error): riavvio con l'attesa.
  * I tentativi ricominciano da capo dopo qualche secondo di riproduzione vera.
@@ -18,9 +20,11 @@
 
     const NEVER = -1;
     const DEFAULTS = {
-        pauseGraceMs: 1500,      // fermo senza averlo chiesto: prima un attimo, poi un play()
+        pauseGraceMs: 12000,     // messo in pausa da fuori mentre suonava: tanto silenzio prima di un play()
+        startGraceMs: 1500,      // fermo senza essere mai partito: prima un attimo, poi un play()
         retryPlayMs: 3000,       // un altro play() ogni tanto finché resta fermo
-        stallMs: 10000,          // fermo così a lungo: si riavvia il flusso
+        pauseRestartMs: 25000,   // in pausa così a lungo: si riavvia il flusso
+        stallMs: 10000,          // in riproduzione ma fermo così a lungo: si riavvia il flusso
         startMs: 25000,          // all'avvio un canale lento ha più tempo
         movingToReset: 3,        // secondi di riproduzione vera dopo i quali i tentativi ricominciano da capo
         delays: [1500, 3000, 6000, 12000, 20000, 30000]
@@ -104,7 +108,8 @@
                     return null;
                 }
                 if (restartAt !== NEVER) {
-                    if (now < restartAt) return null;
+                    // Anche dopo un errore: finché qualcun altro usa l'audio il riavvio aspetta
+                    if (now < restartAt || (state.paused && state.otherAudio)) return null;
                     restartAt = NEVER;
                     attempts++;
                     return 'restart';
@@ -130,11 +135,12 @@
                         idleSince = now;
                         return null;
                     }
-                    if (idle >= o.stallMs) {
+                    if (idle >= o.pauseRestartMs) {
                         schedule(now);
                         return null;
                     }
-                    if (idle >= o.pauseGraceMs && (lastPlayAt === NEVER || now - lastPlayAt >= o.retryPlayMs)) {
+                    const grace = everMoved ? o.pauseGraceMs : o.startGraceMs;
+                    if (idle >= grace && (lastPlayAt === NEVER || now - lastPlayAt >= o.retryPlayMs)) {
                         lastPlayAt = now;
                         return 'play';
                     }

@@ -27,18 +27,19 @@ test('un canale che suona non fa niente', () => {
     assert.deepEqual(run(recover, 0, 60000, playing), []);
 });
 
-test('fermo senza che l\'utente l\'abbia chiesto: prima un play(), poi ancora, poi si riavvia il flusso', () => {
+test('fermo senza che l\'utente l\'abbia chiesto: dopo un po\' un play(), poi ancora, poi si riavvia il flusso', () => {
     const recover = create();
     recover.begin(false);
     run(recover, 0, 5000, playing);
     const actions = run(recover, 6000, 40000, paused());
     const names = actions.map(([, name]) => name);
     assert.equal(names[0], 'play', 'il primo tentativo è un play() semplice');
-    assert.ok(actions[0][0] - 6000 <= 3000, 'dopo un attimo');
+    assert.ok(actions[0][0] - 6000 >= 12000, 'non subito: chi ha preso l\'audio può tacere per un po\'');
+    assert.ok(actions[0][0] - 6000 <= 15000, 'ma poi sì');
     assert.ok(names.filter((name) => name === 'play').length >= 2, 'e riprova ogni tanto');
     const restart = actions.find(([, name]) => name === 'restart');
     assert.ok(restart, 'se resta fermo ricarica il flusso');
-    assert.ok(restart[0] - 6000 >= 10000, 'non prima di dieci secondi di fermo');
+    assert.ok(restart[0] - 6000 >= 25000, 'non prima di venticinque secondi di fermo');
 });
 
 test('una pausa voluta (pagina, Android Auto, volante, voce, altra riproduzione) non si riprende mai', () => {
@@ -57,7 +58,7 @@ test('dopo una pausa voluta il play dell\'utente riattiva la ripresa automatica'
     recover.userPause();
     recover.userPlay();
     assert.equal(recover.wanted, true);
-    const names = run(recover, 4000, 20000, paused()).map(([, name]) => name);
+    const names = run(recover, 4000, 30000, paused()).map(([, name]) => name);
     assert.ok(names.includes('play'));
 });
 
@@ -67,7 +68,7 @@ test('un play() duplicato non azzera quello che la ripresa sta facendo', () => {
     run(recover, 0, 3000, playing);
     run(recover, 4000, 8000, paused());
     recover.userPlay();   // già voluto: niente cambia
-    const names = run(recover, 9000, 30000, paused()).map(([, name]) => name);
+    const names = run(recover, 9000, 45000, paused()).map(([, name]) => name);
     assert.ok(names.includes('restart'));
 });
 
@@ -78,9 +79,36 @@ test('se un\'altra app sta suonando non si prende l\'audio a nessuno, e riprende
     const other = () => ({ paused: true, time: 3, otherAudio: true });
     assert.deepEqual(run(recover, 4000, 120000, other), [], 'aspetta, senza tentativi né riavvii');
     // L'altra app smette
-    const actions = run(recover, 121000, 130000, paused(3));
+    const actions = run(recover, 121000, 140000, paused(3));
     assert.equal(actions[0][1], 'play');
-    assert.ok(actions[0][0] - 121000 <= 3000);
+    assert.ok(actions[0][0] - 121000 <= 13000);
+});
+
+test('Gemini: ascolta, pensa in silenzio e risponde, e la TV non lo interrompe', () => {
+    const recover = create();
+    recover.begin(false);
+    run(recover, 0, 3000, playing);
+    const busy = () => ({ paused: true, time: 3, otherAudio: true });
+    assert.deepEqual(run(recover, 4000, 8000, busy), [], 'ascolta');
+    assert.deepEqual(run(recover, 9000, 18000, paused(3)), [], 'pensa: nove secondi di silenzio');
+    assert.deepEqual(run(recover, 19000, 60000, busy), [], 'risponde');
+});
+
+test('un canale che non è mai partito e resta in pausa si riprova subito', () => {
+    const recover = create();
+    recover.begin(false);
+    const actions = run(recover, 0, 5000, paused(0));
+    assert.equal(actions[0][1], 'play');
+    assert.ok(actions[0][0] <= 3000);
+});
+
+test('un errore mentre qualcun altro usa l\'audio: il riavvio aspetta', () => {
+    const recover = create();
+    recover.begin(false);
+    run(recover, 0, 3000, playing);
+    recover.error(4000);
+    assert.deepEqual(run(recover, 5000, 60000, () => ({ paused: true, time: 3, otherAudio: true })), []);
+    assert.equal(recover.tick(61000, paused(3)()), 'restart');
 });
 
 test('in riproduzione ma fermo (il segnale è sparito): si riavvia dopo qualche secondo', () => {

@@ -363,6 +363,9 @@ class MainCarActivity : CarActivity(), LifecycleOwner, ViewModelStoreOwner,
     companion object {
         // La Main aperta in auto: dalla Wide (aperta da Gemini) si può riportare davanti con l'SDK di Android Auto
         private var running: WeakReference<MainCarActivity>? = null
+        /** La Main è già sullo schermo dell'auto: la ripresa la fa lei, senza aprirne un'altra. Dal thread principale. */
+        fun isOnScreen(): Boolean = running?.get()?.lifecycleRegistry?.currentState?.isAtLeast(Lifecycle.State.STARTED) == true
+
         /** Chiede ad Android Auto di riportare davanti la Main; false se non è aperta. */
         fun bringRunningToFront(): Boolean {
             val activity = running?.get() ?: return false

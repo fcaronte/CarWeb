@@ -4,6 +4,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.SystemClock
 import android.util.Log
+import com.fcaronte.aabrowser.smartphone.VirtualAppAudio
 import com.fcaronte.aabrowser.utils.StartupClock
 import com.fcaronte.aabrowser.voice.ResumeGuard
 import com.fcaronte.aabrowser.voice.VoiceCommands
@@ -26,7 +27,7 @@ internal fun CarMediaService.startResumeGuard(): Job? {
             delay(TICK_MS)
             val action = guard.tick(
                 SystemClock.elapsedRealtime(), CarMediaService.isBrowserPlaying(), players(),
-                isUserPaused, manager.mode != AudioManager.MODE_NORMAL
+                isUserPaused, VirtualAppAudio.voiceBusy(manager)
             )
             if (action == ResumeGuard.Action.DONE) break
             if (action == ResumeGuard.Action.REPLAY) {

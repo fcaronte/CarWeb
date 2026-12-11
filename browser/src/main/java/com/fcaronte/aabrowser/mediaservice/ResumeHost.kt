@@ -16,7 +16,7 @@ import com.fcaronte.aabrowser.voice.ResumeGate
  * sfondo): la Main gira in una finestra nascosta su un display virtuale dell'app stessa, come fanno la modalità diretta e la Wide,
  * che non chiede permessi. Fa la sua ripresa (`runMainResume`) e la pagina suona: in auto si vede il player di Android Auto.
  *
- * Il display disegna su un `ImageReader` che si svuota di continuo. Finisce da sola se dopo [START_TIMEOUT_MS] niente suona, quando
+ * Il display disegna su un `ImageReader` che si svuota di continuo. Finisce da sola se in [START_TIMEOUT_MS] non ha mai suonato, quando
  * l'auto si stacca, o quando si apre la Main vera sull'auto (o parte una sessione diretta): allora la pagina si riprende da lì
  * (`ResumeGate.reset()`), con un piccolo stacco. Dal thread principale. NON provata su un telefono.
  */
@@ -30,13 +30,13 @@ internal object ResumeHost {
     private var projection: DirectProjection? = null
     private var reader: ImageReader? = null
     private var readerThread: HandlerThread? = null
-    private var startedAt = 0L
+    private var hasPlayed = false
 
     private val timeout = object : Runnable {
         override fun run() {
             if (projection == null) return
-            if (CarMediaService.isBrowserPlaying()) {
-                // Suona: resta finché l'auto è collegata (lo ferma onCarDisconnected o la Main vera)
+            if (hasPlayed || CarMediaService.isBrowserPlaying()) {
+                // Suona, o ha suonato ed è in pausa (il tasto play di Android Auto deve trovarla ancora): resta finché l'auto è collegata (lo ferma onCarDisconnected o la Main vera)
                 return
             }
             stop("nothing plays after ${START_TIMEOUT_MS / 1000} s")
@@ -70,7 +70,7 @@ internal object ResumeHost {
             readerThread = thread
             reader = images
             projection = host
-            startedAt = android.os.SystemClock.elapsedRealtime()
+            hasPlayed = false
             main.removeCallbacks(timeout)
             main.postDelayed(timeout, START_TIMEOUT_MS)
             Log.i(TAG, "started: the Main runs in a hidden window for the media resume")
@@ -81,6 +81,11 @@ internal object ResumeHost {
             stop("failed")
             false
         }
+    }
+
+    /** La pagina della finestra nascosta ha suonato: non si chiude più per il tempo scaduto. */
+    fun hiddenPlays() {
+        hasPlayed = true
     }
 
     /** Chiude la finestra nascosta. */

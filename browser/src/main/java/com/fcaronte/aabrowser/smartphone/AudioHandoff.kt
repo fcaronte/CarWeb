@@ -74,6 +74,11 @@ class AudioHandoff(
         startedOverAt = NEVER
     }
 
+    /** Una voce (assistente, navigatore, chiamata) ha l'audio: il silenzio da aspettare ricomincia quando ha finito. */
+    fun hold() {
+        silentSince = NEVER
+    }
+
     /** Da chiamare ogni mezzo secondo circa: dice se il browser deve riprendere adesso. */
     fun tick(now: Long): Action {
         if (startedOverAt != NEVER && now - startedOverAt > windowMs) startedOverAt = NEVER

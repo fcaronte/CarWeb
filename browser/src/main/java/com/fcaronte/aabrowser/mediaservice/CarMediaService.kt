@@ -117,7 +117,14 @@ class CarMediaService : MediaBrowserServiceCompat() {
         // Prova: con "Riproduzione automatica media" la pagina ricordata si apre sullo schermo del telefono,
         // rimandata subito dietro. Android 10+ può rifiutare l'avvio dallo sfondo: il rifiuto è nel log di sistema.
         // Si apre sempre se c'è una pagina da riprendere (anche se il video è già suonando).
-        openPhoneScreenForResume()
+        // Con la Main già sull'auto no: il «collegamento» arriva anche quando è l'apertura della Main a far ripartire il servizio, e
+        // una seconda Main (finestra nascosta o telefono) caricava la stessa pagina: le due si toglievano l'audio a vicenda
+        // (registro dell'11/12/2026)
+        if (com.fcaronte.aabrowser.MainCarActivity.isOnScreen()) {
+            com.fcaronte.aabrowser.utils.StartupClock.note("resume: the Main is already on the car screen")
+        } else {
+            openPhoneScreenForResume()
+        }
         resumeGuardJob?.cancel()
         resumeGuardJob = if (hasMediaToResume()) startResumeGuard() else null
         if (isPlayingState(state)) return
@@ -208,6 +215,8 @@ class CarMediaService : MediaBrowserServiceCompat() {
         weatherCheckJob?.cancel()
         resumeGuardJob?.cancel()
         ResumeHost.stop("the car disconnected")
+        // Al prossimo viaggio la Main può aprirsi prima che il collegamento sia segnalato: la ripresa dev'essere già libera
+        com.fcaronte.aabrowser.voice.ResumeGate.reset()
         endVoiceOverlay()
         val state = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
         AppLog.d(TAG, "Car disconnected (playback state=$state)")

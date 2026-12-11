@@ -355,6 +355,8 @@ class MediaSessionManager(
                 com.fcaronte.aabrowser.utils.StartupClock.audio(isPlaying, where)
             }
 
+            if (isPlaying && isHiddenHost) ResumeHost.hiddenPlays()
+
             // Passaggio al volo: la pagina della Main vera suona, la finestra nascosta può chiudersi
             if (isPlaying && !isHiddenHost && ResumeHost.handOverPending) ResumeHost.realMainPlays()
 

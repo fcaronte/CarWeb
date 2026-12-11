@@ -41,6 +41,22 @@ class AudioHandoffTest {
     }
 
     @Test
+    fun theBrowserWaitsForTheAssistantToFinish() {
+        val handoff = playingBrowser()
+        handoff.onPlayers(2, 1_000)
+        handoff.onPlayers(1, 1_250)
+        handoff.onBrowser(false, 1_300)
+        assertEquals(null, handoff.runUntil(1_500, 9_500))
+        handoff.onPlayers(0, 10_000)     // l'app smette, ma l'assistente parla fino a 20 s
+        var t = 10_000L
+        while (t <= 20_000L) {
+            handoff.hold()
+            t += 500
+        }
+        assertEquals("due secondi di silenzio contati da quando ha finito", 22_500L, handoff.runUntil(20_500, 30_000))
+    }
+
+    @Test
     fun aPauseChosenByTheUserIsNeverResumed() {
         val handoff = playingBrowser()
         handoff.onPlayers(0, 5_000)      // l'utente mette in pausa: il lettore sparisce
