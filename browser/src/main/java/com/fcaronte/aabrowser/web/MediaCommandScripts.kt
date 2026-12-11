@@ -13,6 +13,32 @@ object MediaCommandScripts {
                 try { window.aabMediaSessionHandlers['play'](); return; } catch(e) {}
             }
 
+            // YouTube: play si chiede al suo lettore. Far partire il solo <video> lo lasciava in "pausa" col video che andava, e il
+            // suo tasto play non faceva più niente fino al ricaricamento (registro dell'11/12/2026, ripresa nella Main)
+            try {
+                var yt = /(^|\.)youtube(kids)?\.com/.test(location.hostname) && document.querySelector('#movie_player');
+                if (yt && typeof yt.playVideo === 'function' && typeof yt.getPlayerState === 'function') {
+                    yt.playVideo();
+                    // Per qualche secondo: se il lettore dice "in pausa" ma il video avanza, pausa e play li rimettono d'accordo
+                    clearInterval(window.__aabYtSync);
+                    var checks = 0, lastTime = -1, apart = 0;
+                    window.__aabYtSync = setInterval(function() {
+                        var v = yt.querySelector('video');
+                        if (++checks > 20 || !v || window.isMediaPlaying === false) { clearInterval(window.__aabYtSync); return; }
+                        var moving = lastTime >= 0 && v.currentTime > lastTime + 0.2;
+                        lastTime = v.currentTime;
+                        apart = (yt.getPlayerState() === 2 && !v.paused && moving) ? apart + 1 : 0;
+                        if (apart >= 2) {
+                            apart = 0;
+                            console.log('AABrowser: YouTube says paused while the video plays: syncing the player');
+                            yt.pauseVideo();
+                            yt.playVideo();
+                        }
+                    }, 500);
+                    return;
+                }
+            } catch (e) {}
+
             function smartClick(el) {
                 if (!el) return false;
                 try { 
