@@ -835,4 +835,24 @@
     <string name="phone_apps_summary">चालू ऐप: %1$d</string>
     <string name="phone_apps_add">ऐप जोड़ें</string>
     <string name="phone_apps_search">ऐप खोजें</string>
+    <string name="phone_alerts_label">Android Auto के साथ स्क्रीन पर अलर्ट</string>
+    <string name="phone_alerts_desc">Android Auto इस्तेमाल करते समय संदेश और कॉल CarWeb की स्क्रीन पर दिखाता है। CarWebWide पर एक छोटी सूचना।</string>
+    <string name="phone_alerts_kind_label">क्या दिखाएँ</string>
+    <string name="phone_alerts_kind_all">कॉल और संदेश</string>
+    <string name="phone_alerts_kind_messages">केवल संदेश</string>
+    <string name="phone_alerts_skip_label">जो Android Auto पहले से दिखाता है उसे छोड़ें</string>
+    <string name="phone_alerts_skip_desc">कॉल और WhatsApp जैसे ऐप, जिनकी सूचना Android Auto पहले ही देता है, दो बार नहीं दिखते। केवल बाकी दिखते हैं।</string>
+    <string name="phone_alerts_sound_label">अलर्ट की आवाज़</string>
+    <string name="phone_alerts_sound_desc">हर बताए गए संदेश पर CarWeb की आवाज़, तब भी जब CarWeb स्क्रीन पर न हो।</string>
+    <string name="phone_alerts_style_label">सूचना का तरीका</string>
+    <string name="phone_alerts_style_desc">Android Auto सूचना: किसी भी ऐप के ऊपर दिखती है, पढ़कर सुनाई जाती है और आप बोलकर जवाब देते हैं; केवल उन ऐप के लिए जिन्हें Android Auto पहले से नहीं संभालता। फ़ोन पर यह बिना आवाज़ की होती है और खुद हट जाती है।</string>
+    <string name="phone_alerts_style_carweb">CarWeb कार्ड</string>
+    <string name="phone_alerts_style_aa">Android Auto सूचना</string>
+    <string name="phone_alerts_test">परीक्षण संदेश भेजें</string>
+    <string name="phone_alerts_test_desc">कार जुड़ी होने पर: 5 सेकंड बाद आता है।</string>
+    <string name="phone_car_channel">कार में संदेश</string>
+    <string name="phone_car_reply">जवाब दें</string>
+    <string name="phone_car_read">पढ़ा हुआ चिह्नित करें</string>
+    <string name="phone_car_hidden">नया संदेश</string>
+    <string name="phone_car_me">मैं</string>
 </resources>

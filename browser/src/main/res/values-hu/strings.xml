@@ -835,4 +835,24 @@
     <string name="phone_apps_summary">Bekapcsolt alkalmazások: %1$d</string>
     <string name="phone_apps_add">Alkalmazás hozzáadása</string>
     <string name="phone_apps_search">Alkalmazás keresése</string>
+    <string name="phone_alerts_label">Értesítések a képernyőn Android Auto alatt</string>
+    <string name="phone_alerts_desc">Megjeleníti az üzeneteket és hívásokat a CarWeb képernyőjén, miközben az Android Autót használod. A CarWebWide-on rövid értesítés.</string>
+    <string name="phone_alerts_kind_label">Mi jelenjen meg</string>
+    <string name="phone_alerts_kind_all">Hívások és üzenetek</string>
+    <string name="phone_alerts_kind_messages">Csak üzenetek</string>
+    <string name="phone_alerts_skip_label">Amit az Android Auto már mutat, kihagyása</string>
+    <string name="phone_alerts_skip_desc">A hívások és az olyan alkalmazások, mint a WhatsApp, amelyeket az Android Auto már jelez, nem jelennek meg kétszer. Csak a többi marad.</string>
+    <string name="phone_alerts_sound_label">Értesítési hang</string>
+    <string name="phone_alerts_sound_desc">A CarWeb hangot ad minden jelzett üzenetnél, akkor is, ha a CarWeb nincs a képernyőn.</string>
+    <string name="phone_alerts_style_label">Az értesítés módja</string>
+    <string name="phone_alerts_style_desc">Android Auto értesítés: bármely alkalmazás fölött megjelenik, felolvassa, és hanggal lehet válaszolni; csak az Android Auto által még nem kezelt alkalmazásoknál. A telefonon néma, és magától törlődik.</string>
+    <string name="phone_alerts_style_carweb">CarWeb kártya</string>
+    <string name="phone_alerts_style_aa">Android Auto értesítés</string>
+    <string name="phone_alerts_test">Tesztüzenet küldése</string>
+    <string name="phone_alerts_test_desc">Csatlakoztatott autónál: 5 másodperc múlva érkezik.</string>
+    <string name="phone_car_channel">Üzenetek az autóban</string>
+    <string name="phone_car_reply">Válasz</string>
+    <string name="phone_car_read">Megjelölés olvasottként</string>
+    <string name="phone_car_hidden">Új üzenet</string>
+    <string name="phone_car_me">Én</string>
 </resources>

@@ -359,7 +359,9 @@ class MediaSessionManager(
                     isCarPage -> "Main in the car"
                     else -> "phone"
                 }
-                com.fcaronte.aabrowser.utils.StartupClock.audio(isPlaying, where)
+                com.fcaronte.aabrowser.utils.StartupClock.audio(isPlaying, where) {
+                    com.fcaronte.aabrowser.smartphone.VirtualAppAudio.describe(context)
+                }
             }
 
             if (isPlaying && isHiddenHost) ResumeHost.hiddenPlays()

@@ -836,4 +836,24 @@
     <string name="phone_apps_summary">Aplicações ativadas: %1$d</string>
     <string name="phone_apps_add">Adicionar uma aplicação</string>
     <string name="phone_apps_search">Procurar aplicações</string>
+    <string name="phone_alerts_label">Avisos no ecrã com Android Auto</string>
+    <string name="phone_alerts_desc">Mostra mensagens e chamadas no ecrã do CarWeb enquanto usa o Android Auto. No CarWebWide, um aviso breve.</string>
+    <string name="phone_alerts_kind_label">O que mostrar</string>
+    <string name="phone_alerts_kind_all">Chamadas e mensagens</string>
+    <string name="phone_alerts_kind_messages">Só mensagens</string>
+    <string name="phone_alerts_skip_label">Ignorar o que o Android Auto já mostra</string>
+    <string name="phone_alerts_skip_desc">As chamadas e as apps como o WhatsApp, que o Android Auto já anuncia, não aparecem duas vezes. Ficam só as outras.</string>
+    <string name="phone_alerts_sound_label">Som do aviso</string>
+    <string name="phone_alerts_sound_desc">Um som do CarWeb para cada mensagem avisada, também quando o CarWeb não está no ecrã.</string>
+    <string name="phone_alerts_style_label">Como avisar</string>
+    <string name="phone_alerts_style_desc">Notificação do Android Auto: aparece por cima de qualquer app, é lida em voz alta e responde-se a falar; só para as apps que o Android Auto ainda não trata. No telemóvel é silenciosa e apaga-se sozinha.</string>
+    <string name="phone_alerts_style_carweb">Cartão do CarWeb</string>
+    <string name="phone_alerts_style_aa">Notificação do Android Auto</string>
+    <string name="phone_alerts_test">Enviar uma mensagem de teste</string>
+    <string name="phone_alerts_test_desc">Com o carro ligado: chega após 5 segundos.</string>
+    <string name="phone_car_channel">Mensagens no carro</string>
+    <string name="phone_car_reply">Responder</string>
+    <string name="phone_car_read">Marcar como lida</string>
+    <string name="phone_car_hidden">Nova mensagem</string>
+    <string name="phone_car_me">Eu</string>
 </resources>

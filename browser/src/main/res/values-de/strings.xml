@@ -835,4 +835,24 @@
     <string name="phone_apps_summary">Eingeschaltete Apps: %1$d</string>
     <string name="phone_apps_add">App hinzufügen</string>
     <string name="phone_apps_search">Apps suchen</string>
+    <string name="phone_alerts_label">Hinweise auf dem Bildschirm mit Android Auto</string>
+    <string name="phone_alerts_desc">Zeigt Nachrichten und Anrufe auf dem CarWeb-Bildschirm, während du Android Auto nutzt. Auf CarWebWide ein kurzer Hinweis.</string>
+    <string name="phone_alerts_kind_label">Was anzeigen</string>
+    <string name="phone_alerts_kind_all">Anrufe und Nachrichten</string>
+    <string name="phone_alerts_kind_messages">Nur Nachrichten</string>
+    <string name="phone_alerts_skip_label">Überspringen, was Android Auto schon zeigt</string>
+    <string name="phone_alerts_skip_desc">Anrufe und Apps wie WhatsApp, die Android Auto bereits meldet, erscheinen nicht doppelt. Nur die anderen werden angezeigt.</string>
+    <string name="phone_alerts_sound_label">Hinweiston</string>
+    <string name="phone_alerts_sound_desc">Ein Ton von CarWeb für jede gemeldete Nachricht, auch wenn CarWeb nicht zu sehen ist.</string>
+    <string name="phone_alerts_style_label">Art des Hinweises</string>
+    <string name="phone_alerts_style_desc">Android-Auto-Benachrichtigung: erscheint über jeder App, wird vorgelesen und per Sprache beantwortet; nur für Apps, die Android Auto nicht schon selbst meldet. Auf dem Telefon ist sie stumm und löscht sich selbst.</string>
+    <string name="phone_alerts_style_carweb">CarWeb-Karte</string>
+    <string name="phone_alerts_style_aa">Android-Auto-Benachrichtigung</string>
+    <string name="phone_alerts_test">Testnachricht senden</string>
+    <string name="phone_alerts_test_desc">Bei verbundenem Auto: kommt nach 5 Sekunden an.</string>
+    <string name="phone_car_channel">Nachrichten im Auto</string>
+    <string name="phone_car_reply">Antworten</string>
+    <string name="phone_car_read">Als gelesen markieren</string>
+    <string name="phone_car_hidden">Neue Nachricht</string>
+    <string name="phone_car_me">Ich</string>
 </resources>

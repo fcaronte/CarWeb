@@ -845,4 +845,24 @@
     <string name="phone_apps_summary">Apps turned on: %1$d</string>
     <string name="phone_apps_add">Add an app</string>
     <string name="phone_apps_search">Search apps</string>
+    <string name="phone_alerts_label">Alerts on screen with Android Auto</string>
+    <string name="phone_alerts_desc">Shows messages and calls on the CarWeb screen while you use Android Auto. On CarWebWide a short notice.</string>
+    <string name="phone_alerts_kind_label">What to show</string>
+    <string name="phone_alerts_kind_all">Calls and messages</string>
+    <string name="phone_alerts_kind_messages">Messages only</string>
+    <string name="phone_alerts_skip_label">Skip what Android Auto already shows</string>
+    <string name="phone_alerts_skip_desc">Calls, and apps such as WhatsApp that Android Auto already announces, do not show twice. Only the others appear.</string>
+    <string name="phone_alerts_sound_label">Alert sound</string>
+    <string name="phone_alerts_sound_desc">A sound from CarWeb for each alerted message, also when CarWeb is not on screen.</string>
+    <string name="phone_alerts_style_label">How to alert</string>
+    <string name="phone_alerts_style_desc">Android Auto notification: it appears over any app, is read aloud and you reply by voice; only for apps Android Auto does not handle already. On the phone it is silent and deletes itself.</string>
+    <string name="phone_alerts_style_carweb">CarWeb card</string>
+    <string name="phone_alerts_style_aa">Android Auto notification</string>
+    <string name="phone_alerts_test">Send a test message</string>
+    <string name="phone_alerts_test_desc">With the car connected: it arrives after 5 seconds.</string>
+    <string name="phone_car_channel">Messages in the car</string>
+    <string name="phone_car_reply">Reply</string>
+    <string name="phone_car_read">Mark as read</string>
+    <string name="phone_car_hidden">New message</string>
+    <string name="phone_car_me">Me</string>
 </resources>

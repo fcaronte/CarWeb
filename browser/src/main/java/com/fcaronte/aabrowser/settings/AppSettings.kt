@@ -200,6 +200,18 @@ object AppSettings {
     val phoneAutoRead: State<Boolean> = _phoneAutoRead
     private val _phoneHideText = mutableStateOf(false)
     val phoneHideText: State<Boolean> = _phoneHideText
+    // Avvisi sullo schermo con Android Auto (CarAlerts): spenti di serie
+    private val _phoneAlerts = mutableStateOf(false)
+    val phoneAlerts: State<Boolean> = _phoneAlerts
+    private val _phoneAlertsCalls = mutableStateOf(true)
+    val phoneAlertsCalls: State<Boolean> = _phoneAlertsCalls
+    private val _phoneAlertsSkipNative = mutableStateOf(false)
+    val phoneAlertsSkipNative: State<Boolean> = _phoneAlertsSkipNative
+    // Come avvisare: la notifica di Android Auto (CarMessageNotification) invece del riquadro di CarWeb
+    private val _phoneAlertsAsNotification = mutableStateOf(false)
+    val phoneAlertsAsNotification: State<Boolean> = _phoneAlertsAsNotification
+    private val _phoneAlertsSound = mutableStateOf(true)
+    val phoneAlertsSound: State<Boolean> = _phoneAlertsSound
     private val _directWirelessDevice = mutableStateOf("")
     val directWirelessDevice: State<String> = _directWirelessDevice
     private val _directWirelessLearn = mutableStateOf(true)
@@ -434,6 +446,11 @@ object AppSettings {
         _directKnownCars.value = cars.getString("known", "") ?: ""
         _directIgnoredCars.value = cars.getString("ignored", "") ?: ""
         _phoneHideText.value = prefs.getBoolean("phone_hide_text", false)
+        _phoneAlerts.value = prefs.getBoolean("phone_aa_alerts", false)
+        _phoneAlertsCalls.value = prefs.getBoolean("phone_aa_alerts_calls", true)
+        _phoneAlertsSkipNative.value = prefs.getBoolean("phone_aa_alerts_skip_native", false)
+        _phoneAlertsSound.value = prefs.getBoolean("phone_aa_alerts_sound", true)
+        _phoneAlertsAsNotification.value = prefs.getBoolean("phone_aa_alerts_notification", false)
         _phoneVoiceConfirm.value = prefs.getBoolean("phone_voice_confirm", true)
         _phoneAutoRead.value = prefs.getBoolean("phone_auto_read", false)
         _directHandshake.value = prefs.getString("direct_handshake", "auto") ?: "auto"
@@ -604,6 +621,33 @@ object AppSettings {
     fun setPhoneAutoRead(context: Context, enabled: Boolean) {
         _phoneAutoRead.value = enabled
         saveBoolean(context, "phone_auto_read", enabled)
+    }
+
+    fun setPhoneAlerts(context: Context, enabled: Boolean) {
+        _phoneAlerts.value = enabled
+        saveBoolean(context, "phone_aa_alerts", enabled)
+    }
+
+    fun setPhoneAlertsCalls(context: Context, enabled: Boolean) {
+        _phoneAlertsCalls.value = enabled
+        saveBoolean(context, "phone_aa_alerts_calls", enabled)
+    }
+
+    fun setPhoneAlertsSkipNative(context: Context, enabled: Boolean) {
+        _phoneAlertsSkipNative.value = enabled
+        saveBoolean(context, "phone_aa_alerts_skip_native", enabled)
+    }
+
+    fun setPhoneAlertsAsNotification(context: Context, enabled: Boolean) {
+        _phoneAlertsAsNotification.value = enabled
+        saveBoolean(context, "phone_aa_alerts_notification", enabled)
+        if (enabled) com.fcaronte.aabrowser.phone.CarMessageNotification.createChannel(context)
+        else com.fcaronte.aabrowser.phone.CarMessageNotification.clearAll(context)
+    }
+
+    fun setPhoneAlertsSound(context: Context, enabled: Boolean) {
+        _phoneAlertsSound.value = enabled
+        saveBoolean(context, "phone_aa_alerts_sound", enabled)
     }
 
     fun setPhoneHideText(context: Context, enabled: Boolean) {

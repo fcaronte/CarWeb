@@ -12,6 +12,10 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 - `utils/BackgroundReport.kt` — diagnosi del consumo in background: righe `Background` nel registro ogni 15 minuti.
 - `utils/BackgroundRest.kt`, `utils/RestPolicy.kt`, `web/RestableWebView.kt` — pagine a riposo quando CarWeb non serve.
 - `phone/MessageStore.kt` — conversazioni in memoria (mai su disco), sincronizzato (più thread).
+- `phone/CarAlerts.kt` — avvisi di messaggi e chiamate con Android Auto (opzione): quali mostrare (`CarAlertRules`, con
+  test), suono, avviso della Wide; sulla Main sono gli overlay di `ui/CallOverlay.kt`.
+- `phone/CarMessageNotification.kt` — il messaggio ripubblicato come notifica che Android Auto legge (con il suo
+  `CarMessageReceiver` per rispondi / segna come letto).
 - `phone/MessageSpeaker.kt` — legge a voce (voce "da navigatore": `phone/SpeechDucking.kt` abbassa la musica).
 - `phone/PhoneVoice.kt` — comandi vocali del telefono (rispondi/rifiuta/chiama/leggi/rispondi ai messaggi),
   conferma vocale "Confermo"/"Annulla" (non più "Sì"/"No", nelle 11 lingue dal 30/11/2026).

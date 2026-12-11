@@ -836,4 +836,24 @@
     <string name="phone_apps_summary">Applications activées : %1$d</string>
     <string name="phone_apps_add">Ajouter une application</string>
     <string name="phone_apps_search">Rechercher une application</string>
+    <string name="phone_alerts_label">Alertes à l’écran avec Android Auto</string>
+    <string name="phone_alerts_desc">Affiche les messages et les appels sur l’écran de CarWeb pendant que vous utilisez Android Auto. Sur CarWebWide, un court avis.</string>
+    <string name="phone_alerts_kind_label">Quoi afficher</string>
+    <string name="phone_alerts_kind_all">Appels et messages</string>
+    <string name="phone_alerts_kind_messages">Messages seulement</string>
+    <string name="phone_alerts_skip_label">Ignorer ce qu’Android Auto affiche déjà</string>
+    <string name="phone_alerts_skip_desc">Les appels et les applications comme WhatsApp, qu’Android Auto annonce déjà, n’apparaissent pas deux fois. Seuls les autres restent.</string>
+    <string name="phone_alerts_sound_label">Son de l’alerte</string>
+    <string name="phone_alerts_sound_desc">Un son de CarWeb pour chaque message signalé, même quand CarWeb n’est pas à l’écran.</string>
+    <string name="phone_alerts_style_label">Comment avertir</string>
+    <string name="phone_alerts_style_desc">Notification Android Auto : elle apparaît par-dessus toute application, est lue à voix haute et on répond à la voix ; seulement pour les applications qu’Android Auto ne gère pas déjà. Sur le téléphone, elle est silencieuse et s’efface toute seule.</string>
+    <string name="phone_alerts_style_carweb">Carte de CarWeb</string>
+    <string name="phone_alerts_style_aa">Notification Android Auto</string>
+    <string name="phone_alerts_test">Envoyer un message de test</string>
+    <string name="phone_alerts_test_desc">Voiture connectée : il arrive après 5 secondes.</string>
+    <string name="phone_car_channel">Messages en voiture</string>
+    <string name="phone_car_reply">Répondre</string>
+    <string name="phone_car_read">Marquer comme lu</string>
+    <string name="phone_car_hidden">Nouveau message</string>
+    <string name="phone_car_me">Moi</string>
 </resources>

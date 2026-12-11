@@ -348,6 +348,15 @@ object SettingsApi {
         flag("phone_voice_confirm", { AppSettings.phoneVoiceConfirm.value }) { c, v -> AppSettings.setPhoneVoiceConfirm(c, v) }
         flag("phone_auto_read", { AppSettings.phoneAutoRead.value }) { c, v -> AppSettings.setPhoneAutoRead(c, v) }
         flag("phone_hide_text", { AppSettings.phoneHideText.value }) { c, v -> AppSettings.setPhoneHideText(c, v) }
+        flag("phone_aa_alerts", { AppSettings.phoneAlerts.value }) { c, v -> AppSettings.setPhoneAlerts(c, v) }
+        pick("phone_aa_alerts_kind", { if (AppSettings.phoneAlertsCalls.value) "all" else "messages" }) { c, v ->
+            if (v == "all" || v == "messages") { AppSettings.setPhoneAlertsCalls(c, v == "all"); true } else false
+        }
+        flag("phone_aa_alerts_skip_native", { AppSettings.phoneAlertsSkipNative.value }) { c, v -> AppSettings.setPhoneAlertsSkipNative(c, v) }
+        pick("phone_aa_alerts_style", { if (AppSettings.phoneAlertsAsNotification.value) "android_auto" else "carweb" }) { c, v ->
+            if (v == "carweb" || v == "android_auto") { AppSettings.setPhoneAlertsAsNotification(c, v == "android_auto"); true } else false
+        }
+        flag("phone_aa_alerts_sound", { AppSettings.phoneAlertsSound.value }) { c, v -> AppSettings.setPhoneAlertsSound(c, v) }
         flag("direct_test_page", { AppSettings.directTestPage.value }) { c, v -> AppSettings.setDirectTestPage(c, v) }
         pick("virtual_standby_style", { if (AppSettings.virtualStandbyDark.value) "black" else "text" }) { c, v ->
             if (v == "text" || v == "black") { AppSettings.setVirtualStandbyDark(c, v == "black"); true } else false
@@ -499,6 +508,10 @@ object SettingsApi {
                 Outcome(notice = app.getString(R.string.direct_cert_failed, error.message ?: error.javaClass.simpleName))
             }
             // Prova senza messaggi o chiamate vere: finti, solo per vedere le schede sull'auto e la pagina Messaggi
+            "phone_alerts_test" -> {
+                com.fcaronte.aabrowser.phone.CarAlerts.test(app)
+                OK
+            }
             "phone_test_message" -> {
                 com.fcaronte.aabrowser.phone.MessageStore.injectTest("Mario Rossi", app.getString(R.string.phone_test_text))
                 OK

@@ -843,4 +843,24 @@
     <string name="phone_apps_summary">التطبيقات المفعّلة: %1$d</string>
     <string name="phone_apps_add">إضافة تطبيق</string>
     <string name="phone_apps_search">البحث عن تطبيق</string>
+    <string name="phone_alerts_label">تنبيهات على الشاشة مع Android Auto</string>
+    <string name="phone_alerts_desc">تعرض الرسائل والمكالمات على شاشة CarWeb أثناء استخدام Android Auto. وفي CarWebWide يظهر إشعار قصير.</string>
+    <string name="phone_alerts_kind_label">ما الذي يُعرض</string>
+    <string name="phone_alerts_kind_all">المكالمات والرسائل</string>
+    <string name="phone_alerts_kind_messages">الرسائل فقط</string>
+    <string name="phone_alerts_skip_label">تخطّي ما يعرضه Android Auto أصلاً</string>
+    <string name="phone_alerts_skip_desc">المكالمات والتطبيقات مثل WhatsApp التي يعلن عنها Android Auto أصلاً لا تظهر مرتين. تبقى البقية فقط.</string>
+    <string name="phone_alerts_sound_label">صوت التنبيه</string>
+    <string name="phone_alerts_sound_desc">صوت من CarWeb لكل رسالة يتم التنبيه إليها، حتى عندما لا يكون CarWeb على الشاشة.</string>
+    <string name="phone_alerts_style_label">طريقة التنبيه</string>
+    <string name="phone_alerts_style_desc">إشعار Android Auto: يظهر فوق أي تطبيق ويُقرأ بصوت عالٍ وترد عليه بالصوت؛ فقط للتطبيقات التي لا يتولاها Android Auto أصلاً. على الهاتف يكون صامتاً ويُحذف تلقائياً.</string>
+    <string name="phone_alerts_style_carweb">بطاقة CarWeb</string>
+    <string name="phone_alerts_style_aa">إشعار Android Auto</string>
+    <string name="phone_alerts_test">إرسال رسالة تجريبية</string>
+    <string name="phone_alerts_test_desc">مع توصيل السيارة: تصل بعد 5 ثوانٍ.</string>
+    <string name="phone_car_channel">الرسائل في السيارة</string>
+    <string name="phone_car_reply">رد</string>
+    <string name="phone_car_read">وضع علامة مقروء</string>
+    <string name="phone_car_hidden">رسالة جديدة</string>
+    <string name="phone_car_me">أنا</string>
 </resources>

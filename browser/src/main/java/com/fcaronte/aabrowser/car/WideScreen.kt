@@ -370,7 +370,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     // Margine in alto e in basso che Android Auto tiene di solito in ogni disposizione (superficie e bordi laterali della
     // visible area): la fascia dei suoi tasti. Quello che toglie in più, come la chiamata in corso, si riconosce da qui
-    internal val usualAreaTop = HashMap<String, Int>()
+    internal var lastFullscreenLine = ""
     internal val usualAreaBottom = HashMap<String, Int>()
 
     // Fascia riservata ai tasti dell'host su ciascun lato, imparata per ogni disposizione (stable area)
@@ -587,11 +587,15 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             override fun onResume(owner: LifecycleOwner) {
                 isWideResumed = true
                 com.fcaronte.aabrowser.direct.CarStats.start(carContext, "Wide")
+                // Avvisi di messaggi e chiamate (se accesi nelle Impostazioni): qui un avviso breve di Android Auto
+                com.fcaronte.aabrowser.phone.CarAlerts.wideToast = { CarToast.makeText(carContext, it, CarToast.LENGTH_LONG).show() }
+                if (com.fcaronte.aabrowser.phone.CarAlerts.showsCalls()) com.fcaronte.aabrowser.phone.PhoneCalls.start(carContext)
             }
 
             override fun onPause(owner: LifecycleOwner) {
                 isWideResumed = false
                 com.fcaronte.aabrowser.direct.CarStats.stop("Wide")
+                com.fcaronte.aabrowser.phone.CarAlerts.wideToast = null
             }
 
             override fun onDestroy(owner: LifecycleOwner) {

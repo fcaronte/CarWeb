@@ -794,4 +794,24 @@
     <string name="phone_apps_summary">App accese: %1$d</string>
     <string name="phone_apps_add">Aggiungi un\'app</string>
     <string name="phone_apps_search">Cerca app</string>
+    <string name="phone_alerts_label">Avvisi a schermo con Android Auto</string>
+    <string name="phone_alerts_desc">Mostra messaggi e chiamate sullo schermo di CarWeb mentre usi Android Auto. Su CarWebWide un avviso breve.</string>
+    <string name="phone_alerts_kind_label">Cosa mostrare</string>
+    <string name="phone_alerts_kind_all">Chiamate e messaggi</string>
+    <string name="phone_alerts_kind_messages">Solo messaggi</string>
+    <string name="phone_alerts_skip_label">Salta quelli che Android Auto mostra già</string>
+    <string name="phone_alerts_skip_desc">Le chiamate e le app come WhatsApp, che Android Auto avvisa già, non compaiono due volte. Restano solo le altre.</string>
+    <string name="phone_alerts_sound_label">Suono dell’avviso</string>
+    <string name="phone_alerts_sound_desc">Un suono di CarWeb per ogni messaggio avvisato, anche quando CarWeb non è sullo schermo.</string>
+    <string name="phone_alerts_style_label">Come avvisare</string>
+    <string name="phone_alerts_style_desc">Notifica di Android Auto: compare sopra qualsiasi app, viene letta a voce e si risponde parlando; solo per le app che Android Auto non gestisce già. Sul telefono è silenziosa e si cancella da sola.</string>
+    <string name="phone_alerts_style_carweb">Riquadro di CarWeb</string>
+    <string name="phone_alerts_style_aa">Notifica di Android Auto</string>
+    <string name="phone_alerts_test">Invia un messaggio di prova</string>
+    <string name="phone_alerts_test_desc">Con l’auto collegata: arriva dopo 5 secondi.</string>
+    <string name="phone_car_channel">Messaggi in auto</string>
+    <string name="phone_car_reply">Rispondi</string>
+    <string name="phone_car_read">Segna come letto</string>
+    <string name="phone_car_hidden">Nuovo messaggio</string>
+    <string name="phone_car_me">Io</string>
 </resources>

@@ -1067,10 +1067,18 @@ fun MainScreen(
                 }
 
                 // La chiamata (in arrivo, in corso o appena fatta) sullo schermo dell'auto: senza, in auto non si vede niente
-                if (isAutomotive && com.fcaronte.aabrowser.direct.DirectState.active.value) {
+                // In modalità diretta sempre; con Android Auto solo se l'utente ha acceso gli avvisi (CarAlerts)
+                val directScreen = isAutomotive && com.fcaronte.aabrowser.direct.DirectState.active.value
+                val androidAutoScreen = isAutomotive && !directScreen
+                val banner = com.fcaronte.aabrowser.phone.MessageStore.banner.value
+                if (directScreen || (androidAutoScreen && com.fcaronte.aabrowser.phone.CarAlerts.showsCalls())) {
                     LaunchedEffect(Unit) { com.fcaronte.aabrowser.phone.PhoneCalls.start(context) }
                     CallOverlay(context = localizedContext, modifier = Modifier.zIndex(100f))
-                    VoiceDialogOverlay(context = localizedContext, modifier = Modifier.zIndex(100f))
+                }
+                if (directScreen) VoiceDialogOverlay(context = localizedContext, modifier = Modifier.zIndex(100f))
+                if (directScreen ||
+                    (androidAutoScreen && banner != null && com.fcaronte.aabrowser.phone.CarAlerts.showsMessage(banner.handledByAndroidAuto))
+                ) {
                     MessageBannerOverlay(
                         context = localizedContext,
                         onOpen = {
@@ -1083,9 +1091,9 @@ fun MainScreen(
                         onRead = { who -> com.fcaronte.aabrowser.phone.PhoneVoice.run(context, VoiceCommands.PhoneAction.READ_FROM, who) {} },
                         modifier = Modifier.zIndex(95f).align(Alignment.BottomCenter)
                     )
-                    // Nella home c'è già l'orologio grande
-                    if (currentScreen !is Screen.Dashboard) ClockOverlay(AppSettings.directClock.value, Modifier.zIndex(94f))
                 }
+                // Nella home c'è già l'orologio grande
+                if (directScreen && currentScreen !is Screen.Dashboard) ClockOverlay(AppSettings.directClock.value, Modifier.zIndex(94f))
 
                 // Il puntatore del mouse Bluetooth del telefono (BtInputActivity), solo sullo schermo dell'auto
                 if (isAutomotive) BtCursorOverlay(modifier = Modifier.zIndex(101f))

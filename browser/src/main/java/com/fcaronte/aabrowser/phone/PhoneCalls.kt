@@ -229,6 +229,7 @@ object PhoneCalls {
         this.number = if (callState == State.IDLE) "" else number
         offhookSince = if (callState == State.OFFHOOK) android.os.SystemClock.elapsedRealtime() else 0L
         live.value = Status(callState, this.number, if (callState == State.IDLE) "" else name)
+        appContext?.let { CarAlerts.onCall(it, live.value) }
     }
 
     /**
@@ -260,6 +261,7 @@ object PhoneCalls {
         val fromContacts = if (app != null && n.isNotEmpty() && granted(app, Manifest.permission.READ_CONTACTS)) nameOf(app, n) else ""
         val valid = hint.isNotEmpty() && hintAt >= callStartedAt - 10_000L
         live.value = Status(state, n, fromContacts.ifBlank { if (valid) hint else "" })
+        app?.let { CarAlerts.onCall(it, live.value) }
     }
 
     fun status(context: Context): Status {

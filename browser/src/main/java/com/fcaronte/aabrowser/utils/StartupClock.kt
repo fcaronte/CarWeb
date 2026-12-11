@@ -45,10 +45,11 @@ object StartupClock {
 
     /** L'audio di una pagina parte o si ferma ([where]: quale schermata): solo i primi cambi dopo il collegamento. */
     @Synchronized
-    fun audio(playing: Boolean, where: String) {
+    fun audio(playing: Boolean, where: String, phone: () -> String) {
         if (audioChanges >= AUDIO_CHANGES_LOGGED) return
         audioChanges++
-        note("audio ${if (playing) "playing" else "stopped"} ($where)")
+        // Quando si ferma: chi altro ha l'audio in quel momento (solo numeri di Android), per capire chi interrompe
+        note(if (playing) "audio playing ($where)" else "audio stopped ($where), ${phone()}")
     }
 
     private const val TAG = "Startup"

@@ -1,10 +1,11 @@
 package com.fcaronte.aabrowser.car
 import com.fcaronte.aabrowser.car.WideScreen.Companion.TAG
+import com.fcaronte.aabrowser.car.WideScreen.Companion.APP_HOST_BAND_MAX_HEIGHT
 import com.fcaronte.aabrowser.car.WideScreen.Companion.BUTTON_BAND_MAX_HEIGHT
 import com.fcaronte.aabrowser.car.WideScreen.Companion.BUTTON_BAND_MAX_WIDTH
 import android.graphics.Color
 import android.graphics.Rect
-import android.util.Log
+import com.fcaronte.aabrowser.utils.DiagnosticLog
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
@@ -44,15 +45,27 @@ internal fun WideScreen.layoutCustomView(view: View, pageLp: FrameLayout.LayoutP
     lp.rightMargin = margins[2]
     lp.bottomMargin = margins[3]
     view.layoutParams = lp
-    Log.d(TAG, "Fullscreen video margins l=${lp.leftMargin} t=${lp.topMargin} r=${lp.rightMargin} b=${lp.bottomMargin}")
+    // Nel registro di CarWeb (solo misure): alcuni telefoni non conservano le righe di dettaglio, e senza queste un
+    // bordo nero non si capisce. Solo quando cambia
+    val line = "fullscreen video: margins l=${lp.leftMargin} t=${lp.topMargin} r=${lp.rightMargin} b=${lp.bottomMargin} " +
+        "surface=${surfaceWidth}x$surfaceHeight visible=${visibleArea?.toShortString()} stable=${stableArea?.toShortString()} " +
+        "dock=$dockVisible split=${virtualApp.isSplit}"
+    if (line != lastFullscreenLine) {
+        lastFullscreenLine = line
+        DiagnosticLog.i(TAG, line)
+    }
 }
 
 /**
  * Video a schermo intero (CarWeb Media e tutti i siti): va sotto le fasce dei tasti di Android Auto ed è centrato
  * sullo schermo (utente, 10/11/2026: la fascia del tasto in alto a destra lo spingeva in basso). I comandi dei siti
  * negli angoli possono finire sotto quei tasti: dallo schermo intero si esce anche con Indietro (goBack). Il menu
- * fisso lo decide layoutCustomView. Restano fuori i pannelli (split) e quello che Android Auto toglie in più del
- * solito in questa disposizione, come la chiamata in corso. [sinistra, alto, destra, basso]
+ * fisso lo decide layoutCustomView. Restano fuori i pannelli (split) e, in basso, quello che Android Auto toglie in più
+ * del solito in questa disposizione. [sinistra, alto, destra, basso]
+ *
+ * In alto conta solo la misura: una fascia fino a [APP_HOST_BAND_MAX_HEIGHT] è quella dei tasti e il video le va sotto,
+ * come le app del telefono. Prima si confrontava con la fascia più piccola vista (16 px a tasto nascosto, 84 col tasto in
+ * vista): ricomparso il tasto, gli 84 px sembravano «qualcosa in più» e restava il bordo nero.
  */
 internal fun WideScreen.fullscreenMargins(area: Rect): IntArray {
     val key = usualAreaKey(area)
@@ -62,11 +75,10 @@ internal fun WideScreen.fullscreenMargins(area: Rect): IntArray {
     val right = (surfaceWidth - area.right).coerceAtLeast(0)
     val top = area.top.coerceAtLeast(0)
     val bottom = (surfaceHeight - area.bottom).coerceAtLeast(0)
-    val usualTop = usualAreaTop[key] ?: area.top
     val usualBottom = usualAreaBottom[key] ?: area.bottom
     return intArrayOf(
         if (left <= sideBand) 0 else left,
-        if (top <= edgeBand && area.top <= usualTop) 0 else top,
+        if (top <= surfaceHeight * APP_HOST_BAND_MAX_HEIGHT) 0 else top,
         if (right <= sideBand) 0 else right,
         if (bottom <= edgeBand && area.bottom >= usualBottom) 0 else bottom,
     )
@@ -78,7 +90,6 @@ internal fun WideScreen.usualAreaKey(area: Rect): String = "${surfaceWidth}x$sur
 internal fun WideScreen.noteUsualArea() {
     val area = visibleArea?.takeUnless { it.isEmpty } ?: return
     val key = usualAreaKey(area)
-    usualAreaTop[key] = minOf(usualAreaTop[key] ?: area.top, area.top)
     usualAreaBottom[key] = maxOf(usualAreaBottom[key] ?: area.bottom, area.bottom)
 }
 

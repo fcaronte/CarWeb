@@ -10,4 +10,6 @@
 
     <uses name="media" />
     <uses name="template" />
+    <!-- I messaggi ripubblicati da CarWeb che Android Auto legge e a cui si risponde a voce (opzione nelle Impostazioni) -->
+    <uses name="notification" />
 </automotiveApp>

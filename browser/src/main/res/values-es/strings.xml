@@ -836,4 +836,24 @@
     <string name="phone_apps_summary">Aplicaciones activadas: %1$d</string>
     <string name="phone_apps_add">Añadir una aplicación</string>
     <string name="phone_apps_search">Buscar aplicaciones</string>
+    <string name="phone_alerts_label">Avisos en pantalla con Android Auto</string>
+    <string name="phone_alerts_desc">Muestra mensajes y llamadas en la pantalla de CarWeb mientras usas Android Auto. En CarWebWide, un aviso breve.</string>
+    <string name="phone_alerts_kind_label">Qué mostrar</string>
+    <string name="phone_alerts_kind_all">Llamadas y mensajes</string>
+    <string name="phone_alerts_kind_messages">Solo mensajes</string>
+    <string name="phone_alerts_skip_label">Omitir lo que Android Auto ya muestra</string>
+    <string name="phone_alerts_skip_desc">Las llamadas y las apps como WhatsApp, que Android Auto ya avisa, no salen dos veces. Solo quedan las demás.</string>
+    <string name="phone_alerts_sound_label">Sonido del aviso</string>
+    <string name="phone_alerts_sound_desc">Un sonido de CarWeb por cada mensaje avisado, también cuando CarWeb no está en pantalla.</string>
+    <string name="phone_alerts_style_label">Cómo avisar</string>
+    <string name="phone_alerts_style_desc">Notificación de Android Auto: aparece sobre cualquier app, se lee en voz alta y se responde hablando; solo para las apps que Android Auto no gestiona ya. En el teléfono es silenciosa y se borra sola.</string>
+    <string name="phone_alerts_style_carweb">Tarjeta de CarWeb</string>
+    <string name="phone_alerts_style_aa">Notificación de Android Auto</string>
+    <string name="phone_alerts_test">Enviar un mensaje de prueba</string>
+    <string name="phone_alerts_test_desc">Con el coche conectado: llega a los 5 segundos.</string>
+    <string name="phone_car_channel">Mensajes en el coche</string>
+    <string name="phone_car_reply">Responder</string>
+    <string name="phone_car_read">Marcar como leído</string>
+    <string name="phone_car_hidden">Mensaje nuevo</string>
+    <string name="phone_car_me">Yo</string>
 </resources>

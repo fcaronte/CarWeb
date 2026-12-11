@@ -834,4 +834,24 @@
     <string name="phone_apps_summary">已开启的应用：%1$d</string>
     <string name="phone_apps_add">添加应用</string>
     <string name="phone_apps_search">搜索应用</string>
+    <string name="phone_alerts_label">在 Android Auto 中显示屏幕提醒</string>
+    <string name="phone_alerts_desc">使用 Android Auto 时，在 CarWeb 屏幕上显示消息和来电。在 CarWebWide 上显示简短提示。</string>
+    <string name="phone_alerts_kind_label">显示内容</string>
+    <string name="phone_alerts_kind_all">来电和消息</string>
+    <string name="phone_alerts_kind_messages">仅消息</string>
+    <string name="phone_alerts_skip_label">跳过 Android Auto 已显示的内容</string>
+    <string name="phone_alerts_skip_desc">来电以及 WhatsApp 等 Android Auto 已经提醒的应用不会重复显示，只显示其他内容。</string>
+    <string name="phone_alerts_sound_label">提示音</string>
+    <string name="phone_alerts_sound_desc">每条提醒的消息都由 CarWeb 发出提示音，即使 CarWeb 不在屏幕上。</string>
+    <string name="phone_alerts_style_label">提醒方式</string>
+    <string name="phone_alerts_style_desc">Android Auto 通知：显示在任何应用之上，会朗读内容，可用语音回复；仅用于 Android Auto 尚未处理的应用。在手机上静音，并会自动删除。</string>
+    <string name="phone_alerts_style_carweb">CarWeb 卡片</string>
+    <string name="phone_alerts_style_aa">Android Auto 通知</string>
+    <string name="phone_alerts_test">发送测试消息</string>
+    <string name="phone_alerts_test_desc">连接汽车时：5 秒后收到。</string>
+    <string name="phone_car_channel">车内消息</string>
+    <string name="phone_car_reply">回复</string>
+    <string name="phone_car_read">标记为已读</string>
+    <string name="phone_car_hidden">新消息</string>
+    <string name="phone_car_me">我</string>
 </resources>

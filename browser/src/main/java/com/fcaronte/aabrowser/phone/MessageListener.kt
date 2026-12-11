@@ -58,6 +58,7 @@ class MessageListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         MessageStore.remove(sbn.key)
+        CarMessageNotification.remove(this, sbn.key)
     }
 
     companion object {

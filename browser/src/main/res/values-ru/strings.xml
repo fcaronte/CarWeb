@@ -839,4 +839,24 @@
     <string name="phone_apps_summary">Включено приложений: %1$d</string>
     <string name="phone_apps_add">Добавить приложение</string>
     <string name="phone_apps_search">Поиск приложений</string>
+    <string name="phone_alerts_label">Уведомления на экране с Android Auto</string>
+    <string name="phone_alerts_desc">Показывает сообщения и звонки на экране CarWeb во время работы Android Auto. В CarWebWide — краткое уведомление.</string>
+    <string name="phone_alerts_kind_label">Что показывать</string>
+    <string name="phone_alerts_kind_all">Звонки и сообщения</string>
+    <string name="phone_alerts_kind_messages">Только сообщения</string>
+    <string name="phone_alerts_skip_label">Пропускать то, что уже показывает Android Auto</string>
+    <string name="phone_alerts_skip_desc">Звонки и приложения вроде WhatsApp, о которых Android Auto уже сообщает, не появятся дважды. Остаются только остальные.</string>
+    <string name="phone_alerts_sound_label">Звук уведомления</string>
+    <string name="phone_alerts_sound_desc">Звук CarWeb для каждого сообщения, даже когда CarWeb не на экране.</string>
+    <string name="phone_alerts_style_label">Как уведомлять</string>
+    <string name="phone_alerts_style_desc">Уведомление Android Auto: появляется поверх любого приложения, зачитывается вслух, ответить можно голосом; только для приложений, которые Android Auto сам не обрабатывает. На телефоне оно беззвучное и удаляется само.</string>
+    <string name="phone_alerts_style_carweb">Карточка CarWeb</string>
+    <string name="phone_alerts_style_aa">Уведомление Android Auto</string>
+    <string name="phone_alerts_test">Отправить тестовое сообщение</string>
+    <string name="phone_alerts_test_desc">При подключённой машине: придёт через 5 секунд.</string>
+    <string name="phone_car_channel">Сообщения в машине</string>
+    <string name="phone_car_reply">Ответить</string>
+    <string name="phone_car_read">Отметить прочитанным</string>
+    <string name="phone_car_hidden">Новое сообщение</string>
+    <string name="phone_car_me">Я</string>
 </resources>

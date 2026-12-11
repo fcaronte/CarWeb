@@ -93,7 +93,7 @@ object MessageStore {
     }
 
     /** Un messaggio arrivato adesso, per il riquadro sullo schermo dell'auto (si toglie da solo dopo qualche secondo). */
-    class Banner(val title: String, val text: String, val id: String, val time: Long)
+    class Banner(val title: String, val text: String, val id: String, val time: Long, val handledByAndroidAuto: Boolean = false)
 
     val banner = androidx.compose.runtime.mutableStateOf<Banner?>(null)
 
@@ -143,9 +143,31 @@ object MessageStore {
             )
             if (!last.fromMe) {
                 val hide = com.fcaronte.aabrowser.settings.AppSettings.phoneHideText.value
-                banner.value = Banner(conversation.title, if (hide) "" else last.text, conversation.id, System.currentTimeMillis())
+                val text = if (hide) "" else last.text
+                val native = handledByAndroidAuto(context, sbn)
+                banner.value = Banner(conversation.title, text, conversation.id, System.currentTimeMillis(), native)
+                CarAlerts.onMessage(context, conversation.id, conversation.key, conversation.title, text, native)
             }
         }
+    }
+
+    /**
+     * Android Auto questo messaggio lo mostra già: l'app si dichiara per l'auto, oppure la notifica è fatta come l'auto la
+     * vuole (conversazione con «rispondi» e «segna come letto», o l'estensione per l'auto).
+     */
+    private fun handledByAndroidAuto(context: Context, sbn: StatusBarNotification): Boolean {
+        val declared = runCatching {
+            context.packageManager.getApplicationInfo(sbn.packageName, android.content.pm.PackageManager.GET_META_DATA)
+                .metaData?.containsKey("com.google.android.gms.car.application") == true
+        }.getOrDefault(false)
+        if (declared) return true
+        val notification = sbn.notification ?: return false
+        @Suppress("DEPRECATION")
+        if (NotificationCompat.CarExtender(notification).unreadConversation != null) return true
+        if (NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification) == null) return false
+        val meanings = notification.actions.orEmpty().map { it.semanticAction } +
+            NotificationCompat.getInvisibleActions(notification).map { it.semanticAction }
+        return Notification.Action.SEMANTIC_ACTION_REPLY in meanings && Notification.Action.SEMANTIC_ACTION_MARK_AS_READ in meanings
     }
 
     // Una notifica normale: non fissa, e non una chiamata, un lettore, un avanzamento o un servizio in corso

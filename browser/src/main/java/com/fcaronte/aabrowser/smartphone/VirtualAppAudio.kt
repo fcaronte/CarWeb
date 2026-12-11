@@ -71,6 +71,13 @@ object VirtualAppAudio {
         return busy
     }
 
+    /** Chi ha l'audio sul telefono adesso, per il registro: solo i numeri di Android (modo, usi, sorgenti del microfono). */
+    fun describe(context: Context): String {
+        val manager = context.getSystemService(AudioManager::class.java) ?: return "audio unknown"
+        val usages = manager.activePlaybackConfigurations.map { it.audioAttributes.usage }.sorted()
+        return "mode=${manager.mode} playing=$usages recording=${voiceRecordings(manager).sorted()}"
+    }
+
     /**
      * Una voce ha l'audio: una chiamata o una comunicazione in corso, l'assistente o il navigatore che parlano, oppure qualcuno
      * che ascolta dal microfono per capire la voce (Gemini). Chi preme play da solo aspetta che finisca.

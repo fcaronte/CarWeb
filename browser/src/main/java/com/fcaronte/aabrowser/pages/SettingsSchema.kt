@@ -480,7 +480,40 @@ internal object SettingsSchema {
     private fun phone() = Section(
         "phone", R.string.settings_category_phone,
         listOf(
-            Card(listOf(Switch("phone_in_android_auto", R.string.phone_in_aa_label, R.string.phone_in_aa_desc))),
+            Card(
+                listOf(
+                    Switch("phone_in_android_auto", R.string.phone_in_aa_label, R.string.phone_in_aa_desc),
+                    Switch(
+                        "phone_aa_alerts", R.string.phone_alerts_label, R.string.phone_alerts_desc,
+                        showIf = listOf(on("phone_in_android_auto"))
+                    ),
+                    Choice(
+                        "phone_aa_alerts_kind", R.string.phone_alerts_kind_label,
+                        options = listOf(Option("all", R.string.phone_alerts_kind_all), Option("messages", R.string.phone_alerts_kind_messages)),
+                        buttons = true,
+                        showIf = listOf(on("phone_in_android_auto"), on("phone_aa_alerts"))
+                    ),
+                    Choice(
+                        "phone_aa_alerts_style", R.string.phone_alerts_style_label, R.string.phone_alerts_style_desc,
+                        options = listOf(Option("carweb", R.string.phone_alerts_style_carweb), Option("android_auto", R.string.phone_alerts_style_aa)),
+                        buttons = true,
+                        showIf = listOf(on("phone_in_android_auto"), on("phone_aa_alerts"))
+                    ),
+                    Switch(
+                        "phone_aa_alerts_skip_native", R.string.phone_alerts_skip_label, R.string.phone_alerts_skip_desc,
+                        showIf = listOf(on("phone_in_android_auto"), on("phone_aa_alerts"))
+                    ),
+                    Switch(
+                        "phone_aa_alerts_sound", R.string.phone_alerts_sound_label, R.string.phone_alerts_sound_desc,
+                        showIf = listOf(on("phone_in_android_auto"), on("phone_aa_alerts"), eq("phone_aa_alerts_style", "carweb"))
+                    ),
+                    Buttons(
+                        desc = R.string.phone_alerts_test_desc,
+                        buttons = listOf(Btn(R.string.phone_alerts_test, act = "phone_alerts_test", outline = true)),
+                        showIf = listOf(on("phone_in_android_auto"), on("phone_aa_alerts"))
+                    ),
+                )
+            ),
             Card(
                 listOf(
                     Heading(R.string.phone_title, R.string.phone_settings_intro),
