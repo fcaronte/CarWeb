@@ -121,6 +121,9 @@ internal fun runMainResume(context: Context, host: MainStartupHost) {
         com.fcaronte.aabrowser.mediaservice.ResumeHost.isRunning && !com.fcaronte.aabrowser.mediaservice.ResumeHost.handOverPending
     } else true
 
+    // Sul telefono, con la Main in auto che suona, non c'è niente da riprendere: toglierebbe l'audio all'auto
+    if (!host.inCar && com.fcaronte.aabrowser.mediaservice.MediaSessionManager.carPageIsPlaying()) return
+
     // 2b. L'app del telefono che suonava sullo schermo dell'auto (con Shizuku): si riapre e si prova a premere play
     if (host.inCar && !host.commandOpenedPage && !wideKeepsAudio && com.fcaronte.aabrowser.voice.ResumeGate.mayResume(true)) {
         com.fcaronte.aabrowser.smartphone.VirtualAppResume.toOpenAtStart(context)?.takeIf { com.fcaronte.aabrowser.voice.ResumeGate.claim() }?.let { pkg ->

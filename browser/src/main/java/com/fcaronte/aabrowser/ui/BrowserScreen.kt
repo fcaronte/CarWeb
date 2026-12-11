@@ -478,7 +478,7 @@ fun BrowserScreen(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> {
-                    mediaSessionManager?.holdIfWidePlays()
+                    mediaSessionManager?.holdIfOtherScreenPlays()
                     if (mediaSessionManager?.waitsForUser() == true) {
                         webViewReference?.settings?.mediaPlaybackRequiresUserGesture = true
                     }
@@ -670,7 +670,7 @@ fun BrowserScreen(
                             false
                         }
 
-                        mediaSessionManager?.holdIfWidePlays()
+                        mediaSessionManager?.holdIfOtherScreenPlays()
                         configureTabWebView(
                             context = context,
                             requiresUserGesture = (!autoplayMedia || mediaSessionManager?.waitsForUser() == true) && !isDaznUrl(url),

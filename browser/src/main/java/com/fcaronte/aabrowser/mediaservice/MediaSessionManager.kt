@@ -77,25 +77,28 @@ class MediaSessionManager(
     // non può prendersi il player e viene messa in pausa
     var canTakeFocus: () -> Boolean = { true }
 
-    // Pagina della Main aperta o tornata davanti mentre suona la Wide: non parte da sola e non le toglie l'audio finché
-    // l'utente non la tocca (o lo chiede a voce)
+    // Pagina della Main aperta o tornata davanti mentre suona un altro schermo (la Wide, o per il telefono la Main in auto):
+    // non parte da sola e non gli toglie l'audio finché l'utente non la tocca (o lo chiede a voce)
     @Volatile
-    private var heldForWide = false
+    private var held = false
 
-    /** La Main si apre o torna davanti: se la Wide sta suonando, questa pagina aspetta l'utente. */
-    fun holdIfWidePlays() {
-        if (source != MediaFocusManager.Source.MAIN_APP || !wideIsPlaying()) return
-        if (!heldForWide) android.util.Log.i(TAG, "the Wide is playing: the Main page waits for the user")
-        heldForWide = true
+    /** La Main si apre o torna davanti: se un altro schermo sta suonando, questa pagina aspetta l'utente. */
+    fun holdIfOtherScreenPlays() {
+        if (source != MediaFocusManager.Source.MAIN_APP || !otherScreenPlays()) return
+        if (!held) com.fcaronte.aabrowser.utils.DiagnosticLog.i(TAG, "another screen is playing: this page waits for the user")
+        held = true
     }
+
+    // La Wide per ogni pagina della Main; la pagina in auto (anche nella finestra nascosta) solo per quella del telefono
+    private fun otherScreenPlays(): Boolean = wideIsPlaying() || (!isCarPage && carPageIsPlaying())
 
     /** L'utente ha toccato la pagina, o ha chiesto lui di farla partire. */
     fun userTookOver() {
-        heldForWide = false
+        held = false
     }
 
-    /** Vero finché la pagina aspetta l'utente e la Wide suona ancora. */
-    fun waitsForUser(): Boolean = heldForWide && wideIsPlaying()
+    /** Vero finché la pagina aspetta l'utente e l'altro schermo suona ancora. */
+    fun waitsForUser(): Boolean = held && otherScreenPlays()
 
     // La scheda di questa WebView (Main): la stessa scheda può avere due pagine, sul telefono e sull'auto
     override var tabKey: String? = null
@@ -336,6 +339,10 @@ class MediaSessionManager(
     ) {
         runOnMain {
             AppLog.d(TAG, "updatePlaybackState ($source): state=$state, pos=$position, speed=$speed, start=$isPlaybackStart, isFocusOwner=${MediaFocusManager.isFocusOwner(this)}")
+
+            // La finestra nascosta già chiusa può ancora segnalare «suono»: si riprendeva il player e la pagina vera, appena
+            // partita, finiva in pausa (registro dell'11/12/2026)
+            if (isHiddenHost && !ResumeHost.isRunning && isPlayingState(state)) return@runOnMain
 
             val wasPlaying = isPlayingState(lastState)
             val isPlaying = isPlayingState(state)
@@ -717,6 +724,12 @@ class MediaSessionManager(
         fun wideIsPlaying(): Boolean {
             val owner = MediaFocusManager.activeClient() as? MediaSessionManager ?: return false
             return owner.source == MediaFocusManager.Source.WIDE_APP && owner.isPlayingState(owner.lastState)
+        }
+
+        /** La Main in auto ha il player e sta suonando. */
+        fun carPageIsPlaying(): Boolean {
+            val owner = MediaFocusManager.activeClient() as? MediaSessionManager ?: return false
+            return owner.source == MediaFocusManager.Source.MAIN_APP && owner.isCarPage && owner.isPlayingState(owner.lastState)
         }
 
         /** Dov'è la Wide, se il player è suo (anche in pausa); dal thread principale. */
