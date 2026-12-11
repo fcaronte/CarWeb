@@ -2,15 +2,18 @@ package com.fcaronte.aabrowser.ui
 
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.input.BtInputRouter
 import com.fcaronte.aabrowser.input.CarPad
+import com.fcaronte.aabrowser.input.KeyGlide
 
 /**
  * Manopola e touchpad dell'auto (auto senza schermo da toccare, come l'MMI di Audi) sulla Main, in modalità diretta e in
- * Android Auto: un puntatore come quello del mouse Bluetooth. Il touchpad e le frecce lo spostano, la pressione della manopola
+ * Android Auto: un puntatore come quello del mouse Bluetooth. Il touchpad e le frecce lo spostano (tenute premute, di continuo:
+ * [KeyGlide]), la pressione della manopola
  * (o un tocco sul pad) è il clic, la rotazione scorre sotto il puntatore, Indietro è il passo indietro della Main. Solo dal
  * thread principale.
  *
@@ -29,6 +32,25 @@ class KnobPointer(
     private var pressed = false
 
     private val hideLater = Runnable { if (!pressed) hide() }
+
+    // La freccia tenuta premuta (0 = nessuna), da quando, e verso dove
+    private var glideCode = 0
+    private var glideSince = 0L
+    private var glideX = 0
+    private var glideY = 0
+    private val glide = object : Runnable {
+        override fun run() {
+            val held = SystemClock.uptimeMillis() - glideSince
+            val width = target.size()?.get(0)
+            if (held > KeyGlide.MAX_MS || width == null || !show()) {
+                stopGlide()
+                return
+            }
+            val step = KeyGlide.step(held) * width
+            move(glideX * step, glideY * step)
+            main.postDelayed(this, KeyGlide.TICK_MS)
+        }
+    }
 
     /**
      * Un tasto dell'auto; false = non è nostro e resta quello di sempre. Con uno schermo da toccare ([touchScreen]) frecce,
@@ -75,6 +97,7 @@ class KnobPointer(
     }
 
     fun hide() {
+        stopGlide()
         main.removeCallbacks(hideLater)
         if (pressed) {
             pressed = false
@@ -88,22 +111,41 @@ class KnobPointer(
 
     private fun arrow(code: Int, down: Boolean, touchScreen: Boolean): Boolean {
         if (touchScreen && !visible) return false
-        if (!down) return true
+        if (!down) {
+            if (code == glideCode) stopGlide()
+            return true
+        }
+        // La ripetizione che manda l'auto mentre il tasto è ancora giù: ci pensa già il movimento continuo
+        if (code == glideCode) return true
+        stopGlide()
         val wasVisible = visible
-        if (!show() || !wasVisible) return true
-        val step = (target.size()?.get(0) ?: return true) / 24f
+        if (!show()) return true
         val dx = when (code) {
-            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP_LEFT, KeyEvent.KEYCODE_DPAD_DOWN_LEFT -> -step
-            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN_RIGHT -> step
-            else -> 0f
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP_LEFT, KeyEvent.KEYCODE_DPAD_DOWN_LEFT -> -1
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN_RIGHT -> 1
+            else -> 0
         }
         val dy = when (code) {
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP_LEFT, KeyEvent.KEYCODE_DPAD_UP_RIGHT -> -step
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN_LEFT, KeyEvent.KEYCODE_DPAD_DOWN_RIGHT -> step
-            else -> 0f
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP_LEFT, KeyEvent.KEYCODE_DPAD_UP_RIGHT -> -1
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN_LEFT, KeyEvent.KEYCODE_DPAD_DOWN_RIGHT -> 1
+            else -> 0
         }
-        move(dx, dy)
+        // La prima pressione senza puntatore in vista lo mostra soltanto
+        if (wasVisible) {
+            val step = (target.size()?.get(0) ?: return true) / 24f
+            move(dx * step, dy * step)
+        }
+        glideCode = code
+        glideSince = SystemClock.uptimeMillis()
+        glideX = dx
+        glideY = dy
+        main.postDelayed(glide, KeyGlide.DELAY_MS)
         return true
+    }
+
+    private fun stopGlide() {
+        glideCode = 0
+        main.removeCallbacks(glide)
     }
 
     // La pressione della manopola: clic nel punto del puntatore (tenuta = pressione prolungata)

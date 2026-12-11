@@ -20,6 +20,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 - `ui/PassengerKeyboardKeys.kt` — misure delle righe di tasti.
 - `car/WidePassengerKeyboard.kt` — disegnata in basso sulla superficie della Wide; frecce e conferma da tastierino.
 - `input/KeyboardCursor.kt` — il tasto scelto con le frecce su una tastiera disegnata.
+- `input/KeyGlide.kt` — freccia dell'auto tenuta premuta: velocità del puntatore.
 
 ## Stato di guida (blocco mentre l'auto è in movimento)
 - `input/DrivingState.kt` — legge Android Auto (`DRIVING_STATUS`): l'unica fonte, mai controlli nostri (GPS,
