@@ -1,0 +1,7 @@
+• Notifiche dei messaggi in Android Auto: compaiono sopra qualsiasi app, anche quando non stai usando CarWeb; Android Auto le legge e rispondi a voce. Solo per le app che Android Auto non gestisce già. Si accende in Impostazioni > Telefono e messaggi > Avvisi a schermo con Android Auto.
+• Sidebar adattata alla nuova grafica di Android Auto, chiara o scura come lui (o a scelta tua), anche nella CarWeb principale, dove si accende dal tasto rotondo.
+• Android Auto dentro CarWeb (sperimentale, spento di serie): si accende in Impostazioni > Modalità diretta, dopo un avviso sul certificato che viene scaricato.
+• Ripresa automatica: quando l'auto si ricollega riparte quello che stava suonando (con «Riproduzione automatica media»).
+• Auto senza schermo da toccare: manopola, frecce e touchpad muovono un puntatore. Il telefono può fare da trackpad.
+
+Il guidatore non deve usare la Modalità passeggero.

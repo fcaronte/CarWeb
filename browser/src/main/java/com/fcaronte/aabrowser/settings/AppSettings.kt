@@ -214,7 +214,7 @@ object AppSettings {
     private val _phoneAlertsSkipNative = mutableStateOf(false)
     val phoneAlertsSkipNative: State<Boolean> = _phoneAlertsSkipNative
     // Come avvisare: la notifica di Android Auto (CarMessageNotification) invece del riquadro di CarWeb
-    private val _phoneAlertsAsNotification = mutableStateOf(false)
+    private val _phoneAlertsAsNotification = mutableStateOf(true)
     val phoneAlertsAsNotification: State<Boolean> = _phoneAlertsAsNotification
     private val _phoneAlertsSound = mutableStateOf(true)
     val phoneAlertsSound: State<Boolean> = _phoneAlertsSound
@@ -480,7 +480,7 @@ object AppSettings {
         _phoneAlertsCalls.value = prefs.getBoolean("phone_aa_alerts_calls", true)
         _phoneAlertsSkipNative.value = prefs.getBoolean("phone_aa_alerts_skip_native", false)
         _phoneAlertsSound.value = prefs.getBoolean("phone_aa_alerts_sound", true)
-        _phoneAlertsAsNotification.value = prefs.getBoolean("phone_aa_alerts_notification", false)
+        _phoneAlertsAsNotification.value = prefs.getBoolean("phone_aa_alerts_notification", true)
         _phoneVoiceConfirm.value = prefs.getBoolean("phone_voice_confirm", true)
         _phoneAutoRead.value = prefs.getBoolean("phone_auto_read", false)
         _directHandshake.value = prefs.getString("direct_handshake", "auto") ?: "auto"

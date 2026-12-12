@@ -1,0 +1,7 @@
+• Message notifications in Android Auto: they appear over any app, even when you are not using CarWeb; Android Auto reads them and you reply by voice. Only for apps Android Auto does not already handle. Turn them on in Settings > Phone and messages > Alerts on screen with Android Auto.
+• Side bar fitted to the new Android Auto look, light or dark like it (or your choice), also in the main CarWeb, where the round button turns it on.
+• Android Auto inside CarWeb (experimental, off by default): turn it on in Settings > Direct mode, after a warning about the certificate it downloads.
+• Automatic resume: when the car reconnects, what was playing starts again (with "Autoplay media").
+• Cars without a touch screen: knob, arrows and touchpad move a pointer. The phone can work as a trackpad.
+
+The driver must not use Passenger mode.

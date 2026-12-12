@@ -72,7 +72,7 @@ object PhoneMessagesGate {
     fun watch(app: Application) {
         appContext = app
         ensureEnabled(app)
-        if (AppSettings.phoneAlertsAsNotification.value) CarMessageNotification.createChannel(app)
+        if (AppSettings.phoneAlerts.value && AppSettings.phoneAlertsAsNotification.value) CarMessageNotification.createChannel(app)
         CarConnection(app).type.observeForever { type ->
             carConnected = type != CarConnection.CONNECTION_TYPE_NOT_CONNECTED
             // Fuori dall'auto non resta nessuna notifica nostra dei messaggi
