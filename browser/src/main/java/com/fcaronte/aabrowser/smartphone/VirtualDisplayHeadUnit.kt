@@ -13,7 +13,7 @@ import android.view.MotionEvent
 /**
  * Accende e spegne il server dell'head unit di Android Auto con i diritti della shell (Shizuku). Il servizio del server non è
  * esportato (la shell riceve «not exported»), parte solo dal tocco sulla sua voce di menu: quindi si apre la schermata delle
- * impostazioni di Android Auto su un display virtuale che nessuno vede e si tocca la voce lì. La voce si trova per posizione
+ * impostazioni di Android Auto su un display virtuale che nessuno vede e si tocca la voce lì (la stessa voce accende e spegne). La voce si trova per posizione
  * (terza del menu a tre puntini), mai per testo, così non dipende dalla lingua del telefono. Non provato su un telefono.
  */
 private const val AA = "com.google.android.projection.gearhead"
@@ -30,18 +30,23 @@ internal fun VirtualDisplayService.headUnitServerImpl(on: Boolean): String {
         val running = serverRunning()
         if (!on) {
             if (!running) return "OK:already off"
+            // Lo stesso tocco dell'avvio: la voce del menu è la stessa e spegne il server senza chiudere Android Auto
+            val toggled = toggleServer(false)
+            if (!toggled.startsWith("ERROR")) return toggled
+            // Il tocco non è riuscito: arresto forzato (chiude anche Android Auto, ma il server si ferma di sicuro)
+            Log.i(TAG_HU, "head unit server: menu stop failed ($toggled), force-stop")
             shell("am", "force-stop", AA)
-            return "OK:Android Auto stopped (${if (waitServer(false, 4000)) "server off" else "server still listed"})"
+            return "OK:server ${if (waitServer(false, 4000)) "off" else "still listed"} (force-stop)"
         }
         if (running) return "OK:already on"
-        turnOn()
+        toggleServer(true)
     } catch (error: Throwable) {
         Log.w(TAG_HU, "headUnitServer failed", error)
         "ERROR:${describe(error)}"
     }
 }
 
-private fun VirtualDisplayService.turnOn(): String {
+private fun VirtualDisplayService.toggleServer(want: Boolean): String {
     val width = 1080
     val height = 1920
     // Superficie vera da svuotare: senza, l'app potrebbe non disegnare e non avere finestra
@@ -72,9 +77,9 @@ private fun VirtualDisplayService.turnOn(): String {
         if (items.size < MENU_ITEM) return "ERROR:menu has ${items.size} items, need $MENU_ITEM"
         val item = items[MENU_ITEM - 1]
         tap(displayId, item.centerX, item.centerY)
-        val up = waitServer(true, 6000)
-        Log.i(TAG_HU, "head unit server: items=${items.size} up=$up")
-        return if (up) "OK:server on" else "ERROR:the menu item was tapped but the server did not start (items=${items.size})"
+        val done = waitServer(want, 6000)
+        Log.i(TAG_HU, "head unit server: want=${if (want) "on" else "off"} items=${items.size} done=$done")
+        return if (done) "OK:server ${if (want) "on" else "off"}" else "ERROR:the menu item was tapped but the server did not change (items=${items.size})"
     } finally {
         if (displayId > 0) {
             runCatching { closeApp(displayId) }

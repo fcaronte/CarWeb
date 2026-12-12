@@ -778,6 +778,7 @@
     <string name="headunit_server_started">服务器已启动。</string>
     <string name="headunit_server_stopped">服务器已停止。</string>
     <string name="headunit_server_failed">服务器未更改：%1$s</string>
+    <string name="headunit_server_forcestop">没有 Shizuku 时，请在此页面点按“强行停止”：这也会关闭 Android Auto。</string>
     <string name="headunit_server_starting">正在通过 Shizuku 启动，请稍候</string>
     <string name="headunit_server_noshizuku">请先开启 Shizuku 并授予 CarWeb 权限。</string>
     <string name="phone_test_title">无需真实来电或消息的测试</string>

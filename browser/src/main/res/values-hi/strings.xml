@@ -779,6 +779,7 @@
     <string name="headunit_server_started">सर्वर शुरू हो गया।</string>
     <string name="headunit_server_stopped">सर्वर रुक गया।</string>
     <string name="headunit_server_failed">सर्वर नहीं बदला: %1$s</string>
+    <string name="headunit_server_forcestop">Shizuku के बिना इस स्क्रीन पर “ज़बरदस्ती रोकें” दबाएँ: इससे Android Auto भी बंद हो जाता है।</string>
     <string name="headunit_server_starting">Shizuku से शुरू हो रहा है, प्रतीक्षा करें</string>
     <string name="headunit_server_noshizuku">पहले Shizuku चालू करें और CarWeb को अनुमति दें।</string>
     <string name="phone_test_title">असली कॉल या संदेश के बिना जाँच</string>

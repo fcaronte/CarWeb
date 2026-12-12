@@ -759,6 +759,7 @@ fun MainScreen(
                                         onToggleSplit = { AppSettings.setVirtualSplitEnabled(context, !splitOn) },
                                         onClose = {
                                             HeadUnitState.kiosk.value = false
+                                            HeadUnitState.stopIfStartedByUs(context)
                                             closeTabById(tab.id)
                                         }
                                     )

@@ -518,12 +518,29 @@ object SettingsApi {
             "headunit_server_on", "headunit_server_off" -> {
                 val on = name == "headunit_server_on"
                 if (!com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()) {
-                    Outcome(notice = app.getString(R.string.headunit_server_noshizuku))
+                    if (on) {
+                        Outcome(notice = app.getString(R.string.headunit_server_noshizuku))
+                    } else {
+                        // Senza Shizuku l'app non può fermare Android Auto: apre la sua scheda di sistema, dove c'è «Arresto forzato»
+                        val opened = try {
+                            app.startActivity(
+                                android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                    .setData(android.net.Uri.parse("package:com.google.android.projection.gearhead"))
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                            true
+                        } catch (_: Exception) {
+                            false
+                        }
+                        Outcome(notice = app.getString(if (opened) R.string.headunit_server_forcestop else R.string.headunit_server_noshizuku))
+                    }
                 } else {
                     val latch = java.util.concurrent.CountDownLatch(1)
                     var done = false
                     var detail = ""
                     com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(app, on) { ok, text ->
+                        if (ok && on && text.startsWith("server on")) com.fcaronte.aabrowser.ui.HeadUnitState.startedByUs = true
+                        if (ok && !on) com.fcaronte.aabrowser.ui.HeadUnitState.startedByUs = false
                         done = ok
                         detail = text
                         latch.countDown()

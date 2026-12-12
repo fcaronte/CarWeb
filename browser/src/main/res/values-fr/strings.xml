@@ -780,6 +780,7 @@
     <string name="headunit_server_started">Serveur démarré.</string>
     <string name="headunit_server_stopped">Serveur arrêté.</string>
     <string name="headunit_server_failed">Serveur inchangé : %1$s</string>
+    <string name="headunit_server_forcestop">Sans Shizuku, appuie sur « Forcer l\'arrêt » sur cet écran : cela ferme aussi Android Auto.</string>
     <string name="headunit_server_starting">Démarrage avec Shizuku, patiente</string>
     <string name="headunit_server_noshizuku">Active d\'abord Shizuku et donne l\'autorisation à CarWeb.</string>
     <string name="phone_test_title">Test sans appels ni messages réels</string>

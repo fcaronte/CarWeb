@@ -65,6 +65,18 @@ object HeadUnitState {
     fun icon(context: Context): Any =
         VirtualApps.icon(context, ANDROID_AUTO_PACKAGE) ?: com.fcaronte.aabrowser.R.drawable.ic_tile_android_auto
 
+    /** Il server l'ha acceso CarWeb (non l'utente a mano): alla chiusura della scheda lo spegne lui. */
+    @Volatile var startedByUs = false
+
+    /** Lo spegne se l'ha acceso CarWeb e Shizuku c'è (stesso tocco di menu dell'avvio, non chiude Android Auto). */
+    fun stopIfStartedByUs(context: Context) {
+        if (!startedByUs) return
+        startedByUs = false
+        if (com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()) {
+            com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, false) { _, _ -> }
+        }
+    }
+
     /** Chiesto dalle Impostazioni o dalla home: la Main apre la scheda. */
     val requested = mutableStateOf(false)
 
@@ -167,7 +179,8 @@ fun HeadUnitTab(
                 ) {
                     autoStarted = true
                     starting = true
-                    com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, true) { _, _ ->
+                    com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, true) { ok, text ->
+                        if (ok && text.startsWith("server on")) HeadUnitState.startedByUs = true
                         starting = false
                         retries = 0
                         attempt++
@@ -215,13 +228,22 @@ fun HeadUnitTab(
                     }
                     var dots by remember { mutableIntStateOf(0) }
                     if (starting) LaunchedEffect(Unit) { while (true) { delay(400); dots = (dots + 1) % 4 } }
-                    Text(context.getString(message) + if (starting) ".".repeat(dots) else "", color = Color.White, textAlign = TextAlign.Center)
+                    if (starting) {
+                        // Scritta ferma, solo i puntini cambiano: hanno una larghezza fissa, sennò il testo centrato balla
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(context.getString(message), color = Color.White)
+                            Text(".".repeat(dots), color = Color.White, modifier = Modifier.width(28.dp))
+                        }
+                    } else {
+                        Text(context.getString(message), color = Color.White, textAlign = TextAlign.Center)
+                    }
                     if (shown != HeadUnitSession.State.CONNECTING && !starting) {
                         // Con Shizuku il server si accende da solo (Android Auto non lo permette da fuori: tocca la sua voce di menu su uno schermo invisibile)
                         if (shown == HeadUnitSession.State.SERVER_OFF && com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()) {
                             Button(onClick = {
                                 starting = true
-                                com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, true) { _, _ ->
+                                com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, true) { ok, text ->
+                        if (ok && text.startsWith("server on")) HeadUnitState.startedByUs = true
                                     starting = false
                                     retries = 0
                                     attempt++

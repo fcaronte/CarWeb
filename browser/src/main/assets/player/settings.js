@@ -278,7 +278,14 @@
         clearInterval(busyTimer);
         clearTimeout(noticeTimer);
         let dots = 0;
-        const draw = () => { box.textContent = text + '.'.repeat(dots % 4); dots++; };
+        // Scritta ferma, solo i puntini cambiano (larghezza fissa, altrimenti il testo centrato balla)
+        const label = document.createTextNode(text);
+        const tail = document.createElement('span');
+        tail.style.cssText = 'display:inline-block;width:1.4em;text-align:left';
+        box.textContent = '';
+        box.appendChild(label);
+        box.appendChild(tail);
+        const draw = () => { tail.textContent = '.'.repeat(dots % 4); dots++; };
         draw();
         box.hidden = false;
         busyTimer = setInterval(draw, 400);
