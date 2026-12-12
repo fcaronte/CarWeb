@@ -277,6 +277,8 @@ object SettingsApi {
         flag("virtual_apps_enabled", { AppSettings.virtualAppsEnabled.value }) { c, v -> AppSettings.setVirtualAppsEnabled(c, v) }
         flag("direct_mode", { AppSettings.directMode.value }) { c, v ->
             AppSettings.setDirectMode(c, v)
+            // Il certificato si scarica da solo, se non c'è (la parte avanzata ha ancora scarica, importa ed elimina)
+            if (v) DirectCertificate.ensureDownloaded(c)
             // Tocco esplicito dell'utente: se serve l'audio senza Shizuku, può chiedere subito la condivisione dello schermo
             com.fcaronte.aabrowser.direct.DirectModeService.apply(c, offerAudioConsent = true)
             // Spenta la modalità diretta, Android Auto torna se l'aveva disattivato CarWeb

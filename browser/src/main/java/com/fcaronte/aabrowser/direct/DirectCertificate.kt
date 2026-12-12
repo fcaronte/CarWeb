@@ -20,7 +20,7 @@ import java.util.Date
 /**
  * Il certificato che il telefono presenta all'autoradio. Le autoradio di serie accettano solo quello di Android Auto (emesso da
  * «Google Automotive Link»): si importa da un file (certificato e chiave, PEM) o si scarica dal repository pubblico
- * iscle/android-auto-certificates, solo quando l'utente lo chiede o ha acceso il rinnovo automatico. Mai nell'APK, mai nei
+ * iscle/android-auto-certificates, quando l'utente lo chiede, accendendo la modalità diretta senza certificato (da solo) o col rinnovo automatico. Mai nell'APK, mai nei
  * backup. Senza niente di tutto questo si usa un certificato proprio, che va bene per le autoradio di prova.
  *
  * Il controllo del download (la catena arriva alla CA di Google fissata sotto, la CA ha firmato il certificato, la chiave è la sua)
@@ -150,6 +150,26 @@ object DirectCertificate {
         } catch (_: Exception) {
             false
         }
+    }
+
+    /**
+     * Accesa la modalità diretta (o all'avvio dell'app con la modalità accesa) senza nessun certificato salvato: lo scarica da solo
+     * e accende il rinnovo automatico, in un thread suo. Il certificato serve a quasi tutte le auto e non c'è ragione di far
+     * cercare il tasto. Se non c'è rete non succede niente: ci si riprova all'avvio successivo. Chi vuole un file suo lo importa
+     * dalla parte avanzata (un certificato importato non si tocca mai).
+     */
+    fun ensureDownloaded(context: Context) {
+        val app = context.applicationContext
+        if (stored(app) != null) return
+        Thread({
+            try {
+                download(app)
+                com.fcaronte.aabrowser.settings.AppSettings.setDirectCertAuto(app, true)
+                com.fcaronte.aabrowser.utils.AppLog.i("DirectCertificate", "no certificate saved: downloaded one")
+            } catch (error: Exception) {
+                com.fcaronte.aabrowser.utils.AppLog.i("DirectCertificate", "automatic download failed: ${error.javaClass.simpleName}")
+            }
+        }, "carweb-direct-cert").start()
     }
 
     /**

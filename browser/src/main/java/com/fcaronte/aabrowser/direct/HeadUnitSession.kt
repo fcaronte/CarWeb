@@ -179,6 +179,11 @@ class HeadUnitSession(
         var end = State.FAILED
         onState(State.CONNECTING)
         try {
+            // Senza certificato lo si scarica qui (build di prova): un passo in meno per chi prova
+            if (!HeadUnitCertificate.stored(context)) {
+                runCatching { HeadUnitCertificate.download(context) }
+                    .onFailure { Log.w(TAG, "automatic certificate download failed: ${it.javaClass.simpleName}") }
+            }
             val headUnit = HeadUnitCertificate.identity(context)
             if (headUnit == null) {
                 end = State.NO_CERTIFICATE

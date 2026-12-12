@@ -589,19 +589,6 @@ internal object SettingsSchema {
             ),
             Card(
                 listOf(
-                    Heading(R.string.direct_step_cert, R.string.direct_step_cert_desc),
-                    Buttons(
-                        descKey = "direct_cert_info",
-                        buttons = listOf(
-                            Btn(R.string.direct_cert_download, act = "direct_cert_download", confirmTap = true),
-                            Btn(R.string.direct_cert_import, nat = "direct_cert_import", outline = true, notPhone = R.string.not_available_in_car),
-                        ),
-                    ),
-                ),
-                showIf = listOf(on("direct_mode")),
-            ),
-            Card(
-                listOf(
                     Heading(R.string.direct_step_perm, R.string.direct_step_perm_desc),
                     Buttons(
                         buttons = listOf(
@@ -730,9 +717,16 @@ internal object SettingsSchema {
                     ),
                 )
             )
-            // Il certificato, oltre allo scaricarlo
+            // Il certificato: si scarica da solo accendendo la modalità diretta; qui a mano, da un file, o da eliminare
             addAll(
                 listOf(
+                    Buttons(
+                        label = R.string.direct_cert_title, descKey = "direct_cert_info",
+                        buttons = listOf(
+                            Btn(R.string.direct_cert_download, act = "direct_cert_download", confirmTap = true),
+                            Btn(R.string.direct_cert_import, nat = "direct_cert_import", outline = true, notPhone = R.string.not_available_in_car),
+                        ),
+                    ),
                     Switch("direct_cert_auto", R.string.direct_cert_auto_label, R.string.direct_cert_auto_desc),
                     Buttons(
                         label = R.string.direct_cert_title,
