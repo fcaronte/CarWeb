@@ -89,6 +89,7 @@ internal object SettingsSchemaJson {
                                 put(b, "nat", button.nat)
                                 put(b, "link", button.link)
                                 put(b, "notPhone", text(button.notPhone))
+                                put(b, "busy", text(button.busy))
                                 put(b)
                             }
                         }

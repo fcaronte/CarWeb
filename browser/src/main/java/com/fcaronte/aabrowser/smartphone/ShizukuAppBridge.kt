@@ -94,6 +94,15 @@ object ShizukuAppBridge {
         }
     }
 
+    /** Accende o spegne il server dell'head unit di Android Auto (con Shizuku, sul telefono, senza mostrare niente). */
+    fun setHeadUnitServer(context: Context, on: Boolean, onResult: (Boolean, String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
+            val reply = service.headUnitServer(on)
+            Log.i(TAG, "headUnitServer($on) -> ${reply.take(200)}")
+            main.post { onResult(reply.startsWith("OK"), reply.substringAfter(':')) }
+        }
+    }
+
     /** Disattiva o riattiva Android Auto (con Shizuku). Il risultato torna sul thread principale. */
     fun setAndroidAutoEnabled(context: Context, enabled: Boolean, onResult: (Boolean, String) -> Unit) {
         run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->

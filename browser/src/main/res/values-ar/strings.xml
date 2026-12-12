@@ -776,6 +776,15 @@
     <string name="headunit_cert_download">تنزيل شهادة الاختبار</string>
     <string name="headunit_cert_done">تم حفظ الشهادة</string>
     <string name="headunit_cert_failed">لم يتم حفظ الشهادة: %1$s</string>
+    <string name="headunit_server_label">خادم Android Auto</string>
+    <string name="headunit_server_desc">يشغّل أو يوقف خادم الوحدة الرئيسية في Android Auto تلقائيًا عبر Shizuku دون إظهار أي شيء على الهاتف. إيقافه يغلق Android Auto.</string>
+    <string name="headunit_server_start">تشغيل الخادم</string>
+    <string name="headunit_server_stop">إيقاف الخادم</string>
+    <string name="headunit_server_started">تم تشغيل الخادم.</string>
+    <string name="headunit_server_stopped">تم إيقاف الخادم.</string>
+    <string name="headunit_server_failed">لم يتغير الخادم: %1$s</string>
+    <string name="headunit_server_starting">جارٍ التشغيل عبر Shizuku، يرجى الانتظار</string>
+    <string name="headunit_server_noshizuku">شغّل Shizuku أولاً وامنح CarWeb الإذن.</string>
     <string name="phone_test_title">تجربة دون مكالمات أو رسائل حقيقية</string>
     <string name="phone_test_intro">رسائل ومكالمات وهمية فقط لرؤية البطاقات على شاشة السيارة. لا يُرسل أو يُتصل بأي شيء.</string>
     <string name="phone_test_message">رسالة وهمية</string>

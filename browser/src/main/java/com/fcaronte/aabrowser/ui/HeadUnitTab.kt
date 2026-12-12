@@ -155,11 +155,24 @@ fun HeadUnitTab(
             // Finita una sessione Android Auto ci mette qualche secondo a rimettersi in ascolto (registro dell'11/12/2026): prima
             // di dire «server spento» si riprova tre volte
             var retries by remember { mutableIntStateOf(0) }
+            var starting by remember { mutableStateOf(false) }
+            // Con Shizuku il server si accende da solo, una volta per apertura della scheda (se non va resta il tasto per riprovare)
+            var autoStarted by remember { mutableStateOf(false) }
             LaunchedEffect(state) {
                 // Android Auto ha restituito lo schermo («Esci»): a schermo intero si torna a CarWeb
                 if (kiosk && state == HeadUnitSession.State.ENDED) onClose()
                 if (state == HeadUnitSession.State.SHOWING) retries = 0
-                else if (state == HeadUnitSession.State.SERVER_OFF && retries < RETRIES) {
+                else if (state == HeadUnitSession.State.SERVER_OFF && !autoStarted &&
+                    com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()
+                ) {
+                    autoStarted = true
+                    starting = true
+                    com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, true) { _, _ ->
+                        starting = false
+                        retries = 0
+                        attempt++
+                    }
+                } else if (state == HeadUnitSession.State.SERVER_OFF && retries < RETRIES) {
                     delay(RETRY_MS)
                     retries++
                     attempt++
@@ -184,7 +197,7 @@ fun HeadUnitTab(
                 }
             }
 
-            if (shown != HeadUnitSession.State.SHOWING) {
+            if (shown != HeadUnitSession.State.SHOWING || starting) {
                 // Fondo nero pieno: la vista del video resta con l'ultimo fotogramma di Android Auto e il messaggio, bianco, non si leggeva
                 Column(
                     modifier = Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) {}.padding(24.dp),
@@ -192,6 +205,7 @@ fun HeadUnitTab(
                     verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                 ) {
                     val message = when {
+                        starting -> R.string.headunit_server_starting
                         shown == HeadUnitSession.State.NO_CERTIFICATE -> R.string.headunit_no_cert
                         shown == HeadUnitSession.State.SERVER_OFF -> R.string.headunit_server_off
                         shown == HeadUnitSession.State.BUSY -> R.string.headunit_busy
@@ -199,8 +213,21 @@ fun HeadUnitTab(
                         shown == HeadUnitSession.State.ENDED -> R.string.headunit_ended
                         else -> R.string.headunit_connecting
                     }
-                    Text(context.getString(message), color = Color.White, textAlign = TextAlign.Center)
-                    if (shown != HeadUnitSession.State.CONNECTING) {
+                    var dots by remember { mutableIntStateOf(0) }
+                    if (starting) LaunchedEffect(Unit) { while (true) { delay(400); dots = (dots + 1) % 4 } }
+                    Text(context.getString(message) + if (starting) ".".repeat(dots) else "", color = Color.White, textAlign = TextAlign.Center)
+                    if (shown != HeadUnitSession.State.CONNECTING && !starting) {
+                        // Con Shizuku il server si accende da solo (Android Auto non lo permette da fuori: tocca la sua voce di menu su uno schermo invisibile)
+                        if (shown == HeadUnitSession.State.SERVER_OFF && com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()) {
+                            Button(onClick = {
+                                starting = true
+                                com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, true) { _, _ ->
+                                    starting = false
+                                    retries = 0
+                                    attempt++
+                                }
+                            }) { Text(context.getString(R.string.headunit_server_start)) }
+                        }
                         Button(onClick = { attempt++ }) { Text(context.getString(R.string.headunit_retry)) }
                         // A schermo intero non c'è la barra con Chiudi: senza questo tasto non si tornerebbe a CarWeb
                         if (kiosk || shown == HeadUnitSession.State.ENDED) Button(onClick = onClose) { Text(context.getString(R.string.vapp_close)) }

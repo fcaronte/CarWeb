@@ -270,6 +270,27 @@
         noticeTimer = setTimeout(() => { box.hidden = true; }, text.length > 60 ? 6000 : 3000);
     }
 
+    // Azioni lente: il messaggio resta con i puntini che si muovono finché l'app non risponde
+    let busyTimer = 0;
+
+    function startBusy(text) {
+        const box = byId('notice');
+        clearInterval(busyTimer);
+        clearTimeout(noticeTimer);
+        let dots = 0;
+        const draw = () => { box.textContent = text + '.'.repeat(dots % 4); dots++; };
+        draw();
+        box.hidden = false;
+        busyTimer = setInterval(draw, 400);
+    }
+
+    function stopBusy() {
+        if (!busyTimer) return;
+        clearInterval(busyTimer);
+        busyTimer = 0;
+        byId('notice').hidden = true;
+    }
+
     function closeModal() {
         const box = byId('modal');
         const was = !box.hidden;
@@ -393,9 +414,11 @@
                 pending--;
                 if (pending === 0) adopt(data);
                 showError('');
+                stopBusy();
                 if (data.result) after(data.result);
             } catch (_) {
                 pending--;
+                stopBusy();
                 notice(S.error);
                 if (pending === 0) load();
             }
@@ -584,6 +607,7 @@
             if (!phone) notice(button.notPhone);
             else native(button.nat);
         } else if (button.act) {
+            if (button.busy) startBusy(button.busy);
             act(button.act, '');
         }
         render();

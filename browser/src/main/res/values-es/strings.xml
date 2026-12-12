@@ -773,6 +773,15 @@
     <string name="headunit_cert_download">Descargar el certificado de prueba</string>
     <string name="headunit_cert_done">Certificado guardado</string>
     <string name="headunit_cert_failed">Certificado no guardado: %1$s</string>
+    <string name="headunit_server_label">Servidor de Android Auto</string>
+    <string name="headunit_server_desc">Enciende o apaga solo el servidor de la unidad principal de Android Auto, con Shizuku, sin mostrar nada en el teléfono. Al apagarlo se cierra Android Auto.</string>
+    <string name="headunit_server_start">Iniciar el servidor</string>
+    <string name="headunit_server_stop">Detener el servidor</string>
+    <string name="headunit_server_started">Servidor iniciado.</string>
+    <string name="headunit_server_stopped">Servidor detenido.</string>
+    <string name="headunit_server_failed">Servidor sin cambios: %1$s</string>
+    <string name="headunit_server_starting">Iniciando con Shizuku, espera</string>
+    <string name="headunit_server_noshizuku">Primero activa Shizuku y dale el permiso a CarWeb.</string>
     <string name="phone_test_title">Prueba sin llamadas ni mensajes reales</string>
     <string name="phone_test_intro">Mensajes y llamadas falsos, solo para ver las tarjetas en la pantalla del coche. No se envía ni se llama a nadie.</string>
     <string name="phone_test_message">Mensaje falso</string>

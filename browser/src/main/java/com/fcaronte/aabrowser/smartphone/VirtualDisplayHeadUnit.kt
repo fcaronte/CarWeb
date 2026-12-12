@@ -1,0 +1,149 @@
+package com.fcaronte.aabrowser.smartphone
+
+import android.content.ComponentName
+import android.graphics.PixelFormat
+import android.media.ImageReader
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.SystemClock
+import android.util.Log
+import android.view.InputDevice
+import android.view.MotionEvent
+
+/**
+ * Accende e spegne il server dell'head unit di Android Auto con i diritti della shell (Shizuku). Il servizio del server non è
+ * esportato (la shell riceve «not exported»), parte solo dal tocco sulla sua voce di menu: quindi si apre la schermata delle
+ * impostazioni di Android Auto su un display virtuale che nessuno vede e si tocca la voce lì. La voce si trova per posizione
+ * (terza del menu a tre puntini), mai per testo, così non dipende dalla lingua del telefono. Non provato su un telefono.
+ */
+private const val AA = "com.google.android.projection.gearhead"
+private const val SERVER = "DeveloperHeadUnitNetworkService"
+private const val FALLBACK_ACTIVITY = "$AA/.companion.settings.DefaultSettingsActivity"
+private const val DUMP_FILE = "/data/local/tmp/carweb_aa_ui.xml"
+private const val MENU_ITEM = 3
+private const val TAG_HU = "CarWebDisplayService"
+
+private val NODE = Regex("""<node [^>]*?clickable="true"[^>]*?bounds="\[(\d+),(\d+)]\[(\d+),(\d+)]"""")
+
+internal fun VirtualDisplayService.headUnitServerImpl(on: Boolean): String {
+    return try {
+        val running = serverRunning()
+        if (!on) {
+            if (!running) return "OK:already off"
+            shell("am", "force-stop", AA)
+            return "OK:Android Auto stopped (${if (waitServer(false, 4000)) "server off" else "server still listed"})"
+        }
+        if (running) return "OK:already on"
+        turnOn()
+    } catch (error: Throwable) {
+        Log.w(TAG_HU, "headUnitServer failed", error)
+        "ERROR:${describe(error)}"
+    }
+}
+
+private fun VirtualDisplayService.turnOn(): String {
+    val width = 1080
+    val height = 1920
+    // Superficie vera da svuotare: senza, l'app potrebbe non disegnare e non avere finestra
+    val thread = HandlerThread("carweb-hu-reader").apply { start() }
+    val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
+    reader.setOnImageAvailableListener({ it.acquireLatestImage()?.close() }, Handler(thread.looper))
+    var displayId = -1
+    try {
+        val created = createDisplay(reader.surface, width, height, 420, false, false)
+        if (!created.startsWith("OK:")) return "ERROR:display: ${created.removePrefix("ERROR:")}"
+        displayId = created.removePrefix("OK:").substringBefore(';').toInt()
+        val component = ComponentName.unflattenFromString(settingsActivity()) ?: return "ERROR:no settings activity"
+        val launched = launch(displayId, component)
+        if (!launched.startsWith("OK")) return "ERROR:launch: $launched"
+        SystemClock.sleep(2500)
+
+        val before = dump(displayId) ?: return "ERROR:uiautomator dump failed on the display (${lastDumpError})"
+        // I tre puntini: il bersaglio cliccabile più in alto a destra, nella fascia alta dello schermo
+        val overflow = before.filter { it.top < height * 0.15 }.maxWithOrNull(compareBy({ it.right }, { -it.top }))
+            ?: return "ERROR:no menu button found (${before.size} clickable)"
+        tap(displayId, overflow.centerX, overflow.centerY)
+        SystemClock.sleep(900)
+
+        val after = dump(displayId) ?: return "ERROR:second dump failed"
+        val known = before.toSet()
+        // Le voci del menu: cliccabili nuove sotto il pulsante, dall'alto in basso
+        val items = after.filter { it !in known && it.top >= overflow.top }.sortedBy { it.top }
+        if (items.size < MENU_ITEM) return "ERROR:menu has ${items.size} items, need $MENU_ITEM"
+        val item = items[MENU_ITEM - 1]
+        tap(displayId, item.centerX, item.centerY)
+        val up = waitServer(true, 6000)
+        Log.i(TAG_HU, "head unit server: items=${items.size} up=$up")
+        return if (up) "OK:server on" else "ERROR:the menu item was tapped but the server did not start (items=${items.size})"
+    } finally {
+        if (displayId > 0) {
+            runCatching { closeApp(displayId) }
+            runCatching { releaseDisplay(displayId) }
+        }
+        runCatching { reader.close() }
+        thread.quitSafely()
+    }
+}
+
+private data class Hit(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+    val centerX get() = (left + right) / 2f
+    val centerY get() = (top + bottom) / 2f
+}
+
+private var lastDumpError = ""
+
+private fun dump(displayId: Int): List<Hit>? {
+    for (args in listOf(arrayOf("uiautomator", "dump", "--display", displayId.toString(), DUMP_FILE), arrayOf("uiautomator", "dump", DUMP_FILE))) {
+        val out = shell(*args)
+        val xml = shell("cat", DUMP_FILE)
+        if (xml.contains("<hierarchy")) {
+            return NODE.findAll(xml).map {
+                val (l, t, r, b) = it.destructured
+                Hit(l.toInt(), t.toInt(), r.toInt(), b.toInt())
+            }.filter { it.right > it.left && it.bottom > it.top }.toList()
+        }
+        lastDumpError = out.take(120)
+    }
+    return null
+}
+
+private fun VirtualDisplayService.tap(displayId: Int, x: Float, y: Float) {
+    val now = SystemClock.uptimeMillis()
+    for ((action, at) in listOf(MotionEvent.ACTION_DOWN to now, MotionEvent.ACTION_UP to now + 60)) {
+        val event = MotionEvent.obtain(now, at, action, x, y, 0)
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        try {
+            inject(event, displayId)
+        } finally {
+            event.recycle()
+        }
+        SystemClock.sleep(60)
+    }
+}
+
+private fun serverRunning(): Boolean = shell("dumpsys", "activity", "services", AA).contains(SERVER)
+
+private fun waitServer(want: Boolean, timeoutMs: Long): Boolean {
+    val end = SystemClock.uptimeMillis() + timeoutMs
+    while (SystemClock.uptimeMillis() < end) {
+        if (serverRunning() == want) return true
+        SystemClock.sleep(400)
+    }
+    return false
+}
+
+/** L'attività con cui Android Auto si apre sul telefono (la sua icona), dal sistema; quella nota se non risponde. */
+private fun settingsActivity(): String {
+    val line = shell("cmd", "package", "resolve-activity", "--brief", "-c", "android.intent.category.LAUNCHER", AA)
+        .lines().map { it.trim() }.lastOrNull { it.startsWith("$AA/") }
+    return line ?: FALLBACK_ACTIVITY
+}
+
+private fun shell(vararg command: String): String = try {
+    val process = ProcessBuilder(*command).redirectErrorStream(true).start()
+    val text = process.inputStream.bufferedReader().use { it.readText() }
+    process.waitFor()
+    text
+} catch (error: Exception) {
+    ""
+}

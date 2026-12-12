@@ -109,4 +109,11 @@ interface IVirtualDisplayService {
      * BLUETOOTH_PRIVILEGED: la shell ce l'ha già, un'app normale no. "OK:<dettagli>" o "ERROR:<motivo>".
      */
     String connectBluetoothDevice(String address) = 25;
+
+    /**
+     * Accende o spegne il server dell'head unit di Android Auto (porta 5277), che l'app non può avviare (servizio non esportato).
+     * Accendere: apre le sue impostazioni su un display virtuale invisibile, tocca i tre puntini e la terza voce (per posizione,
+     * non per testo: vale in ogni lingua) e chiude. Spegnere: ferma Android Auto (`am force-stop`). "OK:<dettagli>" o "ERROR:<motivo>".
+     */
+    String headUnitServer(boolean on) = 26;
 }

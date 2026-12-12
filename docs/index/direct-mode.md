@@ -53,6 +53,9 @@ chiave di un'autoradio di un costruttore, repository di terzi): senza, non esist
   chiude subito), identità «Google / Desktop Head Unit» (fissa: con «CarWeb» AA non mostrava le app di origini sconosciute), stato di
   guida (libero da fermi, con stato sconosciuto o con la Modalità passeggero; in movimento 2|8|16), video ricevuto e tocchi mandati.
 - `direct/HeadUnitAudio.kt` — l'audio ricevuto, su un uso che AA non cattura (sveglia/accessibilità, scelta `headunit_audio`); mai focus audio.
+- `smartphone/VirtualDisplayHeadUnit.kt` (+ `headUnitServer` nell'AIDL, `ShizukuAppBridge.setHeadUnitServer`) — con Shizuku accende il server
+  di Android Auto aprendo le sue impostazioni su un display virtuale invisibile e toccando la terza voce del menu a tre puntini (per posizione,
+  non per testo); lo spegne con `am force-stop`. Pulsanti in Impostazioni (gruppo Android Auto) e nella scheda a «server spento».
 - `direct/HeadUnitMic.kt` — il microfono chiesto da AA (Gemini): quello dell'auto con la modalità diretta (`DirectMic.startRelay`), altrimenti il telefono.
 - `direct/HeadUnitScreen.kt` — risoluzione, margini (forma del riquadro) e DPI dichiarati (test `HeadUnitScreenTest`).
 - `direct/HeadUnitVideo.kt` — decoder H.264 sulla superficie. `direct/HeadUnitCertificate.kt` — certificato di un'autoradio vera,

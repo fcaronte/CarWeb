@@ -515,6 +515,26 @@ object SettingsApi {
             } catch (error: Exception) {
                 Outcome(notice = app.getString(R.string.headunit_cert_failed, error.message ?: error.javaClass.simpleName))
             }
+            "headunit_server_on", "headunit_server_off" -> {
+                val on = name == "headunit_server_on"
+                if (!com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()) {
+                    Outcome(notice = app.getString(R.string.headunit_server_noshizuku))
+                } else {
+                    val latch = java.util.concurrent.CountDownLatch(1)
+                    var done = false
+                    var detail = ""
+                    com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(app, on) { ok, text ->
+                        done = ok
+                        detail = text
+                        latch.countDown()
+                    }
+                    latch.await(40, java.util.concurrent.TimeUnit.SECONDS)
+                    Outcome(
+                        notice = if (done) app.getString(if (on) R.string.headunit_server_started else R.string.headunit_server_stopped)
+                        else app.getString(R.string.headunit_server_failed, detail.ifBlank { "timeout" })
+                    )
+                }
+            }
             "direct_cert_download" -> try {
                 val stored = DirectCertificate.download(context)
                 Outcome(notice = app.getString(R.string.direct_cert_done) + " " + directCertInfo(context, app))

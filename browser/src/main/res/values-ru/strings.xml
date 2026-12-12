@@ -774,6 +774,15 @@
     <string name="headunit_cert_download">Скачать тестовый сертификат</string>
     <string name="headunit_cert_done">Сертификат сохранён</string>
     <string name="headunit_cert_failed">Сертификат не сохранён: %1$s</string>
+    <string name="headunit_server_label">Сервер Android Auto</string>
+    <string name="headunit_server_desc">Сам включает или выключает сервер головного устройства Android Auto через Shizuku, ничего не показывая на телефоне. При выключении Android Auto закрывается.</string>
+    <string name="headunit_server_start">Запустить сервер</string>
+    <string name="headunit_server_stop">Остановить сервер</string>
+    <string name="headunit_server_started">Сервер запущен.</string>
+    <string name="headunit_server_stopped">Сервер остановлен.</string>
+    <string name="headunit_server_failed">Сервер не изменён: %1$s</string>
+    <string name="headunit_server_starting">Запуск через Shizuku, подождите</string>
+    <string name="headunit_server_noshizuku">Сначала включите Shizuku и дайте разрешение CarWeb.</string>
     <string name="phone_test_title">Проверка без настоящих звонков и сообщений</string>
     <string name="phone_test_intro">Поддельные сообщения и звонки, только чтобы увидеть карточки на экране автомобиля. Ничего не отправляется и не вызывается.</string>
     <string name="phone_test_message">Поддельное сообщение</string>

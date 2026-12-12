@@ -236,6 +236,8 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
      * Android Auto si disattiva o si riattiva con `pm` (la shell di Shizuku può): solo per il suo pacchetto e solo queste due
      * azioni, mai una riga di comando data dall'app. Non si disinstalla e non si toccano i suoi dati.
      */
+    override fun headUnitServer(on: Boolean): String = headUnitServerImpl(on)
+
     @Synchronized
     override fun setAndroidAutoEnabled(enabled: Boolean): String = try {
         val command = if (enabled) arrayOf("pm", "enable", "--user", "0", ANDROID_AUTO) else arrayOf("pm", "disable-user", "--user", "0", ANDROID_AUTO)

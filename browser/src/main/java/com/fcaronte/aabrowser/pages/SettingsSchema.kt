@@ -42,6 +42,8 @@ internal object SettingsSchema {
         val outline: Boolean = false,
         val confirmTap: Boolean = false,
         val notPhone: Int = 0,
+        /** Testo mostrato con i puntini animati finché l'azione non risponde (azioni lente). */
+        val busy: Int = 0,
     )
 
     /** Se si sceglie [value] e [unlessKey] non vale "1", la scelta passa da una finestra del telefono invece di salvarsi. */
@@ -187,6 +189,13 @@ internal object SettingsSchema {
                 Option("off", R.string.headunit_audio_off),
             ),
             buttons = true,
+        ),
+        Buttons(
+            label = R.string.headunit_server_label, desc = R.string.headunit_server_desc,
+            buttons = listOf(
+                Btn(R.string.headunit_server_start, act = "headunit_server_on", busy = R.string.headunit_server_starting),
+                Btn(R.string.headunit_server_stop, act = "headunit_server_off", outline = true),
+            ),
         ),
         Buttons(
             label = R.string.headunit_cert_label, desc = R.string.headunit_cert_desc,
