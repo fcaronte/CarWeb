@@ -1013,11 +1013,17 @@ fun MainScreen(
                                 onExit = {
                                     // Con la modalità diretta «Esci» riporta l'autoradio alla sua schermata, senza chiudere il collegamento
                                     if (com.fcaronte.aabrowser.direct.DirectState.leave()) return@NavigationOverlay
-                                    try {
-                                        val activity = context as? Activity
-                                        activity?.finishAndRemoveTask()
-                                        Process.killProcess(Process.myPid())
-                                    } catch (_: Exception) { (context as? Activity)?.finish() }
+                                    // Se il server l'ha acceso CarWeb aspetta che si spenga: il servizio di Shizuku muore con il processo
+                                    HeadUnitState.afterServerStop(
+                                        context,
+                                        onWait = { feedbackMessage = localizedContext.getString(R.string.headunit_server_stopping) }
+                                    ) {
+                                        try {
+                                            val activity = context as? Activity
+                                            activity?.finishAndRemoveTask()
+                                            Process.killProcess(Process.myPid())
+                                        } catch (_: Exception) { (context as? Activity)?.finish() }
+                                    }
                                 }
                             )
                             }

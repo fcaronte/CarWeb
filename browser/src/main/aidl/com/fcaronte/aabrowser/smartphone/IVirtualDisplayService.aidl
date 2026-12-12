@@ -116,4 +116,10 @@ interface IVirtualDisplayService {
      * non per testo: vale in ogni lingua) e chiude. Spegnere: lo stesso tocco sulla stessa voce. "OK:<dettagli>" o "ERROR:<motivo>".
      */
     String headUnitServer(boolean on) = 26;
+
+    /**
+     * Ferma il server chiudendo Android Auto (`am force-stop`): immediato, ma chiude anche una sessione vera di Android Auto.
+     * Serve all'uscita da CarWeb, dove il tocco di menu (una decina di secondi) non farebbe in tempo. "OK:<dettagli>" o "ERROR:<motivo>".
+     */
+    String forceStopHeadUnitServer() = 27;
 }

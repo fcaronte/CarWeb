@@ -80,8 +80,21 @@ object HeadUnitState {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_STARTED, started).apply()
     }
 
+    // Lo spegnimento col tocco di menu dura una decina di secondi, e il servizio di Shizuku muore con il processo di CarWeb: uscire
+    // (killProcess) a metà lo interrompeva (registro del 12/12/2026: «stopping the server» e dopo 9 s il processo ucciso)
+    private var stopping = false
+    private val afterStop = mutableListOf<() -> Unit>()
+    private const val STOP_WAIT_MS = 25_000L
+
+    private fun runAfterStopActions() {
+        val actions = afterStop.toList()
+        afterStop.clear()
+        actions.forEach { it() }
+    }
+
     /** Lo spegne se l'ha acceso CarWeb e Shizuku c'è (stesso tocco di menu dell'avvio, non chiude Android Auto). */
-    fun stopIfStartedByUs(context: Context) {
+    fun stopIfStartedByUs(context: Context, fast: Boolean = false) {
+        if (stopping) return
         val remembered = startedByUs ||
             context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_STARTED, false)
         if (!remembered) {
@@ -90,9 +103,37 @@ object HeadUnitState {
         }
         markStarted(context, false)
         if (com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()) {
-            Log.i("HeadUnitTab", "stopping the server (started by CarWeb)")
-            com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, false) { _, _ -> }
+            Log.i("HeadUnitTab", "stopping the server (started by CarWeb${if (fast) ", force-stop" else ""})")
+            stopping = true
+            val done: (Boolean, String) -> Unit = { _, _ ->
+                stopping = false
+                runAfterStopActions()
+            }
+            // All'uscita: arresto forzato di Android Auto (subito) invece del tocco di menu (una decina di secondi)
+            if (fast) com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.forceStopHeadUnitServer(context.applicationContext, done)
+            else com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, false, done)
         }
+    }
+
+    /**
+     * Esegue [action] (l'uscita da CarWeb) quando il server si è fermato: se serve lo spegne prima, e aspetta la fine dello
+     * spegnimento già in corso, al massimo [STOP_WAIT_MS]. Sul thread principale.
+     */
+    fun afterServerStop(context: Context, onWait: () -> Unit = {}, action: () -> Unit) {
+        stopIfStartedByUs(context, fast = true)
+        if (!stopping) {
+            action()
+            return
+        }
+        Log.i("HeadUnitTab", "exit waits for the server to stop")
+        onWait()
+        afterStop += action
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            if (afterStop.isNotEmpty()) {
+                Log.i("HeadUnitTab", "exit: the stop took too long")
+                runAfterStopActions()
+            }
+        }, STOP_WAIT_MS)
     }
 
     /** Chiesto dalle Impostazioni o dalla home: la Main apre la scheda. */

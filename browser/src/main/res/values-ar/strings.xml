@@ -785,6 +785,7 @@
     <string name="headunit_server_failed">لم يتغير الخادم: %1$s</string>
     <string name="headunit_server_forcestop">بدون Shizuku، اضغط «فرض الإيقاف» في هذه الشاشة: سيؤدي ذلك إلى إغلاق Android Auto أيضًا.</string>
     <string name="headunit_server_starting">جارٍ التشغيل عبر Shizuku، يرجى الانتظار</string>
+    <string name="headunit_server_stopping">جارٍ إيقاف الخادم عبر Shizuku، يرجى الانتظار…</string>
     <string name="headunit_server_noshizuku">شغّل Shizuku أولاً وامنح CarWeb الإذن.</string>
     <string name="phone_test_title">تجربة دون مكالمات أو رسائل حقيقية</string>
     <string name="phone_test_intro">رسائل ومكالمات وهمية فقط لرؤية البطاقات على شاشة السيارة. لا يُرسل أو يُتصل بأي شيء.</string>

@@ -782,6 +782,7 @@
     <string name="headunit_server_failed">Servidor não alterado: %1$s</string>
     <string name="headunit_server_forcestop">Sem o Shizuku, toque em “Forçar parada” nesta tela: isso também fecha o Android Auto.</string>
     <string name="headunit_server_starting">Iniciando com o Shizuku, aguarde</string>
+    <string name="headunit_server_stopping">A parar o servidor com o Shizuku, aguarde…</string>
     <string name="headunit_server_noshizuku">Ative primeiro o Shizuku e dê a permissão ao CarWeb.</string>
     <string name="phone_test_title">Teste sem chamadas nem mensagens reais</string>
     <string name="phone_test_intro">Mensagens e chamadas falsas, só para ver os cartões no ecrã do carro. Nada é enviado nem chamado.</string>

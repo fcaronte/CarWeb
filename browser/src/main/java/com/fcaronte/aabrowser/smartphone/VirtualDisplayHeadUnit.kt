@@ -46,6 +46,18 @@ internal fun VirtualDisplayService.headUnitServerImpl(on: Boolean): String {
     }
 }
 
+internal fun forceStopServerImpl(): String = try {
+    if (!serverRunning()) {
+        "OK:already off"
+    } else {
+        shell("am", "force-stop", AA)
+        "OK:server ${if (waitServer(false, 4000)) "off" else "still listed"} (force-stop)"
+    }
+} catch (error: Throwable) {
+    Log.w(TAG_HU, "forceStop failed", error)
+    "ERROR:${error.javaClass.simpleName}: ${error.message}"
+}
+
 private fun VirtualDisplayService.toggleServer(want: Boolean): String {
     val width = 1080
     val height = 1920

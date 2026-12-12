@@ -238,6 +238,8 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
      */
     override fun headUnitServer(on: Boolean): String = headUnitServerImpl(on)
 
+    override fun forceStopHeadUnitServer(): String = forceStopServerImpl()
+
     @Synchronized
     override fun setAndroidAutoEnabled(enabled: Boolean): String = try {
         val command = if (enabled) arrayOf("pm", "enable", "--user", "0", ANDROID_AUTO) else arrayOf("pm", "disable-user", "--user", "0", ANDROID_AUTO)

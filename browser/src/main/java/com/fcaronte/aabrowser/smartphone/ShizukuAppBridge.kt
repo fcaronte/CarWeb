@@ -103,6 +103,15 @@ object ShizukuAppBridge {
         }
     }
 
+    /** Ferma il server chiudendo Android Auto (con Shizuku): immediato, chiude anche una sessione vera. Per l'uscita da CarWeb. */
+    fun forceStopHeadUnitServer(context: Context, onResult: (Boolean, String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
+            val reply = service.forceStopHeadUnitServer()
+            Log.i(TAG, "forceStopHeadUnitServer -> ${reply.take(200)}")
+            main.post { onResult(reply.startsWith("OK"), reply.substringAfter(':')) }
+        }
+    }
+
     /** Disattiva o riattiva Android Auto (con Shizuku). Il risultato torna sul thread principale. */
     fun setAndroidAutoEnabled(context: Context, enabled: Boolean, onResult: (Boolean, String) -> Unit) {
         run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
