@@ -129,7 +129,13 @@ internal fun runMainResume(context: Context, host: MainStartupHost) {
     if (!host.inCar && com.fcaronte.aabrowser.mediaservice.MediaSessionManager.carPageIsPlaying()) return
     // La ripresa è per quando si torna in auto: aprendo a mano l'app sul telefono, lontano dall'auto, non riparte niente (e la
     // ripresa resta per l'auto). La schermata che la ripresa apre da sola, per poi mandarla dietro, non è questo caso
-    if (!host.inCar && !MainResume.phoneForResumeOnly.value && !com.fcaronte.aabrowser.voice.ResumeGate.carConnected) return
+    if (!host.inCar && !MainResume.phoneForResumeOnly.value && !com.fcaronte.aabrowser.voice.ResumeGate.carConnected) {
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i(
+            "ResumePoint",
+            "start on the phone, not in the car: nothing is resumed (saved=${AppSettings.mainResumeUrl.value.isNotEmpty() || AppSettings.wideResumeUrl.value.isNotEmpty()})"
+        )
+        return
+    }
 
     // 2b. L'app del telefono che suonava sullo schermo dell'auto (con Shizuku): si riapre e si prova a premere play
     if (host.inCar && !host.commandOpenedPage && !wideKeepsAudio && com.fcaronte.aabrowser.voice.ResumeGate.mayResume(true)) {
