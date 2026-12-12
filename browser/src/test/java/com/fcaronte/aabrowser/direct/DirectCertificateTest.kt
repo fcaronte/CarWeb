@@ -52,6 +52,16 @@ class DirectCertificateTest {
         for (code in listOf(403, 429, 500, 503)) assertFalse(DirectCertificate.statusError(code) is DirectCertificate.Unavailable)
     }
 
+    @Test fun headUnitImportTakesTheTwoFilesInAnyOrder() {
+        assertTrue(HeadUnitCertificate.pair(listOf(aKey, aCert)) == (aCert to aKey))
+    }
+
+    @Test fun headUnitImportRejectsWrongFiles() {
+        val otherKey = pem("PRIVATE KEY", b.keyPair.private.encoded)
+        assertThrows(DirectCertificate.Invalid::class.java) { HeadUnitCertificate.pair(listOf(aCert, otherKey)) }
+        assertThrows(DirectCertificate.Invalid::class.java) { HeadUnitCertificate.pair(listOf(aCert)) }
+    }
+
     @Test fun usbModelsMatchTheFilter() {
         assertTrue("Android Auto" in UsbAccessoryTransport.MODELS)
         assertTrue("Android Open Automotive Protocol" in UsbAccessoryTransport.MODELS)

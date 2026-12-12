@@ -49,11 +49,47 @@ object DirectAndroidAuto {
             null
         }
         if (service == null) {
-            android.util.Log.i("DirectMode", "Android Auto notification access: no listener service found")
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto notification access: no listener service found")
             return
         }
         ShizukuAppBridge.allowNotificationListener(app, "$PACKAGE/${service.name}") { ok, reason ->
-            android.util.Log.i("DirectMode", "Android Auto notification access re-granted=$ok ${if (ok) "" else reason}")
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto notification access re-granted=$ok ${if (ok) "" else reason}")
+        }
+    }
+
+    private const val KEY_LENT = "lent_for_session"
+
+    /** Vero mentre si sta riattivando: la scheda di Android Auto aspetta prima di accendere il server. */
+    val lending = androidx.compose.runtime.mutableStateOf(false)
+
+    /**
+     * Android Auto disattivato da CarWeb per lasciare il cavo alla modalità diretta, ma serve dentro CarWeb («Android Auto
+     * dentro CarWeb»): a collegamento fatto si riattiva (l'accessorio è già di CarWeb) e [takeBack] lo toglie di nuovo alla fine.
+     */
+    fun lend(context: Context) {
+        val app = context.applicationContext
+        if (!com.fcaronte.aabrowser.settings.AppSettings.headUnitEnabled.value || !disabledByUs(app) || state(app) != State.DISABLED) return
+        if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) return
+        lending.value = true
+        ShizukuAppBridge.setAndroidAutoEnabled(app, true) { ok, reason ->
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto re-enabled for this session=$ok ${if (ok) "" else reason}")
+            if (ok) {
+                app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LENT, true).apply()
+                allowNotifications(app)
+            }
+            lending.value = false
+        }
+    }
+
+    /** Lo disattiva di nuovo se era stato riattivato da [lend]. */
+    fun takeBack(context: Context) {
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(KEY_LENT, false)) return
+        if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) return
+        setEnabled(app, false) { ok, reason ->
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto disabled again after the session=$ok ${if (ok) "" else reason}")
+            if (ok) prefs.edit().putBoolean(KEY_LENT, false).apply()
         }
     }
 
@@ -86,11 +122,11 @@ object DirectAndroidAuto {
             return
         }
         if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) {
-            android.util.Log.i("DirectMode", "direct mode off: Android Auto stays disabled until Shizuku is ready")
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "direct mode off: Android Auto stays disabled until Shizuku is ready")
             return
         }
         setEnabled(app, true) { ok, reason ->
-            android.util.Log.i("DirectMode", "direct mode off: Android Auto re-enabled=$ok ${if (ok) "" else reason}")
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "direct mode off: Android Auto re-enabled=$ok ${if (ok) "" else reason}")
             if (ok) allowNotifications(app)
         }
     }

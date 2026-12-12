@@ -59,8 +59,10 @@ class PhoneTrackpad(private val density: Float) {
                 val dx = x - lastX
                 val dy = y - lastY
                 travel += hypot(dx, dy)
-                // Sotto la soglia è il tremolio di un tocco: il puntatore resta dov'è
-                if (travel > SLOP_DP && (dx != 0f || dy != 0f)) {
+                // Sotto la soglia è il tremolio di un tocco. Il puntatore da solo parte quasi subito (con la soglia del tocco restava
+                // fermo e poi scattava); scorrimento e trascinamento aspettano quella intera, per non nascere da un tocco
+                val start = if (mostFingers == 1 && !dragArmed) MOVE_START_DP else SLOP_DP
+                if (travel > start && (dx != 0f || dy != 0f)) {
                     if (mostFingers == 1) {
                         if (dragArmed && !dragging) {
                             dragging = true
@@ -111,6 +113,7 @@ class PhoneTrackpad(private val density: Float) {
 
     private companion object {
         const val SLOP_DP = 10f
+        const val MOVE_START_DP = 3f
         const val TAP_MS = 300L
         const val HOLD_MS = 700L
         const val DRAG_WINDOW_MS = 300L

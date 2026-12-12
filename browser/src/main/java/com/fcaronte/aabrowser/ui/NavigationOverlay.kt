@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.automirrored.filled.ViewSidebar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -313,13 +314,32 @@ fun NavigationOverlay(
                             },
                         ).toMutableList().also { items ->
                             // Al centro del primo anello (tra AdBlock e desktop), sempre in vista: con un'app del telefono davanti mostra e
-                            // nasconde la sua barra; fuori dalle app accende il dock della Main, e da lì il tasto rotondo apre e chiude il dock
+                            // nasconde la sua barra; fuori dalle app accende il dock della Main, e da lì il tasto rotondo apre e chiude il dock.
+                            // Con un'app davanti (o a fianco) il tasto del dock sta a parte, accanto alle Impostazioni
+                            if (appBarVisible != null) {
+                                items.add(
+                                    items.size - 1,
+                                    MenuItem(Icons.AutoMirrored.Filled.ViewSidebar, R.string.main_dock_label) {
+                                        onInteraction()
+                                        onEnableDock()
+                                        onShowMenuChange(false)
+                                    }
+                                )
+                            }
                             val visible = appBarVisible ?: false
                             items.add(
                                 1,
                                 MenuItem(
-                                    if (visible) Icons.AutoMirrored.Filled.MenuOpen else Icons.Default.Menu,
-                                    if (visible) R.string.vapp_sidebar_hide else R.string.vapp_sidebar_show
+                                    when {
+                                        appBarVisible == null -> Icons.AutoMirrored.Filled.ViewSidebar
+                                        visible -> Icons.AutoMirrored.Filled.MenuOpen
+                                        else -> Icons.Default.Menu
+                                    },
+                                    when {
+                                        appBarVisible == null -> R.string.main_dock_label
+                                        visible -> R.string.vapp_sidebar_hide
+                                        else -> R.string.vapp_sidebar_show
+                                    }
                                 ) {
                                     onInteraction()
                                     if (appBarVisible != null) onToggleAppBar() else onEnableDock()

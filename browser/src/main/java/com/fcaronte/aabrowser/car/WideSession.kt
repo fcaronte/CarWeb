@@ -1,6 +1,7 @@
 package com.fcaronte.aabrowser.car
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.util.Log
 import androidx.car.app.CarContext
 import com.fcaronte.aabrowser.voice.VoiceCommandRouter
@@ -20,7 +21,14 @@ class WideSession : Session() {
     override fun onCreateScreen(intent: Intent): Screen {
         Log.d(TAG, "onCreateScreen: ${describe(intent)}")
         if (MainHandOver.isAssistantOpen(intent) && MainHandOver.wantsMain()) MainHandOver.openMainSoon(carContext)
-        return WideScreen(carContext)
+        return WideScreen(carContext).also { screen = it }
+    }
+
+    private var screen: WideScreen? = null
+
+    // Android Auto passa da chiaro a scuro (giorno e notte): la sidebar lo segue
+    override fun onCarConfigurationChanged(newConfiguration: Configuration) {
+        screen?.applySidebarColors()
     }
 
     override fun onNewIntent(intent: Intent) {

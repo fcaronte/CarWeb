@@ -1,12 +1,15 @@
 package com.fcaronte.aabrowser.input
 
 /**
- * La freccia dell'auto tenuta premuta: il puntatore continua a muoversi, piano all'inizio e poi più veloce fino a un
+ * La freccia dell'auto tenuta premuta: il puntatore parte subito, senza scatto, piano all'inizio e poi più veloce fino a un
  * massimo. Il tempo lo conta l'app: le auto mandano la pressione, al più una ripetizione, e poi il rilascio.
  */
 object KeyGlide {
-    /** Da quanto il tasto è giù prima che il movimento diventi continuo. */
+    /** Quanto resta lento prima di accelerare (e quanto aspetta la pressione che fa solo comparire il puntatore). */
     const val DELAY_MS = 300L
+
+    /** Lo spostamento minimo di un colpetto, in larghezze dello schermo: certe auto rilasciano il tasto subito. */
+    const val TAP_STEP = 1f / 48f
     const val TICK_MS = 16L
 
     /** Oltre questo il movimento si ferma da solo: il rilascio del tasto si è perso. */

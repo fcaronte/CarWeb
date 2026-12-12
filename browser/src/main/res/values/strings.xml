@@ -602,7 +602,7 @@
     <string name="direct_cert_import">Import files</string>
     <string name="direct_cert_delete">Delete</string>
     <string name="direct_cert_auto_label">Renew the downloaded certificate automatically</string>
-    <string name="direct_cert_auto_desc">Looks for the new certificate by itself (two weeks before the expiry, or when a new one is published), contacting the public repository iscle/android-auto-certificates. Off by default.</string>
+    <string name="direct_cert_auto_desc">Looks for the new certificate by itself (two weeks before the expiry, or when a new one is published), contacting the public repository iscle/android-auto-certificates.</string>
     <string name="direct_cert_done">Certificate saved</string>
     <string name="direct_cert_failed">Certificate not saved: %1$s</string>
     <string name="direct_cert_bad">Two files are needed: the certificate and the key (PEM)</string>
@@ -722,7 +722,7 @@
     <string name="bt_input_label">Trackpad, mouse and keyboard</string>
     <string name="bt_input_desc">Control the car screen with the phone used as a trackpad, or with a Bluetooth mouse or keyboard. The control screen must stay open on the phone. Shortcut: long-press the CarWeb icon and choose Trackpad.</string>
     <string name="bt_input_open">Open</string>
-    <string name="bt_pointer_speed">Pointer speed: %1$d%%</string>
+    <string name="bt_pointer_speed">Trackpad and pointer speed: %1$d%%</string>
     <string name="bt_input_title">Trackpad, mouse and keyboard</string>
     <string name="bt_input_on">Controlling %1$s on the car screen</string>
     <string name="bt_input_off">No CarWeb screen is in front on the car. Open CarWeb or CarWebWide there.</string>
@@ -877,10 +877,10 @@
     <string name="headunit_dpi">DPI: %d</string>
     <string name="headunit_dpi_desc">Higher: bigger buttons and text. Lower: more fits on the screen. Applies the next time you open it.</string>
     <string name="headunit_resolution">Resolution</string>
-    <string name="headunit_cert_desc">Android Auto only talks to a car that shows it a car maker\'s certificate. This downloads a public test one.</string>
+    <string name="headunit_cert_desc">Android Auto only talks to a car that shows it a car maker\'s certificate. This downloads a public test one. If the download stops working, import the certificate and key (two PEM files).</string>
     <string name="headunit_connecting">Connecting to Android Auto…</string>
     <string name="headunit_failed">No answer. In Android Auto turn \"Start head unit server\" off and on again, then retry.</string>
-    <string name="headunit_no_cert">Download the certificate first, in Settings.</string>
+    <string name="headunit_no_cert">Download or import the certificate first, in Settings.</string>
     <string name="headunit_retry">Retry</string>
     <string name="headunit_ended">Android Auto closed the screen.</string>
     <string name="headunit_open">Android Auto</string>
@@ -918,4 +918,11 @@
     <string name="headunit_consent_title">Android Auto inside CarWeb</string>
     <string name="headunit_consent_message">CarWeb downloads a certificate and private key of a car stereo (a car maker\'s), published in a public third-party repository, and uses them to introduce itself to Android Auto as a development head unit. They are not CarWeb\'s: they stay only on this phone and never go in a backup. Turn this on only if you accept it.</string>
     <string name="headunit_consent_accept">I accept</string>
+    <string name="headunit_server_restart">Restart server</string>
+    <string name="headunit_elsewhere">Android Auto is already open on the other screen.</string>
+    <string name="wide_sidebar_force_color_label">Force sidebar color</string>
+    <string name="wide_sidebar_force_color_desc">Otherwise the sidebar follows Android Auto\'s light or dark theme</string>
+    <string name="wide_sidebar_color_label">Sidebar color</string>
+    <string name="wide_sidebar_light">Light</string>
+    <string name="wide_sidebar_dark">Dark</string>
 </resources>

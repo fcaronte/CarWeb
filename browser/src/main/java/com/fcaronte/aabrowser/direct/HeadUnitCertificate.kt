@@ -21,12 +21,12 @@ import java.util.Base64
  * [DirectCertificate] controlla per il certificato da telefono), finito nei progetti open source
  * (aasdk/OpenAuto/Crankshaft, che con questo girano da anni contro Android Auto vero — Waze e Maps compresi,
  * secondo l'utente) e pubblicato con la sua chiave privata in chiaro: chiunque lo scarica può presentarsi come
- * quell'autoradio.
+ * quell'autoradio. Se il repository sparisce, i due file si importano a mano ([importFiles]).
  *
  * Diverso dal certificato da TELEFONO di [DirectCertificate] (quello vale per quando CarWeb fa il telefono nella
  * modalità diretta normale; questo per quando CarWeb finge di essere l'autoradio verso Android Auto vero, nel
- * solo `HeadUnitProbe`). Mai nell'APK né nel repository: si scarica solo se l'utente lo chiede esplicitamente,
- * dallo stesso repository che il progetto aasdk usa (`opencardev/aasdk`, erede di `f1xpl/aasdk`).
+ * solo «Android Auto dentro CarWeb»). Mai nell'APK né nel repository: si scarica solo dopo che l'utente ha acceso
+ * la funzione, dallo stesso repository che il progetto aasdk usa (`opencardev/aasdk`, erede di `f1xpl/aasdk`).
  */
 object HeadUnitCertificate {
     private const val CERT_URL = "https://raw.githubusercontent.com/opencardev/aasdk/master/cert/headunit.crt"
@@ -74,6 +74,26 @@ object HeadUnitCertificate {
         requireNotNull(parsedKey)
         certFile(context).writeText(cert)
         keyFile(context).writeText(key)
+    }
+
+    /** Da due file scelti dall'utente, in qualunque ordine, per quando il repository non c'è più: certificato e chiave (PEM). */
+    fun importFiles(context: Context, texts: List<String>) {
+        val (cert, key) = pair(texts)
+        certFile(context).writeText(cert)
+        keyFile(context).writeText(key)
+    }
+
+    /** Il certificato e la sua chiave tra i testi scelti; lancia [DirectCertificate.Invalid] se mancano o non sono una coppia. */
+    internal fun pair(texts: List<String>): Pair<String, String> {
+        val cert = texts.firstOrNull { it.contains("BEGIN CERTIFICATE") } ?: throw DirectCertificate.Invalid("no certificate")
+        val key = texts.firstOrNull { it.contains("PRIVATE KEY") } ?: throw DirectCertificate.Invalid("no private key")
+        try {
+            val leaf = CertificateFactory.getInstance("X.509").generateCertificate(cert.byteInputStream()) as X509Certificate
+            DirectCertificate.requireKeyMatches(leaf, parseKey(key))
+        } catch (error: Exception) {
+            throw DirectCertificate.Invalid(error.message ?: "unreadable certificate or key")
+        }
+        return cert to key
     }
 
     private fun parseKey(pem: String): PrivateKey {

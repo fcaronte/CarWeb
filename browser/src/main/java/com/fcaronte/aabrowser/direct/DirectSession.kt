@@ -77,6 +77,11 @@ internal class DirectSession(
         KnobPointer({ projection.window }, { projection.isShown }, { projection.covered }, main)
     }
     private var carPad: CarPad? = null
+    private var voiceKeyToAndroidAuto = false
+    private val btTarget = com.fcaronte.aabrowser.ui.DirectBtTarget(
+        decor = { projection.window },
+        isShown = { !closed && projection.isShown && videoProjected && !DrivingState.isLocked },
+    )
     private var inputLogged = 0
     private var touch: DirectTouch? = null
 
@@ -301,6 +306,9 @@ internal class DirectSession(
         // sveglio, con la schermata di attesa nera, finché la sessione c'è (come per le app del telefono sull'auto)
         if (com.fcaronte.aabrowser.settings.AppSettings.directKeepAwake.value) VirtualScreenPower.setInUse(context, this, true)
         DirectState.active.value = true
+        // Il trackpad del telefono (BtInputActivity) comanda anche lo schermo della modalità diretta
+        main.post { if (!closed) com.fcaronte.aabrowser.input.BtInputRouter.register(btTarget) }
+        DirectAndroidAuto.lend(context)
         com.fcaronte.aabrowser.utils.BackgroundRest.check()
         com.fcaronte.aabrowser.phone.PhoneMessagesGate.update(context)
         com.fcaronte.aabrowser.mediaservice.ResumeHost.stop("a direct session started")
@@ -430,6 +438,13 @@ internal class DirectSession(
         // Solo il codice (un numero): serve a sapere quali tasti manda l'autoradio
         logInput("head unit key $code ${if (down) "down" else "up"}")
         val touchScreen = inputChannel?.touchScreen != null
+        // Con Android Auto collegato dentro CarWeb il tasto di Google è suo (pressione e rilascio, per la pressione lunga);
+        // il rilascio va dove è andata la pressione
+        if (code == android.view.KeyEvent.KEYCODE_VOICE_ASSIST || code == android.view.KeyEvent.KEYCODE_SEARCH) {
+            if (down) voiceKeyToAndroidAuto = com.fcaronte.aabrowser.ui.HeadUnitState.keys?.invoke(code, true) == true
+            else if (voiceKeyToAndroidAuto) com.fcaronte.aabrowser.ui.HeadUnitState.keys?.invoke(code, false)
+            if (voiceKeyToAndroidAuto) return
+        }
         when (code) {
             // Tasto microfono del volante: l'assistente di CarWeb ascolta (microfono dell'auto), alla pressione
             android.view.KeyEvent.KEYCODE_VOICE_ASSIST, android.view.KeyEvent.KEYCODE_SEARCH ->
@@ -473,6 +488,9 @@ internal class DirectSession(
             DirectState.endedAt = android.os.SystemClock.elapsedRealtime()
             DirectState.leaveToHeadUnit = null
             pointer.hide()
+            com.fcaronte.aabrowser.input.BtInputRouter.unregister(btTarget)
+            btTarget.release()
+            DirectAndroidAuto.takeBack(context)
             audio.stopAll()
             stats?.stop()
             encoder?.stop()

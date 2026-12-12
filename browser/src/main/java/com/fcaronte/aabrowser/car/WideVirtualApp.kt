@@ -159,6 +159,18 @@ class WideVirtualApp(
 
     // ------------------------------------------------------------------ viste
 
+    private var colors = SidebarColors.DARK
+
+    /** I colori della barra, gli stessi del dock. */
+    internal fun setColors(new: SidebarColors) {
+        colors = new
+        val bar = sidebar as? android.view.ViewGroup ?: return
+        bar.setBackgroundColor(new.background)
+        for (i in 0 until bar.childCount) (bar.getChildAt(i) as? ImageButton)?.setColorFilter(new.icon)
+        applyMirrorToggleTint()
+        applySplitButton()
+    }
+
     /** Crea le viste (nascoste) nella Presentation: la Wide le aggiunge a [FrameLayout] sopra pagina e menu fisso. */
     fun install(ctx: Context, sidebarWidthPx: Int): FrameLayout {
         dpi = ctx.resources.displayMetrics.densityDpi
@@ -182,7 +194,7 @@ class WideVirtualApp(
 
         val bar = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xE61E1E1E.toInt())
+            setBackgroundColor(colors.background)
             // I tocchi sulla barra non passano all'app sotto (quelli di Android Auto li instrada onClick)
             isClickable = true
             visibility = if (sidebarVisible) View.VISIBLE else View.GONE
@@ -228,6 +240,7 @@ class WideVirtualApp(
     private fun addButton(ctx: Context, bar: LinearLayout, icon: Int, description: String, width: Int, action: () -> Unit): ImageButton {
         val button = ImageButton(ctx).apply {
             setImageResource(icon)
+            setColorFilter(colors.icon)
             background = null
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = description
@@ -249,7 +262,7 @@ class WideVirtualApp(
     }
 
     private fun applyMirrorToggleTint() {
-        if (mirrorBrightnessDimmed) brightnessButton?.setColorFilter(0xFF8AB4F8.toInt()) else brightnessButton?.clearColorFilter()
+        brightnessButton?.setColorFilter(if (mirrorBrightnessDimmed) colors.active else colors.icon)
     }
 
     /** La Presentation sparisce: le viste vanno via, l'app resta aperta (si riattacca alla vista nuova). */
@@ -506,7 +519,7 @@ class WideVirtualApp(
     /** Il tasto dello schermo diviso: azzurro quando è diviso; dice cosa farebbe se lo si tocca. */
     private fun applySplitButton() {
         val on = AppSettings.virtualSplitEnabled.value
-        if (on) splitButton?.setColorFilter(0xFF8AB4F8.toInt()) else splitButton?.clearColorFilter()
+        splitButton?.setColorFilter(if (on) colors.active else colors.icon)
         splitButton?.contentDescription = strings().getString(if (on) R.string.vapp_split_off else R.string.vapp_split_on)
     }
 

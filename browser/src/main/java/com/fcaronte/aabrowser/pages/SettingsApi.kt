@@ -416,6 +416,10 @@ object SettingsApi {
 
         // --- CarWebWide ---
         flag("wide_reopen_last_page", { AppSettings.wideReopenLastPage.value }) { c, v -> AppSettings.setWideReopenLastPage(c, v) }
+        flag("wide_sidebar_force_color", { AppSettings.wideSidebarForceColor.value }) { c, v -> AppSettings.setWideSidebarForceColor(c, v) }
+        pick("wide_sidebar_color", { if (AppSettings.wideSidebarDark.value) "dark" else "light" }) { c, v ->
+            (v == "dark" || v == "light").also { if (it) AppSettings.setWideSidebarDark(c, v == "dark") }
+        }
         pick("wide_sidebar_size", { AppSettings.wideSidebarSize.value.toString() }) { c, v ->
             v.toIntOrNull()?.takeIf { it in AppSettings.wideSidebarSizes }?.let { AppSettings.setWideSidebarSize(c, it) } != null
         }
@@ -664,7 +668,10 @@ object SettingsApi {
         if ("permissions" in what) SitePermissions.clear(context)
         // In auto non c'è adb per svuotarlo prima di una prova (richiesta dell'utente, 29/11/2026): una spunta a
         // parte in questo stesso elenco, mai automatico insieme alla condivisione (rischio di svuotarlo per sbaglio)
-        if ("log" in what) runCatching { Runtime.getRuntime().exec(arrayOf("logcat", "-c")) }
+        if ("log" in what) runCatching {
+            Runtime.getRuntime().exec(arrayOf("logcat", "-c")).waitFor()
+            com.fcaronte.aabrowser.utils.LogRecorder.clear(context)
+        }
         return Outcome(notice = app.getString(R.string.data_cleared), cacheLabel = if ("cache" in what) cacheLabel(context, app) else null)
     }
 

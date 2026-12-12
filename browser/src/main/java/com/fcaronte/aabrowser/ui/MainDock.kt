@@ -83,6 +83,7 @@ fun MainDock(
 ) {
     val webPage = UrlUtils.isWebUrl(currentUrl) && !LocalPlayer.isPlayerUrl(currentUrl)
     var moreOpen by remember { mutableStateOf(false) }
+    val colors = LocalSidebarColors.current
     // I tasti in ordine; null è il tasto che spegne il dock
     val items: List<SidebarAction?> = if (onTurnOff != null) actions + null else actions
 
@@ -128,7 +129,7 @@ fun MainDock(
                 .align(Alignment.CenterStart)
                 .fillMaxHeight()
                 .width(MAIN_DOCK_WIDTH)
-                .background(Color(0xE61E1E1E))
+                .background(Color(colors.background).copy(alpha = 0.9f))
                 .pointerInput(Unit) {}
                 .padding(vertical = DOCK_PADDING),
             verticalArrangement = Arrangement.spacedBy(DOCK_GAP, Alignment.CenterVertically),
@@ -147,7 +148,7 @@ fun MainDock(
                     .align(Alignment.BottomStart)
                     .padding(start = MAIN_DOCK_WIDTH, bottom = DOCK_PADDING)
                     .shadow(8.dp)
-                    .background(Color(0xFF2B2B2B))
+                    .background(Color(colors.overflow))
                     .pointerInput(Unit) {},
                 verticalAlignment = Alignment.Bottom
             ) {
@@ -167,13 +168,14 @@ fun MainDock(
 
 @Composable
 private fun DockButton(icon: ImageVector, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val tint = Color(LocalSidebarColors.current.icon)
     IconButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.size(DOCK_BUTTON),
         colors = IconButtonDefaults.iconButtonColors(
-            contentColor = Color.White,
-            disabledContentColor = Color.White.copy(alpha = 0.35f)
+            contentColor = tint,
+            disabledContentColor = tint.copy(alpha = 0.35f)
         )
     ) {
         Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(24.dp))

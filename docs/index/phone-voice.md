@@ -10,6 +10,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
   seguendo `CarConnection` (Android Auto classico) e `direct/DirectState.active` (modalità diretta); il componente non si
   disabilita mai (Android toglierebbe il permesso). La decisione è in `phone/ListenerPolicy.kt` (con test).
 - `utils/BackgroundReport.kt` — diagnosi del consumo in background: righe `Background` nel registro ogni 15 minuti.
+- `utils/LogRecorder.kt` — copia di CarWeb del `logcat` (senza il rumore di sistema, a rotazione) che finisce nel registro condiviso; `utils/DiagnosticLog.kt` è la parte permanente.
 - `utils/BackgroundRest.kt`, `utils/RestPolicy.kt`, `web/RestableWebView.kt` — pagine a riposo quando CarWeb non serve.
 - `phone/MessageStore.kt` — conversazioni in memoria (mai su disco), sincronizzato (più thread).
 - `phone/CarAlerts.kt` — avvisi di messaggi e chiamate con Android Auto (opzione): quali mostrare (`CarAlertRules`, con

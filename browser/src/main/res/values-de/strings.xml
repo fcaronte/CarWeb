@@ -594,7 +594,7 @@
     <string name="direct_cert_import">Dateien importieren</string>
     <string name="direct_cert_delete">Löschen</string>
     <string name="direct_cert_auto_label">Heruntergeladenes Zertifikat automatisch erneuern</string>
-    <string name="direct_cert_auto_desc">Sucht selbst nach dem neuen Zertifikat (zwei Wochen vor Ablauf oder wenn ein neues erscheint) und kontaktiert dafür das öffentliche Repository iscle/android-auto-certificates. Standardmäßig aus.</string>
+    <string name="direct_cert_auto_desc">Sucht selbst nach dem neuen Zertifikat (zwei Wochen vor Ablauf oder wenn ein neues erscheint) und kontaktiert dafür das öffentliche Repository iscle/android-auto-certificates.</string>
     <string name="direct_cert_done">Zertifikat gespeichert</string>
     <string name="direct_cert_failed">Zertifikat nicht gespeichert: %1$s</string>
     <string name="direct_cert_bad">Es werden zwei Dateien gebraucht: Zertifikat und Schlüssel (PEM)</string>
@@ -712,7 +712,7 @@
     <string name="bt_input_label">Trackpad, Maus und Tastatur</string>
     <string name="bt_input_desc">Steuere den Autobildschirm mit dem Smartphone als Trackpad oder mit einer Bluetooth-Maus oder -Tastatur. Der Steuerungsbildschirm muss auf dem Smartphone geöffnet bleiben. Verknüpfung: CarWeb-Symbol lange drücken und Trackpad wählen.</string>
     <string name="bt_input_open">Öffnen</string>
-    <string name="bt_pointer_speed">Zeigergeschwindigkeit: %1$d%%</string>
+    <string name="bt_pointer_speed">Trackpad- und Zeigergeschwindigkeit: %1$d%%</string>
     <string name="bt_input_title">Trackpad, Maus und Tastatur</string>
     <string name="bt_input_on">Du steuerst %1$s auf dem Autobildschirm</string>
     <string name="bt_input_off">Im Auto ist kein CarWeb-Bildschirm im Vordergrund. Öffne dort CarWeb oder CarWebWide.</string>
@@ -867,10 +867,10 @@
     <string name="headunit_dpi">DPI: %d</string>
     <string name="headunit_dpi_desc">Höher: größere Tasten und Schrift. Niedriger: mehr passt auf den Bildschirm. Gilt ab dem nächsten Öffnen.</string>
     <string name="headunit_resolution">Auflösung</string>
-    <string name="headunit_cert_desc">Android Auto spricht nur mit einem Auto, das das Zertifikat eines Herstellers zeigt. Hiermit wird ein öffentliches Testzertifikat geladen.</string>
+    <string name="headunit_cert_desc">Android Auto spricht nur mit einem Auto, das das Zertifikat eines Herstellers zeigt. Hiermit wird ein öffentliches Testzertifikat geladen. Falls der Download nicht mehr klappt, importiere Zertifikat und Schlüssel (zwei PEM-Dateien).</string>
     <string name="headunit_connecting">Verbinde mit Android Auto…</string>
     <string name="headunit_failed">Keine Antwort. In Android Auto den Server der Haupteinheit aus- und wieder einschalten, dann erneut versuchen.</string>
-    <string name="headunit_no_cert">Zuerst in den Einstellungen das Zertifikat herunterladen.</string>
+    <string name="headunit_no_cert">Lade oder importiere zuerst das Zertifikat in den Einstellungen.</string>
     <string name="headunit_retry">Erneut</string>
     <string name="headunit_ended">Android Auto hat den Bildschirm geschlossen.</string>
     <string name="headunit_open">Android Auto</string>
@@ -908,4 +908,11 @@
     <string name="headunit_consent_title">Android Auto in CarWeb</string>
     <string name="headunit_consent_message">CarWeb lädt ein Zertifikat und den privaten Schlüssel eines Autoradios (eines Herstellers) herunter, veröffentlicht in einem öffentlichen Repository eines Dritten, und stellt sich damit Android Auto als Entwicklungs-Steuergerät vor. Sie gehören nicht CarWeb: Sie bleiben nur auf diesem Telefon und kommen in kein Backup. Nur einschalten, wenn du das akzeptierst.</string>
     <string name="headunit_consent_accept">Ich stimme zu</string>
+    <string name="headunit_server_restart">Server neu starten</string>
+    <string name="headunit_elsewhere">Android Auto ist bereits auf dem anderen Bildschirm geöffnet.</string>
+    <string name="wide_sidebar_force_color_label">Farbe der Seitenleiste erzwingen</string>
+    <string name="wide_sidebar_force_color_desc">Sonst folgt die Seitenleiste dem hellen oder dunklen Design von Android Auto</string>
+    <string name="wide_sidebar_color_label">Farbe der Seitenleiste</string>
+    <string name="wide_sidebar_light">Hell</string>
+    <string name="wide_sidebar_dark">Dunkel</string>
 </resources>

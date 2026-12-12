@@ -26,6 +26,7 @@ object BtInputRouter {
 
     // Le prime righe di log di ogni apertura bastano a capire cosa è arrivato e dove è andato
     private const val LOG_LIMIT = 40
+    private const val SCROLL_LOG_LIMIT = 8
 
     // Quanto percorso del dito (in dp del telefono) attraversa lo schermo dell'auto, a velocità 100%
     private const val PAD_SPAN_DP = 360f
@@ -37,6 +38,9 @@ object BtInputRouter {
     interface Target {
         /** Il nome mostrato sul telefono ("CarWeb", "CarWebWide"). */
         val label: String
+
+        /** Tra gli schermi davanti vince quello con la priorità più alta (la modalità diretta contiene la CarWeb di dentro). */
+        val priority: Int get() = 0
 
         /** Larghezza e altezza in pixel della superficie su cui si muove il puntatore; null finché non c'è. */
         fun size(): IntArray?
@@ -114,6 +118,7 @@ object BtInputRouter {
     fun startCapture() {
         screenOpen = true
         logged = 0
+        scrollsLogged = 0
         Log.d(TAG, "Capture started")
     }
 
@@ -136,7 +141,7 @@ object BtInputRouter {
     /** Il nome dello schermo che riceverebbe adesso l'input, null se nessuno è davanti. */
     fun frontLabel(): String? = pick()?.label
 
-    private fun pick(): Target? = targets.lastOrNull { it.isInFront() }
+    private fun pick(): Target? = targets.filter { it.isInFront() }.sortedBy { it.priority }.lastOrNull()
 
     private fun select(target: Target, size: IntArray): Boolean {
         if (size[0] <= 0 || size[1] <= 0) return false
@@ -283,6 +288,11 @@ object BtInputRouter {
     }
 
     fun padScroll(horizontal: Float, vertical: Float): Boolean = onTarget { target, _ ->
+        // I primi scorrimenti con due dita finiscono nel registro: senza, non si capiva se il gesto fosse stato letto
+        if (scrollsLogged < SCROLL_LOG_LIMIT) {
+            scrollsLogged++
+            log("pad scroll h=%.2f v=%.2f on %s".format(horizontal, vertical, target.label))
+        }
         target.wheel(x, y, horizontal, vertical)
         showCursor(target)
     }
@@ -324,6 +334,8 @@ object BtInputRouter {
         handler.removeCallbacks(hideCursor)
         handler.postDelayed(hideCursor, BtInput.CURSOR_HIDE_MS)
     }
+
+    private var scrollsLogged = 0
 
     private fun log(text: String) {
         if (logged >= LOG_LIMIT) return

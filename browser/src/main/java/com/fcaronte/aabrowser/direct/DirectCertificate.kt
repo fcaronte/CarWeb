@@ -219,7 +219,7 @@ object DirectCertificate {
         }
     }
 
-    private fun requireKeyMatches(leaf: X509Certificate, key: PrivateKey) {
+    internal fun requireKeyMatches(leaf: X509Certificate, key: PrivateKey) {
         val algorithm = if (key.algorithm == "EC") "SHA256withECDSA" else "SHA256withRSA"
         val probe = "CarWeb".toByteArray()
         val signature = Signature.getInstance(algorithm).apply { initSign(key); update(probe) }.sign()

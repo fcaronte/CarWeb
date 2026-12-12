@@ -182,6 +182,13 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         const val LEFT_BUTTON_MAX_WIDTH = 0.22f
         const val LEFT_BUTTON_MIN_WIDTH = 0.03f
 
+        // Grafica nuova di Android Auto (schermata dell'utente, 12/12/2026): il margine sinistro, da questa larghezza in su,
+        // contiene la barra flottante e accanto il tasto obbligatorio. La sidebar va nella colonna del tasto, sotto di lui:
+        // centrata a questa frazione del margine, con i tasti che partono da quest'altra (in proporzione al margine)
+        const val HOST_COLUMN_MIN_DP = 120
+        const val HOST_BUTTON_CENTER = 0.72f
+        const val HOST_BUTTON_BOTTOM = 0.5f
+
         // Sidebar fissa alla dimensione 100% (AppSettings.wideSidebarSize)
         const val SIDEBAR_WIDTH_DP = 52
         const val SIDEBAR_ICON_DP = 42
@@ -562,6 +569,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                 watchDesktopModeSites()
                 watchDockActions()
                 watchSidebarSize()
+                watchSidebarColors()
                 watchVirtualSplit()
                 watchFavorites()
                 // Dopo un aggiornamento le novità, se non le si sono già lette sul telefono o nella Main (la superficie e la
@@ -821,6 +829,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // dell'host in alto a destra (--host-end), che nello schermo diviso con l'app a destra non serve: il pannello della pagina non
     // arriva fino all'angolo. Si rimette a ogni pagina caricata (force) e quando cambia qualcosa
     internal var pageFlags: String? = null
+    internal var lastLayoutLine: String? = null
 
     private fun setPagesVisibility(visibility: Int) {
         pageA?.visibility = visibility
@@ -1166,6 +1175,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     virtualApp.setSidebarVisible(dockVisible)
                     // La seconda colonna del dock: sopra l'app del telefono, sotto popup, tastiera e copertura
                     frame.addView(dockOverflow, FrameLayout.LayoutParams(-2, -2))
+                    applySidebarColors()
                     // Il segno del pannello attivo nello schermo diviso (non prende tocchi)
                     val focusMark = View(ctx).apply {
                         setBackgroundColor(0xCC8AB4F8.toInt())

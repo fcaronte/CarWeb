@@ -595,7 +595,7 @@
     <string name="direct_cert_import">Importar ficheiros</string>
     <string name="direct_cert_delete">Eliminar</string>
     <string name="direct_cert_auto_label">Renovar automaticamente o certificado transferido</string>
-    <string name="direct_cert_auto_desc">Procura sozinho o novo certificado (duas semanas antes de expirar, ou quando sai um) e contacta o repositório público iscle/android-auto-certificates. Desligado por defeito.</string>
+    <string name="direct_cert_auto_desc">Procura sozinho o novo certificado (duas semanas antes de expirar, ou quando sai um) e contacta o repositório público iscle/android-auto-certificates.</string>
     <string name="direct_cert_done">Certificado guardado</string>
     <string name="direct_cert_failed">Certificado não guardado: %1$s</string>
     <string name="direct_cert_bad">São precisos dois ficheiros: o certificado e a chave (PEM)</string>
@@ -713,7 +713,7 @@
     <string name="bt_input_label">Trackpad, rato e teclado</string>
     <string name="bt_input_desc">Controle o ecrã do carro com o telemóvel usado como trackpad, ou com um rato ou um teclado Bluetooth. O ecrã de controlo tem de ficar aberto no telemóvel. Atalho: prima longamente o ícone do CarWeb e escolha Trackpad.</string>
     <string name="bt_input_open">Abrir</string>
-    <string name="bt_pointer_speed">Velocidade do ponteiro: %1$d%%</string>
+    <string name="bt_pointer_speed">Velocidade do trackpad e do ponteiro: %1$d%%</string>
     <string name="bt_input_title">Trackpad, rato e teclado</string>
     <string name="bt_input_on">Está a controlar %1$s no ecrã do carro</string>
     <string name="bt_input_off">Nenhum ecrã do CarWeb está à frente no carro. Abra lá o CarWeb ou o CarWebWide.</string>
@@ -868,10 +868,10 @@
     <string name="headunit_dpi">DPI: %d</string>
     <string name="headunit_dpi_desc">Mais alto: botões e texto maiores. Mais baixo: cabe mais. Vale na próxima abertura.</string>
     <string name="headunit_resolution">Resolução</string>
-    <string name="headunit_cert_desc">O Android Auto só fala com um carro que mostre o certificado de um fabricante. Isto baixa um público de teste.</string>
+    <string name="headunit_cert_desc">O Android Auto só fala com um carro que mostre o certificado de um fabricante. Isto baixa um público de teste. Se o download deixar de funcionar, importe o certificado e a chave (dois arquivos PEM).</string>
     <string name="headunit_connecting">A ligar ao Android Auto…</string>
     <string name="headunit_failed">Sem resposta. No Android Auto desligue e ligue o servidor da unidade principal e tente de novo.</string>
-    <string name="headunit_no_cert">Baixe primeiro o certificado, nas Definições.</string>
+    <string name="headunit_no_cert">Primeiro baixe ou importe o certificado, nas Configurações.</string>
     <string name="headunit_retry">Tentar de novo</string>
     <string name="headunit_ended">O Android Auto fechou o ecrã.</string>
     <string name="headunit_open">Android Auto</string>
@@ -909,4 +909,11 @@
     <string name="headunit_consent_title">Android Auto dentro do CarWeb</string>
     <string name="headunit_consent_message">O CarWeb descarrega um certificado e a chave privada de um rádio de carro (de um fabricante), publicados num repositório público de terceiros, e usa-os para se apresentar ao Android Auto como unidade de desenvolvimento. Não são do CarWeb: ficam só neste telemóvel e não vão para nenhuma cópia de segurança. Ative apenas se aceitar.</string>
     <string name="headunit_consent_accept">Aceito</string>
+    <string name="headunit_server_restart">Reiniciar servidor</string>
+    <string name="headunit_elsewhere">O Android Auto já está aberto no outro ecrã.</string>
+    <string name="wide_sidebar_force_color_label">Forçar a cor da barra lateral</string>
+    <string name="wide_sidebar_force_color_desc">Caso contrário, a barra lateral segue o tema claro ou escuro do Android Auto</string>
+    <string name="wide_sidebar_color_label">Cor da barra lateral</string>
+    <string name="wide_sidebar_light">Claro</string>
+    <string name="wide_sidebar_dark">Escuro</string>
 </resources>

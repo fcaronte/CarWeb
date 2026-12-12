@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -25,6 +26,9 @@ import kotlinx.coroutines.flow.MutableSharedFlow
  * sta il puntatore da disegnare e i tasti rapidi che la schermata deve eseguire (indietro, avanti, schede, ricerca).
  */
 object BtCursor {
+    /** Il puntatore sullo schermo della modalità diretta. */
+    val direct = mutableStateOf<Offset?>(null)
+
     /** La punta del puntatore nelle coordinate della finestra dell'auto; null = nascosto. */
     val position = mutableStateOf<Offset?>(null)
 }
@@ -36,6 +40,9 @@ object BtShortcuts {
     fun send(shortcut: BtInput.Shortcut): Boolean = events.subscriptionCount.value > 0 && events.tryEmit(shortcut)
 }
 
+/** Il puntatore che questa schermata disegna: quello della Main in auto, o [BtCursor.direct] sullo schermo della modalità diretta. */
+val LocalBtCursor = staticCompositionLocalOf { BtCursor.position }
+
 /**
  * Il puntatore del mouse Bluetooth: una freccia bianca con il bordo nero, che si vede su qualunque sfondo, sopra a tutto. Non
  * riceve né ferma tocchi (non ha niente che li prenda): i clic li manda la Main alla finestra come tocchi.
@@ -46,7 +53,7 @@ fun BtCursorOverlay(modifier: Modifier = Modifier) {
     // di questa vista
     var origin by remember { mutableStateOf(Offset.Zero) }
     Box(modifier = modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
-        val tip = BtCursor.position.value
+        val tip = LocalBtCursor.current.value
         if (tip != null) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val unit = 24.dp.toPx()

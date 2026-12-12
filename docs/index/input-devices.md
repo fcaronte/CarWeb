@@ -12,6 +12,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 - `BtInputActivity.kt` — la schermata del telefono che cattura davvero (serve sempre aperta: con Android Auto
   davanti sul telefono gli eventi non arrivano a CarWeb).
 - `ui/BtInputUi.kt` — lato Main (dove disegnare il puntatore, tasti rapidi da eseguire).
+- `ui/DirectBtTarget.kt` — lo schermo della modalità diretta come target.
 - `ui/MainBtTarget.kt` — Main come target (tocchi reali ricostruiti), `car/WideBluetooth.kt` +
   `car/WideBtCursor.kt` — Wide come target (gesti dell'host).
 

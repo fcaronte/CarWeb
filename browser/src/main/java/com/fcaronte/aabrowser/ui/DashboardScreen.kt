@@ -86,6 +86,7 @@ fun DashboardScreen(
     onShowFeedback: (String) -> Unit = {},
     onOpenWide: (() -> Unit)? = null,
     onVirtualAppSelected: (String) -> Unit = {},
+    onOpenAndroidAuto: () -> Unit = {},
 ) {
     val favorites = viewModel.favorites
     var isEditMode by remember { mutableStateOf(value = false) }
@@ -323,7 +324,7 @@ fun DashboardScreen(
                 }
                 items(shown.take(cut), key = { it.id }) { favoriteItem(it) }
                 if (showAndroidAuto) {
-                    item(key = "android-auto") { AndroidAutoCard(onClick = { if (!isEditMode) HeadUnitState.requested.value = true }) }
+                    item(key = "android-auto") { AndroidAutoCard(onClick = { if (!isEditMode) onOpenAndroidAuto() }) }
                 }
                 items(shown.drop(cut), key = { it.id }) { favoriteItem(it) }
 

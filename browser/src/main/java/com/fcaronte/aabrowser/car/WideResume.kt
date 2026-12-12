@@ -55,9 +55,20 @@ internal fun WideScreen.rememberWideResume(isPlaying: Boolean, time: Float) {
  * [WideScreen.continueResume]). Solo a Wide nuova: una superficie ricreata riapre dov'era (`lastUrl`) e non riprende.
  */
 internal fun WideScreen.startResume(): Boolean {
+    // Il punto di ripresa è uno solo (l'ultimo che ha suonato): con la Wide davanti lo riprende lei, anche se era della Main.
+    // Prima caricava l'ultima pagina mentre la finestra nascosta riprendeva quella della Main: le due si toglievano l'audio
+    // (registro del 12/12/2026)
+    val mainPoint = AppSettings.mainResumeUrl.value
+    if (AppSettings.autoplayMedia.value && AppSettings.wideResumeUrl.value.isEmpty() && mainPoint.isNotEmpty() &&
+        !com.fcaronte.aabrowser.MainCarActivity.isOnScreen()
+    ) {
+        com.fcaronte.aabrowser.mediaservice.MediaSessionManager.resumingForWide(mainPoint)
+    }
     // La sua ripresa la sta facendo una schermata che non si vede: la prende la Wide, dal punto in cui è arrivata quella
     val fromBackground = com.fcaronte.aabrowser.mediaservice.MediaSessionManager.takeResumeForWide()
-    val resumeUrl = fromBackground ?: AppSettings.wideResumeUrl.value
+    val resumeUrl = fromBackground ?: AppSettings.wideResumeUrl.value.ifEmpty {
+        if (com.fcaronte.aabrowser.MainCarActivity.isOnScreen()) "" else mainPoint
+    }
     com.fcaronte.aabrowser.utils.DiagnosticLog.i(
         "ResumePoint",
         "wide start: option=${AppSettings.autoplayMedia.value}, saved=${resumeUrl.isNotEmpty()}, fromBackground=${fromBackground != null}"

@@ -594,7 +594,7 @@
     <string name="direct_cert_import">Fájlok importálása</string>
     <string name="direct_cert_delete">Törlés</string>
     <string name="direct_cert_auto_label">A letöltött tanúsítvány automatikus megújítása</string>
-    <string name="direct_cert_auto_desc">Magától keresi az új tanúsítványt (lejárat előtt két héttel, vagy ha új jelenik meg), a nyilvános iscle/android-auto-certificates tárolót elérve. Alapból ki van kapcsolva.</string>
+    <string name="direct_cert_auto_desc">Magától keresi az új tanúsítványt (lejárat előtt két héttel, vagy ha új jelenik meg), a nyilvános iscle/android-auto-certificates tárolót elérve.</string>
     <string name="direct_cert_done">Tanúsítvány mentve</string>
     <string name="direct_cert_failed">A tanúsítvány nincs mentve: %1$s</string>
     <string name="direct_cert_bad">Két fájl kell: a tanúsítvány és a kulcs (PEM)</string>
@@ -712,7 +712,7 @@
     <string name="bt_input_label">Érintőpad, egér és billentyűzet</string>
     <string name="bt_input_desc">Az autó képernyőjét a telefonnal mint érintőpaddal, vagy Bluetooth-egérrel és -billentyűzettel vezérelheti. A vezérlőképernyőnek nyitva kell maradnia a telefonon. Gyorsparancs: tartsa lenyomva a CarWeb ikonját, és válassza az Érintőpad lehetőséget.</string>
     <string name="bt_input_open">Megnyitás</string>
-    <string name="bt_pointer_speed">Mutató sebessége: %1$d%%</string>
+    <string name="bt_pointer_speed">Érintőpad és mutató sebessége: %1$d%%</string>
     <string name="bt_input_title">Érintőpad, egér és billentyűzet</string>
     <string name="bt_input_on">Vezérli: %1$s az autó képernyőjén</string>
     <string name="bt_input_off">Az autón egyik CarWeb-képernyő sincs előtérben. Nyissa meg ott a CarWebet vagy a CarWebWide-ot.</string>
@@ -867,10 +867,10 @@
     <string name="headunit_dpi">DPI: %d</string>
     <string name="headunit_dpi_desc">Magasabb: nagyobb gombok és szöveg. Alacsonyabb: több fér ki. A következő megnyitástól érvényes.</string>
     <string name="headunit_resolution">Felbontás</string>
-    <string name="headunit_cert_desc">Az Android Auto csak olyan autóval beszél, amely gyártói tanúsítványt mutat. Ez egy nyilvános teszttanúsítványt tölt le.</string>
+    <string name="headunit_cert_desc">Az Android Auto csak olyan autóval beszél, amely gyártói tanúsítványt mutat. Ez egy nyilvános teszttanúsítványt tölt le. Ha a letöltés már nem működik, importáld a tanúsítványt és a kulcsot (két PEM fájl).</string>
     <string name="headunit_connecting">Kapcsolódás az Android Autóhoz…</string>
     <string name="headunit_failed">Nincs válasz. Az Android Autóban kapcsold ki és be a fejegység-szervert, majd próbáld újra.</string>
-    <string name="headunit_no_cert">Előbb töltsd le a tanúsítványt a Beállításokban.</string>
+    <string name="headunit_no_cert">Először töltsd le vagy importáld a tanúsítványt a Beállításokban.</string>
     <string name="headunit_retry">Újra</string>
     <string name="headunit_ended">Az Android Auto bezárta a képernyőt.</string>
     <string name="headunit_open">Android Auto</string>
@@ -908,4 +908,11 @@
     <string name="headunit_consent_title">Android Auto a CarWebben</string>
     <string name="headunit_consent_message">A CarWeb letölt egy autórádió (egy gyártó) tanúsítványát és privát kulcsát, amelyeket egy harmadik fél nyilvános tárhelyén tettek közzé, és ezzel fejlesztői fejegységként mutatkozik be az Android Autónak. Nem a CarWeb sajátjai: csak ezen a telefonon maradnak, és semmilyen mentésbe nem kerülnek. Csak akkor kapcsold be, ha elfogadod.</string>
     <string name="headunit_consent_accept">Elfogadom</string>
+    <string name="headunit_server_restart">Kiszolgáló újraindítása</string>
+    <string name="headunit_elsewhere">Az Android Auto már nyitva van a másik képernyőn.</string>
+    <string name="wide_sidebar_force_color_label">Oldalsáv színének kényszerítése</string>
+    <string name="wide_sidebar_force_color_desc">Egyébként az oldalsáv az Android Auto világos vagy sötét témáját követi</string>
+    <string name="wide_sidebar_color_label">Oldalsáv színe</string>
+    <string name="wide_sidebar_light">Világos</string>
+    <string name="wide_sidebar_dark">Sötét</string>
 </resources>

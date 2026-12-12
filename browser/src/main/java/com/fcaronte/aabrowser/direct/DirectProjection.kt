@@ -12,6 +12,10 @@ import android.view.View
 import android.view.WindowManager
 import android.webkit.WebView
 import android.widget.FrameLayout
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
@@ -95,11 +99,22 @@ internal class DirectProjection(
                         setViewTreeSavedStateRegistryOwner(host)
                         // Senza la tastiera di Android Auto: il gestore vuoto fa usare la tastiera dell'app (passeggero)
                         setContent {
-                            MainScreen(
-                                carInputManager = com.fcaronte.aabrowser.CarInputManager(null),
-                                isAutomotive = true,
-                                resumeOnly = resumeOnly
-                            )
+                            // «Android Auto a schermo intero»: al posto della Main, finché non si esce
+                            var closed by remember { mutableStateOf(false) }
+                            // Il mouse del telefono su questo schermo ha il suo puntatore: la CarWeb di dentro Android Auto non lo ridisegna
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                com.fcaronte.aabrowser.ui.LocalBtCursor provides com.fcaronte.aabrowser.ui.BtCursor.direct
+                            ) {
+                                if (!resumeOnly && !closed && com.fcaronte.aabrowser.ui.HeadUnitState.directKioskWanted()) {
+                                    com.fcaronte.aabrowser.ui.HeadUnitKiosk(onClose = { closed = true })
+                                } else {
+                                    MainScreen(
+                                        carInputManager = com.fcaronte.aabrowser.CarInputManager(null),
+                                        isAutomotive = true,
+                                        resumeOnly = resumeOnly
+                                    )
+                                }
+                            }
                         }
                     }
                     val container = FrameLayout(context).also { root = it }

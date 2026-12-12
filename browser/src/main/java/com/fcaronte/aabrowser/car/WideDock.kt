@@ -61,6 +61,7 @@ internal fun WideScreen.fillDock(sb: LinearLayout) {
         dockButtons[action] = button
         sb.addView(button)
     }
+    applySidebarColors()
     refreshDockStates()
 }
 

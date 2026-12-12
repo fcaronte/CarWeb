@@ -27,19 +27,26 @@ internal fun WideScreen.sidebarWidthPx(): Int = (SIDEBAR_WIDTH_DP * sidebarSizeS
  * (il margine dell'host accanto alla sua barra, un pannello più stretto dell'area riservata) resterebbe un vuoto tra
  * il menu e il bordo. I tasti stanno al centro dello schermo, mai dentro le fasce dell'host; su schermi bassi si stringono, mai fuori.
  */
-internal fun WideScreen.layoutSidebar(sb: LinearLayout, width: Int, edgeInset: Int, rtl: Boolean, buttonOnLeft: Boolean = false) {
+internal fun WideScreen.layoutSidebar(
+    sb: LinearLayout, width: Int, edgeInset: Int, rtl: Boolean, buttonOnLeft: Boolean = false, hostButtonBottom: Int = 0
+) {
+    // [hostButtonBottom] > 0: la sidebar sta sotto il tasto dell'host, della sua larghezza e basta (fino a [edgeInset] c'è la
+    // barra di Android Auto, che galleggia sul colore della pagina)
+    val underHostButton = hostButtonBottom > 0
     // Con un pannello in basso (layout verticale) i TASTI stanno sopra di lui, dentro l'altezza che resta (sotto);
     // lo SFONDO scuro invece copre sempre tutto lo schermo, pannello compreso (utente, 05/12/2026, foto a confronto:
     // si fermava a metà schermo lasciando la pagina bianca sotto - i tasti devono solo restare centrati nella parte
     // libera, non deve restringersi anche lo sfondo)
     val panel = bottomPanelPx()
     val availableHeight = surfaceHeight - panel
+    val painted = if (underHostButton) 0 else edgeInset
     sb.layoutParams = FrameLayout.LayoutParams(
-        edgeInset + width, surfaceHeight.coerceAtLeast(1)
+        painted + width, surfaceHeight.coerceAtLeast(1)
     ).apply {
         gravity = Gravity.TOP or (if (rtl) Gravity.END else Gravity.START)
+        if (underHostButton) leftMargin = edgeInset
     }
-    if (rtl) sb.setPadding(0, 0, edgeInset, 0) else sb.setPadding(edgeInset, 0, 0, 0)
+    if (rtl) sb.setPadding(0, 0, painted, 0) else sb.setPadding(painted, 0, 0, 0)
 
     val scale = sidebarSizeScale() * surfaceScale()
     // Simmetrica rispetto al centro dello SCHERMO: la fascia in alto dell'host (dove sta il tasto in alto a destra, più alta
@@ -55,8 +62,12 @@ internal fun WideScreen.layoutSidebar(sb: LinearLayout, width: Int, edgeInset: I
     var gap = (SIDEBAR_GAP_DP * scale).toInt()
     // Il tasto obbligatorio dell'host a sinistra può stare in alto o in basso (dipende dai DPI e dall'auto): la sidebar gli
     // resta sotto, ma la colonna si abbassa o si alza solo se serve per non coprirlo, da una parte e dall'altra
-    val buttonOffset = if (buttonOnLeft && !rtl) (icon + 24) else 0
-    val bottomOffset = buttonOffset
+    val buttonOffset = when {
+        underHostButton -> (hostButtonBottom - edge).coerceAtLeast(0)
+        buttonOnLeft && !rtl -> icon + 24
+        else -> 0
+    }
+    val bottomOffset = if (underHostButton) 0 else buttonOffset
     // I tasti restano della loro misura (si stringe solo lo spazio, fino a un quarto): quelli che non ci stanno vanno
     // nella seconda colonna del ⋯
     val tightGap = (gap / 4).coerceAtLeast(SIDEBAR_MIN_GAP_PX)

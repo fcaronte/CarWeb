@@ -594,7 +594,7 @@
     <string name="direct_cert_import">फ़ाइलें इंपोर्ट करें</string>
     <string name="direct_cert_delete">हटाएँ</string>
     <string name="direct_cert_auto_label">डाउनलोड किए प्रमाणपत्र का अपने-आप नवीनीकरण</string>
-    <string name="direct_cert_auto_desc">नया प्रमाणपत्र खुद खोजता है (समाप्ति से दो हफ़्ते पहले, या जब नया आए), सार्वजनिक रिपॉज़िटरी iscle/android-auto-certificates से संपर्क करके। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="direct_cert_auto_desc">नया प्रमाणपत्र खुद खोजता है (समाप्ति से दो हफ़्ते पहले, या जब नया आए), सार्वजनिक रिपॉज़िटरी iscle/android-auto-certificates से संपर्क करके।</string>
     <string name="direct_cert_done">प्रमाणपत्र सहेजा गया</string>
     <string name="direct_cert_failed">प्रमाणपत्र सहेजा नहीं गया: %1$s</string>
     <string name="direct_cert_bad">दो फ़ाइलें चाहिए: प्रमाणपत्र और कुंजी (PEM)</string>
@@ -712,7 +712,7 @@
     <string name="bt_input_label">ट्रैकपैड, माउस और कीबोर्ड</string>
     <string name="bt_input_desc">फ़ोन को ट्रैकपैड की तरह इस्तेमाल करके, या ब्लूटूथ माउस या कीबोर्ड से कार की स्क्रीन को नियंत्रित करें। नियंत्रण स्क्रीन फ़ोन पर खुली रहनी चाहिए। शॉर्टकट: CarWeb के आइकन को देर तक दबाएँ और ट्रैकपैड चुनें।</string>
     <string name="bt_input_open">खोलें</string>
-    <string name="bt_pointer_speed">पॉइंटर की गति: %1$d%%</string>
+    <string name="bt_pointer_speed">ट्रैकपैड और पॉइंटर की गति: %1$d%%</string>
     <string name="bt_input_title">ट्रैकपैड, माउस और कीबोर्ड</string>
     <string name="bt_input_on">आप कार की स्क्रीन पर %1$s को नियंत्रित कर रहे हैं</string>
     <string name="bt_input_off">कार पर कोई CarWeb स्क्रीन सामने नहीं है। वहाँ CarWeb या CarWebWide खोलें।</string>
@@ -867,10 +867,10 @@
     <string name="headunit_dpi">DPI: %d</string>
     <string name="headunit_dpi_desc">ज़्यादा: बड़े बटन और अक्षर। कम: स्क्रीन पर ज़्यादा आता है। अगली बार खोलने पर लागू होगा।</string>
     <string name="headunit_resolution">रिज़ॉल्यूशन</string>
-    <string name="headunit_cert_desc">Android Auto सिर्फ़ उस कार से बात करता है जो निर्माता का प्रमाणपत्र दिखाए। यह एक सार्वजनिक परीक्षण प्रमाणपत्र डाउनलोड करता है।</string>
+    <string name="headunit_cert_desc">Android Auto सिर्फ़ उस कार से बात करता है जो निर्माता का प्रमाणपत्र दिखाए। यह एक सार्वजनिक परीक्षण प्रमाणपत्र डाउनलोड करता है। अगर डाउनलोड काम करना बंद कर दे, तो प्रमाणपत्र और कुंजी इम्पोर्ट करें (दो PEM फ़ाइलें)।</string>
     <string name="headunit_connecting">Android Auto से जुड़ रहा है…</string>
     <string name="headunit_failed">कोई जवाब नहीं। Android Auto में हेड यूनिट सर्वर बंद करके फिर चालू करें, फिर दोबारा कोशिश करें।</string>
-    <string name="headunit_no_cert">पहले सेटिंग में प्रमाणपत्र डाउनलोड करें।</string>
+    <string name="headunit_no_cert">पहले सेटिंग में प्रमाणपत्र डाउनलोड या इम्पोर्ट करें।</string>
     <string name="headunit_retry">दोबारा कोशिश करें</string>
     <string name="headunit_ended">Android Auto ने स्क्रीन बंद कर दी।</string>
     <string name="headunit_open">Android Auto</string>
@@ -908,4 +908,11 @@
     <string name="headunit_consent_title">CarWeb के अंदर Android Auto</string>
     <string name="headunit_consent_message">CarWeb एक कार स्टीरियो (किसी निर्माता) का प्रमाणपत्र और निजी कुंजी डाउनलोड करता है, जो किसी तीसरे पक्ष के सार्वजनिक रिपॉज़िटरी में प्रकाशित हैं, और Android Auto के सामने डेवलपमेंट हेड यूनिट के रूप में पेश होने में उनका उपयोग करता है। ये CarWeb के नहीं हैं: केवल इस फ़ोन पर रहते हैं और किसी बैकअप में नहीं जाते। तभी चालू करें जब आप सहमत हों।</string>
     <string name="headunit_consent_accept">मैं सहमत हूँ</string>
+    <string name="headunit_server_restart">सर्वर फिर शुरू करें</string>
+    <string name="headunit_elsewhere">Android Auto दूसरी स्क्रीन पर पहले से खुला है।</string>
+    <string name="wide_sidebar_force_color_label">साइडबार का रंग तय करें</string>
+    <string name="wide_sidebar_force_color_desc">नहीं तो साइडबार Android Auto की हल्की या गहरी थीम के अनुसार चलता है</string>
+    <string name="wide_sidebar_color_label">साइडबार का रंग</string>
+    <string name="wide_sidebar_light">हल्का</string>
+    <string name="wide_sidebar_dark">गहरा</string>
 </resources>

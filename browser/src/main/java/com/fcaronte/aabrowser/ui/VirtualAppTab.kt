@@ -628,7 +628,7 @@ private fun VirtualAppSidebar(
         modifier = modifier
             .fillMaxHeight()
             .width(SIDEBAR_WIDTH)
-            .background(Color(0xE61E1E1E))
+            .background(Color(LocalSidebarColors.current.background).copy(alpha = 0.9f))
             // I tocchi sulla barra non arrivano all'app sotto, nemmeno fra un tasto e l'altro
             .pointerInput(Unit) {}
             .padding(vertical = 6.dp),
@@ -640,7 +640,7 @@ private fun VirtualAppSidebar(
             Icons.Default.VerticalSplit,
             if (split) R.string.vapp_split_off else R.string.vapp_split_on,
             onToggleSplit,
-            tint = if (split) Color(0xFF8AB4F8) else Color.White
+            tint = sidebarTint(split)
         )
         SidebarButton(Icons.AutoMirrored.Filled.ArrowBack, R.string.vapp_back, onBack)
         // La schermata Home del telefono sul display: da lì si aprono le app che si vogliono (se il telefono lo permette)
@@ -657,7 +657,7 @@ private fun VirtualAppSidebar(
                 Icons.Default.Tab,
                 if (tabBarHidden) R.string.vapp_tabbar_show else R.string.vapp_tabbar_hide,
                 onToggleTabBar,
-                tint = if (tabBarHidden) Color(0xFF8AB4F8) else Color.White
+                tint = sidebarTint(tabBarHidden)
             )
         }
         SidebarButton(Icons.Default.Close, R.string.vapp_close, onClose)
@@ -665,11 +665,15 @@ private fun VirtualAppSidebar(
 }
 
 @Composable
-internal fun SidebarButton(icon: ImageVector, label: Int, onClick: () -> Unit, tint: Color = Color.White) {
+internal fun SidebarButton(icon: ImageVector, label: Int, onClick: () -> Unit, tint: Color = sidebarTint(false)) {
     IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
         Icon(imageVector = icon, contentDescription = stringResource(label), tint = tint, modifier = Modifier.size(24.dp))
     }
 }
+
+/** Il colore di un tasto della barra: quello delle icone, o quello di un tasto acceso. */
+@Composable
+internal fun sidebarTint(active: Boolean): Color = LocalSidebarColors.current.let { Color(if (active) it.active else it.icon) }
 
 /** Mentre l'app parte, o se non riesce: lo spiega (Shizuku spento o senza permesso, app non apribile) e propone cosa fare. */
 @Composable

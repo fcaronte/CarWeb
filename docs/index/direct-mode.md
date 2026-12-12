@@ -32,7 +32,7 @@ il codice". Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/di
 - `DirectCars.kt` / `DirectBluetoothReceiver.kt` / `DirectConnectActivity.kt` — auto ricordate, riconnessione
   automatica, DPI per auto.
 - `DirectCertificate.kt` — certificato che il telefono presenta (import/scarica/rinnovo). `ensureDownloaded`: scaricato da solo accendendo la modalità diretta (anche nella release). Scarica/importa/elimina stanno solo in «Avanzate e prove».
-- `DirectAndroidAuto.kt` — disattiva/riattiva Android Auto con Shizuku (convivenza stesso accessorio USB).
+- `DirectAndroidAuto.kt` — disattiva/riattiva Android Auto con Shizuku (convivenza stesso accessorio USB); `lend`/`takeBack` la riattivano solo per la durata della sessione se serve dentro CarWeb.
 - `UsbAccessoryTransport.kt`, `LocalSocketTransport.kt`, `wireless/HeadUnitNetwork.kt`,
   `wireless/WirelessConnector.kt`, `wireless/HandshakeChoice.kt` — i trasporti.
 - `DirectCluster.kt` — canale video `DISPLAY_TYPE_CLUSTER` (quadro strumenti) con un encoder suo; parte solo se `cockpit/CockpitSource` ha un url. `DirectSession.mainVideoService()` sceglie lo schermo principale tra i servizi video; gli altri non lo toccano (prototipo "invia al cockpit", 06/12/2026, vedi `PROJECT_MEMORY.md`).
@@ -56,14 +56,19 @@ chiave di un'autoradio di un costruttore, repository di terzi): senza, non esist
 - `smartphone/VirtualDisplayHeadUnit.kt` (+ `headUnitServer` nell'AIDL, `ShizukuAppBridge.setHeadUnitServer`) — con Shizuku accende il server
   di Android Auto aprendo le sue impostazioni su un display virtuale invisibile e toccando la terza voce del menu a tre puntini (per posizione,
   non per testo); lo spegne con lo stesso tocco; alla chiusura della scheda lo spegne se l'ha acceso CarWeb (`HeadUnitState.startedByUs`). Pulsanti in Impostazioni (gruppo Android Auto) e nella scheda a «server spento».
+- Con un collegamento diretto l'audio di Android Auto non suona sul telefono: va ai canali dell'auto (`DirectAudio.relay`, `direct/PcmConvert.kt`).
 - `direct/HeadUnitMic.kt` — il microfono chiesto da AA (Gemini): quello dell'auto con la modalità diretta (`DirectMic.startRelay`), altrimenti il telefono.
 - `direct/HeadUnitScreen.kt` — risoluzione, margini (forma del riquadro) e DPI dichiarati (test `HeadUnitScreenTest`).
-- `direct/HeadUnitVideo.kt` — decoder H.264 sulla superficie. `direct/HeadUnitCertificate.kt` — certificato di un'autoradio vera,
+- `direct/HeadUnitVideo.kt` — decoder H.264 sulla superficie. `direct/HeadUnitCertificate.kt` — certificato di un'autoradio vera (scaricato dal repository di aasdk o importato a mano, `importFiles`),
   scaricato da solo dopo il consenso (`ensureDownloaded`), mai nell'APK né nei backup.
+- `direct/SoundSources.kt` — il focus audio dell'autoradio è uno per tutti i canali (con test).
+- `ui/DirectBtTarget.kt` — trackpad/mouse del telefono sullo schermo diretto (anche Android Auto a schermo intero).
+- Riconnessione: `HeadUnitTab` lascia collegare una vista sola (`HeadUnitState.acquire`) e riavvia il server muto con Shizuku.
 - `ui/HeadUnitTab.kt` — la scheda `app://carweb.androidauto` della Main (anche nello schermo diviso): al cambio di misura l'immagine si
   adatta subito e dopo 0,8 s ci si ricollega UNA volta, mai a metà di un collegamento (due chiusi di fila bloccano AA); messaggi su
-  fondo nero (Riprova, Chiudi). `HeadUnitState.kiosk`: in auto con la modalità diretta e `headunit_autostart` la scheda è a schermo intero
-  (senza barre né menu, `MainScreen` `kioskNow`) e si esce con «Esci» di Android Auto.
+  fondo nero (Riprova, Chiudi). Schermo intero: con la modalità diretta e `headunit_autostart` lo schermo
+  dell'auto mostra solo `HeadUnitKiosk` (scelto in `direct/DirectProjection`, non nella Main: la CarWeb dentro Android Auto resta
+  quella normale) e si esce con «Esci» di Android Auto.
 - Tessera in home: `ui/FavoriteCard.AndroidAutoCard` (nome «Android Auto», icona letta dall'app Android Auto installata: `HeadUnitState.icon`).
 - Il percorso Shizuku (Altre App) resta com'è: questo è in più (utente, 04/12/2026).
 

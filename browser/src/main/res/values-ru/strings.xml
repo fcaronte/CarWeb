@@ -596,7 +596,7 @@
     <string name="direct_cert_import">Импортировать файлы</string>
     <string name="direct_cert_delete">Удалить</string>
     <string name="direct_cert_auto_label">Автоматически обновлять загруженный сертификат</string>
-    <string name="direct_cert_auto_desc">Сам ищет новый сертификат (за две недели до истечения или когда выходит новый), обращаясь к публичному репозиторию iscle/android-auto-certificates. По умолчанию выключено.</string>
+    <string name="direct_cert_auto_desc">Сам ищет новый сертификат (за две недели до истечения или когда выходит новый), обращаясь к публичному репозиторию iscle/android-auto-certificates.</string>
     <string name="direct_cert_done">Сертификат сохранён</string>
     <string name="direct_cert_failed">Сертификат не сохранён: %1$s</string>
     <string name="direct_cert_bad">Нужны два файла: сертификат и ключ (PEM)</string>
@@ -714,7 +714,7 @@
     <string name="bt_input_label">Тачпад, мышь и клавиатура</string>
     <string name="bt_input_desc">Управляйте экраном автомобиля, используя телефон как тачпад, или с помощью Bluetooth-мыши или клавиатуры. Экран управления должен оставаться открытым на телефоне. Быстрый доступ: нажмите и удерживайте значок CarWeb и выберите «Тачпад».</string>
     <string name="bt_input_open">Открыть</string>
-    <string name="bt_pointer_speed">Скорость указателя: %1$d%%</string>
+    <string name="bt_pointer_speed">Скорость трекпада и указателя: %1$d%%</string>
     <string name="bt_input_title">Тачпад, мышь и клавиатура</string>
     <string name="bt_input_on">Вы управляете %1$s на экране автомобиля</string>
     <string name="bt_input_off">На экране автомобиля нет открытого CarWeb. Откройте там CarWeb или CarWebWide.</string>
@@ -871,10 +871,10 @@
     <string name="headunit_dpi">DPI: %d</string>
     <string name="headunit_dpi_desc">Больше: крупнее кнопки и текст. Меньше: помещается больше. Действует при следующем открытии.</string>
     <string name="headunit_resolution">Разрешение</string>
-    <string name="headunit_cert_desc">Android Auto общается только с машиной, у которой есть сертификат производителя. Здесь скачивается публичный тестовый.</string>
+    <string name="headunit_cert_desc">Android Auto общается только с машиной, у которой есть сертификат производителя. Здесь скачивается публичный тестовый. Если скачивание перестанет работать, импортируйте сертификат и ключ (два файла PEM).</string>
     <string name="headunit_connecting">Подключение к Android Auto…</string>
     <string name="headunit_failed">Нет ответа. В Android Auto выключите и включите сервер головного устройства и повторите.</string>
-    <string name="headunit_no_cert">Сначала скачайте сертификат в настройках.</string>
+    <string name="headunit_no_cert">Сначала скачайте или импортируйте сертификат в настройках.</string>
     <string name="headunit_retry">Повторить</string>
     <string name="headunit_ended">Android Auto закрыл экран.</string>
     <string name="headunit_open">Android Auto</string>
@@ -912,4 +912,11 @@
     <string name="headunit_consent_title">Android Auto внутри CarWeb</string>
     <string name="headunit_consent_message">CarWeb скачивает сертификат и закрытый ключ автомагнитолы (производителя), опубликованные в стороннем публичном репозитории, и использует их, чтобы представиться Android Auto как головное устройство для разработки. Они не принадлежат CarWeb: остаются только на этом телефоне и не попадают ни в одну резервную копию. Включайте, только если согласны.</string>
     <string name="headunit_consent_accept">Согласен</string>
+    <string name="headunit_server_restart">Перезапустить сервер</string>
+    <string name="headunit_elsewhere">Android Auto уже открыт на другом экране.</string>
+    <string name="wide_sidebar_force_color_label">Задать цвет боковой панели</string>
+    <string name="wide_sidebar_force_color_desc">Иначе боковая панель следует светлой или тёмной теме Android Auto</string>
+    <string name="wide_sidebar_color_label">Цвет боковой панели</string>
+    <string name="wide_sidebar_light">Светлый</string>
+    <string name="wide_sidebar_dark">Тёмный</string>
 </resources>

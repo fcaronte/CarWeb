@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.fcaronte.aabrowser.ui
 
+import androidx.compose.foundation.layout.Box
+import com.fcaronte.aabrowser.model.TabManager
+import com.fcaronte.aabrowser.input.DrivingState
+import androidx.compose.ui.platform.LocalContext
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
@@ -21,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.Button
@@ -136,17 +141,39 @@ object HeadUnitState {
         }, STOP_WAIT_MS)
     }
 
-    /** Chiesto dalle Impostazioni o dalla home: la Main apre la scheda. */
-    val requested = mutableStateOf(false)
+    /**
+     * Android Auto a schermo intero al posto della Main sullo schermo della modalità diretta (mai nella Main che gira dentro
+     * Android Auto: quella è CarWeb da usare). Legge stati di Compose: chi la chiama si ridisegna quando cambiano.
+     */
+    fun directKioskWanted(): Boolean = AppSettings.headUnitEnabled.value && AppSettings.headUnitAutostart.value &&
+        com.fcaronte.aabrowser.direct.DirectState.active.value
 
-    /** Modalità Android Auto a schermo intero (in auto con la modalità diretta): senza barre, esce da sola a fine sessione. */
-    val kiosk = mutableStateOf(false)
+    // Android Auto accetta un solo collegamento: le schede sono condivise tra la Main della modalità diretta e la CarWeb aperta
+    // dentro Android Auto, e due viste che si collegavano insieme bloccavano il server (registro del 12/12/2026)
+    private var holder: Any? = null
+
+    fun acquire(token: Any): Boolean {
+        if (holder != null && holder !== token) return false
+        holder = token
+        return true
+    }
+
+    fun release(token: Any) {
+        if (holder === token) holder = null
+    }
+
+    /** I tasti (codice, premuto) per la sessione collegata: Indietro e Home del trackpad, il tasto di Google dell'auto. */
+    var keys: ((Int, Boolean) -> Boolean)? = null
+
+    /** Vero mentre lo schermo della modalità diretta mostra solo Android Auto. */
+    var kioskShown = false
+
 }
 
 // La misura deve stare ferma un attimo prima di rifare il collegamento; poi quello vecchio ha il tempo di chiudersi
 private const val RESIZE_SETTLE_MS = 800L
 private const val RESIZE_MAX_WAIT_MS = 8000L
-private const val RECONNECT_MS = 1000L
+private const val RECONNECT_MS = 2500L
 private const val RETRIES = 3
 private const val RETRY_MS = 2000L
 
@@ -161,6 +188,27 @@ fun HeadUnitTab(
 ) {
     var attempt by remember { mutableIntStateOf(0) }
     DisposableEffect(Unit) { onDispose { TabBarToggle.hidden.value = false } }
+    var starting by remember { mutableStateOf(false) }
+    var retries by remember { mutableIntStateOf(0) }
+    var elsewhere by remember { mutableStateOf(false) }
+    // [restart]: il server bloccato (collegato ma muto) si riprende solo chiudendo Android Auto e riaccendendolo
+    fun startServer(restart: Boolean) {
+        if (starting) return
+        starting = true
+        val app = context.applicationContext
+        val start = {
+            com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(app, true) { ok, text ->
+                if (ok && text.startsWith("server on")) HeadUnitState.markStarted(context, true)
+                starting = false
+                retries = 0
+                attempt++
+            }
+        }
+        if (restart) {
+            Log.i("HeadUnitTab", "restarting the server")
+            com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.forceStopHeadUnitServer(app) { _, _ -> start() }
+        } else start()
+    }
 
     Row(Modifier.fillMaxSize().background(Color.Black)) {
         if (sidebarVisible) {
@@ -168,7 +216,7 @@ fun HeadUnitTab(
                 modifier = Modifier
                     .fillMaxHeight()
                     .width(SIDEBAR_WIDTH)
-                    .background(Color(0xE61E1E1E))
+                    .background(Color(LocalSidebarColors.current.background).copy(alpha = 0.9f))
                     .pointerInput(Unit) {}
                     .padding(vertical = 6.dp),
                 verticalArrangement = Arrangement.SpaceEvenly,
@@ -178,16 +226,19 @@ fun HeadUnitTab(
                     Icons.Default.VerticalSplit,
                     if (split) R.string.vapp_split_off else R.string.vapp_split_on,
                     onToggleSplit,
-                    tint = if (split) Color(0xFF8AB4F8) else Color.White,
+                    tint = sidebarTint(split),
                 )
                 SidebarButton(Icons.Default.Refresh, R.string.headunit_retry, { attempt++ })
+                if (!elsewhere && com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()) {
+                    SidebarButton(Icons.Default.RestartAlt, R.string.headunit_server_restart, { startServer(true) })
+                }
                 if (AppSettings.tabBarMode.value != TabBarMode.OFF) {
                     val hidden = TabBarToggle.hidden.value
                     SidebarButton(
                         Icons.Default.Tab,
                         if (hidden) R.string.vapp_tabbar_show else R.string.vapp_tabbar_hide,
                         { TabBarToggle.hidden.value = !hidden },
-                        tint = if (hidden) Color(0xFF8AB4F8) else Color.White,
+                        tint = sidebarTint(hidden),
                     )
                 }
                 SidebarButton(Icons.Default.Close, R.string.vapp_close, onClose)
@@ -225,11 +276,15 @@ fun HeadUnitTab(
             var state by remember(attempt, size) { mutableStateOf(HeadUnitSession.State.CONNECTING) }
             // Finita una sessione Android Auto ci mette qualche secondo a rimettersi in ascolto (registro dell'11/12/2026): prima
             // di dire «server spento» si riprova tre volte
-            var retries by remember { mutableIntStateOf(0) }
-            var starting by remember { mutableStateOf(false) }
             // Con Shizuku il server si accende da solo, una volta per apertura della scheda (se non va resta il tasto per riprovare)
             var autoStarted by remember { mutableStateOf(false) }
-            LaunchedEffect(state) {
+            // E se si blocca si riavvia da solo, una volta finché non si rivede il video
+            var restarted by remember { mutableStateOf(false) }
+            val lending by com.fcaronte.aabrowser.direct.DirectAndroidAuto.lending
+            val shizuku = com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()
+            val stuck = state == HeadUnitSession.State.BUSY || state == HeadUnitSession.State.FAILED
+            LaunchedEffect(state, lending) {
+                elsewhere = state == HeadUnitSession.State.ELSEWHERE
                 // Android Auto ha restituito lo schermo («Esci»): a schermo intero si torna a CarWeb
                 if (kiosk && state == HeadUnitSession.State.ENDED) onClose()
                 // «Esci» di Android Auto (visto nel registro del 12/12/2026: il server restava acceso, la scheda aspettava il tasto Chiudi):
@@ -238,25 +293,32 @@ fun HeadUnitTab(
                     HeadUnitState.stopIfStartedByUs(context)
                     autoStarted = false
                 }
-                if (state == HeadUnitSession.State.SHOWING) retries = 0
-                else if (state == HeadUnitSession.State.SERVER_OFF && !autoStarted &&
-                    com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()
-                ) {
-                    autoStarted = true
-                    starting = true
-                    com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, true) { ok, text ->
-                        if (ok && text.startsWith("server on")) HeadUnitState.markStarted(context, true)
-                        starting = false
-                        retries = 0
-                        attempt++
+                if (state == HeadUnitSession.State.SHOWING) {
+                    retries = 0
+                    restarted = false
+                } else if (state == HeadUnitSession.State.SERVER_OFF && !autoStarted && shizuku) {
+                    // Appena riattivato per questa sessione: si aspetta che ci sia
+                    if (!lending) {
+                        autoStarted = true
+                        startServer(false)
                     }
                 } else if (state == HeadUnitSession.State.SERVER_OFF && retries < RETRIES) {
                     delay(RETRY_MS)
                     retries++
                     attempt++
+                } else if (stuck && shizuku) {
+                    if (retries < 1) {
+                        delay(RETRY_MS)
+                        retries++
+                        attempt++
+                    } else if (!restarted) {
+                        restarted = true
+                        startServer(true)
+                    }
                 }
             }
-            val shown = if (state == HeadUnitSession.State.SERVER_OFF && retries < RETRIES) HeadUnitSession.State.CONNECTING else state
+            val retrying = (state == HeadUnitSession.State.SERVER_OFF && retries < RETRIES) || (stuck && shizuku && !restarted)
+            val shown = if (retrying) HeadUnitSession.State.CONNECTING else state
             val current = size
             if (current != null) {
                 val screen = remember(current) {
@@ -288,6 +350,7 @@ fun HeadUnitTab(
                         shown == HeadUnitSession.State.SERVER_OFF -> R.string.headunit_server_off
                         shown == HeadUnitSession.State.BUSY -> R.string.headunit_busy
                         shown == HeadUnitSession.State.FAILED -> R.string.headunit_failed
+                        shown == HeadUnitSession.State.ELSEWHERE -> R.string.headunit_elsewhere
                         shown == HeadUnitSession.State.ENDED -> R.string.headunit_ended
                         else -> R.string.headunit_connecting
                     }
@@ -306,15 +369,10 @@ fun HeadUnitTab(
                     if (shown != HeadUnitSession.State.CONNECTING && !starting) {
                         // Con Shizuku il server si accende da solo (Android Auto non lo permette da fuori: tocca la sua voce di menu su uno schermo invisibile)
                         if (shown == HeadUnitSession.State.SERVER_OFF && com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()) {
-                            Button(onClick = {
-                                starting = true
-                                com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, true) { ok, text ->
-                        if (ok && text.startsWith("server on")) HeadUnitState.markStarted(context, true)
-                                    starting = false
-                                    retries = 0
-                                    attempt++
-                                }
-                            }) { Text(context.getString(R.string.headunit_server_start)) }
+                            Button(onClick = { startServer(false) }) { Text(context.getString(R.string.headunit_server_start)) }
+                        }
+                        if ((shown == HeadUnitSession.State.BUSY || shown == HeadUnitSession.State.FAILED) && shizuku) {
+                            Button(onClick = { startServer(true) }) { Text(context.getString(R.string.headunit_server_restart)) }
                         }
                         Button(onClick = { attempt++ }) { Text(context.getString(R.string.headunit_retry)) }
                         // A schermo intero non c'è la barra con Chiudi: senza questo tasto non si tornerebbe a CarWeb
@@ -332,11 +390,19 @@ private fun headUnitView(context: Context, screen: HeadUnitScreen, onState: (Hea
     val view = TextureView(context)
     var session: HeadUnitSession? = null
     var surface: Surface? = null
+    var keys: ((Int, Boolean) -> Boolean)? = null
     view.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
         override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
+            if (!HeadUnitState.acquire(view)) {
+                view.post { onState(HeadUnitSession.State.ELSEWHERE) }
+                return
+            }
             val target = Surface(texture).also { surface = it }
-            session = HeadUnitSession(context.applicationContext, screen, target) { state -> view.post { onState(state) } }
-                .also { it.start() }
+            val new = HeadUnitSession(context.applicationContext, screen, target) { state -> view.post { onState(state) } }
+            session = new
+            new.start()
+            keys = new::key
+            HeadUnitState.keys = keys
         }
 
         override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) = Unit
@@ -344,6 +410,8 @@ private fun headUnitView(context: Context, screen: HeadUnitScreen, onState: (Hea
         override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
             session?.stop()
             session = null
+            HeadUnitState.release(view)
+            if (HeadUnitState.keys === keys) HeadUnitState.keys = null
             surface?.release()
             surface = null
             return true
@@ -371,4 +439,42 @@ private fun headUnitView(context: Context, screen: HeadUnitScreen, onState: (Hea
         true
     }
     return view
+}
+
+/**
+ * Lo schermo della modalità diretta con «Android Auto a schermo intero»: solo Android Auto, senza la Main sotto. Prima era una
+ * scheda della Main: aprendo CarWeb dentro Android Auto, la sua Main mostrava le stesse schede, quindi di nuovo Android Auto
+ * invece di CarWeb, e chiuderla spegneva tutto (registro del 12/12/2026). In movimento vale la copertura di guida della Main.
+ */
+@Composable
+fun HeadUnitKiosk(onClose: () -> Unit) {
+    val context = LocalContext.current
+    val themeMode by AppSettings.themeMode
+    val moving by DrivingState.moving
+    val passengerMode by AppSettings.passengerMode
+    // La scheda di Android Auto lasciata aperta altrove non deve ricomparire nella CarWeb di dentro
+    LaunchedEffect(Unit) {
+        TabManager.tabs.indices.reversed().filter { TabManager.tabs[it].url == HeadUnitState.URL }.forEach { TabManager.closeTab(it) }
+    }
+    DisposableEffect(Unit) {
+        HeadUnitState.kioskShown = true
+        onDispose { HeadUnitState.kioskShown = false }
+    }
+    AABrowserTheme(themeMode = themeMode) {
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+            HeadUnitTab(
+                context = context,
+                split = false,
+                sidebarVisible = false,
+                kiosk = true,
+                onToggleSplit = {},
+                onClose = {
+                    HeadUnitState.stopIfStartedByUs(context)
+                    onClose()
+                },
+            )
+            if (moving == true && !passengerMode) DriveLockCover()
+            BtCursorOverlay()
+        }
+    }
 }

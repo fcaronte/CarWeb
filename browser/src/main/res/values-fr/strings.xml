@@ -595,7 +595,7 @@
     <string name="direct_cert_import">Importer des fichiers</string>
     <string name="direct_cert_delete">Supprimer</string>
     <string name="direct_cert_auto_label">Renouveler automatiquement le certificat téléchargé</string>
-    <string name="direct_cert_auto_desc">Cherche seul le nouveau certificat (deux semaines avant l\'expiration, ou quand un nouveau est publié) en contactant le dépôt public iscle/android-auto-certificates. Désactivé par défaut.</string>
+    <string name="direct_cert_auto_desc">Cherche seul le nouveau certificat (deux semaines avant l\'expiration, ou quand un nouveau est publié) en contactant le dépôt public iscle/android-auto-certificates.</string>
     <string name="direct_cert_done">Certificat enregistré</string>
     <string name="direct_cert_failed">Certificat non enregistré : %1$s</string>
     <string name="direct_cert_bad">Il faut deux fichiers : le certificat et la clé (PEM)</string>
@@ -713,7 +713,7 @@
     <string name="bt_input_label">Trackpad, souris et clavier</string>
     <string name="bt_input_desc">Commandez l\'écran de la voiture avec le téléphone utilisé comme trackpad, ou avec une souris ou un clavier Bluetooth. L\'écran de contrôle doit rester ouvert sur le téléphone. Raccourci : appuyez longuement sur l\'icône de CarWeb et choisissez Trackpad.</string>
     <string name="bt_input_open">Ouvrir</string>
-    <string name="bt_pointer_speed">Vitesse du pointeur : %1$d%%</string>
+    <string name="bt_pointer_speed">Vitesse du pavé tactile et du pointeur : %1$d%%</string>
     <string name="bt_input_title">Trackpad, souris et clavier</string>
     <string name="bt_input_on">Vous contrôlez %1$s sur l\'écran de la voiture</string>
     <string name="bt_input_off">Aucun écran CarWeb n\'est au premier plan sur la voiture. Ouvrez-y CarWeb ou CarWebWide.</string>
@@ -868,10 +868,10 @@
     <string name="headunit_dpi">DPI : %d</string>
     <string name="headunit_dpi_desc">Plus élevé : boutons et textes plus grands. Plus bas : plus de contenu. S\'applique à la prochaine ouverture.</string>
     <string name="headunit_resolution">Résolution</string>
-    <string name="headunit_cert_desc">Android Auto ne parle qu\'à une voiture qui présente le certificat d\'un constructeur. Ceci en télécharge un public de test.</string>
+    <string name="headunit_cert_desc">Android Auto ne parle qu\'à une voiture qui présente le certificat d\'un constructeur. Ceci en télécharge un public de test. Si le téléchargement ne fonctionne plus, importez le certificat et la clé (deux fichiers PEM).</string>
     <string name="headunit_connecting">Connexion à Android Auto…</string>
     <string name="headunit_failed">Pas de réponse. Dans Android Auto, désactivez puis réactivez le serveur de l\'unité principale, puis réessayez.</string>
-    <string name="headunit_no_cert">Téléchargez d\'abord le certificat, dans les Réglages.</string>
+    <string name="headunit_no_cert">Téléchargez ou importez d\'abord le certificat, dans les Paramètres.</string>
     <string name="headunit_retry">Réessayer</string>
     <string name="headunit_ended">Android Auto a fermé l\'écran.</string>
     <string name="headunit_open">Android Auto</string>
@@ -909,4 +909,11 @@
     <string name="headunit_consent_title">Android Auto dans CarWeb</string>
     <string name="headunit_consent_message">CarWeb télécharge un certificat et la clé privée d\'un autoradio (d\'un constructeur), publiés dans un dépôt public tiers, et s\'en sert pour se présenter à Android Auto comme autoradio de développement. Ils ne sont pas à CarWeb : ils restent uniquement sur ce téléphone et ne vont dans aucune sauvegarde. N\'activez que si vous l\'acceptez.</string>
     <string name="headunit_consent_accept">J\'accepte</string>
+    <string name="headunit_server_restart">Redémarrer le serveur</string>
+    <string name="headunit_elsewhere">Android Auto est déjà ouvert sur l\'autre écran.</string>
+    <string name="wide_sidebar_force_color_label">Forcer la couleur de la barre latérale</string>
+    <string name="wide_sidebar_force_color_desc">Sinon la barre latérale suit le thème clair ou sombre d\'Android Auto</string>
+    <string name="wide_sidebar_color_label">Couleur de la barre latérale</string>
+    <string name="wide_sidebar_light">Clair</string>
+    <string name="wide_sidebar_dark">Sombre</string>
 </resources>

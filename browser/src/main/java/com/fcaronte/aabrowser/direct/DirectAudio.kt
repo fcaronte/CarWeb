@@ -4,9 +4,11 @@ import android.content.Context
 import android.os.ParcelFileDescriptor
 import com.fcaronte.aabrowser.smartphone.ShizukuAppBridge
 import com.fcaronte.aabrowser.smartphone.ShizukuManager
-import android.util.Log
+import com.fcaronte.aabrowser.utils.DiagnosticLog as Log
 import net.prototux.aare.aap.channels.AudioChannel
 import java.io.InputStream
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
 /**
@@ -18,7 +20,9 @@ import kotlin.math.abs
  * Il canale dell'autoradio si apre solo mentre c'è suono e si chiude dopo qualche secondo di silenzio (come fa Android Auto per
  * le indicazioni): un canale aperto senza suono può far tacere la radio dell'auto.
  */
-internal class DirectAudio(private val context: Context, private val onSound: (Boolean) -> Unit = {}) {
+internal class DirectAudio(private val context: Context, onSound: (Boolean) -> Unit = {}) {
+    private val sources = SoundSources(onSound)
+
     private class Feed(val kind: Int, val channel: AudioChannel, val rate: Int, val channels: Int) {
         @Volatile
         var running = true
@@ -26,6 +30,63 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
     }
 
     private val feeds = HashMap<Int, Feed>()
+
+    // L'audio di Android Auto che CarWeb riceve come «autoradio» (HeadUnitSession): va sul canale dell'auto da qui, senza
+    // suonare sul telefono (la modalità diretta cattura solo musica e giochi, e il telefono lo risentirebbe in eco)
+    private class Relay(val feed: Feed, val queue: LinkedBlockingQueue<ByteArray>)
+
+    private val relays = HashMap<Int, Relay>()
+
+    init {
+        active = this
+    }
+
+    /** Un pezzo PCM di Android Auto per il canale [kind]; false se l'auto quel canale non ce l'ha (suona il telefono). */
+    @Synchronized
+    fun relay(kind: Int, rate: Int, channels: Int, data: ByteArray, offset: Int, length: Int): Boolean {
+        val pending = lastRequest[kind] ?: return false
+        val relay = relays.getOrPut(kind) {
+            // La cattura del telefono sullo stesso canale si ferma: due sorgenti lo aprirebbero e chiuderebbero a vicenda
+            stop(kind)
+            val queue = LinkedBlockingQueue<ByteArray>(RELAY_QUEUE)
+            val feed = Feed(kind, pending.channel, pending.rate, pending.channels)
+            Log.i(TAG, "stream $kind: Android Auto's sound goes to the head unit ($rate Hz x$channels -> ${pending.rate} Hz x${pending.channels})")
+            Thread({ pump(feed, QueueInput(feed, queue)) }, "carweb-direct-aa-$kind").start()
+            Relay(feed, queue)
+        }
+        val converted = PcmConvert.convert(data, offset, length, rate, channels, relay.feed.rate, relay.feed.channels)
+        while (!relay.queue.offer(converted)) relay.queue.poll()
+        return true
+    }
+
+    /** Fine della sessione di Android Auto: il canale torna alla cattura del telefono. */
+    @Synchronized
+    fun stopRelays() {
+        if (relays.isEmpty()) return
+        relays.values.forEach { it.feed.running = false }
+        relays.clear()
+        retry()
+    }
+
+    /** I pezzi in coda come flusso per [pump]; se non arriva niente dà silenzio, così dopo un po' il canale si chiude. */
+    private class QueueInput(private val feed: Feed, private val queue: LinkedBlockingQueue<ByteArray>) : InputStream() {
+        private var current = ByteArray(0)
+        private var at = 0
+
+        override fun read(): Int = throw UnsupportedOperationException()
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            while (at >= current.size) {
+                if (!feed.running) return -1
+                current = queue.poll(200, TimeUnit.MILLISECONDS) ?: ByteArray(feed.rate * feed.channels * 2 / 50)
+                at = 0
+            }
+            val count = minOf(length, current.size - at)
+            System.arraycopy(current, at, buffer, offset, count)
+            at += count
+            return count
+        }
+    }
 
     // L'ultima richiesta per canale, anche quella rifiutata (niente Shizuku, niente condivisione dello schermo): quando una
     // delle due arriva DOPO che il canale si è già aperto (il caso del 29/11/2026: «Attiva l'audio» della notifica mentre
@@ -37,6 +98,8 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
     @Synchronized
     fun start(kind: Int, channel: AudioChannel, rate: Int, channels: Int) {
         lastRequest[kind] = Pending(channel, rate, channels)
+        // Il canale lo sta usando Android Auto
+        if (relays.containsKey(kind)) return
         val shizuku = ShizukuManager.status(context) == ShizukuManager.Status.READY
         if (!shizuku && !ProjectionAudio.isActive()) {
             Log.i(TAG, "no audio: Shizuku is not ready (${ShizukuManager.status(context)}) and there is no screen sharing")
@@ -70,6 +133,9 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
 
     @Synchronized
     fun stopAll() {
+        relays.values.forEach { it.feed.running = false }
+        relays.clear()
+        if (active === this) active = null
         for (kind in feeds.keys.toList()) stop(kind)
         lastRequest.clear()
     }
@@ -81,7 +147,7 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
     @Synchronized
     fun retry() {
         for ((kind, pending) in lastRequest.toMap()) {
-            if (!feeds.containsKey(kind)) start(kind, pending.channel, pending.rate, pending.channels)
+            if (!feeds.containsKey(kind) && !relays.containsKey(kind)) start(kind, pending.channel, pending.rate, pending.channels)
         }
     }
 
@@ -106,18 +172,19 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
                 if (hasSound(data, chunk)) {
                     lastSound = now
                     if (!open) {
-                        onSound(true)
+                        sources.start(feed, feed.kind)
                         feed.channel.startPlayback()
                         open = true
                         Log.i(TAG, "sound on stream ${feed.kind}: channel opened")
                     }
                 } else if (open && now - lastSound > SILENCE_NS) {
-                    feed.channel.stopPlayback()
-                    onSound(false)
+                    if (sources.stop(feed, feed.kind)) feed.channel.stopPlayback()
                     open = false
                     Log.i(TAG, "silence on stream ${feed.kind}: channel closed")
                 }
                 if (open) {
+                    // Senza effetto se è già aperto: lo riapre se l'ha chiuso la sorgente di prima, uscendo (cattura ↔ Android Auto)
+                    feed.channel.startPlayback()
                     val buffer = ByteArray(HEADROOM + chunk)
                     System.arraycopy(data, 0, buffer, HEADROOM, chunk)
                     // Stessa base dei tempi del video (orologio monotono), così l'autoradio può sincronizzarli
@@ -128,7 +195,7 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
             }
         } catch (_: Exception) {
         } finally {
-            if (open) runCatching { feed.channel.stopPlayback(); onSound(false) }
+            if (open) runCatching { if (sources.stop(feed, feed.kind)) feed.channel.stopPlayback() }
         }
     }
 
@@ -144,6 +211,12 @@ internal class DirectAudio(private val context: Context, private val onSound: (B
     }
 
     companion object {
+        /** L'audio del collegamento diretto di ora (null senza). */
+        @Volatile
+        var active: DirectAudio? = null
+            private set
+        private const val RELAY_QUEUE = 50
+
         private const val TAG = "DirectAudio"
         private const val HEADROOM = 10
         private const val SOUND_THRESHOLD = 12

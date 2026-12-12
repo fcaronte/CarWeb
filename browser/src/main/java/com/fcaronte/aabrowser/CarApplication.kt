@@ -19,6 +19,7 @@ class CarApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         com.fcaronte.aabrowser.utils.DiagnosticLog.init(this)
+        com.fcaronte.aabrowser.utils.LogRecorder.start(this)
         com.fcaronte.aabrowser.utils.DiagnosticLog.i("Device", com.fcaronte.aabrowser.utils.DeviceInfo.line(this))
         AppSettings.init(this)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
@@ -45,6 +46,8 @@ class CarApplication : Application() {
         }
         // Modalità diretta spenta: se CarWeb aveva disattivato Android Auto, lo riattiva (con Shizuku)
         else com.fcaronte.aabrowser.direct.DirectAndroidAuto.restoreIfNeeded(this)
+        // Rimasto riattivato per una sessione diretta finita con l'app chiusa
+        if (com.fcaronte.aabrowser.settings.AppSettings.directMode.value) com.fcaronte.aabrowser.direct.DirectAndroidAuto.takeBack(this)
     }
 
     /**

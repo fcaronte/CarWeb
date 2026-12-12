@@ -114,6 +114,12 @@ object AppSettings {
     private val _wideSidebarSize = mutableStateOf(100)
     val wideSidebarSize: State<Int> = _wideSidebarSize
 
+    // Colore della sidebar della Wide: di serie segue il tema chiaro o scuro di Android Auto; forzato, chiaro o scuro a scelta
+    private val _wideSidebarForceColor = mutableStateOf(false)
+    val wideSidebarForceColor: State<Boolean> = _wideSidebarForceColor
+    private val _wideSidebarDark = mutableStateOf(true)
+    val wideSidebarDark: State<Boolean> = _wideSidebarDark
+
     // I tasti della sidebar (Wide, e Main se la vuole): quali e in che ordine; Home c'è sempre (SidebarAction)
     private val _sidebarActions = mutableStateOf(SidebarAction.DEFAULT)
     val sidebarActions: State<List<SidebarAction>> = _sidebarActions
@@ -380,6 +386,8 @@ object AppSettings {
         _preloadFavoritesCount.intValue = prefs.getInt("preload_favorites_count", 4)
         _wideReopenLastPage.value = prefs.getBoolean("reopen_last_page", false)
         _wideSidebarSize.value = prefs.getInt("wide_sidebar_size", 100).takeIf { it in wideSidebarSizes } ?: 100
+        _wideSidebarForceColor.value = prefs.getBoolean("wide_sidebar_force_color", false)
+        _wideSidebarDark.value = prefs.getBoolean("wide_sidebar_dark", true)
         _sidebarActions.value = SidebarAction.parse(prefs.getString("sidebar_actions", null))
         // Il tasto «Pagine affiancate» è nuovo: chi aveva già scelto i suoi tasti lo ritrova una volta in fondo (poi lo toglie se non lo vuole)
         if (prefs.getString("sidebar_actions", null) != null && !prefs.getBoolean("sidebar_pair_added", false)) {
@@ -918,6 +926,16 @@ object AppSettings {
         if (size !in wideSidebarSizes) return
         _wideSidebarSize.value = size
         saveInt(context, "wide_sidebar_size", size)
+    }
+
+    fun setWideSidebarForceColor(context: Context, enabled: Boolean) {
+        _wideSidebarForceColor.value = enabled
+        saveBoolean(context, "wide_sidebar_force_color", enabled)
+    }
+
+    fun setWideSidebarDark(context: Context, dark: Boolean) {
+        _wideSidebarDark.value = dark
+        saveBoolean(context, "wide_sidebar_dark", dark)
     }
 
     fun setDarkPages(context: Context, enabled: Boolean) {

@@ -553,7 +553,7 @@
     <string name="direct_cert_import">Importa file</string>
     <string name="direct_cert_delete">Elimina</string>
     <string name="direct_cert_auto_label">Rinnova da solo il certificato scaricato</string>
-    <string name="direct_cert_auto_desc">Cerca da solo il certificato nuovo (due settimane prima della scadenza, o quando ne esce uno), contattando il repository pubblico iscle/android-auto-certificates. Spento di serie.</string>
+    <string name="direct_cert_auto_desc">Cerca da solo il certificato nuovo (due settimane prima della scadenza, o quando ne esce uno), contattando il repository pubblico iscle/android-auto-certificates.</string>
     <string name="direct_cert_done">Certificato salvato</string>
     <string name="direct_cert_failed">Certificato non salvato: %1$s</string>
     <string name="direct_cert_bad">Servono due file: il certificato e la chiave (PEM)</string>
@@ -671,7 +671,7 @@
     <string name="bt_input_label">Trackpad, mouse e tastiera</string>
     <string name="bt_input_desc">Comanda lo schermo dell\'auto con il telefono usato come trackpad, oppure con un mouse o una tastiera Bluetooth. La schermata di controllo deve restare aperta sul telefono. Scorciatoia: tieni premuta l\'icona di CarWeb e scegli Trackpad.</string>
     <string name="bt_input_open">Apri</string>
-    <string name="bt_pointer_speed">Velocità del puntatore: %1$d%%</string>
+    <string name="bt_pointer_speed">Velocità di trackpad e puntatore: %1$d%%</string>
     <string name="bt_input_title">Trackpad, mouse e tastiera</string>
     <string name="bt_input_on">Stai comandando %1$s sullo schermo dell\'auto</string>
     <string name="bt_input_off">Nessuna schermata di CarWeb è davanti sull\'auto. Apri lì CarWeb o CarWebWide.</string>
@@ -826,10 +826,10 @@
     <string name="headunit_dpi">DPI: %d</string>
     <string name="headunit_dpi_desc">Più alti: tasti e scritte più grandi. Più bassi: ci sta più roba. Vale dalla prossima apertura.</string>
     <string name="headunit_resolution">Risoluzione</string>
-    <string name="headunit_cert_desc">Android Auto parla solo con un\'auto che gli mostra il certificato di un costruttore. Questo ne scarica uno pubblico di prova.</string>
+    <string name="headunit_cert_desc">Android Auto parla solo con un\'auto che gli mostra il certificato di un costruttore. Questo ne scarica uno pubblico di prova. Se il download non funziona più, importa il certificato e la chiave (due file PEM).</string>
     <string name="headunit_connecting">Mi collego ad Android Auto…</string>
     <string name="headunit_failed">Non risponde. In Android Auto spegni e riaccendi «Avvia server dell\'head unit», poi riprova.</string>
-    <string name="headunit_no_cert">Scarica prima il certificato, nelle Impostazioni.</string>
+    <string name="headunit_no_cert">Scarica o importa prima il certificato, nelle Impostazioni.</string>
     <string name="headunit_retry">Riprova</string>
     <string name="headunit_ended">Android Auto ha chiuso la schermata.</string>
     <string name="headunit_open">Android Auto</string>
@@ -867,4 +867,11 @@
     <string name="headunit_consent_title">Android Auto dentro CarWeb</string>
     <string name="headunit_consent_message">CarWeb scarica un certificato e la chiave privata di un\'autoradio (di un costruttore), pubblicati in un repository pubblico di terzi, e li usa per presentarsi ad Android Auto come autoradio di sviluppo. Non sono di CarWeb: restano solo su questo telefono e non vanno in nessun backup. Accendi solo se accetti.</string>
     <string name="headunit_consent_accept">Accetto</string>
+    <string name="headunit_server_restart">Riavvia il server</string>
+    <string name="headunit_elsewhere">Android Auto è già aperto sull\'altro schermo.</string>
+    <string name="wide_sidebar_force_color_label">Forza il colore della sidebar</string>
+    <string name="wide_sidebar_force_color_desc">Altrimenti la sidebar segue il tema chiaro o scuro di Android Auto</string>
+    <string name="wide_sidebar_color_label">Colore della sidebar</string>
+    <string name="wide_sidebar_light">Chiaro</string>
+    <string name="wide_sidebar_dark">Scuro</string>
 </resources>

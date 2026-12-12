@@ -1,9 +1,13 @@
 package com.fcaronte.aabrowser.car
+import com.fcaronte.aabrowser.utils.DiagnosticLog
 import com.fcaronte.aabrowser.car.WideScreen.Companion.LEFT_BUTTON_MAX_WIDTH
 import com.fcaronte.aabrowser.car.WideScreen.Companion.REAL_BOTTOM_PANEL_FRACTION
 import com.fcaronte.aabrowser.car.WideScreen.Companion.APP_HOST_BAND_MAX_HEIGHT
 import com.fcaronte.aabrowser.car.WideScreen.Companion.TAG
 import com.fcaronte.aabrowser.car.WideScreen.Companion.LEFT_BUTTON_MIN_WIDTH
+import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_COLUMN_MIN_DP
+import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_BUTTON_CENTER
+import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_BUTTON_BOTTOM
 import com.fcaronte.aabrowser.car.WideScreen.Companion.BUTTON_BAND_MAX_WIDTH
 import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_BUTTON_ZONE_PX
 import com.fcaronte.aabrowser.car.WideScreen.Companion.SIDEBAR_ICON_DP
@@ -179,7 +183,10 @@ internal fun WideScreen.layoutVisibleArea() {
     // Il tasto, se appare a sinistra, SOVRAPPONE sidebar e WebView (z-order), non le sposta.
     // Solo una fascia stretta è il tasto: un pannello vero dell'host (impostazioni di Android Auto, player, menu) è più largo
     // della fascia dei tasti e la Wide va accanto a lui, senza i trucchi del tasto (sidebar a 0, pagina e app sotto il pannello)
-    val buttonOnLeft = !rtl && (
+    // Solo sugli schermi verticali: su quelli orizzontali il margine a sinistra è la barra di Android Auto che galleggia sopra
+    // la superficie (grafica nuova di Android Auto, utente, 12/12/2026), e la Wide deve partire accanto a lei, non sotto
+    val portrait = surfaceHeight > surfaceWidth
+    val buttonOnLeft = !rtl && portrait && (
         // La fascia dei tasti (imparata o ricordata) sta a sinistra...
         buttonsReserveLeft() > buttonsReserveRight() ||
             // ...oppure un inset sinistro stretto (3-15% della larghezza) è il tasto, qualunque cosa ci sia a destra: nel log di
@@ -192,14 +199,24 @@ internal fun WideScreen.layoutVisibleArea() {
     // Con il tasto a sinistra e senza un pannello vero a fianco (solo la fascia stretta) tutto parte da 0: il tasto sta sopra
     // la UI. Con un pannello (la Wide accanto al player di Android Auto) si parte dal suo bordo
     val leftBase = if (buttonOnLeft && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH) 0 else leftAreaM
-    val sidebarEdge = if (rtl) rightAreaM else leftBase
+    // Barra flottante e tasto di Android Auto nello stesso margine: la sidebar, della sua misura, sta sotto il tasto
+    val underHostButton = fixed && !rtl && !portrait && leftAreaM >= HOST_COLUMN_MIN_DP * surfaceScale() &&
+        leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH
+    val hostButtonBottom = if (underHostButton) (leftAreaM * HOST_BUTTON_BOTTOM).toInt() else 0
+    val sidebarEdge = when {
+        rtl -> rightAreaM
+        underHostButton -> ((leftAreaM * HOST_BUTTON_CENTER).toInt() - sidebarWidthPx / 2).coerceAtLeast(0)
+        else -> leftBase
+    }
 
-    Log.d(
-        TAG,
-        "layout raw=$visibleArea surface=${surfaceWidth}x$surfaceHeight " +
-                "stable=$stableArea rawRight=${rawRightInsetPx()} reserveL=${buttonsReserveLeft()} reserveR=${buttonsReserveRight()} -> left=$leftAreaM right=$rightAreaM " +
-                "fixed=$fixed rtl=$rtl buttonOnLeft=$buttonOnLeft sidebarEdge=$sidebarEdge"
-    )
+    val layoutLine = "layout raw=$visibleArea surface=${surfaceWidth}x$surfaceHeight " +
+            "stable=$stableArea rawRight=${rawRightInsetPx()} reserveL=${buttonsReserveLeft()} reserveR=${buttonsReserveRight()} -> left=$leftAreaM right=$rightAreaM " +
+            "fixed=$fixed rtl=$rtl buttonOnLeft=$buttonOnLeft underHostButton=$underHostButton sidebarEdge=$sidebarEdge dpi=$surfaceDensity"
+    // Nel registro condiviso solo quando cambia: sono le misure che servono per capire dove l'host mette le sue barre
+    if (layoutLine != lastLayoutLine) {
+        lastLayoutLine = layoutLine
+        DiagnosticLog.i(TAG, layoutLine)
+    }
 
     // Applica classi CSS per spostare brand e grid quando tasto a sinistra
     wv.evaluateJavascript(
@@ -217,7 +234,7 @@ internal fun WideScreen.layoutVisibleArea() {
         sb.alpha = 1f
         // Sidebar position basata SOLO su RTL (guida a sinistra = sinistra, guida a destra = destra)
         // buttonOnLeft è solo per debug: il tasto a sinistra per DPI bassi sovrappone (z-order)
-        layoutSidebar(sb, sidebarWidthPx, sidebarEdge, rtl, buttonOnLeft)
+        layoutSidebar(sb, sidebarWidthPx, sidebarEdge, rtl, buttonOnLeft, hostButtonBottom)
     } else {
         sb.visibility = View.GONE
     }
@@ -256,7 +273,7 @@ internal fun WideScreen.layoutVisibleArea() {
     val rawMargins = visibleArea?.takeUnless { it.isEmpty }?.let { fullscreenMargins(it) } ?: IntArray(4)
     val bigBandV = surfaceHeight * APP_HOST_BAND_MAX_HEIGHT
     val appMargins = intArrayOf(
-        if (rtl) leftAreaM else leftBase,
+        if (rtl) leftAreaM else if (underHostButton) sidebarEdge else leftBase,
         if (rawMargins[1] > bigBandV) rawMargins[1] else 0,
         rightAreaM,
         if (rawMargins[3] > bigBandV) rawMargins[3] else 0,
@@ -310,9 +327,10 @@ internal fun WideScreen.layoutVisibleArea() {
     }
     // Tasto dell'host a sinistra e barra dell'app sul suo bordo (non lontana, come in split con l'app a destra): i tasti scendono
     // come quelli del dock, che si abbassano di un'icona più 24 px
-    val barUnderHostButton = buttonOnLeft && !rtl && appMargins[0] < surfaceWidth * BUTTON_BAND_MAX_WIDTH
+    val barUnderHostButton = buttonOnLeft && !rtl && appMargins[0] < surfaceWidth * BUTTON_BAND_MAX_WIDTH ||
+        underHostButton && appMargins[0] < leftAreaM
     val barIcon = minOf((SIDEBAR_ICON_DP * sidebarSizeScale() * surfaceScale()).toInt(), sidebarWidthPx)
-    virtualApp.setTopOffset(if (barUnderHostButton) barIcon + 24 else 0)
+    virtualApp.setTopOffset(if (!barUnderHostButton) 0 else if (underHostButton) hostButtonBottom else barIcon + 24)
     virtualApp.layout(
         leftPx = appMargins[0],
         topPx = appMargins[1],

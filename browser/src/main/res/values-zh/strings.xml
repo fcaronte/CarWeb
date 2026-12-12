@@ -593,7 +593,7 @@
     <string name="direct_cert_import">导入文件</string>
     <string name="direct_cert_delete">删除</string>
     <string name="direct_cert_auto_label">自动更新已下载的证书</string>
-    <string name="direct_cert_auto_desc">自行查找新证书（到期前两周，或有新证书发布时），会访问公开仓库 iscle/android-auto-certificates。默认关闭。</string>
+    <string name="direct_cert_auto_desc">自行查找新证书（到期前两周，或有新证书发布时），会访问公开仓库 iscle/android-auto-certificates。</string>
     <string name="direct_cert_done">证书已保存</string>
     <string name="direct_cert_failed">证书未保存：%1$s</string>
     <string name="direct_cert_bad">需要两个文件：证书和密钥（PEM）</string>
@@ -711,7 +711,7 @@
     <string name="bt_input_label">触控板、鼠标和键盘</string>
     <string name="bt_input_desc">将手机用作触控板，或使用蓝牙鼠标或键盘控制车载屏幕。控制界面必须在手机上保持打开。快捷方式：长按 CarWeb 图标并选择“触控板”。</string>
     <string name="bt_input_open">打开</string>
-    <string name="bt_pointer_speed">指针速度：%1$d%%</string>
+    <string name="bt_pointer_speed">触控板和指针速度：%1$d%%</string>
     <string name="bt_input_title">触控板、鼠标和键盘</string>
     <string name="bt_input_on">正在控制车载屏幕上的 %1$s</string>
     <string name="bt_input_off">车载屏幕上没有 CarWeb 界面位于前台。请在车载屏幕上打开 CarWeb 或 CarWebWide。</string>
@@ -866,10 +866,10 @@
     <string name="headunit_dpi">DPI：%d</string>
     <string name="headunit_dpi_desc">越高：按钮和文字越大。越低：显示内容越多。下次打开时生效。</string>
     <string name="headunit_resolution">分辨率</string>
-    <string name="headunit_cert_desc">Android Auto 只与出示汽车厂商证书的车机通信。这里会下载一个公开的测试证书。</string>
+    <string name="headunit_cert_desc">Android Auto 只与出示汽车厂商证书的车机通信。这里会下载一个公开的测试证书。 如果下载不再可用，请导入证书和密钥（两个 PEM 文件）。</string>
     <string name="headunit_connecting">正在连接 Android Auto…</string>
     <string name="headunit_failed">没有响应。请在 Android Auto 中关闭再开启主机服务器，然后重试。</string>
-    <string name="headunit_no_cert">请先在设置中下载证书。</string>
+    <string name="headunit_no_cert">请先在设置中下载或导入证书。</string>
     <string name="headunit_retry">重试</string>
     <string name="headunit_ended">Android Auto 关闭了画面。</string>
     <string name="headunit_open">Android Auto</string>
@@ -907,4 +907,11 @@
     <string name="headunit_consent_title">CarWeb 内的 Android Auto</string>
     <string name="headunit_consent_message">CarWeb 会下载某车机（厂商）的证书和私钥，它们发布在第三方的公开仓库中，并用它们向 Android Auto 表明自己是开发用车机。它们不属于 CarWeb：只保存在这部手机上，不会进入任何备份。仅在你接受时开启。</string>
     <string name="headunit_consent_accept">我同意</string>
+    <string name="headunit_server_restart">重启服务器</string>
+    <string name="headunit_elsewhere">Android Auto 已在另一块屏幕上打开。</string>
+    <string name="wide_sidebar_force_color_label">强制侧边栏颜色</string>
+    <string name="wide_sidebar_force_color_desc">否则侧边栏跟随 Android Auto 的浅色或深色主题</string>
+    <string name="wide_sidebar_color_label">侧边栏颜色</string>
+    <string name="wide_sidebar_light">浅色</string>
+    <string name="wide_sidebar_dark">深色</string>
 </resources>

@@ -1,33 +1,45 @@
 package com.fcaronte.aabrowser.ui
 
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import androidx.compose.runtime.MutableState
 import androidx.compose.ui.geometry.Offset
 import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.input.BtInputRouter
 import com.fcaronte.aabrowser.input.DrivingState
+import kotlin.math.hypot
 
 /**
  * La Main in auto come destinazione del mouse e della tastiera Bluetooth del telefono ([BtInputRouter]). Il pulsante sinistro
- * diventa un dito sulla finestra dell'auto (gli stessi tocchi che manda l'auto: premere, trascinare, lasciare), la rotellina
- * uno scorrimento del mouse e i tasti vanno a quello che ha il focus nella finestra (la pagina o un campo di testo). Gli
+ * diventa un dito sulla finestra dell'auto (gli stessi tocchi che manda l'auto: premere, trascinare, lasciare), anche la
+ * rotellina e le due dita del trackpad (un dito che trascina) e i tasti vanno a quello che ha il focus nella finestra (la pagina o un campo di testo). Gli
  * eventi entrano dalla radice della finestra come quelli veri, quindi li ricevono anche le schede delle app del telefono
  * sullo schermo virtuale. Il puntatore si disegna in [BtCursorOverlay]; i tasti rapidi li esegue `MainScreen`.
  *
  * [decor] = la radice della finestra dell'auto, [isResumed] = la Main è davanti sull'auto.
  */
-class MainBtTarget(
+open class MainBtTarget(
     private val decor: () -> View?,
     private val isResumed: () -> Boolean,
+    private val cursorState: MutableState<Offset?> = BtCursor.position,
 ) : BtInputRouter.Target {
 
     override val label = "CarWeb"
 
     private var downTime = 0L
+    private val main = Handler(Looper.getMainLooper())
+    private var dragX = 0f
+    private var dragY = 0f
+    private var pendingX = 0f
+    private var pendingY = 0f
+    private var dragging = false
+    private val lift = Runnable { endScroll() }
 
     override fun size(): IntArray? = decor()?.takeIf { it.width > 0 && it.height > 0 }?.let { intArrayOf(it.width, it.height) }
 
@@ -35,10 +47,15 @@ class MainBtTarget(
     override fun isInFront(): Boolean = isResumed() && !DrivingState.isLocked
 
     override fun cursor(x: Float, y: Float, visible: Boolean) {
-        BtCursor.position.value = if (visible) Offset(x, y) else null
+        cursorState.value = if (visible) Offset(x, y) else null
     }
 
     override fun pointer(x: Float, y: Float, action: BtInputRouter.PointerAction) {
+        endScroll()
+        touch(x, y, action)
+    }
+
+    private fun touch(x: Float, y: Float, action: BtInputRouter.PointerAction) {
         val view = decor() ?: return
         val now = SystemClock.uptimeMillis()
         val motion = when (action) {
@@ -65,29 +82,41 @@ class MainBtTarget(
         }
     }
 
+    // La rotellina e le due dita diventano un dito che trascina: l'evento di rotellina non faceva scorrere la Main in auto
+    // (segnalazione dell'12/12/2026: con due dita niente, con tocco e trascinamento sì)
     override fun wheel(x: Float, y: Float, horizontal: Float, vertical: Float) {
-        val view = decor() ?: return
-        val now = SystemClock.uptimeMillis()
-        val properties = arrayOf(MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_MOUSE })
-        val coords = arrayOf(
-            MotionEvent.PointerCoords().apply {
-                this.x = x
-                this.y = y
-                setAxisValue(MotionEvent.AXIS_HSCROLL, horizontal)
-                setAxisValue(MotionEvent.AXIS_VSCROLL, vertical)
+        val density = decor()?.resources?.displayMetrics?.density ?: return
+        val moveX = -horizontal * BtInput.WHEEL_STEP_DP * density
+        val moveY = vertical * BtInput.WHEEL_STEP_DP * density
+        main.removeCallbacks(lift)
+        if (!dragging) {
+            pendingX += moveX
+            pendingY += moveY
+            // Il dito scende solo quando lo spostamento è già da trascinamento: uno più corto sarebbe un tocco (un clic)
+            if (hypot(pendingX, pendingY) >= SCROLL_START_DP * density) {
+                dragging = true
+                dragX = x
+                dragY = y
+                touch(dragX, dragY, BtInputRouter.PointerAction.DOWN)
+                dragX += pendingX
+                dragY += pendingY
+                touch(dragX, dragY, BtInputRouter.PointerAction.MOVE)
             }
-        )
-        val event = MotionEvent.obtain(
-            now, now, MotionEvent.ACTION_SCROLL, 1, properties, coords, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_MOUSE, 0
-        )
-        try {
-            val handled = view.dispatchGenericMotionEvent(event)
-            if (!handled) Log.d(TAG, "wheel not taken at ${x.toInt()},${y.toInt()}")
-        } catch (e: Exception) {
-            Log.w(TAG, "wheel: ${e.javaClass.simpleName}")
-        } finally {
-            event.recycle()
+        } else {
+            dragX += moveX
+            dragY += moveY
+            touch(dragX, dragY, BtInputRouter.PointerAction.MOVE)
         }
+        main.postDelayed(lift, LIFT_MS)
+    }
+
+    private fun endScroll() {
+        main.removeCallbacks(lift)
+        pendingX = 0f
+        pendingY = 0f
+        if (!dragging) return
+        dragging = false
+        touch(dragX, dragY, BtInputRouter.PointerAction.UP)
     }
 
     override fun key(event: KeyEvent): Boolean {
@@ -108,10 +137,12 @@ class MainBtTarget(
 
     /** La Main si ferma: il puntatore non resta disegnato. */
     fun release() {
-        BtCursor.position.value = null
+        cursorState.value = null
     }
 
     private companion object {
         const val TAG = "BtInput"
+        const val SCROLL_START_DP = 16f
+        const val LIFT_MS = 150L
     }
 }

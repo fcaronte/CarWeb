@@ -110,8 +110,11 @@ class CarMediaService : MediaBrowserServiceCompat() {
         AppLog.d(TAG, "New car connection (playback state=$state)")
         com.fcaronte.aabrowser.car.MainHandOver.noteCarConnected()
         com.fcaronte.aabrowser.utils.StartupClock.carConnected()
+        // Con CarWebWide già davanti la ripresa è sua: l'ha già fatta (il collegamento può arrivare dopo la sua apertura) o la sta
+        // per fare. Riarmare il cancello e aprire la finestra nascosta la faceva fare due volte
+        val wideInFront = com.fcaronte.aabrowser.car.WideScreen.isWideResumed
         // Nuovo collegamento: la ripresa automatica può ripartire (una sola schermata la fa)
-        com.fcaronte.aabrowser.voice.ResumeGate.reset()
+        if (!wideInFront) com.fcaronte.aabrowser.voice.ResumeGate.reset()
         com.fcaronte.aabrowser.ui.WideMirror.reset()
         MediaSessionManager.resumingForWide(null)
         // Prova: con "Riproduzione automatica media" la pagina ricordata si apre sullo schermo del telefono,
@@ -122,6 +125,8 @@ class CarMediaService : MediaBrowserServiceCompat() {
         // (registro dell'11/12/2026)
         if (com.fcaronte.aabrowser.MainCarActivity.isOnScreen()) {
             com.fcaronte.aabrowser.utils.StartupClock.note("resume: the Main is already on the car screen")
+        } else if (wideInFront) {
+            com.fcaronte.aabrowser.utils.StartupClock.note("resume: CarWebWide is on screen, it resumes by itself")
         } else {
             openPhoneScreenForResume()
         }

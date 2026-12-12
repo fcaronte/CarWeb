@@ -282,6 +282,7 @@ of those sessions.
 * **Protected content (DRM):** the Android WebView only offers Widevine L3, the software protection level. Sites that require the hardware level (Widevine L1) for their content, as live sports and paid movie and TV services often do, cannot work: it is a technical limit of the Android WebView, not of the app. Content protected at L3, like Spotify's music, plays normally.
 * **Visibility on Android Auto:** The app is currently only visible if you use an "unlocking device" like **AAWireless**, an open-source solution like [aa-proxy-rs](https://github.com/aa-proxy/aa-proxy-rs) (which can be installed on a Raspberry Pi and includes app unlocking among its features), or if it's installed via [KingInstaller](https://github.com/fcaronte/KingInstaller/releases) (to bypass Play Store restrictions).
 * **Always install and update with KingInstaller:** open KingInstaller and select the APK from there, for updates too (the in-app update already goes through it). Opened from the browser or a file manager, the app does not show up in Android Auto and Play Protect may block it. The only exception is using **direct mode alone**, where a normal installation is enough (if Play Protect blocks it, use KingInstaller).
+* **"Blocked" installation from Chrome or other apps:** Google has started blocking the installation of APKs opened from Chrome or other apps when they declare sensitive permissions, such as accessibility. In CarWeb these permissions are **optional** (accessibility only serves screen mirroring without Shizuku, notification access only messages): nothing is turned on unless you do it. To get past the block, don't open the APK from the browser: open KingInstaller, **select the APK from inside it** and install from there. It then works normally.
 * **Compatibility & Installation via KingInstaller:**
   * **Samsung & Pixel:** Works directly without requiring Shizuku.
   * **Other devices:** Works using Shizuku integration in KingInstaller.
@@ -306,9 +307,13 @@ If you like the project, you can buy me a coffee to support the hours of sleep l
   with the credit in each file. Thank you to its author and contributors.
 * **[aasdk](https://github.com/opencardev/aasdk)** by f1x.studio and the OpenCarDev community (GPL-3.0-or-later): the protocol
   message definitions used by the `aap/` module.
-* **[iscle/android-auto-certificates](https://github.com/iscle/android-auto-certificates)**: the public repository the app can
-  download Android Auto's phone certificate from, only when the user asks (or turns on the automatic renewal). Nothing from it is
-  included in the app.
+* **[iscle/android-auto-certificates](https://github.com/iscle/android-auto-certificates)**: the public repository the app
+  downloads Android Auto's phone certificate from, when direct mode is turned on without a certificate (and renews it from).
+  If the repository ever goes away, the certificate and key can be imported by hand (Settings > Direct mode > "Advanced and
+  tests"). Nothing from it is included in the app.
+* **[aasdk](https://github.com/opencardev/aasdk), `cert/` folder**: "Android Auto inside CarWeb" (off by default) downloads
+  from there the certificate and private key of a car maker's head unit (JVC Kenwood), only after the user accepts the
+  warning. They can also be imported by hand. They are not CarWeb's and nothing of them is in the app or in this repository.
 * Ideas from **AnyAuto** (GPL-3.0) for phone apps on a virtual display: the code was rewritten, not copied.
 * [Shizuku](https://github.com/RikkaApps/Shizuku-API), [hls.js](https://github.com/video-dev/hls.js) and
   [mpegts.js](https://github.com/xqq/mpegts.js) (Apache 2.0, licenses in the app's assets).
@@ -620,6 +625,7 @@ sono nati da quelle sessioni.
 * **Contenuti protetti (DRM):** la WebView di Android offre solo Widevine L3, il livello di protezione software. I siti che per i loro contenuti richiedono il livello hardware (Widevine L1), come spesso fanno le dirette sportive e i servizi di film e serie a pagamento, non possono funzionare: è un limite tecnico della WebView di Android, non dell'app. I contenuti protetti a livello L3, come la musica di Spotify, si riproducono normalmente.
 * **Visibilità su Android Auto:** L'app al momento si vede solo se utilizzi un dispositivo di "sblocco" tipo **AAWireless**, una soluzione open source come [aa-proxy-rs](https://github.com/aa-proxy/aa-proxy-rs) (installabile su Raspberry Pi o simili, che tra le sue funzioni include lo sblocco delle app), o se viene installata con [KingInstaller](https://github.com/fcaronte/KingInstaller/releases) (per bypassare le restrizioni del Play Store).
 * **Installa e aggiorna sempre con KingInstaller:** apri KingInstaller e seleziona l'APK da lì, anche per gli aggiornamenti (quello dall'app passa già da lì). Aprendolo dal browser o dal gestore file l'app non compare in Android Auto e Play Protect può bloccarla. L'unica eccezione è chi usa **solo la modalità diretta**, a cui basta l'installazione normale (se Play Protect la blocca, usare KingInstaller).
+* **Installazione «bloccata» da Chrome o da altre app:** Google ha iniziato a bloccare l'installazione degli APK aperti da Chrome o da altre app quando dichiarano permessi delicati, come l'accessibilità. In CarWeb questi permessi sono **facoltativi** (l'accessibilità serve solo al mirroring senza Shizuku, l'accesso alle notifiche solo ai messaggi): niente si attiva se non lo fai tu. Per risolvere, non aprire l'APK dal browser: apri KingInstaller, **seleziona l'APK da dentro KingInstaller** e installa da lì. Poi funziona normalmente.
 * **Compatibilità & Installazione tramite KingInstaller:**
   * **Samsung & Pixel:** Funziona direttamente senza necessità di Shizuku.
   * **Altri dispositivi:** Funziona tramite l'integrazione con Shizuku in KingInstaller.
@@ -644,9 +650,13 @@ Se ti piace il progetto, puoi offrirmi un caffè per supportare le ore di sonno 
   in ogni file. Grazie all'autore e a chi contribuisce.
 * **[aasdk](https://github.com/opencardev/aasdk)** di f1x.studio e della comunità OpenCarDev (GPL-3.0-or-later): le definizioni dei
   messaggi del protocollo usate dal modulo `aap/`.
-* **[iscle/android-auto-certificates](https://github.com/iscle/android-auto-certificates)**: il repository pubblico da cui l'app può
-  scaricare il certificato del telefono di Android Auto, solo quando lo chiede l'utente (o accende il rinnovo automatico). Niente di
-  quello che contiene è incluso nell'app.
+* **[iscle/android-auto-certificates](https://github.com/iscle/android-auto-certificates)**: il repository pubblico da cui l'app
+  scarica il certificato del telefono di Android Auto, quando si accende la modalità diretta senza certificato (e da cui lo
+  rinnova). Se il repository sparisse, certificato e chiave si possono importare a mano (Impostazioni > Modalità diretta >
+  «Avanzate e prove»). Niente di quello che contiene è incluso nell'app.
+* **[aasdk](https://github.com/opencardev/aasdk), cartella `cert/`**: «Android Auto dentro CarWeb» (spento di serie) scarica da
+  lì il certificato e la chiave privata dell'autoradio di un costruttore (JVC Kenwood), solo dopo che l'utente ha accettato
+  l'avviso. Si possono anche importare a mano. Non sono di CarWeb e niente di loro è nell'app o in questo repository.
 * Idee di **AnyAuto** (GPL-3.0) per le app del telefono su un display virtuale: il codice è stato riscritto, non copiato.
 * [Shizuku](https://github.com/RikkaApps/Shizuku-API), [hls.js](https://github.com/video-dev/hls.js) e
   [mpegts.js](https://github.com/xqq/mpegts.js) (Apache 2.0, licenze negli asset dell'app).

@@ -598,7 +598,7 @@
     <string name="direct_cert_import">استيراد الملفات</string>
     <string name="direct_cert_delete">حذف</string>
     <string name="direct_cert_auto_label">تجديد الشهادة المنزّلة تلقائيًا</string>
-    <string name="direct_cert_auto_desc">يبحث بنفسه عن الشهادة الجديدة (قبل أسبوعين من انتهائها أو عند صدور واحدة جديدة) عبر المستودع العام iscle/android-auto-certificates. متوقف افتراضيًا.</string>
+    <string name="direct_cert_auto_desc">يبحث بنفسه عن الشهادة الجديدة (قبل أسبوعين من انتهائها أو عند صدور واحدة جديدة) عبر المستودع العام iscle/android-auto-certificates.</string>
     <string name="direct_cert_done">تم حفظ الشهادة</string>
     <string name="direct_cert_failed">لم تُحفظ الشهادة: %1$s</string>
     <string name="direct_cert_bad">مطلوب ملفان: الشهادة والمفتاح (PEM)</string>
@@ -716,7 +716,7 @@
     <string name="bt_input_label">لوحة لمس وماوس ولوحة مفاتيح</string>
     <string name="bt_input_desc">تحكّم في شاشة السيارة باستخدام الهاتف كلوحة لمس، أو بماوس أو لوحة مفاتيح Bluetooth. يجب أن تبقى شاشة التحكم مفتوحة على الهاتف. اختصار: اضغط مطولًا على أيقونة CarWeb واختر لوحة اللمس.</string>
     <string name="bt_input_open">فتح</string>
-    <string name="bt_pointer_speed">سرعة المؤشر: %1$d%%</string>
+    <string name="bt_pointer_speed">سرعة لوحة اللمس والمؤشر: %1$d%%</string>
     <string name="bt_input_title">لوحة لمس وماوس ولوحة مفاتيح</string>
     <string name="bt_input_on">أنت تتحكم في %1$s على شاشة السيارة</string>
     <string name="bt_input_off">لا توجد شاشة من CarWeb في المقدمة على السيارة. افتح CarWeb أو CarWebWide هناك.</string>
@@ -875,10 +875,10 @@
     <string name="headunit_dpi">DPI: %d</string>
     <string name="headunit_dpi_desc">أعلى: أزرار ونص أكبر. أدنى: يتسع للمزيد. يسري عند الفتح التالي.</string>
     <string name="headunit_resolution">الدقة</string>
-    <string name="headunit_cert_desc">لا يتحدث Android Auto إلا مع سيارة تقدّم شهادة من الشركة المصنّعة. هذا ينزّل شهادة عامة للاختبار.</string>
+    <string name="headunit_cert_desc">لا يتحدث Android Auto إلا مع سيارة تقدّم شهادة من الشركة المصنّعة. هذا ينزّل شهادة عامة للاختبار. إذا توقف التنزيل عن العمل، فاستورد الشهادة والمفتاح (ملفان بصيغة PEM).</string>
     <string name="headunit_connecting">جارٍ الاتصال بـ Android Auto…</string>
     <string name="headunit_failed">لا رد. في Android Auto أوقف خادم وحدة الرأس ثم شغّله، وأعد المحاولة.</string>
-    <string name="headunit_no_cert">نزّل الشهادة أولاً من الإعدادات.</string>
+    <string name="headunit_no_cert">نزّل الشهادة أو استوردها أولاً من الإعدادات.</string>
     <string name="headunit_retry">إعادة المحاولة</string>
     <string name="headunit_ended">أغلق Android Auto الشاشة.</string>
     <string name="headunit_open">Android Auto</string>
@@ -916,4 +916,11 @@
     <string name="headunit_consent_title">Android Auto داخل CarWeb</string>
     <string name="headunit_consent_message">ينزّل CarWeb شهادة ومفتاحًا خاصًا لمشغّل سيارة (لشركة مصنّعة) منشورين في مستودع عام لطرف ثالث، ويستخدمهما للتعريف بنفسه أمام Android Auto كوحدة رأس للتطوير. هما ليسا من CarWeb: يبقيان على هذا الهاتف فقط ولا يدخلان أي نسخة احتياطية. فعّل فقط إذا وافقت.</string>
     <string name="headunit_consent_accept">أوافق</string>
+    <string name="headunit_server_restart">إعادة تشغيل الخادم</string>
+    <string name="headunit_elsewhere">Android Auto مفتوح بالفعل على الشاشة الأخرى.</string>
+    <string name="wide_sidebar_force_color_label">فرض لون الشريط الجانبي</string>
+    <string name="wide_sidebar_force_color_desc">وإلا يتبع الشريط الجانبي السمة الفاتحة أو الداكنة لـ Android Auto</string>
+    <string name="wide_sidebar_color_label">لون الشريط الجانبي</string>
+    <string name="wide_sidebar_light">فاتح</string>
+    <string name="wide_sidebar_dark">داكن</string>
 </resources>

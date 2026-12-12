@@ -329,25 +329,12 @@ fun MainScreen(
             feedbackMessage = localizedContext.getString(R.string.vapp_error_no_app)
         }
     }
-    // Android Auto dentro CarWeb, chiesto dalla home o dalle Impostazioni: la sua scheda
-    LaunchedEffect(HeadUnitState.requested.value) {
-        if (HeadUnitState.requested.value) {
-            HeadUnitState.requested.value = false
-            TabManager.openOrSwitchTo(url = HeadUnitState.URL, title = "Android Auto")
-            // La scheda deve essere quella davanti: se per qualunque motivo non lo è (scheda già aperta, schermo diviso) si porta avanti
-            val index = TabManager.tabs.indexOfFirst { it.url == HeadUnitState.URL }
-            if (index != -1 && TabManager.activeTab?.url != HeadUnitState.URL) TabManager.switchTab(index)
-            currentScreen = Screen.Browser
-            android.util.Log.i("HeadUnitTab", "opened: tabs ${TabManager.tabs.size}, active ${TabManager.activeTab?.url == HeadUnitState.URL}, split $splitOn")
-        }
-    }
-    // In auto con la modalità diretta e l'opzione accesa: Android Auto a schermo intero, CarWeb resta sotto
-    LaunchedEffect(isAutomotive, com.fcaronte.aabrowser.direct.DirectState.active.value, AppSettings.headUnitAutostart.value) {
-        if (AppSettings.headUnitEnabled.value && isAutomotive && AppSettings.headUnitAutostart.value &&
-            com.fcaronte.aabrowser.direct.DirectState.active.value && !HeadUnitState.kiosk.value) {
-            HeadUnitState.kiosk.value = true
-            HeadUnitState.requested.value = true
-        }
+    // Android Auto dentro CarWeb, chiesto dalla home: la sua scheda, in QUESTA Main. Prima era una richiesta globale: in modalità
+    // diretta la prendeva la Main del telefono, e sullo schermo dell'auto la scheda si apriva restando sulla home
+    val openHeadUnit: () -> Unit = {
+        TabManager.openOrSwitchTo(url = HeadUnitState.URL, title = "Android Auto")
+        currentScreen = Screen.Browser
+        android.util.Log.i("HeadUnitTab", "opened: tabs ${TabManager.tabs.size}, active ${TabManager.activeTab?.url == HeadUnitState.URL}, split $splitOn")
     }
     // "Altre App" dalla barra dell'app sullo schermo virtuale: l'elenco delle app, in una scheda
     val openAppsPage: () -> Unit = {
@@ -402,6 +389,8 @@ fun MainScreen(
         LocalContext provides localizedContext,
         LocalDensity provides customDensity,
         *activityLocals.toTypedArray(),
+        // Le sidebar seguono lo schermo (in auto Android Auto), non il tema forzato dell'app
+        LocalSidebarColors provides com.fcaronte.aabrowser.car.SidebarColors.current(systemIsDark),
     ) {
         AABrowserTheme(themeMode = themeMode) {
             val voiceInput = rememberVoiceCommandInput(
@@ -612,12 +601,8 @@ fun MainScreen(
                 val activeTab = TabManager.activeTab
                 val searchEngine by AppSettings.searchEngine
                 val isBrowserVisible = currentScreen == Screen.Browser
-                // Modalità Android Auto a schermo intero (in auto, modalità diretta): finché la scheda è davanti, niente barre né menu
-                val kioskNow = HeadUnitState.kiosk.value && activeTab?.url == HeadUnitState.URL
-                LaunchedEffect(kioskNow) { if (kioskNow) TabBarToggle.hidden.value = true }
-
                 val tabBarHiddenByUser by TabBarToggle.hidden
-                val isTabBarVisible = !tabBarHiddenByUser && !kioskNow && when (tabBarMode) {
+                val isTabBarVisible = !tabBarHiddenByUser && when (tabBarMode) {
                     TabBarMode.OFF -> false
                     TabBarMode.AUTO_HIDE -> isNavVisible && !isFullScreen
                     TabBarMode.ALWAYS_ON -> !isFullScreen
@@ -627,7 +612,7 @@ fun MainScreen(
                 // quello della barra, anche quando la barra si nasconde da sola, così il suo display non cambia misura e l'app
                 // non si ridisegna a ogni tocco
                 val webTopPadding = if (isTabBarVisible && isBrowserVisible) 48.dp else 0.dp
-                val appTopPadding = if (tabBarMode != TabBarMode.OFF && !tabBarHiddenByUser && !kioskNow) 48.dp else 0.dp
+                val appTopPadding = if (tabBarMode != TabBarMode.OFF && !tabBarHiddenByUser) 48.dp else 0.dp
 
                 // Il dock aperto prende il suo spazio sul bordo di inizio: la pagina e le app non finiscono sotto i tasti
                 val dockPadding = if (mainDock && isDockOpen && isBrowserVisible && !isFullScreen) MAIN_DOCK_WIDTH else 0.dp
@@ -754,11 +739,10 @@ fun MainScreen(
                                     HeadUnitTab(
                                         context = localizedContext,
                                         split = (splitActive && isSplitApp) || pairMode,
-                                        sidebarVisible = tab.id !in hiddenAppBars && !HeadUnitState.kiosk.value,
-                                        kiosk = HeadUnitState.kiosk.value,
+                                        sidebarVisible = tab.id !in hiddenAppBars,
+                                        kiosk = false,
                                         onToggleSplit = { AppSettings.setVirtualSplitEnabled(context, !splitOn) },
                                         onClose = {
-                                            HeadUnitState.kiosk.value = false
                                             HeadUnitState.stopIfStartedByUs(context)
                                             closeTabById(tab.id)
                                         }
@@ -836,7 +820,8 @@ fun MainScreen(
                             onVoiceCommand = toggleVoiceCommand,
                             onOpenWide = openWide,
                             onShowFeedback = { feedbackMessage = it },
-                            onVirtualAppSelected = openVirtualApp
+                            onVirtualAppSelected = openVirtualApp,
+                            onOpenAndroidAuto = openHeadUnit
                         )
 
                         if (showDashboardSearch) {
@@ -912,8 +897,6 @@ fun MainScreen(
                                 )
                             }
 
-                            // Modalità Android Auto a schermo intero: nessun menu di CarWeb sopra Android Auto
-                            if (!kioskNow) {
                             NavigationOverlay(
                                 currentUrl = activeTab?.url ?: "",
                                 searchRequest = browserSearchRequest,
@@ -1026,7 +1009,6 @@ fun MainScreen(
                                     }
                                 }
                             )
-                            }
                         }
                     }
 

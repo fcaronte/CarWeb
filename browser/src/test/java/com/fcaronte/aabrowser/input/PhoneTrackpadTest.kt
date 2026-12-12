@@ -22,6 +22,13 @@ class PhoneTrackpadTest {
     }
 
     @Test
+    fun thePointerStartsAtOnceAndTheTouchIsStillAClick() {
+        pad.handle(Action.DOWN, at(100f, 100f), 0)
+        assertTrue(pad.handle(Action.MOVE, at(105f, 100f), 20).single() is Gesture.Move)
+        assertEquals(listOf(Gesture.Click), pad.handle(Action.UP, at(105f, 100f), 100))
+    }
+
+    @Test
     fun oneFingerMovesThePointer() {
         pad.handle(Action.DOWN, at(100f, 100f), 0)
         val move = pad.handle(Action.MOVE, at(140f, 100f), 50).single() as Gesture.Move

@@ -199,7 +199,10 @@ internal object SettingsSchema {
         ),
         Buttons(
             label = R.string.headunit_cert_label, desc = R.string.headunit_cert_desc,
-            buttons = listOf(Btn(R.string.headunit_cert_download, act = "headunit_cert_download", outline = true)),
+            buttons = listOf(
+                Btn(R.string.headunit_cert_download, act = "headunit_cert_download", outline = true),
+                Btn(R.string.direct_cert_import, nat = "headunit_cert_import", outline = true, notPhone = R.string.not_available_in_car),
+            ),
         ),
     )
 
@@ -442,6 +445,12 @@ internal object SettingsSchema {
                         "sidebar_actions", R.string.sidebar_actions_label, R.string.sidebar_actions_desc,
                         R.string.sidebar_actions_count, "sidebar_actions_count",
                         listOf(Actions("sidebar_actions"))
+                    ),
+                    Switch("wide_sidebar_force_color", R.string.wide_sidebar_force_color_label, R.string.wide_sidebar_force_color_desc),
+                    Choice(
+                        "wide_sidebar_color", R.string.wide_sidebar_color_label,
+                        options = listOf(Option("light", R.string.wide_sidebar_light), Option("dark", R.string.wide_sidebar_dark)),
+                        buttons = true, showIf = listOf(on("wide_sidebar_force_color"))
                     ),
                 )
             ),

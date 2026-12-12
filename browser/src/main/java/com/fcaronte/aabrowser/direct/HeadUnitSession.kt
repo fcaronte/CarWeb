@@ -2,6 +2,7 @@
 package com.fcaronte.aabrowser.direct
 
 import aap_protobuf.service.ServiceOuterClass.Service
+import aap_protobuf.service.inputsource.message.KeyEventOuterClass.KeyEvent
 import aap_protobuf.service.inputsource.message.TouchEventOuterClass.TouchEvent
 import aap_protobuf.service.inputsource.message.PointerActionOuterClass.PointerAction
 import aap_protobuf.service.inputsource.message.InputReportOuterClass.InputReport
@@ -86,7 +87,7 @@ class HeadUnitSession(
 ) {
     /** [SERVER_OFF]: nessuno ascolta sulla porta (il server di Android Auto è spento). [BUSY]: ascolta ma tace, perché ha già
      *  un'autoradio (l'auto o il DHU del PC): ne accetta una sola alla volta. */
-    enum class State { CONNECTING, SHOWING, NO_CERTIFICATE, SERVER_OFF, BUSY, FAILED, ENDED }
+    enum class State { CONNECTING, SHOWING, NO_CERTIFICATE, SERVER_OFF, BUSY, FAILED, ENDED, ELSEWHERE }
 
     @Volatile
     private var socket: Socket? = null
@@ -107,6 +108,16 @@ class HeadUnitSession(
         pointers.forEach { (id, x, y) -> touch.addPointerData(TouchEvent.Pointer.newBuilder().setPointerId(id).setX(x).setY(y)) }
         val report = InputReport.newBuilder().setTimestamp(System.nanoTime()).setTouchEvent(touch).build()
         post { it(INPUT, InputMsg.INPUT_REPORT, report) }
+    }
+
+    /** Un tasto (3 = Home, 4 = Indietro, 84 e 231 = Google) premuto o lasciato; false se Android Auto non ascolta ancora. */
+    fun key(code: Int, down: Boolean): Boolean {
+        if (sender == null || stopped) return false
+        val report = InputReport.newBuilder().setTimestamp(System.nanoTime()).setKeyEvent(
+            KeyEvent.newBuilder().addKeys(KeyEvent.Key.newBuilder().setKeycode(code).setDown(down).setMetastate(0))
+        ).build()
+        post { it(INPUT, InputMsg.INPUT_REPORT, report) }
+        return true
     }
 
     /**
@@ -274,6 +285,7 @@ class HeadUnitSession(
                             NavFocusNotification.newBuilder().setFocusType(NavFocusType.NAV_FOCUS_PROJECTED).build())
                         ControlMsg.AUDIO_FOCUS_REQUEST -> {
                             val req = AudioFocusRequest.parseFrom(m.bodyBytes())
+                            Log.i(TAG, "audio focus asked: ${req.audioFocusType.name}")
                             val state = when (req.audioFocusType) {
                                 AudioFocusRequestType.AUDIO_FOCUS_RELEASE -> AudioFocusStateType.AUDIO_FOCUS_STATE_LOSS
                                 AudioFocusRequestType.AUDIO_FOCUS_GAIN_TRANSIENT,
@@ -310,7 +322,10 @@ class HeadUnitSession(
                             if (m.channel == VIDEO) send(VIDEO, MediaMsg.VIDEO_FOCUS_NOTIFICATION, VideoFocusNotification.newBuilder()
                                 .setFocus(VideoFocusMode.VIDEO_FOCUS_PROJECTED).setUnsolicited(true).build())
                         }
-                        MediaMsg.START -> sessionIds[m.channel] = Start.parseFrom(m.bodyBytes()).sessionId
+                        MediaMsg.START -> {
+                            sessionIds[m.channel] = Start.parseFrom(m.bodyBytes()).sessionId
+                            if (m.channel in AUDIO) Log.i(TAG, "audio starts on channel ${m.channel}")
+                        }
                         MediaMsg.VIDEO_FOCUS_REQUEST -> {
                             val req = VideoFocusRequestNotification.parseFrom(m.bodyBytes())
                             send(VIDEO, MediaMsg.VIDEO_FOCUS_NOTIFICATION, VideoFocusNotification.newBuilder()
@@ -339,8 +354,13 @@ class HeadUnitSession(
                             } else {
                                 stats.audioChunks++
                                 val media = m.channel == MEDIA_AUDIO
-                                audio?.play(
-                                    m.channel, if (media) 48000 else 16000, if (media) 2 else 1,
+                                val rate = if (media) 48000 else 16000
+                                val channels = if (media) 2 else 1
+                                // Con la modalità diretta collegata va all'auto (musica sul canale 0, voce e suoni sul navigatore)
+                                val toCar = DirectAudio.active
+                                    ?.relay(if (media) 0 else 1, rate, channels, m.body, m.bodyOffset + 8, m.bodyLength - 8) == true
+                                if (!toCar) audio?.play(
+                                    m.channel, rate, channels,
                                     guidance = m.channel == GUIDANCE_AUDIO, m.body, m.bodyOffset + 8, m.bodyLength - 8,
                                 )
                             }
@@ -392,6 +412,7 @@ class HeadUnitSession(
             sender = null
             video?.release()
             audio?.release()
+            DirectAudio.active?.stopRelays()
             micOut?.stop()
             runCatching { socket?.close() }
             Log.i(TAG, "ended: ${summary(stats)}")

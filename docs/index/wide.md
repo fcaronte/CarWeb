@@ -45,3 +45,4 @@ argomento, non in `WideScreen.kt`.
 - `settings/SidebarAction.kt` è condiviso con la Main (stessa lista di tasti dock, un'unica scelta nelle
   Impostazioni).
 - `car/WideDockOverflow.kt`, `settings/DockOverflow.kt` — seconda colonna del dock (tasto ⋯) quando i tasti non ci stanno.
+- `car/WideSidebarColors.kt` — colori chiari/scuri di dock, seconda colonna e barra dell'app del telefono.

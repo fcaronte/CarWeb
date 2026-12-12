@@ -38,6 +38,9 @@ class KnobPointer(
     private var glideSince = 0L
     private var glideX = 0
     private var glideY = 0
+    // Quanto si è già mosso con questa pressione (in larghezze dello schermo), e se la pressione muove o mostra soltanto
+    private var glided = 0f
+    private var glideMoves = false
     private val glide = object : Runnable {
         override fun run() {
             val held = SystemClock.uptimeMillis() - glideSince
@@ -46,6 +49,7 @@ class KnobPointer(
                 stopGlide()
                 return
             }
+            glided += KeyGlide.step(held)
             val step = KeyGlide.step(held) * width
             move(glideX * step, glideY * step)
             main.postDelayed(this, KeyGlide.TICK_MS)
@@ -112,7 +116,14 @@ class KnobPointer(
     private fun arrow(code: Int, down: Boolean, touchScreen: Boolean): Boolean {
         if (touchScreen && !visible) return false
         if (!down) {
-            if (code == glideCode) stopGlide()
+            if (code == glideCode) {
+                // Un colpetto breve muove comunque di un minimo
+                if (glideMoves && glided < KeyGlide.TAP_STEP) target.size()?.get(0)?.let { width ->
+                    val rest = (KeyGlide.TAP_STEP - glided) * width
+                    move(glideX * rest, glideY * rest)
+                }
+                stopGlide()
+            }
             return true
         }
         // La ripetizione che manda l'auto mentre il tasto è ancora giù: ci pensa già il movimento continuo
@@ -130,16 +141,14 @@ class KnobPointer(
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN_LEFT, KeyEvent.KEYCODE_DPAD_DOWN_RIGHT -> 1
             else -> 0
         }
-        // La prima pressione senza puntatore in vista lo mostra soltanto
-        if (wasVisible) {
-            val step = (target.size()?.get(0) ?: return true) / 24f
-            move(dx * step, dy * step)
-        }
         glideCode = code
         glideSince = SystemClock.uptimeMillis()
         glideX = dx
         glideY = dy
-        main.postDelayed(glide, KeyGlide.DELAY_MS)
+        glided = 0f
+        glideMoves = wasVisible
+        // La prima pressione senza puntatore in vista lo mostra soltanto: si muove se la si tiene giù
+        main.postDelayed(glide, if (wasVisible) KeyGlide.TICK_MS else KeyGlide.DELAY_MS)
         return true
     }
 

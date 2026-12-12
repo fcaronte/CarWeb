@@ -102,13 +102,14 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
     // Modalità diretta: il certificato e la chiave (PEM), due file scelti insieme
     val certDoneText = stringResource(R.string.direct_cert_done)
     val certBadText = stringResource(R.string.direct_cert_bad)
-    val certificateFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+    // Due volte lo stesso selettore: il certificato del telefono e quello da autoradio di «Android Auto dentro CarWeb»
+    @Composable
+    fun certificatePicker(import: (List<String>) -> Unit) = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
         scope.launch {
             val message = withContext(Dispatchers.IO) {
                 runCatching {
-                    val texts = uris.take(4).map { uri -> context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }.orEmpty() }
-                    DirectCertificate.importFiles(context, texts)
+                    import(uris.take(4).map { uri -> context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }.orEmpty() })
                     certDoneText
                 }.getOrElse { certBadText }
             }
@@ -116,6 +117,8 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
             refresh()
         }
     }
+    val certificateFiles = certificatePicker { DirectCertificate.importFiles(context, it) }
+    val headUnitCertificateFiles = certificatePicker { com.fcaronte.aabrowser.direct.HeadUnitCertificate.importFiles(context, it) }
 
     val playlistFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -159,6 +162,7 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
                 }
                 "backup_import" -> importFile.launch(arrayOf("*/*"))
                 "direct_cert_import" -> certificateFiles.launch(arrayOf("*/*"))
+                "headunit_cert_import" -> headUnitCertificateFiles.launch(arrayOf("*/*"))
                 "direct_aa_settings" -> DirectAndroidAuto.openSystemSettings(context)
                 "phone_calls_permissions" -> {
                     val missing = com.fcaronte.aabrowser.phone.PhoneCalls.missing(context)
@@ -263,7 +267,7 @@ private fun changeLanguage(context: Context) {
  * Log dell'app in un file da condividere: prima [com.fcaronte.aabrowser.utils.DiagnosticLog] (scritto solo da noi,
  * mai toccato dal rumore di altre app o del sistema: con quello condiviso di `logcat` le righe utili venivano quasi
  * sempre spinte fuori prima della condivisione, segnalato più volte il 05-06/12/2026 con log che non contenevano mai
- * il momento del problema), poi il resto di `logcat` (filtrato per UID, non per PID: un servizio che fa ripartire il
+ * il momento del problema), poi il `logcat` salvato da [com.fcaronte.aabrowser.utils.LogRecorder] o, se manca, quello di sistema (filtrato per UID, non per PID: un servizio che fa ripartire il
  * processo tra la prova e la condivisione — es. una riconnessione della modalità diretta — con `--pid` avrebbe
  * tagliato fuori tutto quello di prima, segnalato dall'utente il 29/11/2026) per il contesto di sistema intorno.
  * La lettura di logcat può durare qualche secondo: fuori dal thread principale, poi la scelta dell'app sul principale.
@@ -273,12 +277,18 @@ private fun exportAndShareLogs(context: Context, scope: CoroutineScope) {
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val logFile = File(context.cacheDir, "CarWeb_logs.txt")
-                val process = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "--uid=${android.os.Process.myUid()}"))
-                val logText = process.inputStream.bufferedReader().use { it.readText() }
+                fun dump(vararg extra: String): String {
+                    val process = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "--uid=${android.os.Process.myUid()}", *extra))
+                    return process.inputStream.bufferedReader().use { it.readText() }
+                }
+                // La nostra copia senza il rumore di sistema, più lunga; il logcat del telefono solo se quella manca.
+                // Gli arresti anomali del processo di prima stanno nel loro buffer
+                val recorded = com.fcaronte.aabrowser.utils.LogRecorder.read(context)
+                val logText = if (recorded.isBlank()) dump() else recorded + "\n----- arresti anomali -----\n" + dump("-b", "crash")
                 val diagnostic = com.fcaronte.aabrowser.utils.DiagnosticLog.readAll()
                 val combined = "----- DiagnosticLog (solo CarWeb, mai perso) -----\n" +
                     diagnostic.ifBlank { "(vuoto)" } +
-                    "\n\n----- logcat (tutto il telefono, può essere incompleto) -----\n" +
+                    "\n\n----- logcat di CarWeb (senza gli avvisi di sistema ripetuti) -----\n" +
                     logText.ifBlank { "No logs captured." }
                 logFile.writeText(combined)
                 FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", logFile)
