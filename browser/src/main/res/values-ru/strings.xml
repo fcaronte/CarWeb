@@ -900,7 +900,7 @@
     <string name="headunit_server_off">Android Auto не слушает. Включите «Запустить сервер головного устройства» в его настройках разработчика и повторите.</string>
     <string name="headunit_busy">Android Auto уже подключён к другому головному устройству (машина или DHU на компьютере) и принимает только одно. Отключите его и повторите.</string>
     <string name="headunit_autostart_label">Android Auto на весь экран</string>
-    <string name="headunit_autostart_desc">В режиме прямого подключения в машине CarWeb открывает Android Auto на весь экран и работает как его головное устройство (приложения разблокированы; выход из Android Auto возвращает CarWeb). На телефоне при запуске открывает вкладку Android Auto. В движении приложения заблокированы, кроме режима пассажира: водитель не должен им пользоваться.</string>
+    <string name="headunit_autostart_desc">В режиме прямого подключения в машине CarWeb открывает Android Auto на весь экран и работает как его головное устройство (приложения разблокированы; выход из Android Auto возвращает CarWeb). Запускается только в машине: на телефоне сам не открывается. В движении приложения заблокированы, кроме режима пассажира: водитель не должен им пользоваться.</string>
     <string name="vapp_group_shizuku_desc">Приложения открываются на виртуальном дисплее Shizuku: список приложений, экран ожидания, размер и приложение при запуске.</string>
     <string name="vapp_group_shizuku_summary">Настройки Shizuku</string>
     <string name="vapp_group_mirror_label">Зеркалирование без Shizuku</string>

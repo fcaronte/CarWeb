@@ -3,6 +3,7 @@ package com.fcaronte.aabrowser.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.util.Log
 import android.graphics.SurfaceTexture
 import android.view.MotionEvent
 import android.view.Surface
@@ -65,14 +66,31 @@ object HeadUnitState {
     fun icon(context: Context): Any =
         VirtualApps.icon(context, ANDROID_AUTO_PACKAGE) ?: com.fcaronte.aabrowser.R.drawable.ic_tile_android_auto
 
-    /** Il server l'ha acceso CarWeb (non l'utente a mano): alla chiusura della scheda lo spegne lui. */
-    @Volatile var startedByUs = false
+    /**
+     * Il server l'ha acceso CarWeb (non l'utente a mano): alla fine della sessione o alla chiusura della scheda lo spegne lui.
+     * Si ricorda anche se l'app viene riavviata nel frattempo (registro del 12/12/2026: il processo moriva dopo «Esci»); il file
+     * `direct_aa` è fuori dai backup.
+     */
+    @Volatile private var startedByUs = false
+    private const val PREFS = "direct_aa"
+    private const val KEY_STARTED = "headunit_server_started_by_us"
+
+    fun markStarted(context: Context, started: Boolean) {
+        startedByUs = started
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_STARTED, started).apply()
+    }
 
     /** Lo spegne se l'ha acceso CarWeb e Shizuku c'è (stesso tocco di menu dell'avvio, non chiude Android Auto). */
     fun stopIfStartedByUs(context: Context) {
-        if (!startedByUs) return
-        startedByUs = false
+        val remembered = startedByUs ||
+            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_STARTED, false)
+        if (!remembered) {
+            Log.i("HeadUnitTab", "server stop skipped: not started by CarWeb")
+            return
+        }
+        markStarted(context, false)
         if (com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()) {
+            Log.i("HeadUnitTab", "stopping the server (started by CarWeb)")
             com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, false) { _, _ -> }
         }
     }
@@ -173,6 +191,12 @@ fun HeadUnitTab(
             LaunchedEffect(state) {
                 // Android Auto ha restituito lo schermo («Esci»): a schermo intero si torna a CarWeb
                 if (kiosk && state == HeadUnitSession.State.ENDED) onClose()
+                // «Esci» di Android Auto (visto nel registro del 12/12/2026: il server restava acceso, la scheda aspettava il tasto Chiudi):
+                // se l'ha acceso CarWeb lo spegne subito, e «Riprova» lo riaccende da solo
+                if (state == HeadUnitSession.State.ENDED) {
+                    HeadUnitState.stopIfStartedByUs(context)
+                    autoStarted = false
+                }
                 if (state == HeadUnitSession.State.SHOWING) retries = 0
                 else if (state == HeadUnitSession.State.SERVER_OFF && !autoStarted &&
                     com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()
@@ -180,7 +204,7 @@ fun HeadUnitTab(
                     autoStarted = true
                     starting = true
                     com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, true) { ok, text ->
-                        if (ok && text.startsWith("server on")) HeadUnitState.startedByUs = true
+                        if (ok && text.startsWith("server on")) HeadUnitState.markStarted(context, true)
                         starting = false
                         retries = 0
                         attempt++
@@ -229,11 +253,12 @@ fun HeadUnitTab(
                     var dots by remember { mutableIntStateOf(0) }
                     if (starting) LaunchedEffect(Unit) { while (true) { delay(400); dots = (dots + 1) % 4 } }
                     if (starting) {
-                        // Scritta ferma, solo i puntini cambiano: hanno una larghezza fissa, sennò il testo centrato balla
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(context.getString(message), color = Color.White)
-                            Text(".".repeat(dots), color = Color.White, modifier = Modifier.width(28.dp))
-                        }
+                        // Un solo testo, i puntini subito dopo l'ultima parola; quelli che mancano sono spazi larghi come un punto,
+                        // così la lunghezza non cambia e la scritta centrata non balla
+                        Text(
+                            context.getString(message) + ".".repeat(dots) + "\u2008".repeat(3 - dots),
+                            color = Color.White, textAlign = TextAlign.Center,
+                        )
                     } else {
                         Text(context.getString(message), color = Color.White, textAlign = TextAlign.Center)
                     }
@@ -243,7 +268,7 @@ fun HeadUnitTab(
                             Button(onClick = {
                                 starting = true
                                 com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, true) { ok, text ->
-                        if (ok && text.startsWith("server on")) HeadUnitState.startedByUs = true
+                        if (ok && text.startsWith("server on")) HeadUnitState.markStarted(context, true)
                                     starting = false
                                     retries = 0
                                     attempt++

@@ -728,6 +728,8 @@ body {
     bottom: 24px;
     left: 50%;
     z-index: 40;
+    /* Con left: 50% il riquadro si stringe alla metà dello schermo: il testo andava a capo e i puntini finivano sotto, a destra */
+    width: max-content;
     max-width: min(560px, calc(100% - 32px));
     padding: 12px 18px;
     border-radius: 12px;

@@ -539,8 +539,8 @@ object SettingsApi {
                     var done = false
                     var detail = ""
                     com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(app, on) { ok, text ->
-                        if (ok && on && text.startsWith("server on")) com.fcaronte.aabrowser.ui.HeadUnitState.startedByUs = true
-                        if (ok && !on) com.fcaronte.aabrowser.ui.HeadUnitState.startedByUs = false
+                        if (ok && on && text.startsWith("server on")) com.fcaronte.aabrowser.ui.HeadUnitState.markStarted(app, true)
+                        if (ok && !on) com.fcaronte.aabrowser.ui.HeadUnitState.markStarted(app, false)
                         done = ok
                         detail = text
                         latch.countDown()

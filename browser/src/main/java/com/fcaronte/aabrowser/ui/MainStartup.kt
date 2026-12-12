@@ -105,10 +105,8 @@ internal suspend fun runMainStartup(context: Context, host: MainStartupHost) {
         }
     }
 
-    // 4. Android Auto dentro CarWeb all'avvio (debug, opzione nel gruppo «Android Auto dentro CarWeb»): la scheda si apre da sola
-    if (AppSettings.headUnitEnabled.value && AppSettings.headUnitAutostart.value && !host.commandOpenedPage && !host.inCar) {
-        com.fcaronte.aabrowser.ui.HeadUnitState.requested.value = true
-    }
+    // 4. Android Auto a schermo intero: solo in auto (MainScreen, con la modalità diretta). Sul telefono non si apre da sola per questa
+    // opzione (utente, 12/12/2026): l'avvio automatico di una scheda è un'altra impostazione.
 
     runMainResume(context, host)
 }

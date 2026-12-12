@@ -896,7 +896,7 @@
     <string name="headunit_server_off">Android Auto सुन नहीं रहा। उसकी डेवलपर सेटिंग में हेड यूनिट सर्वर चालू करें, फिर दोबारा कोशिश करें।</string>
     <string name="headunit_busy">Android Auto पहले से किसी और हेड यूनिट (कार या कंप्यूटर का DHU) से जुड़ा है और सिर्फ़ एक ही लेता है। उसे अलग करें और दोबारा कोशिश करें।</string>
     <string name="headunit_autostart_label">Android Auto फुल स्क्रीन में</string>
-    <string name="headunit_autostart_desc">कार में डायरेक्ट मोड के साथ CarWeb Android Auto को फुल स्क्रीन में खोलता है और उसकी हेड यूनिट की तरह काम करता है (ऐप अनलॉक; Android Auto से बाहर निकलने पर CarWeb लौट आता है)। फ़ोन पर शुरू होने पर Android Auto टैब खुलता है। चलते समय ऐप बंद रहते हैं, जब तक यात्री मोड चालू न हो: चालक इसका उपयोग न करे।</string>
+    <string name="headunit_autostart_desc">कार में डायरेक्ट मोड के साथ CarWeb Android Auto को फुल स्क्रीन में खोलता है और उसकी हेड यूनिट की तरह काम करता है (ऐप अनलॉक; Android Auto से बाहर निकलने पर CarWeb लौट आता है)। यह केवल कार में शुरू होता है: फ़ोन पर अपने आप नहीं खुलता। चलते समय ऐप बंद रहते हैं, जब तक यात्री मोड चालू न हो: चालक इसका उपयोग न करे।</string>
     <string name="vapp_group_shizuku_desc">ऐप Shizuku द्वारा बनाई वर्चुअल स्क्रीन पर खुलते हैं: ऐप सूची, स्टैंडबाय स्क्रीन, आकार और शुरू में खुलने वाला ऐप।</string>
     <string name="vapp_group_shizuku_summary">Shizuku विकल्प</string>
     <string name="vapp_group_mirror_label">Shizuku के बिना मिररिंग</string>

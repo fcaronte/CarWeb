@@ -896,7 +896,7 @@
     <string name="headunit_server_off">Az Android Auto nem figyel. Kapcsold be a fejegység-szerver indítását a fejlesztői beállításokban, majd próbáld újra.</string>
     <string name="headunit_busy">Az Android Auto már csatlakozik egy másik fejegységhez (az autó vagy a számítógép DHU-ja), és csak egyet fogad. Válaszd le, és próbáld újra.</string>
     <string name="headunit_autostart_label">Android Auto teljes képernyőn</string>
-    <string name="headunit_autostart_desc">Az autóban, közvetlen módban a CarWeb teljes képernyőn nyitja meg az Android Autót és fejegységként működik (az appok feloldva; az Android Auto kilépése visszaadja a CarWebet). A telefonon induláskor az Android Auto lapot nyitja. Menet közben az appok zárva maradnak, kivéve az utasmódot: a sofőr ne használja.</string>
+    <string name="headunit_autostart_desc">Az autóban, közvetlen módban a CarWeb teljes képernyőn nyitja meg az Android Autót és fejegységként működik (az appok feloldva; az Android Auto kilépése visszaadja a CarWebet). Csak az autóban indul: a telefonon magától nem nyílik meg. Menet közben az appok zárva maradnak, kivéve az utasmódot: a sofőr ne használja.</string>
     <string name="vapp_group_shizuku_desc">Az appok a Shizuku által létrehozott virtuális kijelzőn nyílnak meg: applista, készenléti képernyő, méret és az induláskor megnyíló app.</string>
     <string name="vapp_group_shizuku_summary">Shizuku-beállítások</string>
     <string name="vapp_group_mirror_label">Tükrözés Shizuku nélkül</string>

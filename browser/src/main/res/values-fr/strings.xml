@@ -897,7 +897,7 @@
     <string name="headunit_server_off">Android Auto n\'écoute pas. Activez « Démarrer le serveur de l\'unité principale » dans ses paramètres développeur, puis réessayez.</string>
     <string name="headunit_busy">Android Auto est déjà connecté à une autre unité (la voiture ou le DHU de l\'ordinateur) et n\'en accepte qu\'une. Déconnectez-la et réessayez.</string>
     <string name="headunit_autostart_label">Android Auto en plein écran</string>
-    <string name="headunit_autostart_desc">Avec le mode direct en voiture, CarWeb ouvre Android Auto en plein écran et fait office d\'autoradio (applis débloquées ; la sortie d\'Android Auto rend CarWeb). Sur le téléphone, il ouvre l\'onglet Android Auto au démarrage. En roulant, les applis restent bloquées sauf en mode passager : le conducteur ne doit pas l\'utiliser.</string>
+    <string name="headunit_autostart_desc">Avec le mode direct en voiture, CarWeb ouvre Android Auto en plein écran et fait office d\'autoradio (applis débloquées ; la sortie d\'Android Auto rend CarWeb). Il ne démarre qu\'en voiture : sur le téléphone, il ne s\'ouvre pas tout seul. En roulant, les applis restent bloquées sauf en mode passager : le conducteur ne doit pas l\'utiliser.</string>
     <string name="vapp_group_shizuku_desc">Les applis s\'ouvrent sur un écran virtuel créé par Shizuku : liste des applis, écran de veille, taille et appli au démarrage.</string>
     <string name="vapp_group_shizuku_summary">Options de Shizuku</string>
     <string name="vapp_group_mirror_label">Recopie sans Shizuku</string>
