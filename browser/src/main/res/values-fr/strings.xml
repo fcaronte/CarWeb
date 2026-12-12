@@ -863,7 +863,7 @@
     <string name="headunit_no_cert">Téléchargez d\'abord le certificat, dans les Réglages.</string>
     <string name="headunit_retry">Réessayer</string>
     <string name="headunit_ended">Android Auto a fermé l\'écran.</string>
-    <string name="headunit_open">Lancer Android Auto</string>
+    <string name="headunit_open">Android Auto</string>
     <string name="settings_category_direct_advanced">Avancé et essais</string>
     <string name="direct_advanced_intro">Rien ici n\'est nécessaire pour utiliser le mode direct : c\'est pour quand quelque chose ne va pas, ou pour essayer sans voiture.</string>
     <string name="direct_intro">CarWeb prend la place d\'Android Auto et parle seul à la voiture, sans les limites d\'Android Auto. Expérimental : ne marche pas dans toutes les voitures. Activez-le et suivez les quatre étapes.</string>
@@ -888,4 +888,9 @@
     <string name="headunit_busy">Android Auto est déjà connecté à une autre unité (la voiture ou le DHU de l\'ordinateur) et n\'en accepte qu\'une. Déconnectez-la et réessayez.</string>
     <string name="headunit_autostart_label">Android Auto en plein écran</string>
     <string name="headunit_autostart_desc">Avec le mode direct en voiture, CarWeb ouvre Android Auto en plein écran et fait office d\'autoradio (applis débloquées ; la sortie d\'Android Auto rend CarWeb). Sur le téléphone, il ouvre l\'onglet Android Auto au démarrage. En roulant, les applis restent bloquées sauf en mode passager : le conducteur ne doit pas l\'utiliser.</string>
+    <string name="vapp_group_shizuku_desc">Les applis s\'ouvrent sur un écran virtuel créé par Shizuku : liste des applis, écran de veille, taille et appli au démarrage.</string>
+    <string name="vapp_group_shizuku_summary">Options de Shizuku</string>
+    <string name="vapp_group_mirror_label">Recopie sans Shizuku</string>
+    <string name="vapp_group_mirror_desc">Autorisations que la recopie sans Shizuku peut demander (toutes facultatives).</string>
+    <string name="vapp_group_mirror_summary">Autorisations facultatives</string>
 </resources>

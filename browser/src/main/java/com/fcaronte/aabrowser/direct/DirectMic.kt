@@ -46,7 +46,38 @@ object DirectMic {
     @Volatile private var speechSeen = false
     @Volatile private var lastLoudAt = 0L
 
+    /** Chi sta passando il microfono dell'auto ad Android Auto dentro CarWeb (Gemini): riceve l'audio com'è arrivato, amplificato. */
+    @Volatile private var relay: ((ByteArray) -> Unit)? = null
+
+    /**
+     * Android Auto dentro CarWeb chiede il microfono: se c'è la modalità diretta con il microfono dell'auto acceso (16 kHz
+     * mono, quello che Android Auto si aspetta) lo apre e manda l'audio a [sink]; false = si usa quello del telefono.
+     */
+    internal fun startRelay(sink: (ByteArray) -> Unit): Boolean {
+        val mic = channel ?: return false
+        if (carMicFailed || !com.fcaronte.aabrowser.settings.AppSettings.directCarMic.value || rate != 16000 || channels != 1) return false
+        relay = sink
+        if (!micOpen) {
+            runCatching { mic.openMic() }.onFailure { relay = null; return false }
+            micOpen = true
+            openedAt = SystemClock.elapsedRealtime()
+        }
+        Log.i(TAG, "car microphone passed on to Android Auto")
+        return true
+    }
+
+    internal fun stopRelay() {
+        if (relay == null) return
+        relay = null
+        stop()
+    }
+
     internal fun onData(data: ByteArray, offset: Int, length: Int) {
+        relay?.let { send ->
+            val copy = data.copyOfRange(offset, offset + length)
+            amplify(copy, 0, copy.size)
+            send(copy)
+        }
         val out = sink ?: return
         bytesIn += length
         val now = SystemClock.elapsedRealtime()
@@ -211,7 +242,7 @@ object DirectMic {
         val wait = (openedAt + MIN_OPEN_MS - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
         val task = Runnable {
             closeTask = null
-            if (sink == null && micOpen) {
+            if (sink == null && relay == null && micOpen) {
                 micOpen = false
                 runCatching { channel?.closeMic() }
                 Log.i(TAG, "car microphone closed ($bytesIn bytes received)")

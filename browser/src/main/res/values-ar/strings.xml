@@ -870,7 +870,7 @@
     <string name="headunit_no_cert">نزّل الشهادة أولاً من الإعدادات.</string>
     <string name="headunit_retry">إعادة المحاولة</string>
     <string name="headunit_ended">أغلق Android Auto الشاشة.</string>
-    <string name="headunit_open">تشغيل Android Auto</string>
+    <string name="headunit_open">Android Auto</string>
     <string name="settings_category_direct_advanced">متقدم وتجارب</string>
     <string name="direct_advanced_intro">لا حاجة لشيء هنا لاستخدام الوضع المباشر: هذا لوقت حدوث خلل أو للتجربة بدون سيارة.</string>
     <string name="direct_intro">يحلّ CarWeb محل Android Auto ويتحدث مع السيارة بنفسه دون قيوده. تجريبي: لا يعمل في كل السيارات. فعّله واتبع الخطوات الأربع.</string>
@@ -895,4 +895,9 @@
     <string name="headunit_busy">Android Auto متصل بالفعل بوحدة رأس أخرى (السيارة أو DHU على الحاسوب) ويقبل واحدة فقط. افصلها وأعد المحاولة.</string>
     <string name="headunit_autostart_label">Android Auto بملء الشاشة</string>
     <string name="headunit_autostart_desc">مع الوضع المباشر في السيارة يفتح CarWeb تطبيق Android Auto بملء الشاشة ويعمل كوحدة رأس له (التطبيقات مفتوحة، ومخرج Android Auto يعيد CarWeb). على الهاتف يفتح تبويب Android Auto عند البدء. أثناء الحركة تبقى التطبيقات مقفلة ما لم يكن وضع الراكب مفعّلًا: يجب ألا يستخدمه السائق.</string>
+    <string name="vapp_group_shizuku_desc">تُفتح التطبيقات على شاشة افتراضية ينشئها Shizuku: قائمة التطبيقات وشاشة الانتظار والحجم والتطبيق الذي يُفتح عند البدء.</string>
+    <string name="vapp_group_shizuku_summary">خيارات Shizuku</string>
+    <string name="vapp_group_mirror_label">النسخ المرآتي بدون Shizuku</string>
+    <string name="vapp_group_mirror_desc">الأذونات التي قد يطلبها النسخ المرآتي بدون Shizuku (كلها اختيارية).</string>
+    <string name="vapp_group_mirror_summary">أذونات اختيارية</string>
 </resources>

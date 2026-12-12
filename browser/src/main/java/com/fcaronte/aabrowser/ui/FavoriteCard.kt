@@ -275,7 +275,7 @@ fun AndroidAutoCard(onClick: () -> Unit) {
                 shape = CircleShape,
                 color = Color(0xFFFB8C00).copy(alpha = 0.25f),
             ) {
-                SiteIconImage(model = R.drawable.ic_tile_android_auto, modifier = Modifier.padding(6.dp))
+                SiteIconImage(model = HeadUnitState.icon(androidx.compose.ui.platform.LocalContext.current), modifier = Modifier.padding(4.dp))
             }
             Text(
                 text = stringResource(R.string.headunit_open),

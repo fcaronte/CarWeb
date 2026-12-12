@@ -58,6 +58,13 @@ object HeadUnitState {
     const val PACKAGE = "carweb.androidauto"
     val URL = VirtualApps.urlFor(PACKAGE)
 
+    /** Il pacchetto di Android Auto sul telefono: la sua icona si legge da lì, senza portarla nell'app (è un marchio di Google). */
+    private const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
+
+    /** L'icona di Android Auto installata sul telefono, oppure quella disegnata da CarWeb se non c'è o non si legge. */
+    fun icon(context: Context): Any =
+        VirtualApps.icon(context, ANDROID_AUTO_PACKAGE) ?: com.fcaronte.aabrowser.R.drawable.ic_tile_android_auto
+
     /** Chiesto dalle Impostazioni o dalla home: la Main apre la scheda. */
     val requested = mutableStateOf(false)
 
@@ -65,6 +72,10 @@ object HeadUnitState {
     val kiosk = mutableStateOf(false)
 }
 
+// La misura deve stare ferma un attimo prima di rifare il collegamento; poi quello vecchio ha il tempo di chiudersi
+private const val RESIZE_SETTLE_MS = 800L
+private const val RESIZE_MAX_WAIT_MS = 8000L
+private const val RECONNECT_MS = 1000L
 private const val RETRIES = 3
 private const val RETRY_MS = 2000L
 
@@ -115,12 +126,31 @@ fun HeadUnitTab(
         BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
             val width = constraints.maxWidth
             val height = constraints.maxHeight
-            // La forma dichiarata ad Android Auto è quella del riquadro al primo collegamento (o a «Riprova»). Se poi il riquadro
-            // cambia (schermo diviso, barre, rotazione) NON ci si ricollega: Android Auto, dopo due collegamenti chiusi di fila,
-            // non rispondeva più (registro dell'11/12/2026, split attivato con la scheda aperta). L'immagine si adatta al nuovo
-            // riquadro con bande nere e i tocchi seguono; «Riprova» la rifà della forma di ora.
+            // La forma dichiarata ad Android Auto è quella del riquadro al collegamento. Se poi il riquadro cambia (schermo diviso,
+            // barre, rotazione) l'immagine si adatta subito con bande nere, e dopo un attimo ci si ricollega UNA volta con la forma
+            // nuova: mai a metà di un collegamento, e mai più di uno alla volta (registro dell'11/12/2026: due collegamenti chiusi
+            // di fila e Android Auto non rispondeva più fino al riavvio del suo server)
             var size by remember { mutableStateOf<IntSize?>(null) }
-            LaunchedEffect(attempt) { size = IntSize(width, height) }
+            var live by remember { mutableStateOf(HeadUnitSession.State.CONNECTING) }
+            LaunchedEffect(attempt) {
+                live = HeadUnitSession.State.CONNECTING
+                size = IntSize(width, height)
+            }
+            LaunchedEffect(width, height) {
+                val new = IntSize(width, height)
+                val old = size
+                if (old == null || old == new) return@LaunchedEffect
+                delay(RESIZE_SETTLE_MS)
+                var waited = 0L
+                while (live == HeadUnitSession.State.CONNECTING && waited < RESIZE_MAX_WAIT_MS) {
+                    delay(200)
+                    waited += 200
+                }
+                live = HeadUnitSession.State.CONNECTING
+                size = null
+                delay(RECONNECT_MS)
+                size = new
+            }
             var state by remember(attempt, size) { mutableStateOf(HeadUnitSession.State.CONNECTING) }
             // Finita una sessione Android Auto ci mette qualche secondo a rimettersi in ascolto (registro dell'11/12/2026): prima
             // di dire «server spento» si riprova tre volte
@@ -148,7 +178,7 @@ fun HeadUnitTab(
                 val viewHeight = with(LocalDensity.current) { (screen.videoHeight * fit).toDp() }
                 key(screen, attempt) {
                     AndroidView(
-                        factory = { headUnitView(it, screen) { new -> state = new } },
+                        factory = { headUnitView(it, screen) { new -> state = new; live = new } },
                         modifier = Modifier.align(Alignment.Center).requiredSize(viewWidth, viewHeight),
                     )
                 }

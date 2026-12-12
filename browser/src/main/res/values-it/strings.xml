@@ -821,7 +821,7 @@
     <string name="headunit_no_cert">Scarica prima il certificato, nelle Impostazioni.</string>
     <string name="headunit_retry">Riprova</string>
     <string name="headunit_ended">Android Auto ha chiuso la schermata.</string>
-    <string name="headunit_open">Avvia Android Auto</string>
+    <string name="headunit_open">Android Auto</string>
     <string name="settings_category_direct_advanced">Avanzate e prove</string>
     <string name="direct_advanced_intro">Qui non serve niente per usare la modalità diretta: è per quando qualcosa non va, o per provare senza un\'auto.</string>
     <string name="direct_intro">CarWeb prende il posto di Android Auto e parla da solo con l\'auto, senza i limiti di Android Auto. Sperimentale: non funziona su tutte le auto. Accendila e segui i quattro passi.</string>
@@ -846,4 +846,9 @@
     <string name="headunit_busy">Android Auto è già collegato a un\'altra autoradio (l\'auto o il DHU del computer) e ne accetta una sola. Scollegala e riprova.</string>
     <string name="headunit_autostart_label">Android Auto a schermo intero</string>
     <string name="headunit_autostart_desc">Con la modalità diretta in auto, CarWeb apre Android Auto a schermo intero e fa da autoradio (app sbloccate; l\'uscita di Android Auto restituisce CarWeb). Sul telefono apre la scheda di Android Auto all\'avvio. In movimento le app restano bloccate, salvo con la Modalità passeggero: il guidatore non deve usarla.</string>
+    <string name="vapp_group_shizuku_desc">Le app si aprono su un display virtuale creato da Shizuku: elenco app, schermo di attesa, dimensione e app all\'avvio.</string>
+    <string name="vapp_group_shizuku_summary">Opzioni di Shizuku</string>
+    <string name="vapp_group_mirror_label">Mirroring senza Shizuku</string>
+    <string name="vapp_group_mirror_desc">I permessi che il mirroring senza Shizuku può chiedere (tutti facoltativi).</string>
+    <string name="vapp_group_mirror_summary">Permessi facoltativi</string>
 </resources>

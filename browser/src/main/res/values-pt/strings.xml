@@ -863,7 +863,7 @@
     <string name="headunit_no_cert">Baixe primeiro o certificado, nas Definições.</string>
     <string name="headunit_retry">Tentar de novo</string>
     <string name="headunit_ended">O Android Auto fechou o ecrã.</string>
-    <string name="headunit_open">Iniciar o Android Auto</string>
+    <string name="headunit_open">Android Auto</string>
     <string name="settings_category_direct_advanced">Avançado e testes</string>
     <string name="direct_advanced_intro">Aqui não é preciso nada para usar o modo direto: é para quando algo falha, ou para testar sem carro.</string>
     <string name="direct_intro">O CarWeb toma o lugar do Android Auto e fala sozinho com o carro, sem os limites dele. Experimental: não funciona em todos os carros. Ative e siga os quatro passos.</string>
@@ -888,4 +888,9 @@
     <string name="headunit_busy">O Android Auto já está ligado a outra unidade (o carro ou o DHU do computador) e só aceita uma. Desligue-a e tente de novo.</string>
     <string name="headunit_autostart_label">Android Auto em ecrã inteiro</string>
     <string name="headunit_autostart_desc">Com o modo direto no carro, o CarWeb abre o Android Auto em ecrã inteiro e faz de unidade (apps desbloqueadas; a saída do Android Auto devolve o CarWeb). No telemóvel abre o separador do Android Auto ao iniciar. Em movimento as apps ficam bloqueadas, exceto com o modo passageiro: o condutor não deve usá-lo.</string>
+    <string name="vapp_group_shizuku_desc">As apps abrem num ecrã virtual criado pelo Shizuku: lista de apps, ecrã de espera, tamanho e app ao iniciar.</string>
+    <string name="vapp_group_shizuku_summary">Opções do Shizuku</string>
+    <string name="vapp_group_mirror_label">Espelhamento sem Shizuku</string>
+    <string name="vapp_group_mirror_desc">Permissões que o espelhamento sem Shizuku pode pedir (todas opcionais).</string>
+    <string name="vapp_group_mirror_summary">Permissões opcionais</string>
 </resources>

@@ -861,7 +861,7 @@
     <string name="headunit_no_cert">请先在设置中下载证书。</string>
     <string name="headunit_retry">重试</string>
     <string name="headunit_ended">Android Auto 关闭了画面。</string>
-    <string name="headunit_open">启动 Android Auto</string>
+    <string name="headunit_open">Android Auto</string>
     <string name="settings_category_direct_advanced">高级与测试</string>
     <string name="direct_advanced_intro">使用直连模式不需要这里的任何设置：用于出问题时，或没有汽车时测试。</string>
     <string name="direct_intro">CarWeb 代替 Android Auto 直接与汽车通信，没有 Android Auto 的限制。实验功能：并非所有汽车都能用。开启后按四个步骤操作。</string>
@@ -886,4 +886,9 @@
     <string name="headunit_busy">Android Auto 已连接到另一台车机（汽车或电脑上的 DHU），而它只接受一台。请先断开再重试。</string>
     <string name="headunit_autostart_label">Android Auto 全屏</string>
     <string name="headunit_autostart_desc">在车内使用直连模式时，CarWeb 会全屏打开 Android Auto 并充当其车机（应用已解锁；从 Android Auto 退出即回到 CarWeb）。在手机上启动时打开 Android Auto 标签页。行驶中应用保持锁定，除非开启乘客模式：驾驶员不得使用。</string>
+    <string name="vapp_group_shizuku_desc">应用在 Shizuku 创建的虚拟显示器上打开：应用列表、待机画面、大小和启动时打开的应用。</string>
+    <string name="vapp_group_shizuku_summary">Shizuku 选项</string>
+    <string name="vapp_group_mirror_label">无 Shizuku 的镜像</string>
+    <string name="vapp_group_mirror_desc">无 Shizuku 的镜像可能请求的权限（均为可选）。</string>
+    <string name="vapp_group_mirror_summary">可选权限</string>
 </resources>

@@ -872,7 +872,7 @@
     <string name="headunit_no_cert">Download the certificate first, in Settings.</string>
     <string name="headunit_retry">Retry</string>
     <string name="headunit_ended">Android Auto closed the screen.</string>
-    <string name="headunit_open">Start Android Auto</string>
+    <string name="headunit_open">Android Auto</string>
     <string name="settings_category_direct_advanced">Advanced and tests</string>
     <string name="direct_advanced_intro">Nothing here is needed to use direct mode: it is for when something doesn\'t work, or to try without a car.</string>
     <string name="direct_intro">CarWeb takes the place of Android Auto and talks to the car by itself, without Android Auto\'s limits. Experimental: it doesn\'t work in every car. Turn it on and follow the four steps.</string>
@@ -897,4 +897,9 @@
     <string name="headunit_busy">Android Auto is already connected to another head unit (the car or the computer\'s DHU) and takes only one. Disconnect it and retry.</string>
     <string name="headunit_autostart_label">Android Auto full screen</string>
     <string name="headunit_autostart_desc">With direct mode in the car, CarWeb opens Android Auto full screen and works as its head unit (apps unlocked, Android Auto\'s own exit gives CarWeb back). On the phone it opens the Android Auto tab at start. Moving, apps stay locked unless Passenger mode is on: the driver must not use it.</string>
+    <string name="vapp_group_shizuku_desc">Apps open on a virtual display made by Shizuku: app list, standby screen, size and the app to open at start.</string>
+    <string name="vapp_group_shizuku_summary">Shizuku options</string>
+    <string name="vapp_group_mirror_label">Mirroring without Shizuku</string>
+    <string name="vapp_group_mirror_desc">Permissions that mirroring without Shizuku may need (all optional).</string>
+    <string name="vapp_group_mirror_summary">Optional permissions</string>
 </resources>

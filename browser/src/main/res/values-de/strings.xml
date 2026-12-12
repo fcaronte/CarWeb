@@ -862,7 +862,7 @@
     <string name="headunit_no_cert">Zuerst in den Einstellungen das Zertifikat herunterladen.</string>
     <string name="headunit_retry">Erneut</string>
     <string name="headunit_ended">Android Auto hat den Bildschirm geschlossen.</string>
-    <string name="headunit_open">Android Auto starten</string>
+    <string name="headunit_open">Android Auto</string>
     <string name="settings_category_direct_advanced">Erweitert und Tests</string>
     <string name="direct_advanced_intro">Hier ist nichts nötig, um den Direktmodus zu nutzen: für den Fall, dass etwas nicht klappt, oder zum Testen ohne Auto.</string>
     <string name="direct_intro">CarWeb ersetzt Android Auto und spricht selbst mit dem Auto, ohne dessen Einschränkungen. Experimentell: funktioniert nicht in jedem Auto. Einschalten und den vier Schritten folgen.</string>
@@ -887,4 +887,9 @@
     <string name="headunit_busy">Android Auto ist schon mit einer anderen Haupteinheit verbunden (Auto oder DHU am Computer) und nimmt nur eine an. Trenne sie und versuche es erneut.</string>
     <string name="headunit_autostart_label">Android Auto im Vollbild</string>
     <string name="headunit_autostart_desc">Mit dem Direktmodus im Auto öffnet CarWeb Android Auto im Vollbild und dient als Steuergerät (Apps freigeschaltet; der Ausgang von Android Auto bringt CarWeb zurück). Am Telefon öffnet es beim Start den Android-Auto-Tab. Während der Fahrt bleiben Apps gesperrt, außer im Beifahrermodus: Der Fahrer darf ihn nicht nutzen.</string>
+    <string name="vapp_group_shizuku_desc">Apps öffnen sich auf einem virtuellen Display von Shizuku: App-Liste, Standby-Bildschirm, Größe und App beim Start.</string>
+    <string name="vapp_group_shizuku_summary">Shizuku-Optionen</string>
+    <string name="vapp_group_mirror_label">Spiegelung ohne Shizuku</string>
+    <string name="vapp_group_mirror_desc">Berechtigungen, die die Spiegelung ohne Shizuku braucht (alle optional).</string>
+    <string name="vapp_group_mirror_summary">Optionale Berechtigungen</string>
 </resources>

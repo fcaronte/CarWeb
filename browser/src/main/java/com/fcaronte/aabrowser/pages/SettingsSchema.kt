@@ -202,47 +202,53 @@ internal object SettingsSchema {
         listOf(
             // Spenta, le altre schede della sezione si nascondono
             Card(listOf(Switch("virtual_apps_enabled", R.string.vapp_enabled_label, R.string.vapp_enabled_desc))),
-            // Solo con Shizuku: l'elenco app, lo schermo di attesa, la dimensione delle app, l'app all'avvio in schermo diviso
+            // Solo con Shizuku (un gruppo che si apre e si chiude): l'elenco app, lo schermo di attesa, la dimensione delle app,
+            // l'app all'avvio in schermo diviso
             Card(
                 listOf(
-                    Heading(R.string.vapp_shizuku_heading),
-                    Switch("virtual_system_apps", R.string.vapp_system_label, R.string.vapp_system_desc),
-                    Switch("virtual_standby", R.string.vapp_standby_label, R.string.vapp_standby_desc),
-                    Choice(
-                        "virtual_standby_style", R.string.vapp_standby_style_label, R.string.vapp_standby_style_desc,
-                        options = listOf(
-                            Option("text", R.string.vapp_standby_style_text),
-                            Option("black", R.string.vapp_standby_style_black),
-                        ),
-                        buttons = true, showIf = listOf(on("virtual_standby"))
-                    ),
-                    Choice(
-                        "virtual_app_scale", R.string.vapp_scale_label, R.string.vapp_scale_desc,
-                        options = listOf(70, 85, 100, 125, 150).map { Option(it.toString(), text = "$it%") },
-                        buttons = true
-                    ),
-                    // Dimensione a parte per l'app nello schermo diviso (il pannello è stretto: più piccola = più spazio per l'app)
-                    Choice(
-                        "virtual_app_scale_split", R.string.vapp_scale_split_label, R.string.vapp_scale_split_desc,
-                        options = listOf(50, 60, 70, 85, 100).map { Option(it.toString(), text = "$it%") },
-                        buttons = true
-                    ),
-                    // Un'app che si apre da sola in schermo diviso all'avvio sull'auto (per esempio il navigatore)
-                    Switch("split_start_enabled", R.string.split_start_label, R.string.split_start_desc, showIf = listOf(on("split_start_has_options"))),
-                    Choice(
-                        "split_start_app", R.string.split_start_app_label,
-                        optionsData = "split_start_options", showIf = listOf(on("split_start_enabled"), on("split_start_has_options"))
-                    ),
-                    // Nata pensata per la modalità diretta; con Android Auto classico è una scelta a parte (richiesta
-                    // dell'utente, 29/11/2026)
-                    Choice(
-                        "split_start_scope", R.string.split_start_scope_label,
-                        options = listOf(
-                            Option("direct", R.string.split_start_scope_direct),
-                            Option("both", R.string.split_start_scope_both),
-                        ),
-                        buttons = true, showIf = listOf(on("split_start_enabled"), on("split_start_has_options"))
-                    ),
+                    Group(
+                        "vapp_shizuku", R.string.vapp_shizuku_heading, R.string.vapp_group_shizuku_desc,
+                        R.string.vapp_group_shizuku_summary, "virtual_apps_enabled",
+                        listOf(
+                            Switch("virtual_system_apps", R.string.vapp_system_label, R.string.vapp_system_desc),
+                            Switch("virtual_standby", R.string.vapp_standby_label, R.string.vapp_standby_desc),
+                            Choice(
+                                "virtual_standby_style", R.string.vapp_standby_style_label, R.string.vapp_standby_style_desc,
+                                options = listOf(
+                                    Option("text", R.string.vapp_standby_style_text),
+                                    Option("black", R.string.vapp_standby_style_black),
+                                ),
+                                buttons = true, showIf = listOf(on("virtual_standby"))
+                            ),
+                            Choice(
+                                "virtual_app_scale", R.string.vapp_scale_label, R.string.vapp_scale_desc,
+                                options = listOf(70, 85, 100, 125, 150).map { Option(it.toString(), text = "$it%") },
+                                buttons = true
+                            ),
+                            // Dimensione a parte per l'app nello schermo diviso (il pannello è stretto: più piccola = più spazio per l'app)
+                            Choice(
+                                "virtual_app_scale_split", R.string.vapp_scale_split_label, R.string.vapp_scale_split_desc,
+                                options = listOf(50, 60, 70, 85, 100).map { Option(it.toString(), text = "$it%") },
+                                buttons = true
+                            ),
+                            // Un'app che si apre da sola in schermo diviso all'avvio sull'auto (per esempio il navigatore)
+                            Switch("split_start_enabled", R.string.split_start_label, R.string.split_start_desc, showIf = listOf(on("split_start_has_options"))),
+                            Choice(
+                                "split_start_app", R.string.split_start_app_label,
+                                optionsData = "split_start_options", showIf = listOf(on("split_start_enabled"), on("split_start_has_options"))
+                            ),
+                            // Nata pensata per la modalità diretta; con Android Auto classico è una scelta a parte (richiesta
+                            // dell'utente, 29/11/2026)
+                            Choice(
+                                "split_start_scope", R.string.split_start_scope_label,
+                                options = listOf(
+                                    Option("direct", R.string.split_start_scope_direct),
+                                    Option("both", R.string.split_start_scope_both),
+                                ),
+                                buttons = true, showIf = listOf(on("split_start_enabled"), on("split_start_has_options"))
+                            ),
+                        )
+                    )
                 ),
                 showIf = listOf(on("virtual_apps_enabled"))
             ),
@@ -271,33 +277,29 @@ internal object SettingsSchema {
                 ),
                 showIf = listOf(on("virtual_apps_enabled"))
             ),
-            // Permessi facoltativi del mirroring senza Shizuku
+            // Il mirroring senza Shizuku (un gruppo che si apre e si chiude): i permessi facoltativi
             Card(
                 listOf(
-                    Buttons(
-                        label = R.string.vapp_mirror_a11y_label, descKey = "vapp_mirror_a11y_info",
-                        buttons = listOf(Btn(R.string.vapp_mirror_a11y_open, nat = "accessibility_settings", notPhone = R.string.not_available_in_car)),
-                    ),
+                    Group(
+                        "vapp_mirror", R.string.vapp_group_mirror_label, R.string.vapp_group_mirror_desc,
+                        R.string.vapp_group_mirror_summary, "virtual_apps_enabled",
+                        listOf(
+                            Buttons(
+                                label = R.string.vapp_mirror_a11y_label, descKey = "vapp_mirror_a11y_info",
+                                buttons = listOf(Btn(R.string.vapp_mirror_a11y_open, nat = "accessibility_settings", notPhone = R.string.not_available_in_car)),
+                            ),
+                            Buttons(
+                                label = R.string.vapp_mirror_sys_label, descKey = "vapp_mirror_sys_info",
+                                buttons = listOf(Btn(R.string.vapp_mirror_sys_open, nat = "write_settings_permission", notPhone = R.string.not_available_in_car)),
+                            ),
+                            Buttons(
+                                label = R.string.vapp_mirror_overlay_label, descKey = "vapp_mirror_overlay_info",
+                                buttons = listOf(Btn(R.string.vapp_mirror_overlay_open, nat = "overlay_permission", notPhone = R.string.not_available_in_car)),
+                            ),
+                        )
+                    )
                 ),
-                showIf = listOf(on("virtual_apps_enabled")),
-            ),
-            Card(
-                listOf(
-                    Buttons(
-                        label = R.string.vapp_mirror_sys_label, descKey = "vapp_mirror_sys_info",
-                        buttons = listOf(Btn(R.string.vapp_mirror_sys_open, nat = "write_settings_permission", notPhone = R.string.not_available_in_car)),
-                    ),
-                ),
-                showIf = listOf(on("virtual_apps_enabled")),
-            ),
-            Card(
-                listOf(
-                    Buttons(
-                        label = R.string.vapp_mirror_overlay_label, descKey = "vapp_mirror_overlay_info",
-                        buttons = listOf(Btn(R.string.vapp_mirror_overlay_open, nat = "overlay_permission", notPhone = R.string.not_available_in_car)),
-                    ),
-                ),
-                showIf = listOf(on("virtual_apps_enabled")),
+                showIf = listOf(on("virtual_apps_enabled"))
             ),
         )
     )

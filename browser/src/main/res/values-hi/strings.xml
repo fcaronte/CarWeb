@@ -862,7 +862,7 @@
     <string name="headunit_no_cert">पहले सेटिंग में प्रमाणपत्र डाउनलोड करें।</string>
     <string name="headunit_retry">दोबारा कोशिश करें</string>
     <string name="headunit_ended">Android Auto ने स्क्रीन बंद कर दी।</string>
-    <string name="headunit_open">Android Auto शुरू करें</string>
+    <string name="headunit_open">Android Auto</string>
     <string name="settings_category_direct_advanced">उन्नत और परीक्षण</string>
     <string name="direct_advanced_intro">डायरेक्ट मोड के लिए यहाँ कुछ नहीं चाहिए: यह तब के लिए है जब कुछ ठीक न चले, या बिना कार के आज़माना हो।</string>
     <string name="direct_intro">CarWeb, Android Auto की जगह लेता है और उसकी सीमाओं के बिना खुद कार से बात करता है। प्रायोगिक: हर कार में काम नहीं करता। चालू करें और चार चरण पूरे करें।</string>
@@ -887,4 +887,9 @@
     <string name="headunit_busy">Android Auto पहले से किसी और हेड यूनिट (कार या कंप्यूटर का DHU) से जुड़ा है और सिर्फ़ एक ही लेता है। उसे अलग करें और दोबारा कोशिश करें।</string>
     <string name="headunit_autostart_label">Android Auto फुल स्क्रीन में</string>
     <string name="headunit_autostart_desc">कार में डायरेक्ट मोड के साथ CarWeb Android Auto को फुल स्क्रीन में खोलता है और उसकी हेड यूनिट की तरह काम करता है (ऐप अनलॉक; Android Auto से बाहर निकलने पर CarWeb लौट आता है)। फ़ोन पर शुरू होने पर Android Auto टैब खुलता है। चलते समय ऐप बंद रहते हैं, जब तक यात्री मोड चालू न हो: चालक इसका उपयोग न करे।</string>
+    <string name="vapp_group_shizuku_desc">ऐप Shizuku द्वारा बनाई वर्चुअल स्क्रीन पर खुलते हैं: ऐप सूची, स्टैंडबाय स्क्रीन, आकार और शुरू में खुलने वाला ऐप।</string>
+    <string name="vapp_group_shizuku_summary">Shizuku विकल्प</string>
+    <string name="vapp_group_mirror_label">Shizuku के बिना मिररिंग</string>
+    <string name="vapp_group_mirror_desc">Shizuku के बिना मिररिंग के लिए आवश्यक अनुमतियाँ (सभी वैकल्पिक)।</string>
+    <string name="vapp_group_mirror_summary">वैकल्पिक अनुमतियाँ</string>
 </resources>

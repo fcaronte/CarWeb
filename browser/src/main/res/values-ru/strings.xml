@@ -866,7 +866,7 @@
     <string name="headunit_no_cert">Сначала скачайте сертификат в настройках.</string>
     <string name="headunit_retry">Повторить</string>
     <string name="headunit_ended">Android Auto закрыл экран.</string>
-    <string name="headunit_open">Запустить Android Auto</string>
+    <string name="headunit_open">Android Auto</string>
     <string name="settings_category_direct_advanced">Дополнительно и проверки</string>
     <string name="direct_advanced_intro">Для работы прямого режима здесь ничего не нужно: это на случай проблем или для проверки без машины.</string>
     <string name="direct_intro">CarWeb заменяет Android Auto и сам общается с машиной, без его ограничений. Эксперимент: работает не во всех машинах. Включите и пройдите четыре шага.</string>
@@ -891,4 +891,9 @@
     <string name="headunit_busy">Android Auto уже подключён к другому головному устройству (машина или DHU на компьютере) и принимает только одно. Отключите его и повторите.</string>
     <string name="headunit_autostart_label">Android Auto на весь экран</string>
     <string name="headunit_autostart_desc">В режиме прямого подключения в машине CarWeb открывает Android Auto на весь экран и работает как его головное устройство (приложения разблокированы; выход из Android Auto возвращает CarWeb). На телефоне при запуске открывает вкладку Android Auto. В движении приложения заблокированы, кроме режима пассажира: водитель не должен им пользоваться.</string>
+    <string name="vapp_group_shizuku_desc">Приложения открываются на виртуальном дисплее Shizuku: список приложений, экран ожидания, размер и приложение при запуске.</string>
+    <string name="vapp_group_shizuku_summary">Настройки Shizuku</string>
+    <string name="vapp_group_mirror_label">Зеркалирование без Shizuku</string>
+    <string name="vapp_group_mirror_desc">Разрешения, которые может запросить зеркалирование без Shizuku (все необязательные).</string>
+    <string name="vapp_group_mirror_summary">Необязательные разрешения</string>
 </resources>

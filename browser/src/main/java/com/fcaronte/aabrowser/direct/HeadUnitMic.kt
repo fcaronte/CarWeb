@@ -20,11 +20,19 @@ internal class HeadUnitMic(private val context: Context, private val sendChunk: 
     @Volatile
     private var running = false
     private var thread: Thread? = null
+    private var viaCar = false
 
     @SuppressLint("MissingPermission")
     @Synchronized
     fun start() {
         if (running) return
+        // Con la modalità diretta e il microfono dell'auto acceso, Gemini sente l'auto (come un'autoradio vera)
+        if (DirectMic.startRelay { pcm -> sendPcm(pcm) }) {
+            viaCar = true
+            running = true
+            Log.i(TAG, "microphone open (the car's)")
+            return
+        }
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             Log.w(TAG, "microphone asked, but the phone permission is missing")
             return
@@ -70,8 +78,20 @@ internal class HeadUnitMic(private val context: Context, private val sendChunk: 
         Log.i(TAG, "microphone open")
     }
 
+    private fun sendPcm(pcm: ByteArray) {
+        val out = ByteArray(8 + pcm.size)
+        val micros = System.nanoTime() / 1000
+        for (i in 0 until 8) out[i] = (micros shr (56 - 8 * i)).toByte()
+        System.arraycopy(pcm, 0, out, 8, pcm.size)
+        sendChunk(out)
+    }
+
     @Synchronized
     fun stop() {
+        if (viaCar) {
+            viaCar = false
+            DirectMic.stopRelay()
+        }
         running = false
         thread = null
     }
