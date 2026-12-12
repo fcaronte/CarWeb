@@ -891,4 +891,9 @@
     <string name="vapp_group_mirror_label">无 Shizuku 的镜像</string>
     <string name="vapp_group_mirror_desc">无 Shizuku 的镜像可能请求的权限（均为可选）。</string>
     <string name="vapp_group_mirror_summary">可选权限</string>
+    <string name="headunit_enabled_label">CarWeb 内的 Android Auto</string>
+    <string name="headunit_enabled_desc">在 CarWeb 标签页中显示 Android Auto，带有你的应用和 CarWeb 的调整。需要 Android Auto 的开发者模式并开启其服务器。</string>
+    <string name="headunit_consent_title">CarWeb 内的 Android Auto</string>
+    <string name="headunit_consent_message">CarWeb 会下载某车机（厂商）的证书和私钥，它们发布在第三方的公开仓库中，并用它们向 Android Auto 表明自己是开发用车机。它们不属于 CarWeb：只保存在这部手机上，不会进入任何备份。仅在你接受时开启。</string>
+    <string name="headunit_consent_accept">我同意</string>
 </resources>

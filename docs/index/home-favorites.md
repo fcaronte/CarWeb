@@ -16,7 +16,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 - `ui/DashboardScreen.kt` — titolo/versione, microfono, ricerca, matita, schede dei preferiti, avviso
   aggiornamento, tasti in basso (Riprendi/Impostazioni).
 - `ui/EditFavoriteScreen.kt` — modulo di modifica (nome, indirizzo, favicon, colori, desktop/zoom).
-- `ui/FavoriteCard.kt` — una scheda preferito o app con la stella.
+- `ui/FavoriteCard.kt` — una scheda preferito o app con la stella; `AndroidAutoCard`: tessera «Android Auto» (solo con `headUnitEnabled`, icona da `HeadUnitState.icon`).
 
 ## Home della Wide (pagina web, non Compose)
 - `pages/HomeApi.kt` — serve `https://home.local/` (`shouldInterceptRequest`, solo GET), stesso aspetto della

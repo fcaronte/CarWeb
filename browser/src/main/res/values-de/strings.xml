@@ -892,4 +892,9 @@
     <string name="vapp_group_mirror_label">Spiegelung ohne Shizuku</string>
     <string name="vapp_group_mirror_desc">Berechtigungen, die die Spiegelung ohne Shizuku braucht (alle optional).</string>
     <string name="vapp_group_mirror_summary">Optionale Berechtigungen</string>
+    <string name="headunit_enabled_label">Android Auto in CarWeb</string>
+    <string name="headunit_enabled_desc">Zeigt Android Auto in einem CarWeb-Tab, mit deinen Apps und den CarWeb-Anpassungen. Nötig: Entwicklermodus von Android Auto und sein eingeschalteter Server.</string>
+    <string name="headunit_consent_title">Android Auto in CarWeb</string>
+    <string name="headunit_consent_message">CarWeb lädt ein Zertifikat und den privaten Schlüssel eines Autoradios (eines Herstellers) herunter, veröffentlicht in einem öffentlichen Repository eines Dritten, und stellt sich damit Android Auto als Entwicklungs-Steuergerät vor. Sie gehören nicht CarWeb: Sie bleiben nur auf diesem Telefon und kommen in kein Backup. Nur einschalten, wenn du das akzeptierst.</string>
+    <string name="headunit_consent_accept">Ich stimme zu</string>
 </resources>

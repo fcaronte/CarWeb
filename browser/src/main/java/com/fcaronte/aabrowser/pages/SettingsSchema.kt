@@ -646,16 +646,28 @@ internal object SettingsSchema {
                 ),
                 showIf = listOf(on("direct_mode")),
             ),
-        ) + (if (!debug) emptyList() else listOf(
+            // Android Auto dentro CarWeb: si accende dopo un avviso (scarica un certificato di terzi), poi le sue scelte
+            Card(
+                listOf(
+                    Switch(
+                        "headunit_enabled", R.string.headunit_enabled_label, R.string.headunit_enabled_desc,
+                        confirm = Confirm(
+                            R.string.headunit_consent_title, R.string.headunit_consent_message,
+                            R.string.headunit_consent_accept, R.string.ssl_warning_cancel
+                        )
+                    )
+                )
+            ),
             Card(
                 listOf(
                     Group(
                         "headunit", R.string.headunit_section, R.string.headunit_intro,
                         R.string.headunit_intro, "direct_mode", headUnitRows()
                     )
-                )
-            )
-        ))
+                ),
+                showIf = listOf(on("headunit_enabled")),
+            ),
+        )
     )
 
     // Quello che serve solo se qualcosa non va, o per provare senza un'auto

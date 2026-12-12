@@ -896,4 +896,9 @@
     <string name="vapp_group_mirror_label">Зеркалирование без Shizuku</string>
     <string name="vapp_group_mirror_desc">Разрешения, которые может запросить зеркалирование без Shizuku (все необязательные).</string>
     <string name="vapp_group_mirror_summary">Необязательные разрешения</string>
+    <string name="headunit_enabled_label">Android Auto внутри CarWeb</string>
+    <string name="headunit_enabled_desc">Показывает Android Auto во вкладке CarWeb, с вашими приложениями и настройками CarWeb. Нужны режим разработчика Android Auto и включённый его сервер.</string>
+    <string name="headunit_consent_title">Android Auto внутри CarWeb</string>
+    <string name="headunit_consent_message">CarWeb скачивает сертификат и закрытый ключ автомагнитолы (производителя), опубликованные в стороннем публичном репозитории, и использует их, чтобы представиться Android Auto как головное устройство для разработки. Они не принадлежат CarWeb: остаются только на этом телефоне и не попадают ни в одну резервную копию. Включайте, только если согласны.</string>
+    <string name="headunit_consent_accept">Согласен</string>
 </resources>

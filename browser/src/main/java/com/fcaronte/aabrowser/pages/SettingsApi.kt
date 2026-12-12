@@ -398,6 +398,11 @@ object SettingsApi {
         pick("headunit_resolution", { AppSettings.headUnitResolution.value }) { c, v ->
             (v in listOf("480", "720", "1080")).also { if (it) AppSettings.setHeadUnitResolution(c, v) }
         }
+        // Acceso dopo l'avviso (SettingsSchema): da qui il certificato dell'autoradio si scarica da solo, in un thread suo
+        flag("headunit_enabled", { AppSettings.headUnitEnabled.value }) { c, v ->
+            AppSettings.setHeadUnitEnabled(c, v)
+            if (v) Thread({ runCatching { com.fcaronte.aabrowser.direct.HeadUnitCertificate.ensureDownloaded(c) } }, "carweb-headunit-cert").start()
+        }
         flag("headunit_autostart", { AppSettings.headUnitAutostart.value }) { c, v -> AppSettings.setHeadUnitAutostart(c, v) }
         pick("headunit_audio", { AppSettings.headUnitAudio.value }) { c, v ->
             (v in listOf("alarm", "accessibility", "off")).also { if (it) AppSettings.setHeadUnitAudio(c, v) }
@@ -504,7 +509,7 @@ object SettingsApi {
             }
             // Punto 7, solo build di prova: la riga non esiste nello schema della release (SettingsSchema.direct), ma
             // il controllo resta anche qui, perché il bridge non deve mai eseguirla se qualcuno la richiamasse comunque
-            "headunit_cert_download" -> if (!BuildConfig.DEBUG) null else try {
+            "headunit_cert_download" -> try {
                 com.fcaronte.aabrowser.direct.HeadUnitCertificate.download(context)
                 Outcome(notice = app.getString(R.string.headunit_cert_done))
             } catch (error: Exception) {

@@ -106,7 +106,7 @@ internal suspend fun runMainStartup(context: Context, host: MainStartupHost) {
     }
 
     // 4. Android Auto dentro CarWeb all'avvio (debug, opzione nel gruppo «Android Auto dentro CarWeb»): la scheda si apre da sola
-    if (BuildConfig.DEBUG && AppSettings.headUnitAutostart.value && !host.commandOpenedPage && !host.inCar) {
+    if (AppSettings.headUnitEnabled.value && AppSettings.headUnitAutostart.value && !host.commandOpenedPage && !host.inCar) {
         com.fcaronte.aabrowser.ui.HeadUnitState.requested.value = true
     }
 

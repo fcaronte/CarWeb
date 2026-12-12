@@ -285,7 +285,7 @@ fun DashboardScreen(
             ) {
                 // Il preferito "Altre App" spento non si mostra; l'indice delle frecce resta quello della lista intera
                 // Solo build di prova, e non dentro Android Auto (onOpenWide c'è solo in auto): lì non può funzionare
-                val showAndroidAuto = BuildConfig.DEBUG && onOpenWide == null
+                val showAndroidAuto = AppSettings.headUnitEnabled.value && onOpenWide == null
                 val shown = favorites.filterNot { FavoritesRepository.isHidden(it) }
                 // «Avvia Android Auto» (solo build di prova) subito dopo "Altre App"; senza quella tessera, in fondo
                 val apps = shown.indexOfFirst { it.url.trimEnd('/').endsWith("player.local/apps") }

@@ -56,6 +56,11 @@ object HeadUnitCertificate {
         }
     }
 
+    /** Se manca, lo scarica (blocca: da un thread che non è quello principale). Solo dopo che l'utente ha acceso la funzione. */
+    fun ensureDownloaded(context: Context) {
+        if (!stored(context)) download(context)
+    }
+
     /** Blocca: da un thread che non è quello principale (come [DirectCertificate.download]). */
     fun download(context: Context) {
         val cert = get(CERT_URL)

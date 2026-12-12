@@ -343,7 +343,7 @@ fun MainScreen(
     }
     // In auto con la modalità diretta e l'opzione accesa: Android Auto a schermo intero, CarWeb resta sotto
     LaunchedEffect(isAutomotive, com.fcaronte.aabrowser.direct.DirectState.active.value, AppSettings.headUnitAutostart.value) {
-        if (com.fcaronte.aabrowser.BuildConfig.DEBUG && isAutomotive && AppSettings.headUnitAutostart.value &&
+        if (AppSettings.headUnitEnabled.value && isAutomotive && AppSettings.headUnitAutostart.value &&
             com.fcaronte.aabrowser.direct.DirectState.active.value && !HeadUnitState.kiosk.value) {
             HeadUnitState.kiosk.value = true
             HeadUnitState.requested.value = true

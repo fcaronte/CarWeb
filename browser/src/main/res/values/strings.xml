@@ -902,4 +902,9 @@
     <string name="vapp_group_mirror_label">Mirroring without Shizuku</string>
     <string name="vapp_group_mirror_desc">Permissions that mirroring without Shizuku may need (all optional).</string>
     <string name="vapp_group_mirror_summary">Optional permissions</string>
+    <string name="headunit_enabled_label">Android Auto inside CarWeb</string>
+    <string name="headunit_enabled_desc">Shows Android Auto in a CarWeb tab, with your apps and the CarWeb tweaks. Needs Android Auto\'s developer mode and its server switched on.</string>
+    <string name="headunit_consent_title">Android Auto inside CarWeb</string>
+    <string name="headunit_consent_message">CarWeb downloads a certificate and private key of a car stereo (a car maker\'s), published in a public third-party repository, and uses them to introduce itself to Android Auto as a development head unit. They are not CarWeb\'s: they stay only on this phone and never go in a backup. Turn this on only if you accept it.</string>
+    <string name="headunit_consent_accept">I accept</string>
 </resources>

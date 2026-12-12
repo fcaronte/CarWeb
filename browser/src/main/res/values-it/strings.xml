@@ -851,4 +851,9 @@
     <string name="vapp_group_mirror_label">Mirroring senza Shizuku</string>
     <string name="vapp_group_mirror_desc">I permessi che il mirroring senza Shizuku può chiedere (tutti facoltativi).</string>
     <string name="vapp_group_mirror_summary">Permessi facoltativi</string>
+    <string name="headunit_enabled_label">Android Auto dentro CarWeb</string>
+    <string name="headunit_enabled_desc">Mostra Android Auto in una scheda di CarWeb, con le tue app e le regolazioni di CarWeb. Servono la modalità sviluppatore di Android Auto e il suo server acceso.</string>
+    <string name="headunit_consent_title">Android Auto dentro CarWeb</string>
+    <string name="headunit_consent_message">CarWeb scarica un certificato e la chiave privata di un\'autoradio (di un costruttore), pubblicati in un repository pubblico di terzi, e li usa per presentarsi ad Android Auto come autoradio di sviluppo. Non sono di CarWeb: restano solo su questo telefono e non vanno in nessun backup. Accendi solo se accetti.</string>
+    <string name="headunit_consent_accept">Accetto</string>
 </resources>

@@ -892,4 +892,9 @@
     <string name="vapp_group_mirror_label">Shizuku के बिना मिररिंग</string>
     <string name="vapp_group_mirror_desc">Shizuku के बिना मिररिंग के लिए आवश्यक अनुमतियाँ (सभी वैकल्पिक)।</string>
     <string name="vapp_group_mirror_summary">वैकल्पिक अनुमतियाँ</string>
+    <string name="headunit_enabled_label">CarWeb के अंदर Android Auto</string>
+    <string name="headunit_enabled_desc">CarWeb के टैब में Android Auto दिखाता है, आपके ऐप और CarWeb की सेटिंग के साथ। Android Auto का डेवलपर मोड और उसका सर्वर चालू होना चाहिए।</string>
+    <string name="headunit_consent_title">CarWeb के अंदर Android Auto</string>
+    <string name="headunit_consent_message">CarWeb एक कार स्टीरियो (किसी निर्माता) का प्रमाणपत्र और निजी कुंजी डाउनलोड करता है, जो किसी तीसरे पक्ष के सार्वजनिक रिपॉज़िटरी में प्रकाशित हैं, और Android Auto के सामने डेवलपमेंट हेड यूनिट के रूप में पेश होने में उनका उपयोग करता है। ये CarWeb के नहीं हैं: केवल इस फ़ोन पर रहते हैं और किसी बैकअप में नहीं जाते। तभी चालू करें जब आप सहमत हों।</string>
+    <string name="headunit_consent_accept">मैं सहमत हूँ</string>
 </resources>

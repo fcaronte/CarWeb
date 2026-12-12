@@ -26,5 +26,6 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 - `settings/AdBlockSettings.kt`, `settings/SidebarAction.kt`, `settings/TabBarAction.kt`,
   `settings/AutoOpenFavorite.kt`, `settings/AppLocale.kt`, `settings/CacheSize.kt`, `settings/BackupRestoreUtils.kt`
   (vedi anche `docs/index/updates-backup.md`).
-- Modalità diretta: schema nello stesso `SettingsSchema.kt`, valori in `direct/DirectState.kt` /
+- «Altre App»: due gruppi che si aprono (`vapp_shizuku`, `vapp_mirror`) dopo l'interruttore; schermo diviso a parte. Un gruppo si fa con `Group` (riassunto con `summaryKey`, anche senza numero).
+- Modalità diretta: tre passi (Permessi, La tua auto, Collega), poi «Avanzate e prove» (certificato, video, auto, prove) e l'interruttore «Android Auto dentro CarWeb» col suo gruppo; schema nello stesso `SettingsSchema.kt`, valori in `direct/DirectState.kt` /
   `direct/DirectCars.kt` / `direct/DirectCertificate.kt` (vedi `docs/index/direct-mode.md`).

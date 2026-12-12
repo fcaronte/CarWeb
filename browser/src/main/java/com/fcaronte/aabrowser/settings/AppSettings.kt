@@ -261,6 +261,9 @@ object AppSettings {
     val headUnitDpi: State<Int> = _headUnitDpi
     private val _headUnitResolution = mutableStateOf(com.fcaronte.aabrowser.direct.HeadUnitScreen.DEFAULT_RESOLUTION)
     val headUnitResolution: State<String> = _headUnitResolution
+    private val _headUnitEnabled = mutableStateOf(false)
+    val headUnitEnabled: State<Boolean> = _headUnitEnabled
+
     private val _headUnitAutostart = mutableStateOf(false)
     val headUnitAutostart: State<Boolean> = _headUnitAutostart
 
@@ -449,6 +452,7 @@ object AppSettings {
             ?: com.fcaronte.aabrowser.direct.HeadUnitScreen.DEFAULT_RESOLUTION
         _headUnitAudio.value = prefs.getString("headunit_audio", null) ?: "alarm"
         _headUnitAutostart.value = prefs.getBoolean("headunit_autostart", false)
+        _headUnitEnabled.value = prefs.getBoolean("headunit_enabled", false)
         _directDpiPercent.intValue = prefs.getInt("direct_dpi_percent", 100).coerceIn(50, 200)
         _directPhoneVolumePercent.intValue = prefs.getInt("direct_phone_volume_percent", 0).coerceIn(0, 100)
         _directAvOffsetMs.intValue = prefs.getInt("direct_av_offset", 0).coerceIn(-400, 600)
@@ -718,6 +722,11 @@ object AppSettings {
     fun setHeadUnitResolution(context: Context, value: String) {
         _headUnitResolution.value = value
         saveString(context, "headunit_resolution", value)
+    }
+
+    fun setHeadUnitEnabled(context: Context, value: Boolean) {
+        _headUnitEnabled.value = value
+        saveBoolean(context, "headunit_enabled", value)
     }
 
     fun setHeadUnitAutostart(context: Context, value: Boolean) {

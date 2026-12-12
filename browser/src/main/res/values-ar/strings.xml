@@ -900,4 +900,9 @@
     <string name="vapp_group_mirror_label">النسخ المرآتي بدون Shizuku</string>
     <string name="vapp_group_mirror_desc">الأذونات التي قد يطلبها النسخ المرآتي بدون Shizuku (كلها اختيارية).</string>
     <string name="vapp_group_mirror_summary">أذونات اختيارية</string>
+    <string name="headunit_enabled_label">Android Auto داخل CarWeb</string>
+    <string name="headunit_enabled_desc">يعرض Android Auto في تبويب داخل CarWeb مع تطبيقاتك وإعدادات CarWeb. يتطلب وضع المطور في Android Auto وتشغيل خادمه.</string>
+    <string name="headunit_consent_title">Android Auto داخل CarWeb</string>
+    <string name="headunit_consent_message">ينزّل CarWeb شهادة ومفتاحًا خاصًا لمشغّل سيارة (لشركة مصنّعة) منشورين في مستودع عام لطرف ثالث، ويستخدمهما للتعريف بنفسه أمام Android Auto كوحدة رأس للتطوير. هما ليسا من CarWeb: يبقيان على هذا الهاتف فقط ولا يدخلان أي نسخة احتياطية. فعّل فقط إذا وافقت.</string>
+    <string name="headunit_consent_accept">أوافق</string>
 </resources>

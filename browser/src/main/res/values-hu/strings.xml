@@ -892,4 +892,9 @@
     <string name="vapp_group_mirror_label">Tükrözés Shizuku nélkül</string>
     <string name="vapp_group_mirror_desc">A Shizuku nélküli tükrözés által kért engedélyek (mind választható).</string>
     <string name="vapp_group_mirror_summary">Választható engedélyek</string>
+    <string name="headunit_enabled_label">Android Auto a CarWebben</string>
+    <string name="headunit_enabled_desc">Az Android Autót egy CarWeb-lapon mutatja, az appjaiddal és a CarWeb-beállításokkal. Az Android Auto fejlesztői módja és a szervere bekapcsolva kell legyen.</string>
+    <string name="headunit_consent_title">Android Auto a CarWebben</string>
+    <string name="headunit_consent_message">A CarWeb letölt egy autórádió (egy gyártó) tanúsítványát és privát kulcsát, amelyeket egy harmadik fél nyilvános tárhelyén tettek közzé, és ezzel fejlesztői fejegységként mutatkozik be az Android Autónak. Nem a CarWeb sajátjai: csak ezen a telefonon maradnak, és semmilyen mentésbe nem kerülnek. Csak akkor kapcsold be, ha elfogadod.</string>
+    <string name="headunit_consent_accept">Elfogadom</string>
 </resources>

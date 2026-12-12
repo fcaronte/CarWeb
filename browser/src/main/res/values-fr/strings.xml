@@ -893,4 +893,9 @@
     <string name="vapp_group_mirror_label">Recopie sans Shizuku</string>
     <string name="vapp_group_mirror_desc">Autorisations que la recopie sans Shizuku peut demander (toutes facultatives).</string>
     <string name="vapp_group_mirror_summary">Autorisations facultatives</string>
+    <string name="headunit_enabled_label">Android Auto dans CarWeb</string>
+    <string name="headunit_enabled_desc">Affiche Android Auto dans un onglet de CarWeb, avec vos applis et les réglages de CarWeb. Il faut le mode développeur d\'Android Auto et son serveur activé.</string>
+    <string name="headunit_consent_title">Android Auto dans CarWeb</string>
+    <string name="headunit_consent_message">CarWeb télécharge un certificat et la clé privée d\'un autoradio (d\'un constructeur), publiés dans un dépôt public tiers, et s\'en sert pour se présenter à Android Auto comme autoradio de développement. Ils ne sont pas à CarWeb : ils restent uniquement sur ce téléphone et ne vont dans aucune sauvegarde. N\'activez que si vous l\'acceptez.</string>
+    <string name="headunit_consent_accept">J\'accepte</string>
 </resources>

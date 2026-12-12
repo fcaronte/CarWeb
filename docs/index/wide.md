@@ -11,7 +11,7 @@ argomento, non in `WideScreen.kt`.
 | `WideScreen.kt` | stato della classe, callback dell'host (Car App Library), display/Presentation |
 | `WideDock.kt` | mostra/nasconde il dock (sidebar) |
 | `WideDockIcons.kt` | icone dei tasti del dock (disegnate a mano, niente icone di sistema) |
-| `WideSidebarLayout.kt` | misure della sidebar |
+| `WideSidebarLayout.kt` | misure della sidebar; con il tasto di Google a sinistra (inset fino al 22%, `LEFT_BUTTON_MAX_WIDTH` in `WideScreen`) la colonna resta sotto di lui e sale solo se serve (`bottomOffset`, `DockOverflow.firstTop`) |
 | `WideLayout.kt` | schermo diviso pagina+pagina (`pairMode`), margini |
 | `WideFullscreen.kt` | video a schermo intero (margini sotto le fasce dell'host) |
 | `WideNavigation.kt` | novità versione; **`closeApp()` qui: Exit termina il processo (killProcess), mai `finishCarApp()`** |

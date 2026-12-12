@@ -893,4 +893,9 @@
     <string name="vapp_group_mirror_label">Espelhamento sem Shizuku</string>
     <string name="vapp_group_mirror_desc">Permissões que o espelhamento sem Shizuku pode pedir (todas opcionais).</string>
     <string name="vapp_group_mirror_summary">Permissões opcionais</string>
+    <string name="headunit_enabled_label">Android Auto dentro do CarWeb</string>
+    <string name="headunit_enabled_desc">Mostra o Android Auto num separador do CarWeb, com as suas apps e os ajustes do CarWeb. É preciso o modo de programador do Android Auto e o seu servidor ligado.</string>
+    <string name="headunit_consent_title">Android Auto dentro do CarWeb</string>
+    <string name="headunit_consent_message">O CarWeb descarrega um certificado e a chave privada de um rádio de carro (de um fabricante), publicados num repositório público de terceiros, e usa-os para se apresentar ao Android Auto como unidade de desenvolvimento. Não são do CarWeb: ficam só neste telemóvel e não vão para nenhuma cópia de segurança. Ative apenas se aceitar.</string>
+    <string name="headunit_consent_accept">Aceito</string>
 </resources>

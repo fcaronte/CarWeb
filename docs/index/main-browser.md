@@ -29,6 +29,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 - `ui/BrowserPopupWindow.kt` — finestra di un popup (login, finestra apribile da script) sopra la scheda.
 - `ui/BrowserDictation.kt` — dettatura nel campo della pagina.
 - `ui/VirtualAppTab.kt` — scheda con un'app del telefono, vedi `docs/index/virtual-apps-shizuku.md`.
+- `ui/HeadUnitTab.kt` — scheda «Android Auto» (Android Auto vero dentro CarWeb, anche a schermo intero in auto), vedi `docs/index/direct-mode.md`.
 - `model/TabManager.kt` — lista schede in memoria (`object`, NON persistita su disco, sopravvive a una
   ricomposizione Compose ma non a un riavvio del processo).
 - `ui/PersistentTabBar.kt` — barra delle schede; `ui/TabBarToggle.kt` (nascosta a mano con un'app aperta);

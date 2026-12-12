@@ -27,11 +27,11 @@ il codice". Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/di
 - `DirectVideo.kt` — codificatore H.264 Annex-B (CarWeb ha solo un ENCODER: nessun decoder video in arrivo).
 - `DirectTouch.kt` — dai tocchi dell'autoradio (coordinate del suo pannello) ai `MotionEvent` veri; gestisce pannelli
   dichiarati in modo sbagliato (`panelUnreliable`, correzione del 04/12/2026).
-- `DirectMic.kt` — microfono dell'autoradio per il riconoscimento vocale.
+- `DirectMic.kt` — microfono dell'autoradio per il riconoscimento vocale e, con `startRelay`, per Gemini dentro la scheda Android Auto (`HeadUnitMic`).
 - `DirectAudio.kt` / `ProjectionAudio.kt` — audio verso l'autoradio, con Shizuku o con `MediaProjection`.
 - `DirectCars.kt` / `DirectBluetoothReceiver.kt` / `DirectConnectActivity.kt` — auto ricordate, riconnessione
   automatica, DPI per auto.
-- `DirectCertificate.kt` — certificato che il telefono presenta (import/scarica/rinnovo).
+- `DirectCertificate.kt` — certificato che il telefono presenta (import/scarica/rinnovo). `ensureDownloaded`: scaricato da solo accendendo la modalità diretta (anche nella release). Scarica/importa/elimina stanno solo in «Avanzate e prove».
 - `DirectAndroidAuto.kt` — disattiva/riattiva Android Auto con Shizuku (convivenza stesso accessorio USB).
 - `UsbAccessoryTransport.kt`, `LocalSocketTransport.kt`, `wireless/HeadUnitNetwork.kt`,
   `wireless/WirelessConnector.kt`, `wireless/HandshakeChoice.kt` — i trasporti.
@@ -43,20 +43,25 @@ il codice". Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/di
 ## Impostazioni di quest'area
 Schema in `pages/SettingsSchema.kt` (sezione modalità diretta), letto/scritto da `pages/SettingsApi.kt`.
 
-## Android Auto dentro CarWeb (punto 7; solo build di prova, 11/12/2026)
+## Android Auto dentro CarWeb (punto 7; anche nella release dal 12/12/2026, spento di serie)
 CarWeb si presenta come AUTORADIO al server «head unit» di Android Auto vero (127.0.0.1:5277, impostazioni
-sviluppatore di AA; va spento e riacceso prima di ogni collegamento; il «Server di sviluppo» di CarWeb usa la
-stessa porta). Registro `HeadUnitSession`.
-- `direct/HeadUnitSession.kt` — la sessione: TLS da client, elenco dei servizi (video, input, sensori, 3 audio e
-  microfono: senza audio AA chiude subito), video ricevuto e tocchi mandati.
-- `direct/HeadUnitAudio.kt` — l'audio ricevuto, su un uso che AA non cattura (sveglia/accessibilità).
+sviluppatore di AA; va acceso a mano prima di ogni collegamento e Shizuku non può avviarlo: servizio non esportato; il
+«Server di sviluppo» di CarWeb usa la stessa porta solo con l'opzione `direct_dev_loopback`). Non serve Shizuku. Registro `HeadUnitSession`.
+**Si accende** con l'interruttore `headunit_enabled` (Impostazioni > Modalità diretta) dopo un avviso da accettare (scarica certificato e
+chiave di un'autoradio di un costruttore, repository di terzi): senza, non esistono tessera, scheda, avvio a schermo intero né scelte.
+- `direct/HeadUnitSession.kt` — la sessione: TLS da client, elenco dei servizi (video, input, sensori, 3 audio e microfono: senza audio AA
+  chiude subito), identità «Google / Desktop Head Unit» (fissa: con «CarWeb» AA non mostrava le app di origini sconosciute), stato di
+  guida (libero da fermi, con stato sconosciuto o con la Modalità passeggero; in movimento 2|8|16), video ricevuto e tocchi mandati.
+- `direct/HeadUnitAudio.kt` — l'audio ricevuto, su un uso che AA non cattura (sveglia/accessibilità, scelta `headunit_audio`); mai focus audio.
+- `direct/HeadUnitMic.kt` — il microfono chiesto da AA (Gemini): quello dell'auto con la modalità diretta (`DirectMic.startRelay`), altrimenti il telefono.
 - `direct/HeadUnitScreen.kt` — risoluzione, margini (forma del riquadro) e DPI dichiarati (test `HeadUnitScreenTest`).
-- `direct/HeadUnitVideo.kt` — decoder H.264 sulla superficie. `direct/HeadUnitCertificate.kt` — certificato di
-  un'autoradio vera, scaricato su richiesta, mai nell'APK.
-- `ui/HeadUnitTab.kt` — la scheda `app://carweb.androidauto` della Main (anche nello schermo diviso); si ricollega quando
-  il riquadro cambia misura. Shizuku non può avviare il server (servizio non esportato). Impostazioni: sezione
-  `headunit` (solo debug).
-- Tessera in home: `ui/FavoriteCard.AndroidAutoCard`. Il server di Android Auto si accende a mano (Shizuku non può: servizio non esportato).
+- `direct/HeadUnitVideo.kt` — decoder H.264 sulla superficie. `direct/HeadUnitCertificate.kt` — certificato di un'autoradio vera,
+  scaricato da solo dopo il consenso (`ensureDownloaded`), mai nell'APK né nei backup.
+- `ui/HeadUnitTab.kt` — la scheda `app://carweb.androidauto` della Main (anche nello schermo diviso): al cambio di misura l'immagine si
+  adatta subito e dopo 0,8 s ci si ricollega UNA volta, mai a metà di un collegamento (due chiusi di fila bloccano AA); messaggi su
+  fondo nero (Riprova, Chiudi). `HeadUnitState.kiosk`: in auto con la modalità diretta e `headunit_autostart` la scheda è a schermo intero
+  (senza barre né menu, `MainScreen` `kioskNow`) e si esce con «Esci» di Android Auto.
+- Tessera in home: `ui/FavoriteCard.AndroidAutoCard` (nome «Android Auto», icona letta dall'app Android Auto installata: `HeadUnitState.icon`).
 - Il percorso Shizuku (Altre App) resta com'è: questo è in più (utente, 04/12/2026).
 
 - `ui/KnobPointer.kt` e `input/CarPad.kt` — manopola e touchpad dell'auto (senza schermo tattile): puntatore sulla Main; registro `DirectInput`. In Android Auto `ui/CarKnobFrame.kt` (registro `CarKnob`).
