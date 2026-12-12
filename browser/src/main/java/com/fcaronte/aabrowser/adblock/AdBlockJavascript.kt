@@ -155,19 +155,37 @@ object AdBlockJavascript {
         $AD_NOTICE_JS
 
         let watchTimer = null;
-        function watchStart(videoId) {
+        let watchMoves = null;
+        function watchStop() {
             if (watchTimer) clearInterval(watchTimer);
+            if (watchMoves) document.removeEventListener('timeupdate', watchMoves, true);
+            watchMoves = null;
+        }
+        function watchStart(videoId) {
+            watchStop();
             hideAdNotice();
             const startedAt = Date.now();
             let lastKey = '';
             let lastMedia = -1;
             let lastContent = -1;
+            let started = false;
+            // L'avviso va via appena il filmato avanza: il giro di ogni secondo lo lasciava sopra il video già partito
+            watchMoves = function() {
+                const player = document.querySelector('#movie_player');
+                if (lastContent < 0 || !player || typeof player.getCurrentTime !== 'function' ||
+                    typeof player.getPlayerState !== 'function') return;
+                if (player.getPlayerState() === 1 && player.getCurrentTime() > lastContent + 0.15) {
+                    started = true;
+                    hideAdNotice();
+                }
+            };
+            document.addEventListener('timeupdate', watchMoves, true);
             watchTimer = setInterval(function() {
                 const elapsed = Math.round((Date.now() - startedAt) / 1000);
                 const player = document.querySelector('#movie_player');
                 const video = document.querySelector('#movie_player video') || document.querySelector('video');
                 if (!player || !video) {
-                    if (elapsed > 180) clearInterval(watchTimer);
+                    if (elapsed > 180) watchStop();
                     return;
                 }
                 const content = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : -1;
@@ -187,7 +205,7 @@ object AdBlockJavascript {
                         (contentMoving ? ' moving' : ' still'));
                 }
                 // Fermo ma non in pausa (o sta caricando): è l'attesa. Dal secondo giro, il primo non ha con cosa confrontare
-                if (!contentMoving && elapsed >= 2 && (!video.paused || state === 3)) {
+                if (!started && !contentMoving && elapsed >= 2 && (!video.paused || state === 3)) {
                     showAdNotice(player);
                 } else {
                     hideAdNotice();
@@ -196,7 +214,7 @@ object AdBlockJavascript {
                     hideAdNotice();
                     console.log('AABrowser: content ' + (contentMoving ? 'playing after ' + elapsed + ' s' :
                         'not playing after 180 s') + ' video=' + videoId);
-                    clearInterval(watchTimer);
+                    watchStop();
                 }
             }, 1000);
         }

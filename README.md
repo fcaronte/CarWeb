@@ -126,7 +126,7 @@ from the misuse of this application. Use at your own risk.
 
   <img src="assets/shortcut-menu.jpg" alt="Long-press the CarWeb icon for quick actions" width="280">
 
-* **Direct mode (new in 3.0, experimental):** CarWeb can take Android Auto's place on the phone and talk to the car's head unit
+* **Direct mode (new in 3.0, beta; much easier and more stable since 3.1):** CarWeb can take Android Auto's place on the phone and talk to the car's head unit
   itself, over USB or over Wi-Fi after pairing the car's Bluetooth once, with real touches and none of the Android Auto limits
   listed above (full keyboard, drag gestures, double-tap zoom). A paired car that offers wireless Android Auto can be
   recognised and connected automatically from then on (Settings > Direct mode > "Recognise cars by itself"), or chosen by
@@ -144,6 +144,14 @@ from the misuse of this application. Use at your own risk.
   messages.
 * **Clock and weather on the home (new in 3.0):** Settings > "Clock and weather on the home" shows the time, date and
   weather on the CarWeb and CarWebWide home screens (always shown in Direct mode).
+* **Android Auto inside CarWeb (new in 3.1, experimental, off by default):** in direct mode CarWeb can open the real Android Auto and act as its
+  head unit, so third-party apps made for the car show up without installing them with KingInstaller (Android Auto's "Unknown sources" on, as
+  usual). Turn it on in Settings > Direct mode, start Android Auto's head unit server and open the Android Auto tile on the home.
+* **Also new in 3.1:** picture-in-picture on the phone (on YouTube also straight from the player); SponsorBlock parts colored on YouTube's
+  progress bar; a TV guide with what is on now and next (data from free-epg.de or from your list's own guide); message notifications over any
+  app in Android Auto, with voice replies; "Send to cockpit" for videos, in cars that offer the instrument cluster (experimental, Passenger
+  mode only: the cluster is in front of the driver, do not use it while moving); a sidebar fitted to the new Android Auto look; playback that
+  resumes when the car reconnects; knob, arrows and touchpad for cars without a touch screen, and the phone as a trackpad.
 * **What's new (new in 2.8):** the first time you open the app after an update a box lists what changed; Settings > What's new shows it again.
 * **One settings page for CarWeb and CarWebWide (new in 2.8):** the same page, with sections you can open and close, on the phone, in the car
   and on CarWebWide (gear in the side menu, or the button on the home). What only the phone can do (files, addresses and passwords, backup)
@@ -288,7 +296,7 @@ of those sessions.
   * **Other devices:** Works using Shizuku integration in KingInstaller.
   * **Xiaomi / POCO / Redmi:** Works fine. It is not certain whether it needs Shizuku in KingInstaller or not: try both ways.
   * **Vivo:** Reports say it does not work. Not tested by the author.
-  * **Direct mode (3.0, experimental):** it does not use KingInstaller or the Android Auto "unlocking", because it takes the place of Android Auto and talks to the car's head unit itself, so it should work on any phone, Vivo included (not yet tried on those brands), with the app installed the normal way. **Shizuku** makes the sound and the phone apps on the car screen work automatically; **without Shizuku** the sound still reaches the car through Android's own screen sharing (confirmed on the phone at each connection) — meant mainly for whoever has trouble with KingInstaller or Shizuku itself. Phone apps on the car screen still need Shizuku either way.
+  * **Direct mode (beta):** it does not use KingInstaller or the Android Auto "unlocking", because it takes the place of Android Auto and talks to the car's head unit itself, so it should work on any phone, Vivo included (not yet tried on those brands), with the app installed the normal way. **Shizuku** makes the sound and the phone apps on the car screen work automatically; **without Shizuku** the sound still reaches the car through Android's own screen sharing (confirmed on the phone at each connection) — meant mainly for whoever has trouble with KingInstaller or Shizuku itself. Phone apps on the car screen still need Shizuku either way.
 * **Important:** Remember to enable **"Unknown sources"** in the Android Auto developer options on your phone.
 * **Testing:** Primarily tested on a **Samsung S24 Ultra**.
 
@@ -465,7 +473,7 @@ proprio rischio e pericolo.
 
   <img src="assets/shortcut-menu.jpg" alt="Pressione prolungata sull'icona di CarWeb per le azioni rapide" width="280">
 
-* **Modalità diretta (novità 3.0, sperimentale):** CarWeb può prendere il posto di Android Auto sul telefono e parlare
+* **Modalità diretta (novità 3.0, beta; molto più facile e stabile dalla 3.1):** CarWeb può prendere il posto di Android Auto sul telefono e parlare
   direttamente con l'autoradio, via USB o via Wi-Fi dopo aver associato una volta il Bluetooth dell'auto, con tocchi
   veri e senza i limiti di Android Auto elencati sopra (tastiera completa, trascinamento, doppio tocco per lo zoom).
   Un'auto associata che offre Android Auto senza fili può essere riconosciuta e collegata da sola da allora in poi
@@ -486,6 +494,16 @@ proprio rischio e pericolo.
   Impostazioni > Telefono e messaggi.
 * **Orologio e meteo sulla home (novità 3.0):** Impostazioni > «Orologio e meteo sulla home» mostra l'ora, la data
   e il meteo sulle home di CarWeb e CarWebWide (sempre mostrati in Modalità diretta).
+* **Android Auto dentro CarWeb (novità 3.1, sperimentale, spento di serie):** in modalità diretta CarWeb può aprire il vero Android Auto e
+  fargli da autoradio, così le app di terzi pensate per l'auto compaiono senza installarle con KingInstaller (con le «Origini sconosciute» di
+  Android Auto attive, come al solito). Si accende in Impostazioni > Modalità diretta, si avvia il server dell'head unit di Android Auto e si
+  apre la tessera Android Auto nella home.
+* **Sempre nella 3.1:** picture-in-picture da telefono (su YouTube anche direttamente dal lettore); i pezzi di SponsorBlock colorati sulla
+  barra di avanzamento di YouTube; la guida TV con il programma in onda e quello successivo (dati di free-epg.de o della guida della tua
+  lista); le notifiche dei messaggi sopra qualsiasi app in Android Auto, con risposta a voce; «Invia al cockpit» per i video, nelle auto che
+  offrono il quadro strumenti (sperimentale, solo con la Modalità passeggero: il quadro è davanti a chi guida, non usarlo in movimento); la
+  sidebar adattata alla nuova grafica di Android Auto; la riproduzione che riprende quando l'auto si ricollega; manopola, frecce e touchpad
+  per le auto senza schermo da toccare, e il telefono come trackpad.
 * **Novità (novità 2.8):** la prima volta che apri l'app dopo un aggiornamento un riquadro elenca cosa è cambiato; Impostazioni > Novità lo mostra di nuovo.
 * **Una pagina di impostazioni per CarWeb e CarWebWide (novità 2.8):** la stessa pagina, con sezioni che si aprono e si chiudono, sul telefono, in auto
   e su CarWebWide (l'ingranaggio nel menu laterale, o il tasto nella home). Quello che solo il telefono può fare (file, indirizzi e password,
@@ -631,7 +649,7 @@ sono nati da quelle sessioni.
   * **Altri dispositivi:** Funziona tramite l'integrazione con Shizuku in KingInstaller.
   * **Xiaomi / POCO / Redmi:** Funziona senza problemi. Non è certo se serva o no Shizuku in KingInstaller: provare entrambi i modi.
   * **Vivo:** Le segnalazioni dicono che non funziona. Non testato dall'autore.
-  * **Modalità diretta (3.0, sperimentale):** non usa KingInstaller né lo "sblocco" di Android Auto, perché prende il posto di Android Auto e parla da sola con l'autoradio: dovrebbe funzionare su qualunque telefono, Vivo compreso (non ancora provata su queste marche), con l'app installata nel modo normale. **Con Shizuku** il suono e le app del telefono sullo schermo dell'auto funzionano da soli; **senza Shizuku** il suono arriva comunque in auto con la condivisione dello schermo di Android (da confermare sul telefono a ogni collegamento) — pensato soprattutto per chi ha problemi con KingInstaller o con Shizuku stesso. Le app del telefono sullo schermo dell'auto restano comunque legate a Shizuku.
+  * **Modalità diretta (beta):** non usa KingInstaller né lo "sblocco" di Android Auto, perché prende il posto di Android Auto e parla da sola con l'autoradio: dovrebbe funzionare su qualunque telefono, Vivo compreso (non ancora provata su queste marche), con l'app installata nel modo normale. **Con Shizuku** il suono e le app del telefono sullo schermo dell'auto funzionano da soli; **senza Shizuku** il suono arriva comunque in auto con la condivisione dello schermo di Android (da confermare sul telefono a ogni collegamento) — pensato soprattutto per chi ha problemi con KingInstaller o con Shizuku stesso. Le app del telefono sullo schermo dell'auto restano comunque legate a Shizuku.
 * **Importante:** Ricordarsi di abilitare le **"Origini sconosciute"** nelle impostazioni sviluppatore di Android Auto sul telefono.
 * **Test:** Testata principalmente su **Samsung S24 Ultra**.
 
