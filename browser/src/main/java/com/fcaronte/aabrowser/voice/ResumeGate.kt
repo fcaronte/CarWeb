@@ -67,6 +67,14 @@ object ResumeGate {
         return left
     }
 
+    /**
+     * La modalità diretta non passa da [watch] (Android Auto non è collegato): a fine sessione vale la stessa regola, niente
+     * parte da solo sul telefono finché non lo si tocca. Se intanto c'è Android Auto non cambia niente.
+     */
+    fun directSessionEnded() {
+        if (!carConnected) setQuiet(true)
+    }
+
     /** Un nuovo collegamento all'auto: la ripresa può ripartire. */
     fun reset() {
         claimed = false

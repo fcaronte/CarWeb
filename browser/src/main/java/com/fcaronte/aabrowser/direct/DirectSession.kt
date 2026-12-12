@@ -486,6 +486,7 @@ internal class DirectSession(
             DirectState.active.value = false
             com.fcaronte.aabrowser.phone.PhoneMessagesGate.update(context)
             DirectState.endedAt = android.os.SystemClock.elapsedRealtime()
+            com.fcaronte.aabrowser.voice.ResumeGate.directSessionEnded()
             DirectState.leaveToHeadUnit = null
             pointer.hide()
             com.fcaronte.aabrowser.input.BtInputRouter.unregister(btTarget)
