@@ -141,6 +141,7 @@ class MainActivity : ComponentActivity() {
     // scatta anche quando la schermata va dietro
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
         com.fcaronte.aabrowser.ui.MainResume.phoneForResumeOnly.value = false
+        com.fcaronte.aabrowser.voice.ResumeGate.phoneTouched()
         return super.dispatchTouchEvent(event)
     }
 

@@ -14,4 +14,5 @@
     <!-- Auto della modalità diretta (indirizzi Bluetooth) e stato di Android Auto di questo telefono -->
     <exclude domain="sharedpref" path="direct_cars.xml" />
     <exclude domain="sharedpref" path="direct_aa.xml" />
+    <exclude domain="sharedpref" path="resume_state.xml" />
 </full-backup-content>

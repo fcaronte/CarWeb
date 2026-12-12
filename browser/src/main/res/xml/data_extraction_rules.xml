@@ -11,6 +11,7 @@
         <exclude domain="file" path="direct/" />
         <exclude domain="sharedpref" path="direct_cars.xml" />
         <exclude domain="sharedpref" path="direct_aa.xml" />
+        <exclude domain="sharedpref" path="resume_state.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="root" path="app_webview/" />
@@ -22,5 +23,6 @@
         <exclude domain="file" path="direct/" />
         <exclude domain="sharedpref" path="direct_cars.xml" />
         <exclude domain="sharedpref" path="direct_aa.xml" />
+        <exclude domain="sharedpref" path="resume_state.xml" />
     </device-transfer>
 </data-extraction-rules>

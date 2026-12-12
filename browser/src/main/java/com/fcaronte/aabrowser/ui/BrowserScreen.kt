@@ -230,7 +230,6 @@ fun BrowserScreen(
 ) {
     val globalDisplayScale by AppSettings.displayScale
     val globalDesktopScale by AppSettings.desktopScale
-    val autoplayMedia by AppSettings.autoplayMedia
     val forceMaxYouTubeQuality by AppSettings.forceMaxYouTubeQuality
     val youtubeQuality by AppSettings.youtubeQuality
     val darkPages by AppSettings.darkPages
@@ -253,6 +252,12 @@ fun BrowserScreen(
     val voicePrompt = stringResource(R.string.voice_prompt)
     // Questa BrowserScreen è quella dell'auto (Main in auto, anche in modalità diretta), non quella del telefono
     val inCarScreen = carInputManager != null || LocalActivity.current == null
+    // Sul telefono, appena scesi dall'auto, niente parte da solo finché non lo si tocca (ResumeGate.phoneQuiet)
+    val autoplayMedia by remember(inCarScreen) {
+        androidx.compose.runtime.derivedStateOf {
+            AppSettings.autoplayMedia.value && (inCarScreen || !com.fcaronte.aabrowser.voice.ResumeGate.phoneQuiet.value)
+        }
+    }
     // La finestra nascosta si dichiara da sé: «nessuna attività» non basta, non ne ha neanche la Main di Android Auto
     val hiddenHostScreen = LocalHiddenHost.current
 
