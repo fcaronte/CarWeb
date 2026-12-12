@@ -91,6 +91,7 @@ internal object ResumeHost {
     /** Chiude la finestra nascosta. */
     fun stop(reason: String) {
         main.removeCallbacks(timeout)
+        main.removeCallbacks(handOverCheck)
         handOverPending = false
         val host = projection ?: return
         projection = null
@@ -106,7 +107,8 @@ internal object ResumeHost {
     /**
      * Si apre la Main vera sull'auto mentre la finestra nascosta suona: NON si chiude subito (la pagina vera avrebbe un vuoto, specie
      * con Spotify, finché si ricarica). La Main vera carica la sua pagina e ne fa la ripresa ([ResumeGate.reset]); appena quella suona
-     * ([realMainPlays]) la nascosta si chiude. Se non succede, si chiude comunque dopo [HAND_OVER_TIMEOUT_MS].
+     * ([realMainPlays]) la nascosta si chiude. Se la pagina vera non parte, la nascosta resta finché suona (prima si chiudeva dopo
+     * 30 secondi e restava il silenzio): si guarda ogni [HAND_OVER_CHECK_MS] e si chiude quando non suona più niente.
      */
     fun handOverToRealMain() {
         if (projection == null) return
@@ -121,7 +123,20 @@ internal object ResumeHost {
         }
         handOverPending = true
         Log.i(TAG, "the real Main opened: the hidden window plays on until the real page does")
-        main.postDelayed({ if (handOverPending) stop("the hand over timed out") }, HAND_OVER_TIMEOUT_MS)
+        main.removeCallbacks(handOverCheck)
+        main.postDelayed(handOverCheck, HAND_OVER_CHECK_MS)
+    }
+
+    private val handOverCheck: Runnable = object : Runnable {
+        override fun run() {
+            if (!handOverPending) return
+            if (CarMediaService.isBrowserPlaying()) {
+                Log.i(TAG, "hand over: the real page doesn't play yet, the hidden window goes on")
+                main.postDelayed(this, HAND_OVER_CHECK_MS)
+            } else {
+                stop("the hand over ended with nothing playing")
+            }
+        }
     }
 
     /** La pagina della Main vera ha cominciato a suonare: la nascosta ha finito. */
@@ -130,5 +145,5 @@ internal object ResumeHost {
         main.postDelayed({ stop("the real page took over") }, 400L)
     }
 
-    private const val HAND_OVER_TIMEOUT_MS = 30_000L
+    private const val HAND_OVER_CHECK_MS = 30_000L
 }
