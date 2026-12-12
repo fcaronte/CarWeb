@@ -53,27 +53,30 @@ internal fun WideScreen.layoutSidebar(sb: LinearLayout, width: Int, edgeInset: I
     // Quando il tasto obbligatorio è a sinistra (DPI bassi), abbassiamo i bottoni per evitare sovrapposizione
     var icon = minOf((SIDEBAR_ICON_DP * scale).toInt(), width)
     var gap = (SIDEBAR_GAP_DP * scale).toInt()
+    // Il tasto obbligatorio dell'host a sinistra può stare in alto o in basso (dipende dai DPI e dall'auto): la sidebar gli
+    // resta sotto, ma la colonna si abbassa o si alza solo se serve per non coprirlo, da una parte e dall'altra
     val buttonOffset = if (buttonOnLeft && !rtl) (icon + 24) else 0
+    val bottomOffset = buttonOffset
     // I tasti restano della loro misura (si stringe solo lo spazio, fino a un quarto): quelli che non ci stanno vanno
     // nella seconda colonna del ⋯
     val tightGap = (gap / 4).coerceAtLeast(SIDEBAR_MIN_GAP_PX)
-    val capacity = DockOverflow.capacity((height - buttonOffset).toFloat(), icon.toFloat(), tightGap.toFloat())
+    val capacity = DockOverflow.capacity((height - buttonOffset - bottomOffset).toFloat(), icon.toFloat(), tightGap.toFloat())
     splitDockButtons(sb, DockOverflow.inBar(total, capacity), capacity)
     val count = sb.childCount
     val columnIcon = icon
     // Lo spazio per i tasti è quello sotto il tasto dell'host, se sta a sinistra: contarlo qui evita che la colonna, riempito
     // tutto lo schermo, finisca sotto di lui (segnalato dall'utente, 09/12/2026: a DPI bassi il tasto fisso copriva Home)
-    val usable = (height - buttonOffset).coerceAtLeast(1)
+    val usable = (height - buttonOffset - bottomOffset).coerceAtLeast(1)
     if (count * icon + (count - 1) * gap > usable) {
         // Solo su uno schermo troppo basso anche per due tasti si rimpiccioliscono
         gap = ((usable - count * icon) / (count - 1).coerceAtLeast(1)).coerceAtLeast(SIDEBAR_MIN_GAP_PX)
         icon = minOf(icon, (usable - (count - 1) * gap) / count).coerceAtLeast(1)
     }
     val used = count * icon + (count - 1) * gap
-    val adjustedFirstTop = DockOverflow.firstTop(availableHeight, edge, used, buttonOffset)
+    val adjustedFirstTop = DockOverflow.firstTop(availableHeight, edge, used, buttonOffset, bottomOffset)
     Log.d(
         TAG,
-        "dock count=$total inBar=$count icon=$icon gap=$gap total=$used first=$adjustedFirstTop edge=$edge surfaceHeight=$surfaceHeight buttonOffset=$buttonOffset"
+        "dock count=$total inBar=$count icon=$icon gap=$gap total=$used first=$adjustedFirstTop edge=$edge surfaceHeight=$surfaceHeight buttonOffset=$buttonOffset bottomOffset=$bottomOffset"
     )
     val iconPadding = icon / 10
     for (i in 0 until count) {

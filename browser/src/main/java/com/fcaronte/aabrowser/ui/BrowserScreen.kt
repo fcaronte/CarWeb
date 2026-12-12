@@ -37,6 +37,8 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -857,6 +859,16 @@ fun BrowserScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.Black)
+                        // A schermo intero i tocchi non passano dalla WebView: si segnano qui (senza prenderli),
+                        // servono ai comandi della pagina che chiedono un tocco recente ("invia al cockpit")
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    awaitPointerEvent(PointerEventPass.Initial)
+                                    if (!syntheticTap.get()) lastTouchAt.set(SystemClock.uptimeMillis())
+                                }
+                            }
+                        }
                 )
             }
         }
@@ -1003,9 +1015,7 @@ internal fun rememberResumePoint(
             // CarWeb Media: la pagina sa da sola cosa stava suonando (stazione, canale, episodio, brano): si ricorda solo quale
             VoiceCommands.mediaSectionUrl(section)
         } else if (VoiceCommands.isYouTubeUrl(pageUrl)) {
-            val base = pageUrl.replace(Regex("([?&])t=[^&]*"), "$1").trimEnd('&', '?')
-            val joiner = if (base.contains('?')) "&" else "?"
-            "$base${joiner}t=${time.toInt()}s"
+            com.fcaronte.aabrowser.web.UrlUtils.youTubeAt(pageUrl, time)
         } else {
             pageUrl
         }

@@ -2,6 +2,21 @@
 package com.fcaronte.aabrowser.direct
 
 import aap_protobuf.service.ServiceOuterClass.Service
+import aap_protobuf.service.inputsource.message.TouchEventOuterClass.TouchEvent
+import aap_protobuf.service.inputsource.message.PointerActionOuterClass.PointerAction
+import aap_protobuf.service.inputsource.message.InputReportOuterClass.InputReport
+import aap_protobuf.service.control.message.ByeByeReasonOuterClass.ByeByeReason
+import aap_protobuf.service.control.message.NavFocusNotificationOuterClass.NavFocusNotification
+import aap_protobuf.service.control.message.NavFocusTypeOuterClass.NavFocusType
+import aap_protobuf.service.media.source.message.MicrophoneRequestOuterClass.MicrophoneRequest
+import aap_protobuf.service.media.source.message.MicrophoneResponseOuterClass.MicrophoneResponse
+import aap_protobuf.service.media.source.MediaSourceServiceOuterClass.MediaSourceService
+import aap_protobuf.service.media.shared.message.AudioConfigurationOuterClass.AudioConfiguration
+import aap_protobuf.service.media.sink.message.AudioStreamTypeOuterClass.AudioStreamType
+import aap_protobuf.service.control.message.AudioFocusStateTypeOuterClass.AudioFocusStateType
+import aap_protobuf.service.control.message.AudioFocusRequestTypeOuterClass.AudioFocusRequestType
+import aap_protobuf.service.control.message.AudioFocusRequestOuterClass.AudioFocusRequest
+import aap_protobuf.service.control.message.AudioFocusNotificationOuterClass.AudioFocusNotification
 import aap_protobuf.service.control.message.AuthResponseOuterClass.AuthResponse
 import aap_protobuf.service.control.message.ByeByeRequestOuterClass.ByeByeRequest
 import aap_protobuf.service.control.message.ByeByeResponseOuterClass.ByeByeResponse
@@ -34,7 +49,10 @@ import aap_protobuf.service.sensorsource.message.SensorRequestOuterClass.SensorR
 import aap_protobuf.service.sensorsource.message.SensorTypeOuterClass.SensorType
 import aap_protobuf.shared.MessageStatusOuterClass.MessageStatus
 import android.content.Context
-import android.util.Log
+import android.media.AudioAttributes
+import com.fcaronte.aabrowser.settings.AppSettings
+import android.view.Surface
+import com.fcaronte.aabrowser.utils.DiagnosticLog as Log
 import com.google.protobuf.MessageLite
 import net.prototux.aare.aap.AapMessage
 import net.prototux.aare.aap.ControlMsg
@@ -45,24 +63,81 @@ import net.prototux.aare.aap.InputMsg
 import net.prototux.aare.aap.MediaMsg
 import net.prototux.aare.aap.SensorMsg
 import net.prototux.aare.aap.SocketTransport
-import net.prototux.aare.aap.cert.SelfSignedCertificate
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
+import java.util.concurrent.Executors
 
 /**
- * Punto 7, primo passo oltre [HeadUnitProbe]: una sessione vera e propria con Android Auto reale
- * (non solo la stretta di mano), per provare se il video comincia davvero ad arrivare una volta che
- * CarWeb dichiara i servizi di un'autoradio (video, input, sensori). Ancora NIENTE decodifica né
- * tocchi: i fotogrammi ricevuti si contano solo, come primo traguardo concreto prima di scrivere un
- * decoder MediaCodec. Modellata su [net.prototux.aare.aap.sim.HeadUnitSimulator] (letto per intero),
- * con lo stesso schema di [HeadUnitProbe] per la connessione e la stretta di mano.
+ * CarWeb che fa da autoradio verso Android Auto vero, sul server dell'head unit del telefono (127.0.0.1:5277, si avvia dalle
+ * impostazioni sviluppatore di Android Auto): il video che arriva va sulla [surface] ([HeadUnitVideo]), i tocchi sulla vista
+ * tornano indietro con [touch]. Una sessione per apertura: [start] e poi [stop]. Modellata su `HeadUnitSimulator` del modulo `aap`.
  *
- * Dichiara solo video, input e sensori (niente audio, microfono, navigazione, radio, Bluetooth): il
- * minimo per capire se Android Auto comincia a mandare fotogrammi video. Se Android Auto si aspetta
- * anche un canale audio per proiettare sul serio, si vedrà dal suo comportamento reale, non da qui.
+ * Dichiara video, tre uscite audio, microfono, input e sensori (niente navigazione, radio, Bluetooth). Con i soli video,
+ * input e sensori Android Auto chiudeva il collegamento un secondo dopo aver letto l'elenco (registro dell'11/12/2026).
+ * L'audio ricevuto suona sul telefono ([HeadUnitAudio]), il microfono resta muto.
  */
-object HeadUnitSession {
+class HeadUnitSession(
+    private val context: Context,
+    private val screen: HeadUnitScreen,
+    private val surface: Surface,
+    /** Su un thread qualunque. */
+    private val onState: (State) -> Unit,
+) {
+    /** [SERVER_OFF]: nessuno ascolta sulla porta (il server di Android Auto è spento). [BUSY]: ascolta ma tace, perché ha già
+     *  un'autoradio (l'auto o il DHU del PC): ne accetta una sola alla volta. */
+    enum class State { CONNECTING, SHOWING, NO_CERTIFICATE, SERVER_OFF, BUSY, FAILED, ENDED }
+
+    @Volatile
+    private var socket: Socket? = null
+    @Volatile
+    private var stopped = false
+    @Volatile
+    private var sender: ((Int, Int, MessageLite) -> Unit)? = null
+    // La rete non si usa dal thread principale, da cui arrivano i tocchi e la chiusura
+    private val outgoing = Executors.newSingleThreadExecutor()
+
+    fun start() {
+        Thread({ run() }, "headunit-session").start()
+    }
+
+    /** [pointers]: id, x, y nel riquadro visibile ([HeadUnitScreen.visibleWidth] x [HeadUnitScreen.visibleHeight]). */
+    fun touch(action: PointerAction, actionIndex: Int, pointers: List<Triple<Int, Int, Int>>) {
+        val touch = TouchEvent.newBuilder().setAction(action).setActionIndex(actionIndex)
+        pointers.forEach { (id, x, y) -> touch.addPointerData(TouchEvent.Pointer.newBuilder().setPointerId(id).setX(x).setY(y)) }
+        val report = InputReport.newBuilder().setTimestamp(System.nanoTime()).setTouchEvent(touch).build()
+        post { it(INPUT, InputMsg.INPUT_REPORT, report) }
+    }
+
+    /**
+     * Lo stato di guida che si dice ad Android Auto: libero (0) da fermi, con lo stato sconosciuto (telefono) o con la Modalità
+     * passeggero; in movimento senza la Modalità passeggero restano bloccati tastiera, configurazione e messaggi lunghi.
+     */
+    private fun drivingStatus(): Int =
+        if (AppSettings.passengerMode.value || com.fcaronte.aabrowser.input.DrivingState.moving.value != true) 0
+        else DRIVING_NO_KEYBOARD or DRIVING_NO_CONFIG or DRIVING_LIMIT_MESSAGES
+
+    fun stop() {
+        if (stopped) return
+        stopped = true
+        post {
+            it(0, ControlMsg.BYEBYE_REQUEST, ByeByeRequest.newBuilder().setReason(ByeByeReason.USER_SELECTION).build())
+        }
+        runCatching {
+            outgoing.execute {
+                runCatching { Thread.sleep(200) }
+                runCatching { socket?.close() }
+            }
+            outgoing.shutdown()
+        }
+    }
+
+    private fun post(block: ((Int, Int, MessageLite) -> Unit) -> Unit) {
+        val send = sender ?: return
+        runCatching { outgoing.execute { runCatching { block(send) } } }
+    }
+
+    private companion object {
     private const val TAG = "HeadUnitSession"
     private const val PORT = 5277
     private const val MAX_HANDSHAKE_MESSAGES = 20
@@ -72,64 +147,84 @@ object HeadUnitSession {
     private const val VIDEO = 1
     private const val INPUT = 2
     private const val SENSORS = 3
+    private const val DRIVING_NO_KEYBOARD = 2
+    private const val DRIVING_NO_CONFIG = 8
+    private const val DRIVING_LIMIT_MESSAGES = 16
+    private const val MEDIA_AUDIO = 4
+    private const val GUIDANCE_AUDIO = 5
+    private const val SYSTEM_AUDIO = 6
+    private const val MICROPHONE = 7
+    private val AUDIO = setOf(MEDIA_AUDIO, GUIDANCE_AUDIO, SYSTEM_AUDIO)
+    private const val MESSAGES_LOGGED = 80
 
-    class Stats {
-        var videoFrames = 0
-        var videoBytes = 0L
-        var codecConfigs = 0
-        var channelsOpened = mutableSetOf<Int>()
-        var pingsAnswered = 0
-        var sensorRequests = 0
-        var discoveryAnswered = false
-        var byeByeReason: String? = null
     }
 
-    /**
-     * Gira per [durationMs] (o finché Android Auto manda BYEBYE_REQUEST o la connessione cade), poi
-     * restituisce una frase leggibile con quello che è successo (mostrata in Impostazioni e scritta
-     * nel registro, tag [TAG]: `adb logcat -s HeadUnitSession`).
-     */
-    fun run(context: Context, durationMs: Long = 30_000): String {
-        var socket: Socket? = null
+    private class Stats {
+        var videoFrames = 0
+        var videoBytes = 0L
+        var audioChunks = 0
+        val channelsOpened = mutableSetOf<Int>()
+        var discoveryAnswered = false
+    }
+
+    private fun run() {
         val stats = Stats()
-        // 04/12/2026 (log dell'utente): il «Server di sviluppo» di CarWeb (direct_dev_server) ascolta
-        // anche lui su 127.0.0.1:5277 per il suo modo «self», e se è già collegato quando si avvia
-        // questa prova la riceve lui, non Android Auto vero (visto nel log: tag AapProtocol/DirectSession
-        // della NOSTRA modalità diretta, non di Android Auto, con 274 fotogrammi veri ma della nostra
-        // stessa app che si parla da sola)
-        val warning = if (com.fcaronte.aabrowser.settings.AppSettings.directDevServer.value)
-            "ATTENZIONE: il «Server di sviluppo» di CarWeb (sopra, Modalità diretta) è acceso e potrebbe aver risposto lui al posto di Android Auto vero, sulla stessa porta: spegnilo e riprova per essere sicuro che questa sia una sessione con Android Auto vero, non con CarWeb stesso. "
-        else ""
-        return try {
-            Log.i(TAG, "connecting to 127.0.0.1:$PORT")
-            socket = Socket()
-            socket.connect(InetSocketAddress("127.0.0.1", PORT), 2000)
-            val transport = SocketTransport(socket)
+        var video: HeadUnitVideo? = null
+        var micOut: HeadUnitMic? = null
+        val audio = when (AppSettings.headUnitAudio.value) {
+            "off" -> null
+            "accessibility" -> HeadUnitAudio(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+            else -> HeadUnitAudio(AudioAttributes.USAGE_ALARM)
+        }
+        var end = State.FAILED
+        onState(State.CONNECTING)
+        try {
             val headUnit = HeadUnitCertificate.identity(context)
-                ?: return "manca il certificato head unit: scaricalo prima (sopra, «Server head unit di Android Auto»)"
+            if (headUnit == null) {
+                end = State.NO_CERTIFICATE
+                return
+            }
+            Log.i(TAG, "connecting to 127.0.0.1:$PORT, video ${screen.videoWidth}x${screen.videoHeight} " +
+                "margins ${screen.marginWidth}x${screen.marginHeight} dpi ${screen.dpi}")
+            val connection = Socket()
+            socket = connection
+            connection.connect(InetSocketAddress("127.0.0.1", PORT), 2000)
+            val transport = SocketTransport(connection)
             val cryptor = Cryptor(headUnit.certificate, headUnit.privateKey, headUnit.chain, client = true)
             var tlsUp = false
             val writer = FrameWriter(transport.output) { if (tlsUp) cryptor else null }
             val reader = FrameReader(transport.input) { if (tlsUp) cryptor else null }
             val writeLock = Any()
             fun sendPlain(id: Int, body: ByteArray) = synchronized(writeLock) { writer.write(0, false, false, AapMessage.plaintext(id, body)) }
+            // Il microfono del telefono, quando Android Auto lo chiede (assistente): pezzi da 20 ms con la loro ora
+            val mic = HeadUnitMic(context) { chunk ->
+                synchronized(writeLock) { writer.write(MICROPHONE, false, tlsUp, AapMessage.plaintext(MediaMsg.DATA, chunk)) }
+            }
+            micOut = mic
             fun send(channel: Int, id: Int, body: MessageLite, control: Boolean = false) =
                 synchronized(writeLock) { writer.write(channel, control, tlsUp, AapMessage.plaintext(id, body.toByteArray())) }
 
-            Log.i(TAG, "sending VERSION_REQUEST")
             sendPlain(ControlMsg.VERSION_REQUEST, byteArrayOf(0, 1, 0, 6))
-            socket.soTimeout = 3000
+            connection.soTimeout = 3000
             val versionResponse = reader.read()
-            if (versionResponse.id != ControlMsg.VERSION_RESPONSE) return "risposta inattesa: $versionResponse"
+            if (versionResponse.id != ControlMsg.VERSION_RESPONSE) {
+                Log.w(TAG, "unexpected answer: $versionResponse")
+                return
+            }
 
             cryptor.beginHandshake()
             sendPlain(ControlMsg.ENCAPSULATED_SSL, cryptor.handshake(ByteArray(0)))
             var rounds = 0
             while (!cryptor.handshakeDone) {
-                rounds++
-                if (rounds > MAX_HANDSHAKE_MESSAGES) return "stretta di mano TLS non conclusa"
+                if (++rounds > MAX_HANDSHAKE_MESSAGES) {
+                    Log.w(TAG, "TLS handshake never ended")
+                    return
+                }
                 val msg = reader.read()
-                if (msg.id != ControlMsg.ENCAPSULATED_SSL) return "durante la stretta di mano è arrivato $msg"
+                if (msg.id != ControlMsg.ENCAPSULATED_SSL) {
+                    Log.w(TAG, "during the handshake: $msg")
+                    return
+                }
                 val out = cryptor.handshake(msg.bodyBytes())
                 if (out.isNotEmpty()) sendPlain(ControlMsg.ENCAPSULATED_SSL, out)
             }
@@ -137,108 +232,206 @@ object HeadUnitSession {
             sendPlain(ControlMsg.AUTH_COMPLETE, AuthResponse.newBuilder().setStatus(0).build().toByteArray())
             tlsUp = true
 
-            val deadline = System.currentTimeMillis() + durationMs
-            socket.soTimeout = IDLE_SOCKET_TIMEOUT_MS
-            var sessionIdVideo = 0
-            var stop: String? = null
-            while (stop == null && System.currentTimeMillis() < deadline) {
+            connection.soTimeout = IDLE_SOCKET_TIMEOUT_MS
+            val sessionIds = mutableMapOf<Int, Int>()
+            var logged = 0
+            var bye = false
+            var drivingAsked = false
+            var drivingSent = 0
+            // Lo stato di guida segue Android Auto (Main in auto) e la Modalità passeggero: se cambia lo si rimanda
+            fun refreshDriving() {
+                val now = drivingStatus()
+                if (!drivingAsked || now == drivingSent) return
+                drivingSent = now
+                send(SENSORS, SensorMsg.BATCH, SensorBatch.newBuilder()
+                    .addDrivingStatusData(DrivingStatusData.newBuilder().setStatus(now)).build())
+                Log.i(TAG, "driving status now $now")
+            }
+            while (!bye && !stopped) {
                 val m = try {
                     reader.read()
                 } catch (timeout: SocketTimeoutException) {
+                    refreshDriving()
                     continue
+                }
+                // I primi messaggi, uno per riga (non i dati di video e audio): dice fin dove arriva Android Auto
+                if (logged < MESSAGES_LOGGED && !(m.id == MediaMsg.DATA && (m.channel == VIDEO || m.channel in AUDIO))) {
+                    logged++
+                    Log.i(TAG, "received $m control=${m.control}")
                 }
                 when {
                     m.channel == 0 && !m.control -> when (m.id) {
                         ControlMsg.SERVICE_DISCOVERY_REQUEST -> {
                             send(0, ControlMsg.SERVICE_DISCOVERY_RESPONSE, discoveryResponse())
                             stats.discoveryAnswered = true
-                            Log.i(TAG, "SERVICE_DISCOVERY_RESPONSE sent (video+input+sensors)")
+                        }
+                        ControlMsg.NAV_FOCUS_REQUEST -> send(0, ControlMsg.NAV_FOCUS_NOTIFICATION,
+                            NavFocusNotification.newBuilder().setFocusType(NavFocusType.NAV_FOCUS_PROJECTED).build())
+                        ControlMsg.AUDIO_FOCUS_REQUEST -> {
+                            val req = AudioFocusRequest.parseFrom(m.bodyBytes())
+                            val state = when (req.audioFocusType) {
+                                AudioFocusRequestType.AUDIO_FOCUS_RELEASE -> AudioFocusStateType.AUDIO_FOCUS_STATE_LOSS
+                                AudioFocusRequestType.AUDIO_FOCUS_GAIN_TRANSIENT,
+                                AudioFocusRequestType.AUDIO_FOCUS_GAIN_TRANSIENT_MAY_DUCK ->
+                                    AudioFocusStateType.AUDIO_FOCUS_STATE_GAIN_TRANSIENT
+                                else -> AudioFocusStateType.AUDIO_FOCUS_STATE_GAIN
+                            }
+                            send(0, ControlMsg.AUDIO_FOCUS_NOTIFICATION,
+                                AudioFocusNotification.newBuilder().setFocusState(state).setUnsolicited(false).build())
                         }
                         ControlMsg.PING_REQUEST -> {
                             val req = PingRequest.parseFrom(m.bodyBytes())
                             send(0, ControlMsg.PING_RESPONSE, PingResponse.newBuilder().setTimestamp(req.timestamp).build())
-                            stats.pingsAnswered++
                         }
                         ControlMsg.BYEBYE_REQUEST -> {
-                            stats.byeByeReason = ByeByeRequest.parseFrom(m.bodyBytes()).reason.name
+                            Log.i(TAG, "Android Auto says bye: ${ByeByeRequest.parseFrom(m.bodyBytes()).reason.name}")
                             send(0, ControlMsg.BYEBYE_RESPONSE, ByeByeResponse.getDefaultInstance())
-                            stop = "Android Auto ha chiuso la sessione (BYEBYE: ${stats.byeByeReason})"
+                            bye = true
+                            end = State.ENDED
                         }
                     }
                     m.control && m.id == ControlMsg.CHANNEL_OPEN_REQUEST -> {
                         stats.channelsOpened.add(m.channel)
                         send(m.channel, ControlMsg.CHANNEL_OPEN_RESPONSE,
                             ChannelOpenResponse.newBuilder().setStatus(MessageStatus.STATUS_SUCCESS).build(), control = true)
-                        Log.i(TAG, "channel ${m.channel} opened")
+                        // Da qui si possono mandare i tocchi
+                        if (m.channel == INPUT) sender = { channel, id, body -> send(channel, id, body) }
                     }
-                    m.channel == VIDEO -> when (m.id) {
-                        MediaMsg.SETUP -> send(VIDEO, MediaMsg.CONFIG,
-                            Config.newBuilder().setStatus(Config.Status.STATUS_READY).setMaxUnacked(4).addConfigurationIndices(0).build())
-                        MediaMsg.START -> sessionIdVideo = Start.parseFrom(m.bodyBytes()).sessionId
+                    m.channel == VIDEO || m.channel in AUDIO -> when (m.id) {
+                        MediaMsg.SETUP -> {
+                            send(m.channel, MediaMsg.CONFIG,
+                                Config.newBuilder().setStatus(Config.Status.STATUS_READY).setMaxUnacked(4).addConfigurationIndices(0).build())
+                            // Come un'autoradio vera: lo schermo è del telefono, può cominciare a mandare il video
+                            if (m.channel == VIDEO) send(VIDEO, MediaMsg.VIDEO_FOCUS_NOTIFICATION, VideoFocusNotification.newBuilder()
+                                .setFocus(VideoFocusMode.VIDEO_FOCUS_PROJECTED).setUnsolicited(true).build())
+                        }
+                        MediaMsg.START -> sessionIds[m.channel] = Start.parseFrom(m.bodyBytes()).sessionId
                         MediaMsg.VIDEO_FOCUS_REQUEST -> {
                             val req = VideoFocusRequestNotification.parseFrom(m.bodyBytes())
                             send(VIDEO, MediaMsg.VIDEO_FOCUS_NOTIFICATION, VideoFocusNotification.newBuilder()
                                 .setFocus(if (req.mode == VideoFocusMode.VIDEO_FOCUS_NATIVE) VideoFocusMode.VIDEO_FOCUS_NATIVE else VideoFocusMode.VIDEO_FOCUS_PROJECTED)
                                 .setUnsolicited(false).build())
-                            Log.i(TAG, "video focus granted: ${req.mode}")
+                            // "Esci" da Android Auto: chiede indietro il suo schermo
+                            if (req.mode == VideoFocusMode.VIDEO_FOCUS_NATIVE) {
+                                bye = true
+                                end = State.ENDED
+                            }
                         }
-                        MediaMsg.CODEC_CONFIG -> {
-                            stats.codecConfigs++
-                            Log.i(TAG, "codec config received: ${m.bodyLength} bytes")
+                        MediaMsg.CODEC_CONFIG -> if (m.channel == VIDEO) {
+                            video?.release()
+                            video = HeadUnitVideo(surface, screen.videoWidth, screen.videoHeight)
+                                .also { it.feed(m.body, m.bodyOffset, m.bodyLength, config = true) }
                         }
                         MediaMsg.DATA -> {
-                            stats.videoFrames++
-                            stats.videoBytes += (m.bodyLength - 8)
-                            if (stats.videoFrames == 1) Log.i(TAG, "first video frame: ${m.bodyLength - 8} bytes")
-                            send(VIDEO, MediaMsg.ACK, Ack.newBuilder().setSessionId(sessionIdVideo).setAck(1).build())
+                            // I primi 8 byte sono l'ora del pacchetto
+                            if (m.channel == VIDEO) {
+                                video?.feed(m.body, m.bodyOffset + 8, m.bodyLength - 8, config = false)
+                                stats.videoBytes += (m.bodyLength - 8)
+                                if (stats.videoFrames++ == 0) {
+                                    Log.i(TAG, "first video frame: ${m.bodyLength - 8} bytes")
+                                    onState(State.SHOWING)
+                                }
+                            } else {
+                                stats.audioChunks++
+                                val media = m.channel == MEDIA_AUDIO
+                                audio?.play(
+                                    m.channel, if (media) 48000 else 16000, if (media) 2 else 1,
+                                    guidance = m.channel == GUIDANCE_AUDIO, m.body, m.bodyOffset + 8, m.bodyLength - 8,
+                                )
+                            }
+                            send(m.channel, MediaMsg.ACK, Ack.newBuilder().setSessionId(sessionIds[m.channel] ?: 0).setAck(1).build())
                         }
                     }
-                    m.channel == INPUT -> when (m.id) {
-                        InputMsg.KEY_BINDING_REQUEST -> send(INPUT, InputMsg.KEY_BINDING_RESPONSE,
-                            KeyBindingResponse.newBuilder().setStatus(0).build())
+                    m.channel == MICROPHONE -> when (m.id) {
+                        MediaMsg.SETUP -> send(MICROPHONE, MediaMsg.CONFIG,
+                            Config.newBuilder().setStatus(Config.Status.STATUS_READY).setMaxUnacked(1).build())
+                        MediaMsg.MICROPHONE_REQUEST -> {
+                            val open = MicrophoneRequest.parseFrom(m.bodyBytes()).open
+                            send(MICROPHONE, MediaMsg.MICROPHONE_RESPONSE,
+                                MicrophoneResponse.newBuilder().setStatus(0).setSessionId(1).build())
+                            if (open) mic.start() else mic.stop()
+                        }
+                    }
+                    m.channel == INPUT -> if (m.id == InputMsg.KEY_BINDING_REQUEST) {
+                        send(INPUT, InputMsg.KEY_BINDING_RESPONSE, KeyBindingResponse.newBuilder().setStatus(0).build())
                     }
                     m.channel == SENSORS -> if (m.id == SensorMsg.REQUEST) {
                         val req = SensorRequest.parseFrom(m.bodyBytes())
-                        stats.sensorRequests++
                         send(SENSORS, SensorMsg.RESPONSE,
                             aap_protobuf.service.sensorsource.message.SensorResponseOuterClass.SensorResponse.newBuilder()
                                 .setStatus(MessageStatus.STATUS_SUCCESS).build())
                         val batch = SensorBatch.newBuilder()
                         when (req.type) {
                             SensorType.SENSOR_NIGHT_MODE -> batch.addNightModeData(NightModeData.newBuilder().setNightMode(false))
-                            SensorType.SENSOR_DRIVING_STATUS_DATA -> batch.addDrivingStatusData(DrivingStatusData.newBuilder().setStatus(0))
+                            SensorType.SENSOR_DRIVING_STATUS_DATA -> {
+                                drivingAsked = true
+                                drivingSent = drivingStatus()
+                                batch.addDrivingStatusData(DrivingStatusData.newBuilder().setStatus(drivingSent))
+                            }
                             else -> Unit
                         }
                         send(SENSORS, SensorMsg.BATCH, batch.build())
                     }
                 }
             }
-            warning + (stop ?: "finita dopo ${durationMs / 1000} s: ${summary(stats)}")
         } catch (error: Exception) {
-            Log.w(TAG, "failed: ${error.javaClass.simpleName} ${error.message}", error)
-            warning + "interrotta (${error.javaClass.simpleName} ${error.message ?: ""}): ${summary(stats)}"
-        }.also { Log.i(TAG, "result: $it"); runCatching { socket?.close() } }
+            // Chiusa da noi: il socket che si chiude non è un guasto
+            if (!stopped) Log.w(TAG, "failed: ${error.javaClass.simpleName} ${error.message}")
+            // Nel ciclo i silenzi si aspettano: un timeout qui è prima del video, cioè Android Auto non ci ha risposto
+            end = when (error) {
+                is java.net.ConnectException -> State.SERVER_OFF
+                is SocketTimeoutException -> State.BUSY
+                else -> State.FAILED
+            }
+        } finally {
+            sender = null
+            video?.release()
+            audio?.release()
+            micOut?.stop()
+            runCatching { socket?.close() }
+            Log.i(TAG, "ended: ${summary(stats)}")
+            if (!stopped) onState(end)
+        }
     }
 
     private fun summary(stats: Stats) =
-        "canali aperti ${stats.channelsOpened.sorted()}, discovery ${if (stats.discoveryAnswered) "risposta" else "mai arrivata"}, " +
-            "config video ${stats.codecConfigs}, fotogrammi video ${stats.videoFrames} (${stats.videoBytes} byte), " +
-            "richieste sensori ${stats.sensorRequests}, ping ${stats.pingsAnswered}"
+        "channels ${stats.channelsOpened.sorted()}, discovery ${if (stats.discoveryAnswered) "answered" else "never asked"}, " +
+            "video frames ${stats.videoFrames} (${stats.videoBytes} bytes), audio packets ${stats.audioChunks}"
+
+    private fun audioOutput(id: Int, type: AudioStreamType, rate: Int, channels: Int) = Service.newBuilder().setId(id)
+        .setMediaSinkService(MediaSinkService.newBuilder().setAvailableType(MediaCodecType.MEDIA_CODEC_AUDIO_PCM).setAudioType(type)
+            .addAudioConfigs(AudioConfiguration.newBuilder().setSamplingRate(rate).setNumberOfBits(16).setNumberOfChannels(channels)))
 
     private fun discoveryResponse(): ServiceDiscoveryResponse {
+        val resolution = when (screen.videoWidth to screen.videoHeight) {
+            800 to 480 -> VideoCodecResolutionType.VIDEO_800x480
+            1920 to 1080 -> VideoCodecResolutionType.VIDEO_1920x1080
+            720 to 1280 -> VideoCodecResolutionType.VIDEO_720x1280
+            1080 to 1920 -> VideoCodecResolutionType.VIDEO_1080x1920
+            else -> VideoCodecResolutionType.VIDEO_1280x720
+        }
         return ServiceDiscoveryResponse.newBuilder()
-            .setHeadunitInfo(HeadUnitInfo.newBuilder().setMake("CarWeb").setModel("Head unit (prova)").setYear("2026")
-                .setHeadUnitMake("CarWeb").setHeadUnitModel("head-unit-session").setHeadUnitSoftwareVersion("1"))
-            .setDisplayName("CarWeb")
+            // Come il Desktop Head Unit di Google: Android Auto lo tratta da strumento di sviluppo e mostra anche le app di
+            // origini sconosciute (con «CarWeb» come nome non le mostrava)
+            .setHeadunitInfo(HeadUnitInfo.newBuilder().setMake("Google").setModel("Desktop Head Unit").setYear("2018")
+                .setHeadUnitMake("Google").setHeadUnitModel("Desktop Head Unit").setHeadUnitSoftwareVersion("2.0"))
+            .setDisplayName("Desktop Head Unit")
             .setConnectionConfiguration(ConnectionConfiguration.newBuilder().setPingConfiguration(
                 PingConfiguration.newBuilder().setIntervalMs(1000).setTimeoutMs(3000).setTrackedPingCount(5)))
             .addChannels(Service.newBuilder().setId(VIDEO).setMediaSinkService(MediaSinkService.newBuilder()
                 .setAvailableType(MediaCodecType.MEDIA_CODEC_VIDEO_H264_BP)
-                .addVideoConfigs(VideoConfiguration.newBuilder().setCodecResolution(VideoCodecResolutionType.VIDEO_1280x720)
-                    .setFrameRate(VideoFrameRateType.VIDEO_FPS_30).setDensity(160))))
+                .addVideoConfigs(VideoConfiguration.newBuilder().setCodecResolution(resolution)
+                    .setFrameRate(VideoFrameRateType.VIDEO_FPS_30).setDensity(screen.dpi)
+                    .setWidthMargin(screen.marginWidth).setHeightMargin(screen.marginHeight))))
+            .addChannels(audioOutput(MEDIA_AUDIO, AudioStreamType.AUDIO_STREAM_MEDIA, 48000, 2))
+            .addChannels(audioOutput(GUIDANCE_AUDIO, AudioStreamType.AUDIO_STREAM_GUIDANCE, 16000, 1))
+            .addChannels(audioOutput(SYSTEM_AUDIO, AudioStreamType.AUDIO_STREAM_SYSTEM_AUDIO, 16000, 1))
+            .addChannels(Service.newBuilder().setId(MICROPHONE).setMediaSourceService(MediaSourceService.newBuilder()
+                .setAvailableType(MediaCodecType.MEDIA_CODEC_AUDIO_PCM)
+                .setAudioConfig(AudioConfiguration.newBuilder().setSamplingRate(16000).setNumberOfBits(16).setNumberOfChannels(1))))
             .addChannels(Service.newBuilder().setId(INPUT).setInputSourceService(InputSourceService.newBuilder()
                 .addAllKeycodesSupported(listOf(3, 4, 5, 6, 19, 20, 21, 22, 23, 84, 85, 87, 88, 231))
-                .addTouchscreen(InputSourceService.TouchScreen.newBuilder().setWidth(1280).setHeight(720))))
+                .addTouchscreen(InputSourceService.TouchScreen.newBuilder().setWidth(screen.visibleWidth).setHeight(screen.visibleHeight))))
             .addChannels(Service.newBuilder().setId(SENSORS).setSensorSourceService(SensorSourceService.newBuilder()
                 .addSensors(Sensor.newBuilder().setSensorType(SensorType.SENSOR_DRIVING_STATUS_DATA))
                 .addSensors(Sensor.newBuilder().setSensorType(SensorType.SENSOR_NIGHT_MODE))))

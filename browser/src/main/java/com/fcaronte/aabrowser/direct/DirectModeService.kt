@@ -382,13 +382,14 @@ class DirectModeService : Service() {
                 Log.w(TAG, "cannot listen on @$SOCKET_NAME: ${error.javaClass.simpleName} ${error.message}")
             }
         }
-        startLoopbackServer()
+        // Opzione (spenta di serie): la porta 5277 è anche quella del server di Android Auto, che la scheda «Android Auto» usa
+        if (AppSettings.directDevLoopback.value) startLoopbackServer() else stopLoopbackServer()
     }
 
     /**
      * Anche su TCP, ma solo da questo telefono (127.0.0.1, porta 5277: quella che usano le autoradio da prova): una app che fa da
-     * autoradio sullo stesso telefono, in modalità «self», si collega qui senza PC e senza adb. Fa parte del server di sviluppo
-     * (opzione spenta di serie). Se la porta è occupata (il server di Android Auto usa la stessa) si salta, resta il socket locale.
+     * autoradio sullo stesso telefono (l'Open Head Unit nell'emulatore), in modalità «self», si collega qui senza PC e senza adb.
+     * Fa parte del server di sviluppo, con la sua opzione (spenta di serie). Se la porta è occupata (il server di Android Auto usa la stessa) si salta, resta il socket locale.
      */
     private fun startLoopbackServer() {
         if (tcpThread != null) return
@@ -413,15 +414,19 @@ class DirectModeService : Service() {
         }, "carweb-direct-loopback").also { it.start() }
     }
 
+    private fun stopLoopbackServer() {
+        runCatching { tcpServer?.close() }
+        tcpServer = null
+        tcpThread = null
+    }
+
     @Synchronized
     private fun stopServer() {
         runCatching { current?.stop() }
         current = null
         runCatching { server?.close() }
         server = null
-        runCatching { tcpServer?.close() }
-        tcpServer = null
-        tcpThread = null
+        stopLoopbackServer()
         acceptThread = null
     }
 

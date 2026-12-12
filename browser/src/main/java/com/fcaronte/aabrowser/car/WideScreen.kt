@@ -179,7 +179,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         const val APP_HOST_BAND_MAX_HEIGHT = 0.3f
 
         /** Un inset sinistro tra queste frazioni della larghezza è il tasto dell'host (a DPI bassi); più largo è un pannello vero, più stretto un margine. */
-        const val LEFT_BUTTON_MAX_WIDTH = 0.15f
+        const val LEFT_BUTTON_MAX_WIDTH = 0.22f
         const val LEFT_BUTTON_MIN_WIDTH = 0.03f
 
         // Sidebar fissa alla dimensione 100% (AppSettings.wideSidebarSize)

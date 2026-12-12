@@ -261,6 +261,8 @@
             byId('resumeLabel').textContent = S.resume || '';
         }
 
+        renderCockpit();
+
         const update = byId('update');
         update.hidden = !snap.update;
         if (snap.update) byId('updateText').textContent = snap.update;
@@ -275,6 +277,47 @@
         empty.hidden = !nothing || editing;
         empty.textContent = nothing ? (S.noFavorites || '') : '';
     }
+
+    /** I comandi del video sul cockpit. */
+    function renderCockpit() {
+        const bar = byId('cockpit');
+        if (!bar) return;
+        bar.hidden = !snap.cockpit;
+        if (!snap.cockpit) return;
+        byId('cockpitTitle').textContent = snap.cockpit.title;
+        byId('cockpitFit').textContent = snap.cockpit.fit;
+        byId('cockpitToggle').setAttribute('aria-label', snap.cockpit.playPause);
+        byId('cockpitToggle').classList.toggle('playing', !!snap.cockpit.playing);
+        ['cockpitPrevious', 'cockpitNext'].forEach((id) => {
+            byId(id).hidden = !snap.cockpit.canSkip;
+        });
+        byId('cockpitPrevious').setAttribute('aria-label', snap.cockpit.previous);
+        byId('cockpitNext').setAttribute('aria-label', snap.cockpit.next);
+        byId('cockpitStop').setAttribute('aria-label', snap.cockpit.stop);
+        bar.querySelectorAll('button').forEach((button) => {
+            button.onclick = () => cockpit(button.dataset.cockpit);
+        });
+    }
+
+    async function cockpit(op) {
+        try {
+            const response = await fetch('/api/home/cockpit?' + new URLSearchParams({ op, t: config.token }));
+            if (response.status === 403) {
+                location.reload();
+                return;
+            }
+            if (!response.ok) throw new Error(String(response.status));
+            snap.cockpit = (await response.json()).cockpit;
+            renderCockpit();
+        } catch (_) {
+            if (op) notice(S.error || 'Error');
+        }
+    }
+
+    // Titolo e play/pausa seguono il video: si richiede lo stato solo con la barra in vista
+    setInterval(() => {
+        if (snap.cockpit && !document.hidden) cockpit('');
+    }, 1500);
 
     // ------------------------------------------------------------------
     // Richieste

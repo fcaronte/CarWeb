@@ -22,6 +22,7 @@ object VideoFit {
             .put("fit", app.getString(R.string.video_fit))
             .put("fill", app.getString(R.string.video_fill))
             .put("stretch", app.getString(R.string.video_stretch))
+            .put("cockpit", app.getString(R.string.cockpit_send))
         val text = source ?: context.assets.open("scripts/video-fit.js").bufferedReader().use { it.readText() }
             .also { source = it }
         return text.replace("/*AAB_LABELS*/null", labels.toString())

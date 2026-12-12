@@ -286,6 +286,10 @@ object SettingsApi {
             AppSettings.setDirectDevServer(c, v)
             com.fcaronte.aabrowser.direct.DirectModeService.apply(c, offerAudioConsent = true)
         }
+        flag("direct_dev_loopback", { AppSettings.directDevLoopback.value }) { c, v ->
+            AppSettings.setDirectDevLoopback(c, v)
+            com.fcaronte.aabrowser.direct.DirectModeService.apply(c, offerAudioConsent = true)
+        }
         pick("direct_wireless_device", { AppSettings.directWirelessDevice.value }) { c, v ->
             if (v.isEmpty() || btDevices(c).any { it.first.equals(v, ignoreCase = true) }) { AppSettings.setDirectWirelessDevice(c, v); true } else false
         }
@@ -385,6 +389,17 @@ object SettingsApi {
             "bt_pointer_speed", BtInput.MIN_SPEED..BtInput.MAX_SPEED, BtInput.SPEED_STEP,
             { AppSettings.btPointerSpeed.value }
         ) { c, n -> AppSettings.setBtPointerSpeed(c, n) }
+        number(
+            "headunit_dpi", com.fcaronte.aabrowser.direct.HeadUnitScreen.MIN_DPI..com.fcaronte.aabrowser.direct.HeadUnitScreen.MAX_DPI,
+            com.fcaronte.aabrowser.direct.HeadUnitScreen.DPI_STEP, { AppSettings.headUnitDpi.value }
+        ) { c, n -> AppSettings.setHeadUnitDpi(c, n) }
+        pick("headunit_resolution", { AppSettings.headUnitResolution.value }) { c, v ->
+            (v in listOf("480", "720", "1080")).also { if (it) AppSettings.setHeadUnitResolution(c, v) }
+        }
+        flag("headunit_autostart", { AppSettings.headUnitAutostart.value }) { c, v -> AppSettings.setHeadUnitAutostart(c, v) }
+        pick("headunit_audio", { AppSettings.headUnitAudio.value }) { c, v ->
+            (v in listOf("alarm", "accessibility", "off")).also { if (it) AppSettings.setHeadUnitAudio(c, v) }
+        }
         flag("force_english", { AppSettings.forceEnglish.value }) { c, v -> AppSettings.setForceEnglish(c, v) }
         number("ui_scale", 50..150, 5, { (AppSettings.uiScale.value * 100).roundToInt() }) { c, n -> AppSettings.setUiScale(c, n / 100f) }
         flag("custom_search_engine", { AppSettings.customSearchEngine.value }) { c, v -> AppSettings.setCustomSearchEngine(c, v) }
@@ -487,14 +502,6 @@ object SettingsApi {
             }
             // Punto 7, solo build di prova: la riga non esiste nello schema della release (SettingsSchema.direct), ma
             // il controllo resta anche qui, perché il bridge non deve mai eseguirla se qualcuno la richiamasse comunque
-            "headunit_probe" -> if (!BuildConfig.DEBUG) null else {
-                // Bloccante (connessione + lettura, al massimo circa 5 s): come direct_cert_download qui sotto
-                Outcome(notice = com.fcaronte.aabrowser.direct.HeadUnitProbe.probe(context))
-            }
-            "headunit_session" -> if (!BuildConfig.DEBUG) null else {
-                // Bloccante per fino a 30 s (dichiara i servizi e conta i fotogrammi video, niente decodifica)
-                Outcome(notice = com.fcaronte.aabrowser.direct.HeadUnitSession.run(context))
-            }
             "headunit_cert_download" -> if (!BuildConfig.DEBUG) null else try {
                 com.fcaronte.aabrowser.direct.HeadUnitCertificate.download(context)
                 Outcome(notice = app.getString(R.string.headunit_cert_done))

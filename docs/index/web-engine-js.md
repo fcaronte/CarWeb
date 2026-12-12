@@ -46,3 +46,5 @@ per host esatto.
 ## Permessi, certificati, dialog di pagina
 `web/SitePermissions.kt`, `web/WebLocation.kt`, `web/SslExceptions.kt`, `web/JsDialogRequest.kt`,
 `web/UrlUtils.kt` (validazione indirizzi web), `web/WebViewScriptRouter.kt` (quale script tocca a quale pagina).
+
+- `web/PageScripts.kt` — gli script all'inizio di ogni pagina comuni a Main, Wide e cockpit (`addCommonPageScripts`); quelli di una sola schermata restano in `ui/BrowserTabSetup.kt` e `car/WidePageWebView.kt`.

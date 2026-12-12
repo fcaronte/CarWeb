@@ -39,6 +39,7 @@ private class ClusterScreen(carContext: CarContext) : Screen(carContext), Surfac
     private val host = CockpitWebHost(carContext)
     private val handler = Handler(Looper.getMainLooper())
     private val onSourceChanged: () -> Unit = { handler.post { host.showCurrent() } }
+    private var counted = false
 
     init {
         CockpitSource.addListener(onSourceChanged)
@@ -47,6 +48,10 @@ private class ClusterScreen(carContext: CarContext) : Screen(carContext), Surfac
             override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner) {
                 CockpitSource.removeListener(onSourceChanged)
                 host.release()
+                if (counted) {
+                    counted = false
+                    CockpitSource.screenRemoved()
+                }
             }
         })
     }
@@ -55,6 +60,10 @@ private class ClusterScreen(carContext: CarContext) : Screen(carContext), Surfac
         val surface = surfaceContainer.surface ?: return
         DiagnosticLog.i("ClusterSession", "surface ${surfaceContainer.width}x${surfaceContainer.height} dpi=${surfaceContainer.dpi}")
         host.attach(surface, surfaceContainer.width, surfaceContainer.height, surfaceContainer.dpi.takeIf { it > 0 } ?: 160)
+        if (!counted) {
+            counted = true
+            CockpitSource.screenAdded()
+        }
     }
 
     override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) {

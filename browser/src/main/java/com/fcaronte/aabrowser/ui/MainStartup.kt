@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.ui
 import android.content.Context
+import com.fcaronte.aabrowser.BuildConfig
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.fcaronte.aabrowser.model.FavoritesViewModel
@@ -102,6 +103,11 @@ internal suspend fun runMainStartup(context: Context, host: MainStartupHost) {
             TabManager.openOrSwitchTo(url = VirtualApps.urlFor(pkg), title = VirtualApps.label(context, pkg))
             host.currentScreen = Screen.Browser
         }
+    }
+
+    // 4. Android Auto dentro CarWeb all'avvio (debug, opzione nel gruppo «Android Auto dentro CarWeb»): la scheda si apre da sola
+    if (BuildConfig.DEBUG && AppSettings.headUnitAutostart.value && !host.commandOpenedPage && !host.inCar) {
+        com.fcaronte.aabrowser.ui.HeadUnitState.requested.value = true
     }
 
     runMainResume(context, host)

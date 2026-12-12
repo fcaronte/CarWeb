@@ -10,6 +10,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.core.net.toUri
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.car.HomePage
+import com.fcaronte.aabrowser.cockpit.CockpitSource
 import com.fcaronte.aabrowser.model.FavoriteEdits
 import com.fcaronte.aabrowser.model.FavoriteSite
 import com.fcaronte.aabrowser.model.FavoritesRepository
@@ -56,6 +57,7 @@ object HomeApi {
                 path == "/api/home/get" -> json(snapshot(context))
                 path == "/api/home/weather" -> json(weather(context))
                 path == "/api/home/fav" -> json(editFavorites(context, url))
+                path == "/api/home/cockpit" -> json(cockpitCommand(context, url.getQueryParameter("op")))
                 else -> status(404, "Not Found")
             }
         } catch (e: Exception) {
@@ -172,6 +174,41 @@ object HomeApi {
                     .put("desktop", AppSettings.desktopScale.value.toDouble())
             )
             .put("settingsUrl", LocalPlayer.SETTINGS_URL)
+            .put("cockpit", cockpitJson(app))
+    }
+
+    /** La barra del video sul cockpit: c'è solo finché il video è di là. */
+    private fun cockpitJson(app: Context): Any {
+        if (CockpitSource.url == null) return JSONObject.NULL
+        val fit = when (CockpitSource.fit) {
+            "fill" -> R.string.video_fill
+            "stretch" -> R.string.video_stretch
+            else -> R.string.video_fit
+        }
+        return JSONObject()
+            .put("title", CockpitSource.title.ifBlank { app.getString(R.string.cockpit_playing) })
+            .put("playing", CockpitSource.playing)
+            .put("canSkip", CockpitSource.canSkip)
+            .put("previous", app.getString(R.string.cockpit_previous))
+            .put("next", app.getString(R.string.cockpit_next))
+            .put("playPause", app.getString(R.string.cockpit_play_pause))
+            .put("stop", app.getString(R.string.cockpit_stop))
+            .put("fit", app.getString(fit))
+    }
+
+    /** Un comando della barra (o nessuno: la home lo richiama ogni pochi secondi per titolo e stato). */
+    private fun cockpitCommand(context: Context, op: String?): JSONObject {
+        // I comandi vanno alla pagina del cockpit dal thread principale: qui si risponde con lo stato di adesso
+        when (op) {
+            "previous" -> CockpitSource.command(CockpitSource.Command.PREVIOUS)
+            "next" -> CockpitSource.command(CockpitSource.Command.NEXT)
+            "toggle" -> CockpitSource.command(CockpitSource.Command.TOGGLE)
+            "back" -> CockpitSource.command(CockpitSource.Command.BACK)
+            "forward" -> CockpitSource.command(CockpitSource.Command.FORWARD)
+            "fit" -> CockpitSource.command(CockpitSource.Command.FIT)
+            "stop" -> CockpitSource.stop()
+        }
+        return JSONObject().put("cockpit", cockpitJson(AppLocale.wrap(context)))
     }
 
     private fun favoriteJson(site: FavoriteSite, list: List<FavoriteSite>): JSONObject = JSONObject()

@@ -30,6 +30,7 @@ internal class DirectCluster private constructor(
     private var host: CockpitWebHost? = null
     /** La configurazione scelta dall'autoradio: tenuta per partire più tardi, quando una sorgente compare. */
     private var pending: VideoConfiguration? = null
+    private var counted = false
     private val onSourceChanged: () -> Unit = {
         main.post {
             val config = pending
@@ -52,6 +53,10 @@ internal class DirectCluster private constructor(
             main.post {
                 pending = config
                 CockpitSource.addListener(onSourceChanged)
+                if (showsCockpit && !counted) {
+                    counted = true
+                    CockpitSource.screenAdded()
+                }
                 // Senza una sorgente il cluster resta com'era prima del cockpit: il canale è aperto ma niente lo disegna
                 if (CockpitSource.url != null) start(config) else Log.i(TAG, "cluster opened, no cockpit source: left idle")
             }
@@ -104,7 +109,13 @@ internal class DirectCluster private constructor(
         host = null
         encoder?.stop()
         encoder = null
-        if (!keepChannel) channel = null
+        if (!keepChannel) {
+            channel = null
+            if (counted) {
+                counted = false
+                CockpitSource.screenRemoved()
+            }
+        }
     }
 
     companion object {

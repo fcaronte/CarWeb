@@ -30,6 +30,7 @@ private const val MAX_ICON_RETRIES = 5
  */
 fun siteIconModel(url: String, faviconUrl: String?, domain: String, context: Context? = null): Any = when {
     // Un'app del telefono sullo schermo virtuale: la sua icona (la scheda ha come indirizzo app://pacchetto)
+    url == HeadUnitState.URL -> R.drawable.ic_tile_android_auto
     VirtualApps.isAppUrl(url) ->
         context?.let { c -> VirtualApps.packageOf(url)?.let { VirtualApps.icon(c, it) } } ?: R.drawable.ic_tile_apps
     // Le icone delle pagine di CarWeb sono quelle della Wide (assets/player/*.svg, convertite in vettori: ic_tile_*), non i glifi

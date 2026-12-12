@@ -1,6 +1,7 @@
 package com.fcaronte.aabrowser.pages
 
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.direct.HeadUnitScreen
 import com.fcaronte.aabrowser.settings.SearchEngine
 import com.fcaronte.aabrowser.settings.TabBarAction
 import com.fcaronte.aabrowser.settings.ThemeMode
@@ -161,7 +162,37 @@ internal object SettingsSchema {
     private fun eq(key: String, value: String) = Cond(key, eq = value)
 
     /** Le impostazioni, nell'ordine in cui si mostrano. [debug]: la build di prova ha anche la scelta per provare gli aggiornamenti. */
-    fun sections(debug: Boolean): List<Section> = listOf(app(), mirroring(), wide(), passenger(), phone(), direct(debug), media(), web(), more(debug))
+    fun sections(debug: Boolean): List<Section> = listOfNotNull(
+        app(), mirroring(), wide(), passenger(), phone(), direct(debug), media(), web(), more(debug)
+    )
+
+    // Android Auto vero dentro CarWeb (solo build di prova): le sue scelte, chiuse in fondo alla modalità diretta. Funziona dalla
+    // Main sul telefono e in modalità diretta, non dentro Android Auto (utente, 11/12/2026)
+    private fun headUnitRows(): List<Row> = listOf(
+        Switch("headunit_autostart", R.string.headunit_autostart_label, R.string.headunit_autostart_desc),
+        Stepper(
+            "headunit_dpi", HeadUnitScreen.MIN_DPI, HeadUnitScreen.MAX_DPI, HeadUnitScreen.DPI_STEP,
+            format = R.string.headunit_dpi, desc = R.string.headunit_dpi_desc,
+        ),
+        Choice(
+            "headunit_resolution", R.string.headunit_resolution,
+            options = listOf(Option("480", text = "480p"), Option("720", text = "720p"), Option("1080", text = "1080p")),
+            buttons = true,
+        ),
+        Choice(
+            "headunit_audio", R.string.headunit_audio_label, R.string.headunit_audio_desc,
+            options = listOf(
+                Option("alarm", R.string.headunit_audio_alarm),
+                Option("accessibility", R.string.headunit_audio_accessibility),
+                Option("off", R.string.headunit_audio_off),
+            ),
+            buttons = true,
+        ),
+        Buttons(
+            label = R.string.headunit_cert_label, desc = R.string.headunit_cert_desc,
+            buttons = listOf(Btn(R.string.headunit_cert_download, act = "headunit_cert_download", outline = true)),
+        ),
+    )
 
     // Tutta la funzione Altre App (le app del telefono sullo schermo dell'auto, con Shizuku o in mirioring senza) in
     // una sezione a parte invece che dentro "Estetica App" (troppo piena, richiesta dell'utente, 29/11/2026): prima
@@ -543,116 +574,61 @@ internal object SettingsSchema {
 
     // Modalità diretta (CarWeb al posto di Android Auto sul telefono): sperimentale, spenta di serie.
     // [debug]: solo nella build di prova la scheda del server di sviluppo di Android Auto (punto 7, mai in release).
+    // La modalità diretta: solo i passi per collegarsi, in ordine, e le poche scelte di tutti i giorni. Il resto è nella
+    // sezione sotto (utente, 11/12/2026: «che si capisca quali sono i passaggi principali»)
     private fun direct(debug: Boolean) = Section(
         "direct", R.string.settings_category_direct,
-        buildList {
-            add(
-                Card(
-                    listOf(
-                        Heading(R.string.direct_title, R.string.direct_intro),
-                        Switch("direct_mode", R.string.direct_mode_label, R.string.direct_mode_desc),
-                        // Una volta configurata, i tasti per i permessi e per collegarsi subito (richiesta dell'utente,
-                        // 05/12/2026: "una volta configurata non serve scorrere tutto il menu per cercare il tasto
-                        // connetti"; poi: "vicino al collega ora c'era un tasto permessi... andava portato anche lui
-                        // vicino al connetti") stanno qui, appena dopo l'interruttore di accensione, non in fondo
-                        // alla scheda Wireless
-                        Buttons(
-                            descKey = "direct_audio_info",
-                            buttons = listOf(
-                                Btn(R.string.direct_wireless_permissions, nat = "direct_wireless_permissions", outline = true, notPhone = R.string.not_available_in_car),
-                                Btn(R.string.direct_wireless_connect, act = "direct_wireless_connect"),
-                            ),
-                            showIf = listOf(on("direct_mode")),
-                        ),
-                        Switch("direct_dev_server", R.string.direct_dev_label, R.string.direct_dev_desc, showIf = listOf(on("direct_mode"))),
-                        Switch("direct_test_page", R.string.direct_test_label, R.string.direct_test_desc, showIf = listOf(on("direct_mode"))),
-                    )
-                )
-            )
-            // Prova sperimentale (29/11/2026): si collega al server di sviluppo di Android Auto VERO sulla
-            // porta di loopback del telefono (127.0.0.1:5277, quella che il PC raggiunge con adb forward),
-            // mai attraverso adb: solo per sapere se un'app normale può parlare con lui. Solo build di prova
-            // (05/12/2026): non è una funzione finita da mostrare a chi installa la release.
-            if (debug) {
-                add(
-                    Card(
-                        listOf(
-                            Heading(R.string.headunit_probe_title, R.string.headunit_probe_desc),
-                            Buttons(
-                                label = R.string.headunit_cert_label, desc = R.string.headunit_cert_desc,
-                                buttons = listOf(Btn(R.string.headunit_cert_download, act = "headunit_cert_download", outline = true)),
-                            ),
-                            Buttons(buttons = listOf(Btn(R.string.headunit_probe_button, act = "headunit_probe", outline = true))),
-                            Buttons(
-                                label = R.string.headunit_session_label, desc = R.string.headunit_session_desc,
-                                buttons = listOf(Btn(R.string.headunit_session_button, act = "headunit_session", outline = true)),
-                            ),
-                        )
-                    )
-                )
-            }
-            // Prova senza messaggi e chiamate vere: finti, per vedere le schede sull'auto (sullo schermo dell'auto o nel DHU)
-            add(
-                Card(
-                    listOf(
-                        Heading(R.string.phone_test_title, R.string.phone_test_intro),
-                        Buttons(
-                            buttons = listOf(
-                                Btn(R.string.phone_test_message, act = "phone_test_message", outline = true),
-                                Btn(R.string.phone_test_voice, act = "phone_test_voice", outline = true),
-                            )
-                        ),
-                        Buttons(
-                            buttons = listOf(
-                                Btn(R.string.phone_test_ringing, act = "phone_test_ringing", outline = true),
-                                Btn(R.string.phone_test_call, act = "phone_test_call", outline = true),
-                                Btn(R.string.phone_test_end, act = "phone_test_end", outline = true),
-                                Btn(R.string.phone_test_confirm, act = "phone_test_confirm", outline = true),
-                            )
-                        ),
-                    ),
-                    showIf = listOf(on("direct_mode"))
-                )
-            )
-            // Il certificato che il telefono presenta all'autoradio (le auto di serie vogliono quello di Android Auto)
-            add(Card(
+        listOf(
+            Card(
                 listOf(
+                    Heading(R.string.direct_title, R.string.direct_intro),
+                    Switch("direct_mode", R.string.direct_mode_label, R.string.direct_mode_desc),
+                )
+            ),
+            Card(
+                listOf(
+                    Heading(R.string.direct_step_cert, R.string.direct_step_cert_desc),
                     Buttons(
-                        label = R.string.direct_cert_title, descKey = "direct_cert_info",
+                        descKey = "direct_cert_info",
                         buttons = listOf(
                             Btn(R.string.direct_cert_download, act = "direct_cert_download", confirmTap = true),
                             Btn(R.string.direct_cert_import, nat = "direct_cert_import", outline = true, notPhone = R.string.not_available_in_car),
-                            Btn(R.string.direct_cert_delete, act = "direct_cert_delete", outline = true, confirmTap = true),
                         ),
                     ),
-                    Switch("direct_cert_auto", R.string.direct_cert_auto_label, R.string.direct_cert_auto_desc),
-                    Choice(
-                        "direct_codec", R.string.direct_codec_label, R.string.direct_codec_desc,
-                        options = listOf(
-                            Option("h264", text = "H.264"),
-                            Option("h265", R.string.direct_codec_h265),
+                ),
+                showIf = listOf(on("direct_mode")),
+            ),
+            Card(
+                listOf(
+                    Heading(R.string.direct_step_perm, R.string.direct_step_perm_desc),
+                    Buttons(
+                        buttons = listOf(
+                            Btn(R.string.direct_wireless_permissions, nat = "direct_wireless_permissions", notPhone = R.string.not_available_in_car),
                         ),
                     ),
-                    Choice(
-                        "direct_fps_limit", R.string.direct_fps_label, R.string.direct_fps_desc,
-                        options = listOf(
-                            Option("auto", R.string.direct_fps_auto),
-                            Option("30", text = "30"),
-                        ),
+                ),
+                showIf = listOf(on("direct_mode")),
+            ),
+            Card(
+                listOf(
+                    Heading(R.string.direct_step_car, R.string.direct_step_car_desc),
+                    Choice("direct_wireless_device", R.string.direct_wireless_device, optionsData = "direct_bt_devices"),
+                ),
+                showIf = listOf(on("direct_mode")),
+            ),
+            Card(
+                listOf(
+                    Heading(R.string.direct_step_connect, R.string.direct_step_connect_desc),
+                    Buttons(
+                        descKey = "direct_audio_info",
+                        buttons = listOf(Btn(R.string.direct_wireless_connect, act = "direct_wireless_connect")),
                     ),
-                    Choice(
-                        "direct_resolution", R.string.direct_resolution_label, R.string.direct_resolution_desc,
-                        options = listOf(
-                            Option("auto", R.string.direct_resolution_auto),
-                            Option("highest", R.string.direct_resolution_highest),
-                            Option("lowest", R.string.direct_resolution_lowest),
-                            Option("800x480", text = "800 × 480"),
-                            Option("1280x720", text = "1280 × 720"),
-                            Option("1920x1080", text = "1920 × 1080"),
-                            Option("2560x1440", text = "2560 × 1440"),
-                        ),
-                    ),
-                    Choice("direct_dpi_car", R.string.direct_dpi_car_label, R.string.direct_dpi_car_desc, optionsData = "direct_dpi_car_list"),
+                ),
+                showIf = listOf(on("direct_mode")),
+            ),
+            Card(
+                listOf(
+                    Heading(R.string.direct_options_title),
                     Stepper("direct_dpi_percent", 50, 200, 5, label = R.string.direct_dpi_label, desc = R.string.direct_dpi_desc, unit = "%"),
                     Choice(
                         "direct_clock", R.string.direct_clock_label, R.string.direct_clock_desc,
@@ -666,17 +642,67 @@ internal object SettingsSchema {
                             Option("bottom_end", R.string.direct_clock_bottom_end),
                         ),
                     ),
-                    Stepper("direct_av_offset", -400, 600, 10, label = R.string.direct_av_offset_label, desc = R.string.direct_av_offset_desc, format = R.string.direct_av_offset_value),
                     Switch("direct_car_mic", R.string.direct_car_mic_label, R.string.direct_car_mic_desc),
                     Switch("direct_keep_awake", R.string.direct_keep_awake_label, R.string.direct_keep_awake_desc),
                 ),
                 showIf = listOf(on("direct_mode")),
-            ))
-            // Wireless: l'autoradio accoppiata in Bluetooth, il modo di parlarle, e il collegamento a mano
-            add(Card(
+            ),
+            // In fondo, chiuso: quello che serve solo se qualcosa non va, o per provare senza un'auto
+            Card(
                 listOf(
-                    Heading(R.string.direct_wireless_title, R.string.direct_wireless_desc),
-                    Choice("direct_wireless_device", R.string.direct_wireless_device, optionsData = "direct_bt_devices"),
+                    Group(
+                        "direct_advanced", R.string.settings_category_direct_advanced, R.string.direct_advanced_intro,
+                        R.string.direct_advanced_intro, "direct_mode", directAdvancedRows()
+                    )
+                ),
+                showIf = listOf(on("direct_mode")),
+            ),
+        ) + (if (!debug) emptyList() else listOf(
+            Card(
+                listOf(
+                    Group(
+                        "headunit", R.string.headunit_section, R.string.headunit_intro,
+                        R.string.headunit_intro, "direct_mode", headUnitRows()
+                    )
+                )
+            )
+        ))
+    )
+
+    // Quello che serve solo se qualcosa non va, o per provare senza un'auto
+    private fun directAdvancedRows(): List<Row> =
+        buildList {
+            // Video
+            addAll(
+                listOf(
+                    Choice(
+                        "direct_resolution", R.string.direct_resolution_label, R.string.direct_resolution_desc,
+                        options = listOf(
+                            Option("auto", R.string.direct_resolution_auto),
+                            Option("highest", R.string.direct_resolution_highest),
+                            Option("lowest", R.string.direct_resolution_lowest),
+                            Option("800x480", text = "800 × 480"),
+                            Option("1280x720", text = "1280 × 720"),
+                            Option("1920x1080", text = "1920 × 1080"),
+                            Option("2560x1440", text = "2560 × 1440"),
+                        ),
+                    ),
+                    Choice(
+                        "direct_codec", R.string.direct_codec_label, R.string.direct_codec_desc,
+                        options = listOf(Option("h264", text = "H.264"), Option("h265", R.string.direct_codec_h265)),
+                    ),
+                    Choice(
+                        "direct_fps_limit", R.string.direct_fps_label, R.string.direct_fps_desc,
+                        options = listOf(Option("auto", R.string.direct_fps_auto), Option("30", text = "30")),
+                    ),
+                    Choice("direct_dpi_car", R.string.direct_dpi_car_label, R.string.direct_dpi_car_desc, optionsData = "direct_dpi_car_list"),
+                    Stepper("direct_av_offset", -400, 600, 10, label = R.string.direct_av_offset_label, desc = R.string.direct_av_offset_desc, format = R.string.direct_av_offset_value),
+                )
+            )
+            // Collegamento
+            addAll(
+                listOf(
+                    Heading(R.string.direct_wireless_title),
                     Switch("direct_wireless_learn", R.string.direct_wireless_learn_label, R.string.direct_wireless_learn_desc),
                     Choice("direct_known_cars", R.string.direct_known_cars_label, optionsData = "direct_known_cars_list"),
                     Choice(
@@ -700,12 +726,20 @@ internal object SettingsSchema {
                         "direct_phone_volume_percent", 0, 100, 10,
                         label = R.string.direct_phone_volume_label, desc = R.string.direct_phone_volume_desc, unit = "%"
                     ),
-                    // I tasti Permessi e Collega ora sono in cima alla sezione, appena dopo l'interruttore di accensione
-                ),
-                showIf = listOf(on("direct_mode")),
-            ))
+                )
+            )
+            // Il certificato, oltre allo scaricarlo
+            addAll(
+                listOf(
+                    Switch("direct_cert_auto", R.string.direct_cert_auto_label, R.string.direct_cert_auto_desc),
+                    Buttons(
+                        label = R.string.direct_cert_title,
+                        buttons = listOf(Btn(R.string.direct_cert_delete, act = "direct_cert_delete", outline = true, confirmTap = true)),
+                    ),
+                )
+            )
             // Android Auto e CarWeb vogliono lo stesso accessorio USB
-            add(Card(
+            addAll(
                 listOf(
                     Buttons(
                         label = R.string.direct_aa_title, descKey = "direct_aa_info",
@@ -716,11 +750,37 @@ internal object SettingsSchema {
                             Btn(R.string.direct_aa_enable, act = "direct_aa_enable", outline = true),
                         ),
                     ),
-                ),
-                showIf = listOf(on("direct_mode")),
-            ))
+                )
+            )
+            // Prove senza un'auto
+            addAll(
+                listOf(
+                    Switch("direct_dev_server", R.string.direct_dev_label, R.string.direct_dev_desc),
+                    Switch("direct_dev_loopback", R.string.direct_dev_loopback_label, R.string.direct_dev_loopback_desc, showIf = listOf(on("direct_dev_server"))),
+                    Switch("direct_test_page", R.string.direct_test_label, R.string.direct_test_desc),
+                )
+            )
+            // Prova senza messaggi e chiamate vere: finti, per vedere le schede sull'auto (sullo schermo dell'auto o nel DHU)
+            addAll(
+                    listOf(
+                        Heading(R.string.phone_test_title, R.string.phone_test_intro),
+                        Buttons(
+                            buttons = listOf(
+                                Btn(R.string.phone_test_message, act = "phone_test_message", outline = true),
+                                Btn(R.string.phone_test_voice, act = "phone_test_voice", outline = true),
+                            )
+                        ),
+                        Buttons(
+                            buttons = listOf(
+                                Btn(R.string.phone_test_ringing, act = "phone_test_ringing", outline = true),
+                                Btn(R.string.phone_test_call, act = "phone_test_call", outline = true),
+                                Btn(R.string.phone_test_end, act = "phone_test_end", outline = true),
+                                Btn(R.string.phone_test_confirm, act = "phone_test_confirm", outline = true),
+                            )
+                        ),
+                    )
+            )
         }
-    )
 
     // Le liste di TV, Radio e Podcast: si vedono e si tolgono dovunque, si aggiungono dal telefono (indirizzi e password non
     // passano dalla pagina: le finestre per scriverli sono quelle dell'app)

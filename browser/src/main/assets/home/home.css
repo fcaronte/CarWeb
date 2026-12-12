@@ -387,6 +387,72 @@ svg {
     height: 18px;
 }
 
+.cockpit {
+    margin-bottom: 8px;
+    padding: 6px 8px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--accent) 28%, var(--soft));
+}
+
+.cockpit[hidden],
+.cockpit button[hidden] {
+    display: none;
+}
+
+.cockpit-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    padding: 0 6px 4px;
+}
+
+.cockpit-keys {
+    flex-wrap: wrap;
+}
+
+.cockpit-keys,
+.cockpit-player {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.cockpit button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 8px;
+    border: none;
+    border-radius: 20px;
+    background: var(--soft);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+}
+
+.cockpit button svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}
+
+.cockpit .cockpit-play {
+    min-width: 56px;
+}
+
+.cockpit-play .when-playing,
+.cockpit-play.playing .when-paused {
+    display: none;
+}
+
+.cockpit-play.playing .when-playing {
+    display: block;
+}
+
 .bottom {
     display: flex;
     gap: 8px;

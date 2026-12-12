@@ -1,10 +1,12 @@
 package com.fcaronte.aabrowser.web
 
 import android.content.Context
+import android.net.Uri
 import android.support.v4.media.session.PlaybackStateCompat
 import android.webkit.JavascriptInterface
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.adblock.PopupGuard
+import com.fcaronte.aabrowser.cockpit.CockpitSource
 import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.settings.AdBlockSettings
@@ -251,4 +253,19 @@ internal abstract class PageBridge {
     @JavascriptInterface
     @Suppress("unused")
     fun getAudioBoostDb(): Float = AppSettings.audioBoostDb.value
+
+    // "Invia al cockpit" (video-fit.js, nel video a schermo intero): solo con la Modalità passeggero e un cockpit collegato
+    @JavascriptInterface
+    @Suppress("unused")
+    fun cockpitAvailable(): Boolean = AppSettings.passengerMode.value && CockpitSource.hasScreen
+
+    // Solo la pagina aperta (mai un altro sito) e solo subito dopo un tocco
+    @JavascriptInterface
+    @Suppress("unused")
+    fun sendToCockpit(url: String, seconds: Float): Boolean {
+        if (!cockpitAvailable() || !UrlUtils.isWebUrl(url) || !recentTapFor("sendToCockpit")) return false
+        if (!Uri.parse(url).host.equals(hostOfPage(), ignoreCase = true)) return false
+        CockpitSource.start(url, if (seconds.isFinite()) seconds else 0f)
+        return true
+    }
 }

@@ -600,7 +600,7 @@ private class TextureInfo {
 }
 
 // Stretta: i tasti da 40 dp bastano e all'app resta più spazio
-private val SIDEBAR_WIDTH = 44.dp
+internal val SIDEBAR_WIDTH = 44.dp
 
 @Composable
 private fun VirtualAppSidebar(
@@ -665,7 +665,7 @@ private fun VirtualAppSidebar(
 }
 
 @Composable
-private fun SidebarButton(icon: ImageVector, label: Int, onClick: () -> Unit, tint: Color = Color.White) {
+internal fun SidebarButton(icon: ImageVector, label: Int, onClick: () -> Unit, tint: Color = Color.White) {
     IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
         Icon(imageVector = icon, contentDescription = stringResource(label), tint = tint, modifier = Modifier.size(24.dp))
     }

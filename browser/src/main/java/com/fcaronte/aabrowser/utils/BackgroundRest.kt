@@ -31,7 +31,8 @@ object BackgroundRest {
     private val main = Handler(Looper.getMainLooper())
     private val views: MutableSet<RestableWebView> = Collections.newSetFromMap(WeakHashMap())
     private var appContext: Application? = null
-    private var carConnected: Boolean? = null
+    var carConnected: Boolean? = null
+        private set
     private var visibleScreens = 0
     private var idleOnce = false
     private var resting = false

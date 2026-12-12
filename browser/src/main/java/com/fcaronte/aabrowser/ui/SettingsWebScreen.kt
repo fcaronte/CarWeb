@@ -207,6 +207,10 @@ fun SettingsWebScreen(
                             view?.let { com.fcaronte.aabrowser.pages.UiScale.apply(it, com.fcaronte.aabrowser.settings.AppSettings.uiScale.value, force = true) }
                         }
                     }
+                    // Rotazione: la larghezza cambia, la scala del viewport va rifatta
+                    addOnLayoutChangeListener { v, l, _, r, _, ol, _, or, _ ->
+                        if (r - l != or - ol) com.fcaronte.aabrowser.pages.UiScale.apply(v as WebView, com.fcaronte.aabrowser.settings.AppSettings.uiScale.value)
+                    }
                     loadUrl(url)
                     webView = this
                 }

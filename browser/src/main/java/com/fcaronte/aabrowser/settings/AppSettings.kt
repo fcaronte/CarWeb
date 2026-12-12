@@ -256,6 +256,16 @@ object AppSettings {
     val directResolution: State<String> = _directResolution
 
     // Densità (DPI) del display della modalità diretta, in % di quella che dà l'autoradio: più alta = tutto più grande. Solo diretta
+    // Android Auto dentro CarWeb (HeadUnitSession): lo schermo che gli dichiariamo
+    private val _headUnitDpi = mutableIntStateOf(com.fcaronte.aabrowser.direct.HeadUnitScreen.DEFAULT_DPI)
+    val headUnitDpi: State<Int> = _headUnitDpi
+    private val _headUnitResolution = mutableStateOf(com.fcaronte.aabrowser.direct.HeadUnitScreen.DEFAULT_RESOLUTION)
+    val headUnitResolution: State<String> = _headUnitResolution
+    private val _headUnitAutostart = mutableStateOf(false)
+    val headUnitAutostart: State<Boolean> = _headUnitAutostart
+
+    private val _headUnitAudio = mutableStateOf("alarm")
+    val headUnitAudio: State<String> = _headUnitAudio
     private val _directDpiPercent = mutableIntStateOf(100)
     val directDpiPercent: State<Int> = _directDpiPercent
     // Volume del telefono mentre l'audio va all'auto senza Shizuku (la condivisione dello schermo non lo zittisce da sola):
@@ -266,6 +276,8 @@ object AppSettings {
     val directAvOffsetMs: State<Int> = _directAvOffsetMs
     private val _directTestPage = mutableStateOf(false)
     val directTestPage: State<Boolean> = _directTestPage
+    private val _directDevLoopback = mutableStateOf(false)
+    val directDevLoopback: State<Boolean> = _directDevLoopback
     private val _directDevServer = mutableStateOf(false)
     val directDevServer: State<Boolean> = _directDevServer
     private val _virtualSystemApps = mutableStateOf(false)
@@ -420,6 +432,7 @@ object AppSettings {
         _virtualSystemApps.value = prefs.getBoolean("virtual_system_apps", false)
         _directMode.value = prefs.getBoolean("direct_mode", false)
         _directDevServer.value = prefs.getBoolean("direct_dev_server", false)
+        _directDevLoopback.value = prefs.getBoolean("direct_dev_loopback", false)
         _directTestPage.value = prefs.getBoolean("direct_test_page", false)
         _directCertAuto.value = prefs.getBoolean("direct_cert_auto", false)
         _directKeepAwake.value = prefs.getBoolean("direct_keep_awake", false)
@@ -431,6 +444,11 @@ object AppSettings {
         _directFpsLimit.value = prefs.getString("direct_fps_limit", "auto") ?: "auto"
         _phoneInAndroidAuto.value = prefs.getBoolean("phone_in_android_auto", false)
         _directCodec.value = prefs.getString("direct_codec", "h264") ?: "h264"
+        _headUnitDpi.intValue = prefs.getInt("headunit_dpi", com.fcaronte.aabrowser.direct.HeadUnitScreen.DEFAULT_DPI)
+        _headUnitResolution.value = prefs.getString("headunit_resolution", null)
+            ?: com.fcaronte.aabrowser.direct.HeadUnitScreen.DEFAULT_RESOLUTION
+        _headUnitAudio.value = prefs.getString("headunit_audio", null) ?: "alarm"
+        _headUnitAutostart.value = prefs.getBoolean("headunit_autostart", false)
         _directDpiPercent.intValue = prefs.getInt("direct_dpi_percent", 100).coerceIn(50, 200)
         _directPhoneVolumePercent.intValue = prefs.getInt("direct_phone_volume_percent", 0).coerceIn(0, 100)
         _directAvOffsetMs.intValue = prefs.getInt("direct_av_offset", 0).coerceIn(-400, 600)
@@ -692,6 +710,26 @@ object AppSettings {
         saveInt(context, "direct_av_offset", _directAvOffsetMs.intValue)
     }
 
+    fun setHeadUnitDpi(context: Context, value: Int) {
+        _headUnitDpi.intValue = value
+        saveInt(context, "headunit_dpi", value)
+    }
+
+    fun setHeadUnitResolution(context: Context, value: String) {
+        _headUnitResolution.value = value
+        saveString(context, "headunit_resolution", value)
+    }
+
+    fun setHeadUnitAutostart(context: Context, value: Boolean) {
+        _headUnitAutostart.value = value
+        saveBoolean(context, "headunit_autostart", value)
+    }
+
+    fun setHeadUnitAudio(context: Context, value: String) {
+        _headUnitAudio.value = value
+        saveString(context, "headunit_audio", value)
+    }
+
     fun setDirectDpiPercent(context: Context, value: Int) {
         _directDpiPercent.intValue = value.coerceIn(50, 200)
         saveInt(context, "direct_dpi_percent", _directDpiPercent.intValue)
@@ -757,6 +795,11 @@ object AppSettings {
     fun setDirectTestPage(context: Context, enabled: Boolean) {
         _directTestPage.value = enabled
         saveBoolean(context, "direct_test_page", enabled)
+    }
+
+    fun setDirectDevLoopback(context: Context, enabled: Boolean) {
+        _directDevLoopback.value = enabled
+        saveBoolean(context, "direct_dev_loopback", enabled)
     }
 
     fun setDirectDevServer(context: Context, enabled: Boolean) {

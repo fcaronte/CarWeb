@@ -6,9 +6,7 @@ import com.fcaronte.aabrowser.car.WideScreen.Companion.HOME
 import com.fcaronte.aabrowser.car.WideScreen.Companion.INPUT_POPUP_TIMEOUT_MS
 import com.fcaronte.aabrowser.car.WideScreen.Companion.TAG
 import com.fcaronte.aabrowser.car.WideScreen.Companion.WIDE_DISPLAY_SCALE
-import com.fcaronte.aabrowser.web.ChatSounds
 import com.fcaronte.aabrowser.web.DesktopSpoofScripts
-import com.fcaronte.aabrowser.web.InputScripts
 import com.fcaronte.aabrowser.web.MediaCommandScripts
 import com.fcaronte.aabrowser.web.PageGestureScripts
 import com.fcaronte.aabrowser.web.SpotifyScripts
@@ -42,22 +40,18 @@ import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.adblock.AdBlockHost
-import com.fcaronte.aabrowser.adblock.AdBlockJavascript
 import com.fcaronte.aabrowser.utils.AppLog
-import com.fcaronte.aabrowser.web.BrowserJavascript
 import com.fcaronte.aabrowser.input.BtInputRouter
 import com.fcaronte.aabrowser.web.DaznManager
 import com.fcaronte.aabrowser.web.DaznProxy
-import com.fcaronte.aabrowser.web.GoogleLoginManager
 import com.fcaronte.aabrowser.web.JsDialogRequest
 import com.fcaronte.aabrowser.web.PageBridge
+import com.fcaronte.aabrowser.web.addCommonPageScripts
 import com.fcaronte.aabrowser.pages.HomeApi
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.adblock.PopupGuard
-import com.fcaronte.aabrowser.web.SponsorBlock
 import com.fcaronte.aabrowser.update.UpdateManager
 import com.fcaronte.aabrowser.web.UrlUtils
-import com.fcaronte.aabrowser.web.VideoFit
 import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
@@ -103,42 +97,14 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
     msm.fallbackTitle = { title }
     msm.pageUrl = { url }
 
-    // Script all'inizio di ogni pagina. L'AdBlock di YouTube NON va qui:
-    // lo inietta WebViewScriptRouter solo sui domini YouTube.
+    // Gli script di tutte le schermate, poi quelli solo della Wide
+    addCommonPageScripts(carContext)
     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-        WebViewCompat.addDocumentStartJavaScript(this, BrowserJavascript.getLifecycleAndMetadataScript(), setOf("*"))
-        WebViewCompat.addDocumentStartJavaScript(this, GoogleLoginManager.getGoogleOauthFixScript(), setOf("*"))
-        WebViewCompat.addDocumentStartJavaScript(this, GoogleLoginManager.getPopupInterceptorScript(), setOf("*"))
-        // Prima del player di YouTube: toglie i dati delle pubblicità (riserva: lo script a pagina finita)
-        WebViewCompat.addDocumentStartJavaScript(
-            this,
-            AdBlockJavascript.getYouTubeAdPruneScript(),
-            AdBlockJavascript.YOUTUBE_ORIGINS
-        )
-        // Previene lo scroll/focus automatico verso la playlist in basso su piccolo schermo
-        WebViewCompat.addDocumentStartJavaScript(
-            this,
-            YouTubeManager.getPreventPlaylistScrollScript(),
-            AdBlockJavascript.YOUTUBE_ORIGINS
-        )
-        // SponsorBlock: salta sponsor e le altre parti scelte (chiede le categorie al ponte)
-        WebViewCompat.addDocumentStartJavaScript(
-            this,
-            SponsorBlock.script(carContext),
-            AdBlockJavascript.YOUTUBE_ORIGINS
-        )
         // Le pagine di CarWeb nella Wide sanno di esserlo: la loro barra in alto lascia libero l'angolo del tasto
         // che l'host vuole per forza (player.css, .in-wide)
         WebViewCompat.addDocumentStartJavaScript(this, IN_WIDE_SCRIPT, setOf("https://player.local", "https://home.local"))
-        WebViewCompat.addDocumentStartJavaScript(this, DaznManager.getAuthProxyScript(), setOf("https://www.dazn.com"))
-        // Aggiungi anche lo script per salvare l'elemento attivo
-        WebViewCompat.addDocumentStartJavaScript(this, InputScripts.getAutoSaveActiveElementScript(), setOf("*"))
         // Blocca il doppio tap to zoom in tutte le pagine
         WebViewCompat.addDocumentStartJavaScript(this, PageGestureScripts.getDisableDoubleTapScript(), setOf("*"))
-        // Video dei siti a schermo intero: Adatta, Riempi o Allunga (VideoFit)
-        WebViewCompat.addDocumentStartJavaScript(this, VideoFit.script(carContext), setOf("*"))
-        // WhatsApp Web e Telegram Web: i suoni dei messaggi restano muti (ChatSounds)
-        WebViewCompat.addDocumentStartJavaScript(this, ChatSounds.script(carContext), ChatSounds.ORIGINS)
         // Identità desktop completa (platform, userAgentData, ...) prima degli script del sito,
         // solo sulle pagine chieste con lo user agent desktop: la Wide cambia sito nella stessa
         // WebView e da onPageStarted lo script arriva tardi (WhatsApp Web lo controlla subito)

@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -57,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.model.FavoriteSite
 import com.fcaronte.aabrowser.model.FavoritesViewModel
@@ -284,7 +284,13 @@ fun DashboardScreen(
                 modifier = Modifier.weight(1f),
             ) {
                 // Il preferito "Altre App" spento non si mostra; l'indice delle frecce resta quello della lista intera
-                itemsIndexed(favorites.filterNot { FavoritesRepository.isHidden(it) }, key = { _, site -> site.id }) { _, site ->
+                // Solo build di prova, e non dentro Android Auto (onOpenWide c'è solo in auto): lì non può funzionare
+                val showAndroidAuto = BuildConfig.DEBUG && onOpenWide == null
+                val shown = favorites.filterNot { FavoritesRepository.isHidden(it) }
+                // «Avvia Android Auto» (solo build di prova) subito dopo "Altre App"; senza quella tessera, in fondo
+                val apps = shown.indexOfFirst { it.url.trimEnd('/').endsWith("player.local/apps") }
+                val cut = if (showAndroidAuto && apps >= 0) apps + 1 else shown.size
+                val favoriteItem: @Composable (FavoriteSite) -> Unit = { site ->
                     val index = favorites.indexOf(site)
                     FavoriteCard(
                         site = site,
@@ -315,6 +321,11 @@ fun DashboardScreen(
                         },
                     )
                 }
+                items(shown.take(cut), key = { it.id }) { favoriteItem(it) }
+                if (showAndroidAuto) {
+                    item(key = "android-auto") { AndroidAutoCard(onClick = { if (!isEditMode) HeadUnitState.requested.value = true }) }
+                }
+                items(shown.drop(cut), key = { it.id }) { favoriteItem(it) }
 
                 items(favoriteApps, key = { "app:${it.packageName}" }) { app ->
                     FavoriteAppCard(app = app, onClick = { if (!isEditMode) onVirtualAppSelected(app.packageName) })
@@ -324,6 +335,8 @@ fun DashboardScreen(
                     item { AddFavoriteCard(onClick = { showAddDialog = true }) }
                 }
             }
+
+            CockpitBar()
 
             // Update Banner (Sopra i tasti in basso)
             updateInfo?.let { info ->

@@ -36,4 +36,12 @@ class DockOverflowTest {
         // Centrata ma troppo in alto per il tasto: si abbassa fin sotto di lui
         assertEquals(offset + 8, DockOverflow.firstTop(400, 8, 300, offset))
     }
+
+    @Test
+    fun theColumnRisesToStayClearOfAButtonAtTheBottom() {
+        // 400 alti, margine 8, colonna di 300, tasto in basso da 60: la colonna finisce 60 + 8 sopra il fondo
+        assertEquals(400 - 8 - 300 - 60, DockOverflow.firstTop(400, 8, 300, 0, 60))
+        // Una colonna corta resta centrata
+        assertEquals((400 - 100) / 2, DockOverflow.firstTop(400, 8, 100, 0, 60))
+    }
 }

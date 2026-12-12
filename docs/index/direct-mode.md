@@ -36,22 +36,27 @@ il codice". Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/di
 - `UsbAccessoryTransport.kt`, `LocalSocketTransport.kt`, `wireless/HeadUnitNetwork.kt`,
   `wireless/WirelessConnector.kt`, `wireless/HandshakeChoice.kt` — i trasporti.
 - `DirectCluster.kt` — canale video `DISPLAY_TYPE_CLUSTER` (quadro strumenti) con un encoder suo; parte solo se `cockpit/CockpitSource` ha un url. `DirectSession.mainVideoService()` sceglie lo schermo principale tra i servizi video; gli altri non lo toccano (prototipo "invia al cockpit", 06/12/2026, vedi `PROJECT_MEMORY.md`).
-- `HeadUnitProbe.kt` — prova sperimentale: CarWeb come CLIENT verso il server di sviluppo di Android Auto vero
-  (127.0.0.1:5277), primo passo del punto 7 (Android Auto nativo in finestra).
+- Android Auto dentro CarWeb (CarWeb fa da autoradio): vedi la sezione in fondo.
 - `CarStats.kt` / `DirectStats.kt` — statistiche di sistema/sessione nel registro.
 - `DirectDelay.kt` — ritardo per la sincronia audio/video.
 
 ## Impostazioni di quest'area
 Schema in `pages/SettingsSchema.kt` (sezione modalità diretta), letto/scritto da `pages/SettingsApi.kt`.
 
-## Punto 7 (04/12/2026): Android Auto nativo in una finestra di CarWeb
-Idea: non ospitare app di terzi noi stessi (bloccato da `HostValidator` lato app bersaglio), ma farsi passare da
-AUTORADIO verso Android Auto vero (che le app di terzi già conoscono e si fidano). `HeadUnitProbe.kt` ha già
-dimostrato che un'app normale può parlare col server di sviluppo di Android Auto su 127.0.0.1:5277.
-Stato (04/12/2026): `HeadUnitProbe.probe()` fa la stretta di mano TLS come client; Android Auto rifiuta il
-certificato autofirmato (errore 7), si prova con quello di `DirectCertificate`. Prossimi passi noti (non scritti): rispondere alla SERVICE_DISCOVERY_REQUEST dichiarando i servizi
-(video/audio/input, vedi `HeadUnitSimulator.discoveryResponse()` come riferimento), un DECODER video (oggi solo
-encoder), tradurre i tocchi in `InputReport` (vedi `HeadUnitSimulator.tap()`), una voce in "Altre App" per aprire
-questa sessione. Vincolo dell'utente (04/12/2026): il percorso Shizuku esistente (app come Waze aperte senza che
-rilevino Android Auto) deve restare come è, questo è un percorso AGGIUNTIVO.
+## Android Auto dentro CarWeb (punto 7; solo build di prova, 11/12/2026)
+CarWeb si presenta come AUTORADIO al server «head unit» di Android Auto vero (127.0.0.1:5277, impostazioni
+sviluppatore di AA; va spento e riacceso prima di ogni collegamento; il «Server di sviluppo» di CarWeb usa la
+stessa porta). Registro `HeadUnitSession`.
+- `direct/HeadUnitSession.kt` — la sessione: TLS da client, elenco dei servizi (video, input, sensori, 3 audio e
+  microfono: senza audio AA chiude subito), video ricevuto e tocchi mandati.
+- `direct/HeadUnitAudio.kt` — l'audio ricevuto, su un uso che AA non cattura (sveglia/accessibilità).
+- `direct/HeadUnitScreen.kt` — risoluzione, margini (forma del riquadro) e DPI dichiarati (test `HeadUnitScreenTest`).
+- `direct/HeadUnitVideo.kt` — decoder H.264 sulla superficie. `direct/HeadUnitCertificate.kt` — certificato di
+  un'autoradio vera, scaricato su richiesta, mai nell'APK.
+- `ui/HeadUnitTab.kt` — la scheda `app://carweb.androidauto` della Main (anche nello schermo diviso); si ricollega quando
+  il riquadro cambia misura. Shizuku non può avviare il server (servizio non esportato). Impostazioni: sezione
+  `headunit` (solo debug).
+- Tessera in home: `ui/FavoriteCard.AndroidAutoCard`. Il server di Android Auto si accende a mano (Shizuku non può: servizio non esportato).
+- Il percorso Shizuku (Altre App) resta com'è: questo è in più (utente, 04/12/2026).
+
 - `ui/KnobPointer.kt` e `input/CarPad.kt` — manopola e touchpad dell'auto (senza schermo tattile): puntatore sulla Main; registro `DirectInput`. In Android Auto `ui/CarKnobFrame.kt` (registro `CarKnob`).

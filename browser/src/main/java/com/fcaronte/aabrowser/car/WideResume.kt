@@ -30,8 +30,7 @@ internal fun WideScreen.rememberWideResume(isPlaying: Boolean, time: Float) {
             val saved = if (section != null) {
                 VoiceCommands.mediaSectionUrl(section)
             } else if (VoiceCommands.isYouTubeUrl(pageUrl)) {
-                val base = pageUrl.replace(Regex("([?&])t=[^&]*"), "$1").trimEnd('&', '?')
-                "$base${if (base.contains('?')) "&" else "?"}t=${time.toInt()}s"
+                com.fcaronte.aabrowser.web.UrlUtils.youTubeAt(pageUrl, time)
             } else {
                 pageUrl
             }

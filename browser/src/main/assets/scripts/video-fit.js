@@ -21,6 +21,7 @@
     let target = null;          // il video a schermo intero
     let host = null;            // la scritta
     let button = null;
+    let cockpitButton = null;
     let hideTimer = 0;
     let resizeObserver = null;
     let lastLogged = '';
@@ -165,8 +166,34 @@
             saveMode();
             apply();
         });
-        row.append(button);
+        cockpitButton = makeButton(sendToCockpit);
+        cockpitButton.textContent = labels.cockpit || 'Cockpit';
+        row.append(button, cockpitButton);
         shadow.appendChild(row);
+    }
+
+    // Solo nella pagina principale (l'indirizzo di un riquadro non basta a ritrovare il video) e solo se l'app dice che
+    // un cockpit c'è
+    function cockpitAvailable() {
+        try {
+            return window === window.top && !!window.AndroidBridge && window.AndroidBridge.cockpitAvailable() === true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    // Un passaggio, non due video insieme: qui va in pausa (la pagina resta aperta) e di là riparte dallo stesso secondo
+    function sendToCockpit() {
+        const video = target;
+        if (!video) return;
+        const sent = window.AndroidBridge.sendToCockpit(location.href, video.currentTime || 0);
+        log(sent ? 'sent to the cockpit' : 'cockpit refused');
+        if (!sent) return;
+        if (window.aabMarkUserPause) window.aabMarkUserPause();
+        const player = document.getElementById('movie_player');
+        if (player && typeof player.pauseVideo === 'function') player.pauseVideo();
+        else video.pause();
+        document.exitFullscreen().catch(() => {});
     }
 
     function makeButton(onTap) {
@@ -194,6 +221,7 @@
         if (host.parentNode !== parent) parent.appendChild(host);
         log('label shown in ' + describe(parent));
         button.textContent = labels[mode] || mode;
+        cockpitButton.hidden = !cockpitAvailable();
         clearTimeout(hideTimer);
         hideTimer = setTimeout(hide, HIDE_MS);
     }

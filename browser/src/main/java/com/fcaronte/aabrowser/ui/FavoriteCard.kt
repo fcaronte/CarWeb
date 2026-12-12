@@ -251,6 +251,45 @@ fun FavoriteAppCard(app: VirtualApps.AppEntry, onClick: () -> Unit) {
     }
 }
 
+/** Android Auto vero dentro CarWeb (HeadUnitOverlay). */
+@Composable
+fun AndroidAutoCard(onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(100.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(onClick = onClick)
+                .padding(10.dp),
+        ) {
+            Surface(
+                modifier = Modifier
+                    .size(28.dp)
+                    .align(Alignment.TopStart),
+                shape = CircleShape,
+                color = Color(0xFFFB8C00).copy(alpha = 0.25f),
+            ) {
+                SiteIconImage(model = R.drawable.ic_tile_android_auto, modifier = Modifier.padding(6.dp))
+            }
+            Text(
+                text = stringResource(R.string.headunit_open),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.align(Alignment.BottomStart)
+            )
+        }
+    }
+}
+
 @Composable
 fun AddFavoriteCard(onClick: () -> Unit) {
     Card(

@@ -1,0 +1,229 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package com.fcaronte.aabrowser.ui
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.SurfaceTexture
+import android.view.MotionEvent
+import android.view.Surface
+import android.view.TextureView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Tab
+import androidx.compose.material.icons.filled.VerticalSplit
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import aap_protobuf.service.inputsource.message.PointerActionOuterClass.PointerAction
+import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.direct.HeadUnitScreen
+import com.fcaronte.aabrowser.direct.HeadUnitSession
+import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.settings.TabBarMode
+import com.fcaronte.aabrowser.smartphone.VirtualApps
+import kotlinx.coroutines.delay
+
+/** Android Auto dentro CarWeb: una scheda della Main come quelle delle app del telefono, quindi anche nello schermo diviso. */
+object HeadUnitState {
+    /** Il «pacchetto» della scheda: non è un'app installata, solo il nome che la distingue. */
+    const val PACKAGE = "carweb.androidauto"
+    val URL = VirtualApps.urlFor(PACKAGE)
+
+    /** Chiesto dalle Impostazioni o dalla home: la Main apre la scheda. */
+    val requested = mutableStateOf(false)
+
+    /** Modalità Android Auto a schermo intero (in auto con la modalità diretta): senza barre, esce da sola a fine sessione. */
+    val kiosk = mutableStateOf(false)
+}
+
+private const val RETRIES = 3
+private const val RETRY_MS = 2000L
+
+@Composable
+fun HeadUnitTab(
+    context: Context,
+    split: Boolean,
+    sidebarVisible: Boolean,
+    kiosk: Boolean,
+    onToggleSplit: () -> Unit,
+    onClose: () -> Unit,
+) {
+    var attempt by remember { mutableIntStateOf(0) }
+    DisposableEffect(Unit) { onDispose { TabBarToggle.hidden.value = false } }
+
+    Row(Modifier.fillMaxSize().background(Color.Black)) {
+        if (sidebarVisible) {
+            Column(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(SIDEBAR_WIDTH)
+                    .background(Color(0xE61E1E1E))
+                    .pointerInput(Unit) {}
+                    .padding(vertical = 6.dp),
+                verticalArrangement = Arrangement.SpaceEvenly,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                SidebarButton(
+                    Icons.Default.VerticalSplit,
+                    if (split) R.string.vapp_split_off else R.string.vapp_split_on,
+                    onToggleSplit,
+                    tint = if (split) Color(0xFF8AB4F8) else Color.White,
+                )
+                SidebarButton(Icons.Default.Refresh, R.string.headunit_retry, { attempt++ })
+                if (AppSettings.tabBarMode.value != TabBarMode.OFF) {
+                    val hidden = TabBarToggle.hidden.value
+                    SidebarButton(
+                        Icons.Default.Tab,
+                        if (hidden) R.string.vapp_tabbar_show else R.string.vapp_tabbar_hide,
+                        { TabBarToggle.hidden.value = !hidden },
+                        tint = if (hidden) Color(0xFF8AB4F8) else Color.White,
+                    )
+                }
+                SidebarButton(Icons.Default.Close, R.string.vapp_close, onClose)
+            }
+        }
+
+        BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
+            val width = constraints.maxWidth
+            val height = constraints.maxHeight
+            // La forma dichiarata ad Android Auto è quella del riquadro al primo collegamento (o a «Riprova»). Se poi il riquadro
+            // cambia (schermo diviso, barre, rotazione) NON ci si ricollega: Android Auto, dopo due collegamenti chiusi di fila,
+            // non rispondeva più (registro dell'11/12/2026, split attivato con la scheda aperta). L'immagine si adatta al nuovo
+            // riquadro con bande nere e i tocchi seguono; «Riprova» la rifà della forma di ora.
+            var size by remember { mutableStateOf<IntSize?>(null) }
+            LaunchedEffect(attempt) { size = IntSize(width, height) }
+            var state by remember(attempt, size) { mutableStateOf(HeadUnitSession.State.CONNECTING) }
+            // Finita una sessione Android Auto ci mette qualche secondo a rimettersi in ascolto (registro dell'11/12/2026): prima
+            // di dire «server spento» si riprova tre volte
+            var retries by remember { mutableIntStateOf(0) }
+            LaunchedEffect(state) {
+                // Android Auto ha restituito lo schermo («Esci»): a schermo intero si torna a CarWeb
+                if (kiosk && state == HeadUnitSession.State.ENDED) onClose()
+                if (state == HeadUnitSession.State.SHOWING) retries = 0
+                else if (state == HeadUnitSession.State.SERVER_OFF && retries < RETRIES) {
+                    delay(RETRY_MS)
+                    retries++
+                    attempt++
+                }
+            }
+            val shown = if (state == HeadUnitSession.State.SERVER_OFF && retries < RETRIES) HeadUnitSession.State.CONNECTING else state
+            val current = size
+            if (current != null) {
+                val screen = remember(current) {
+                    HeadUnitScreen.forView(current.width, current.height, AppSettings.headUnitResolution.value, AppSettings.headUnitDpi.value)
+                }
+                // La vista è più grande del riquadro di quanto sono i margini dichiarati: quelli restano fuori, tagliati
+                // Il riquadro visibile sta dentro quello di ora, della sua forma (bande nere se è diversa)
+                val fit = minOf(width.toFloat() / screen.visibleWidth, height.toFloat() / screen.visibleHeight)
+                val viewWidth = with(LocalDensity.current) { (screen.videoWidth * fit).toDp() }
+                val viewHeight = with(LocalDensity.current) { (screen.videoHeight * fit).toDp() }
+                key(screen, attempt) {
+                    AndroidView(
+                        factory = { headUnitView(it, screen) { new -> state = new } },
+                        modifier = Modifier.align(Alignment.Center).requiredSize(viewWidth, viewHeight),
+                    )
+                }
+            }
+
+            if (shown != HeadUnitSession.State.SHOWING) {
+                // Fondo nero pieno: la vista del video resta con l'ultimo fotogramma di Android Auto e il messaggio, bianco, non si leggeva
+                Column(
+                    modifier = Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) {}.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                ) {
+                    val message = when {
+                        shown == HeadUnitSession.State.NO_CERTIFICATE -> R.string.headunit_no_cert
+                        shown == HeadUnitSession.State.SERVER_OFF -> R.string.headunit_server_off
+                        shown == HeadUnitSession.State.BUSY -> R.string.headunit_busy
+                        shown == HeadUnitSession.State.FAILED -> R.string.headunit_failed
+                        shown == HeadUnitSession.State.ENDED -> R.string.headunit_ended
+                        else -> R.string.headunit_connecting
+                    }
+                    Text(context.getString(message), color = Color.White, textAlign = TextAlign.Center)
+                    if (shown != HeadUnitSession.State.CONNECTING) {
+                        Button(onClick = { attempt++ }) { Text(context.getString(R.string.headunit_retry)) }
+                        // A schermo intero non c'è la barra con Chiudi: senza questo tasto non si tornerebbe a CarWeb
+                        if (kiosk || shown == HeadUnitSession.State.ENDED) Button(onClick = onClose) { Text(context.getString(R.string.vapp_close)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** La vista del video: la sessione vive quanto la sua superficie, e i tocchi le tornano nelle misure del riquadro visibile. */
+@SuppressLint("ClickableViewAccessibility")
+private fun headUnitView(context: Context, screen: HeadUnitScreen, onState: (HeadUnitSession.State) -> Unit): TextureView {
+    val view = TextureView(context)
+    var session: HeadUnitSession? = null
+    var surface: Surface? = null
+    view.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+        override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
+            val target = Surface(texture).also { surface = it }
+            session = HeadUnitSession(context.applicationContext, screen, target) { state -> view.post { onState(state) } }
+                .also { it.start() }
+        }
+
+        override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) = Unit
+
+        override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
+            session?.stop()
+            session = null
+            surface?.release()
+            surface = null
+            return true
+        }
+
+        override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = Unit
+    }
+    view.setOnTouchListener { v, event ->
+        val action = when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> PointerAction.ACTION_DOWN
+            MotionEvent.ACTION_MOVE -> PointerAction.ACTION_MOVED
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> PointerAction.ACTION_UP
+            MotionEvent.ACTION_POINTER_DOWN -> PointerAction.ACTION_POINTER_DOWN
+            MotionEvent.ACTION_POINTER_UP -> PointerAction.ACTION_POINTER_UP
+            else -> null
+        }
+        if (action != null && v.width > 0 && v.height > 0) {
+            val pointers = (0 until event.pointerCount).map { i ->
+                val x = (event.getX(i) * screen.videoWidth / v.width - screen.marginWidth / 2).toInt()
+                val y = (event.getY(i) * screen.videoHeight / v.height - screen.marginHeight / 2).toInt()
+                Triple(event.getPointerId(i), x.coerceIn(0, screen.visibleWidth - 1), y.coerceIn(0, screen.visibleHeight - 1))
+            }
+            session?.touch(action, event.actionIndex, pointers)
+        }
+        true
+    }
+    return view
+}
