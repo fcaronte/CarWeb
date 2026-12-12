@@ -77,8 +77,25 @@
         else video.play().catch(() => {});
     }
 
+    // Chi ferma: la pagina (chiama pause) o il browser da sé. Serve a capire dal registro da dove viene la pausa
+    let watched = null;
+    let calledByPage = false;
+
+    function watchPause() {
+        if (!args.keep || watched === video) return;
+        watched = video;
+        const pause = video.pause;
+        video.pause = function () {
+            calledByPage = true;
+            return pause.apply(this, arguments);
+        };
+    }
+
     function onPause(event) {
-        if (event.target === video) setTimeout(keepPlaying, 0);
+        if (event.target !== video) return;
+        if (args.keep && Date.now() <= keepUntil) log('pause ' + (calledByPage ? 'asked by the page' : 'without a call from the page'));
+        calledByPage = false;
+        setTimeout(keepPlaying, 0);
     }
 
     function tick() {
@@ -90,6 +107,7 @@
         if (video && video !== found) video.removeAttribute('data-aab-cockpit');
         video = found;
         cover();
+        watchPause();
         keepPlaying();
         if (args.sound !== false && !unmuted && !video.paused && video.currentTime > 0) unmute();
     }

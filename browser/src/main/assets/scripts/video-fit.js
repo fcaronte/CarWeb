@@ -16,6 +16,8 @@
     const MODES = ['fit', 'fill', 'stretch'];
     const KEY = 'aabVideoFit';
     const HIDE_MS = 4000;
+    // Il tasto sul lettore compare dopo il tocco, che intanto è finito dove doveva: così non lo preme per sbaglio
+    const INLINE_DELAY_MS = 400;
     const rules = new CSSStyleSheet();
     let mode = readMode();
     let target = null;          // il video a schermo intero
@@ -25,6 +27,7 @@
     let pipButton = null;
     let inlineVideo = null;     // il video fuori dallo schermo intero su cui è comparso il tasto della finestrella
     let hideTimer = 0;
+    let inlineTimer = 0;
     let resizeObserver = null;
     let lastLogged = '';
 
@@ -256,13 +259,23 @@
         hideTimer = setTimeout(hide, HIDE_MS);
     }
 
-    // YouTube senza schermo intero: toccando il lettore compare, in alto al centro del video, il solo tasto della finestrella
+    // YouTube senza schermo intero: toccando il lettore compare, in alto al centro del video, il solo tasto della finestrella.
+    // Solo nella pagina di un video già partito: scegliendo un video dall'elenco non deve capitare sotto il dito
     function showInline(x, y) {
+        clearTimeout(inlineTimer);
         if (!/(^|\.)youtube\.com$/.test(location.hostname) || window !== window.top || !document.body) return;
+        const href = location.href;
+        if (!location.pathname.startsWith('/watch')) return;
+        inlineTimer = setTimeout(() => placeInline(x, y, href), INLINE_DELAY_MS);
+    }
+
+    function placeInline(x, y, href) {
+        // Il tocco ha cambiato pagina o aperto lo schermo intero
+        if (location.href !== href || document.fullscreenElement) return;
         const video = largestVideo(document);
         const rect = video && video.getBoundingClientRect();
         if (!rect || rect.width < 200 || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
-        if (!pipAvailable()) return;
+        if (!(video.currentTime > 0) || video.ended || !pipAvailable()) return;
         if (!host) makeLabel();
         if (host.parentNode !== document.body) document.body.appendChild(host);
         inlineVideo = video;
@@ -277,11 +290,13 @@
 
     // Il tasto è fermo sullo schermo: se la pagina scorre non sta più sul video
     document.addEventListener('scroll', () => {
+        clearTimeout(inlineTimer);
         if (inlineVideo) hide();
     }, { capture: true, passive: true });
 
     function hide() {
         inlineVideo = null;
+        clearTimeout(inlineTimer);
         clearTimeout(hideTimer);
         if (host) host.remove();
     }

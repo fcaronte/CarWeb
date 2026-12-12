@@ -8,6 +8,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import com.fcaronte.aabrowser.model.TabManager
+import com.fcaronte.aabrowser.utils.DiagnosticLog
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.web.JsDialogRequest
 import com.fcaronte.aabrowser.web.SitePermissionPrompts
@@ -122,6 +123,8 @@ internal class BrowserChromeClient(
             if (msg.startsWith("AABrowser AdBlock:") || msg.startsWith("AABrowser: ad ") || msg.startsWith("AABrowser: after ad")) {
                 android.util.Log.i("AdBlockJs", msg.take(300))
             }
+            // La finestrella (PiP): se il video si è fermato entrando, e chi l'ha fermato
+            if (msg.startsWith("AABrowser Cockpit:")) DiagnosticLog.i("PhonePip", msg.take(200))
             if (msg.contains("SpotifyDebug", ignoreCase = true) || msg.contains("Spotify", ignoreCase = true)) {
                 AppLog.d("SpotifyDebug", "JS Console: $msg")
             }
