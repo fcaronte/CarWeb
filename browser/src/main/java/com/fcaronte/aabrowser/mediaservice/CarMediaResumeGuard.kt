@@ -38,3 +38,30 @@ internal fun CarMediaService.startResumeGuard(): Job? {
         }
     }
 }
+
+private const val HEAD_UNIT_WINDOW_MS = 12_000L
+
+/**
+ * Android Auto che si collega a CarWeb (scheda «Android Auto») prende l'audio anche se non suona niente: la pagina che suonava si
+ * fermava. Per [HEAD_UNIT_WINDOW_MS] dal collegamento le si ripreme play, una volta; mai dopo una pausa dai comandi del player, né
+ * se intanto Android Auto chiede di suonare (chi chiama annulla il lavoro).
+ */
+internal fun CarMediaService.keepPlayingThrough(): Job? {
+    val manager = getSystemService(AudioManager::class.java) ?: return null
+    val guard = ResumeGuard(windowMs = HEAD_UNIT_WINDOW_MS, maxReplays = 1, needsNewPlayer = false)
+    guard.start(SystemClock.elapsedRealtime(), 0)
+    return serviceScope.launch {
+        while (true) {
+            val action = guard.tick(
+                SystemClock.elapsedRealtime(), CarMediaService.isBrowserPlaying(), 0, isUserPaused, VirtualAppAudio.voiceBusy(manager)
+            )
+            if (action == ResumeGuard.Action.DONE) break
+            if (action == ResumeGuard.Action.REPLAY) {
+                Log.i("ResumePoint", "Android Auto took the audio while connecting: playing again")
+                StartupClock.note("Android Auto took the audio: playing again")
+                CarMediaService.sendPlayerCommand(VoiceCommands.PlayerAction.PLAY)
+            }
+            delay(TICK_MS)
+        }
+    }
+}

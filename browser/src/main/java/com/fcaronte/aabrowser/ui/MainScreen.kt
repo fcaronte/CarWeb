@@ -741,6 +741,7 @@ fun MainScreen(
                                         split = (splitActive && isSplitApp) || pairMode,
                                         sidebarVisible = tab.id !in hiddenAppBars,
                                         kiosk = false,
+                                        onPhone = !isAutomotive,
                                         onToggleSplit = { AppSettings.setVirtualSplitEnabled(context, !splitOn) },
                                         onClose = {
                                             HeadUnitState.stopIfStartedByUs(context)

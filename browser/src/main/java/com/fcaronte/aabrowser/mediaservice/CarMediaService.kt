@@ -95,6 +95,8 @@ class CarMediaService : MediaBrowserServiceCompat() {
     private var carConnectionType: LiveData<Int>? = null
     private var wasConnectedToCar: Boolean? = null
     private val carConnectionObserver = Observer<Int> { type ->
+        // Android Auto collegato a CarWeb stessa non è un'auto
+        if (com.fcaronte.aabrowser.direct.OwnHeadUnit.active()) return@Observer
         val connected = type != CarConnection.CONNECTION_TYPE_NOT_CONNECTED
         val wasConnected = wasConnectedToCar
         wasConnectedToCar = connected
@@ -836,6 +838,9 @@ class CarMediaService : MediaBrowserServiceCompat() {
             val state = service.mMediacontrollercompat?.playbackState?.state ?: return false
             return service.isPlayingState(state)
         }
+
+        /** La musica di CarWeb non si ferma quando Android Auto si collega a CarWeb stessa ([keepPlayingThrough]). */
+        fun keepPlayingThroughHeadUnit(): Job? = runningService?.get()?.keepPlayingThrough()
 
         /** Comandi vocali "pausa", "riprendi", "prossimo", "precedente": come i tasti del player di Android Auto. */
         fun sendPlayerCommand(action: VoiceCommands.PlayerAction) {

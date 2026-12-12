@@ -188,6 +188,10 @@ class HeadUnitSession(
             else -> HeadUnitAudio(AudioAttributes.USAGE_ALARM)
         }
         var end = State.FAILED
+        var linked = false
+        var keepPlaying: kotlinx.coroutines.Job? = null
+        // Prima di collegarsi: Android Auto, collegandosi, toglie l'audio a chi sta suonando
+        val wasPlaying = com.fcaronte.aabrowser.mediaservice.CarMediaService.isBrowserPlaying()
         onState(State.CONNECTING)
         try {
             // Senza certificato lo si scarica qui (build di prova): un passo in meno per chi prova
@@ -205,6 +209,9 @@ class HeadUnitSession(
             val connection = Socket()
             socket = connection
             connection.connect(InetSocketAddress("127.0.0.1", PORT), 2000)
+            OwnHeadUnit.started()
+            linked = true
+            if (wasPlaying) keepPlaying = com.fcaronte.aabrowser.mediaservice.CarMediaService.keepPlayingThroughHeadUnit()
             val transport = SocketTransport(connection)
             val cryptor = Cryptor(headUnit.certificate, headUnit.privateKey, headUnit.chain, client = true)
             var tlsUp = false
@@ -286,6 +293,8 @@ class HeadUnitSession(
                         ControlMsg.AUDIO_FOCUS_REQUEST -> {
                             val req = AudioFocusRequest.parseFrom(m.bodyBytes())
                             Log.i(TAG, "audio focus asked: ${req.audioFocusType.name}")
+                            // Ora è Android Auto a voler suonare: la musica di CarWeb non va più ripresa
+                            if (req.audioFocusType != AudioFocusRequestType.AUDIO_FOCUS_RELEASE) keepPlaying?.cancel()
                             val state = when (req.audioFocusType) {
                                 AudioFocusRequestType.AUDIO_FOCUS_RELEASE -> AudioFocusStateType.AUDIO_FOCUS_STATE_LOSS
                                 AudioFocusRequestType.AUDIO_FOCUS_GAIN_TRANSIENT,
@@ -409,6 +418,7 @@ class HeadUnitSession(
                 else -> State.FAILED
             }
         } finally {
+            if (linked) OwnHeadUnit.ended()
             sender = null
             video?.release()
             audio?.release()

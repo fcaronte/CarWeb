@@ -27,6 +27,11 @@ object ResumeForget {
     fun later(inFront: () -> Boolean, directEndedRecently: () -> Boolean, forget: () -> Unit) {
         main.post {
             if (pending != null) return@post
+            // Android Auto che si collega (o si stacca) da CarWeb ferma l'audio: non è una pausa dell'utente
+            if (com.fcaronte.aabrowser.direct.OwnHeadUnit.active()) {
+                DiagnosticLog.i(TAG, "paused while Android Auto was connecting to CarWeb: kept")
+                return@post
+            }
             val carAtPause = PhoneMessagesGate.car
             val task = Runnable {
                 pending = null

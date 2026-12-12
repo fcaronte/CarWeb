@@ -49,6 +49,7 @@ sviluppatore di AA; va acceso a mano prima di ogni collegamento e Shizuku non pu
 «Server di sviluppo» di CarWeb usa la stessa porta solo con l'opzione `direct_dev_loopback`). Non serve Shizuku. Registro `HeadUnitSession`.
 **Si accende** con l'interruttore `headunit_enabled` (Impostazioni > Modalità diretta) dopo un avviso da accettare (scarica certificato e
 chiave di un'autoradio di un costruttore, repository di terzi): senza, non esistono tessera, scheda, avvio a schermo intero né scelte.
+- `direct/OwnHeadUnit.kt` — Android Auto collegato a CarWeb stessa non è un'auto: `CarMediaService`, `ResumeGate` e `ResumeForget` ignorano quel collegamento. La musica che si ferma al collegamento è ripresa da `keepPlayingThrough` (`mediaservice/CarMediaResumeGuard.kt`).
 - `direct/HeadUnitSession.kt` — la sessione: TLS da client, elenco dei servizi (video, input, sensori, 3 audio e microfono: senza audio AA
   chiude subito), identità «Google / Desktop Head Unit» (fissa: con «CarWeb» AA non mostrava le app di origini sconosciute), stato di
   guida (libero da fermi, con stato sconosciuto o con la Modalità passeggero; in movimento 2|8|16), video ricevuto e tocchi mandati.

@@ -70,6 +70,7 @@ object ProjectionAudio {
         val code = pendingCode
         pendingData = null
         volumeContext = context.applicationContext
+        main.removeCallbacks(giveBack)
         try {
             val manager = context.getSystemService(MediaProjectionManager::class.java)
             val created = manager.getMediaProjection(code, data) ?: return
@@ -100,6 +101,12 @@ object ProjectionAudio {
     // Il volume di prima, da ridare quando ci si disconnette; null se non l'abbiamo mai toccato
     private var savedVolume: Int? = null
 
+    private val main by lazy { Handler(Looper.getMainLooper()) }
+    private val giveBack = Runnable { synchronized(this) { setBackVolume() } }
+
+    /** La pausa passa per la pagina: il volume si ridà quando ha avuto il tempo di fermarsi. */
+    private const val PAUSE_BEFORE_VOLUME_MS = 700L
+
     /**
      * Abbassa il volume della musica del telefono, come sostituto (grezzo: vale per tutto il telefono, non solo per l'app
      * catturata) del non poterlo zittire con questa strada. Non si sa ancora se l'auto senta meno anche lei: la condivisione
@@ -122,8 +129,29 @@ object ProjectionAudio {
         }
     }
 
-    /** Ridà il volume di prima, se l'avevamo abbassato noi. */
+    /**
+     * Ridà il volume di prima, se l'avevamo abbassato noi. Senza più un'auto, una pagina di CarWeb che intanto suonava (muta, col
+     * volume abbassato) si metteva a suonare dal telefono in standby (registro del 12/12/2026): prima la si mette in pausa.
+     */
     private fun restorePhoneVolume() {
+        if (savedVolume == null) return
+        main.removeCallbacks(giveBack)
+        if (!DirectState.active.value && !com.fcaronte.aabrowser.voice.ResumeGate.carConnected &&
+            com.fcaronte.aabrowser.mediaservice.CarMediaService.isBrowserPlaying()
+        ) {
+            Log.i(TAG, "no car any more: pausing before the phone volume comes back")
+            // Questa pausa non è dell'utente: il punto di ripresa resta
+            DirectState.endedAt = android.os.SystemClock.elapsedRealtime()
+            main.post {
+                com.fcaronte.aabrowser.mediaservice.CarMediaService.sendPlayerCommand(com.fcaronte.aabrowser.voice.VoiceCommands.PlayerAction.PAUSE)
+            }
+            main.postDelayed(giveBack, PAUSE_BEFORE_VOLUME_MS)
+        } else {
+            setBackVolume()
+        }
+    }
+
+    private fun setBackVolume() {
         val saved = savedVolume ?: return
         savedVolume = null
         val context = volumeContext ?: return

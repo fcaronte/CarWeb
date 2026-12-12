@@ -185,7 +185,17 @@ fun HeadUnitTab(
     kiosk: Boolean,
     onToggleSplit: () -> Unit,
     onClose: () -> Unit,
+    onPhone: Boolean = false,
 ) {
+    // Le schede sono condivise: con la modalità diretta questa è sullo schermo dell'auto. Aprendo CarWeb sul telefono la sua copia si
+    // collegava con la forma del telefono e la toglieva all'auto (registro del 12/12/2026)
+    val direct by com.fcaronte.aabrowser.direct.DirectState.active
+    if (onPhone && direct) {
+        Box(Modifier.fillMaxSize().background(Color.Black).padding(24.dp), contentAlignment = Alignment.Center) {
+            Text(context.getString(R.string.headunit_elsewhere), color = Color.White, textAlign = TextAlign.Center)
+        }
+        return
+    }
     var attempt by remember { mutableIntStateOf(0) }
     DisposableEffect(Unit) { onDispose { TabBarToggle.hidden.value = false } }
     var starting by remember { mutableStateOf(false) }
@@ -263,6 +273,7 @@ fun HeadUnitTab(
                 val old = size
                 if (old == null || old == new) return@LaunchedEffect
                 delay(RESIZE_SETTLE_MS)
+                Log.i("HeadUnitTab", "resized ${old.width}x${old.height} -> ${new.width}x${new.height}: reconnecting")
                 var waited = 0L
                 while (live == HeadUnitSession.State.CONNECTING && waited < RESIZE_MAX_WAIT_MS) {
                     delay(200)

@@ -62,4 +62,14 @@ class ResumeGuardTest {
         assertEquals(listOf(Action.REPLAY, Action.REPLAY, Action.DONE), answers)
         assertEquals(Action.DONE, guard().at(31_000, true, 1))
     }
+
+    @Test
+    fun whenWeKnowWhoTakesTheAudioNoNewPlayerIsNeeded() {
+        val guard = ResumeGuard(windowMs = 12_000, maxReplays = 1, needsNewPlayer = false)
+        guard.start(0, 0)
+        assertEquals(ResumeGuard.Action.WAIT, guard.tick(100, true, 0, userPaused = false, busy = false))
+        assertEquals(ResumeGuard.Action.WAIT, guard.tick(900, false, 0, userPaused = false, busy = false))
+        assertEquals(ResumeGuard.Action.REPLAY, guard.tick(2_500, false, 0, userPaused = false, busy = false))
+        assertEquals(ResumeGuard.Action.DONE, guard.tick(13_000, true, 0, userPaused = false, busy = false))
+    }
 }

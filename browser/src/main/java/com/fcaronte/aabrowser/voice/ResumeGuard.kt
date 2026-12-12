@@ -13,6 +13,8 @@ class ResumeGuard(
     private val aroundMs: Long = AROUND_MS,
     private val confirmMs: Long = CONFIRM_MS,
     private val maxReplays: Int = MAX_REPLAYS,
+    // Falso quando si sa già chi toglie l'audio (Android Auto che si collega a CarWeb): non compare un lettore nuovo
+    private val needsNewPlayer: Boolean = true,
 ) {
     enum class Action { WAIT, REPLAY, DONE }
 
@@ -46,7 +48,7 @@ class ResumeGuard(
         if (!wasPlaying) return Action.WAIT
         if (stoppedAt == NEVER) stoppedAt = now
         if (now - stoppedAt < confirmMs) return Action.WAIT
-        val interrupted = newPlayerAt != NEVER && newPlayerAt >= stoppedAt - aroundMs && playerCount > 0
+        val interrupted = !needsNewPlayer || (newPlayerAt != NEVER && newPlayerAt >= stoppedAt - aroundMs && playerCount > 0)
         wasPlaying = false
         stoppedAt = NEVER
         // Fermata senza che sia partito nessun altro: l'ha voluto l'utente

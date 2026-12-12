@@ -51,6 +51,8 @@ object ResumeGate {
         this.app = app
         quiet.value = prefs(app).getBoolean("phone_quiet", false)
         CarConnection(app).type.observeForever { type ->
+            // Android Auto collegato a CarWeb stessa non è un'auto
+            if (com.fcaronte.aabrowser.direct.OwnHeadUnit.active()) return@observeForever
             if (onCarConnection(type != CarConnection.CONNECTION_TYPE_NOT_CONNECTED)) {
                 DiagnosticLog.i("ResumePoint", "car disconnected: the resume is armed for the next connection")
             }
