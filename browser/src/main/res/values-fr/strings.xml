@@ -405,6 +405,8 @@
     <string name="iptv_name">Nom (facultatif)</string>
     <string name="iptv_url">Adresse de la liste (http://…)</string>
     <string name="iptv_server">Serveur (http://hôte:port)</string>
+    <string name="iptv_guide_url">Adresse du guide TV (facultatif)</string>
+    <string name="iptv_guide_url_hint">Fichier XMLTV (.xml ou .xml.gz). Vide : celui indiqué par la liste, sinon le guide de votre pays.</string>
     <string name="iptv_server_link_hint">On peut aussi coller le lien complet qui contient déjà l\'utilisateur et le mot de passe.</string>
     <string name="iptv_username">Utilisateur</string>
     <string name="iptv_password">Mot de passe</string>

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -45,6 +46,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -516,11 +518,13 @@ fun MainScreen(
                 }
             }
 
+            // Nella finestrella (PiP) la schermata è solo il video: nessuno spazio per barre di sistema, schede o sidebar
+            // (Samsung dà l'altezza della barra di stato anche lì: il video finiva più in basso, tagliato)
+            val inPip = !isAutomotive && PhonePip.active.value
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()     // Stacca dalla status bar in alto
-                    .navigationBarsPadding() // Stacca dalla gesture bar in basso
+                    .then(if (inPip) Modifier else Modifier.statusBarsPadding().navigationBarsPadding())
                     .pointerInput(isNavMenuOpen) {
                         awaitPointerEventScope {
                             while (true) {
@@ -668,6 +672,8 @@ fun MainScreen(
                 }
                 // Larghezza dei pannelli: quella del contenitore (senza il dock) divisa dal rapporto scelto
                 var tabsWidthPx by remember { mutableIntStateOf(0) }
+                // La larghezza che la pagina aveva prima della finestrella (PhonePip)
+                var widthBeforePip by remember { mutableIntStateOf(0) }
                 val tabsDensity = LocalDensity.current
                 val splitRegion = (with(tabsDensity) { tabsWidthPx.toDp() } - dockPadding).coerceAtLeast(0.dp)
                 // Mai più stretto della barra dell'app (44 dp) più 240 dp, dentro il massimo: in una finestra stretta il 30% non basta
@@ -680,7 +686,10 @@ fun MainScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .onSizeChanged { tabsWidthPx = it.width }
+                        .onSizeChanged {
+                            tabsWidthPx = it.width
+                            if (!PhonePip.active.value) widthBeforePip = it.width
+                        }
                         .graphicsLayer(alpha = if (isBrowserVisible) 1f else 0.01f)
                         .zIndex(if (isBrowserVisible) 1f else -1f)
                 ) {
@@ -708,6 +717,21 @@ fun MainScreen(
                             val virtualApp = VirtualApps.packageOf(tab.url)
                             val pairTop = if (virtualApp != null) appTopPadding else webTopPadding
                             val tabModifier = when {
+                                // La pagina resta larga com'era (la WebView non cambia scala), rimpicciolita nella finestra
+                                inPip && widthBeforePip > 0 && isTabActive -> Modifier
+                                    .fillMaxSize()
+                                    .wrapContentSize(Alignment.TopStart, unbounded = true)
+                                    .size(
+                                        with(tabsDensity) { widthBeforePip.toDp() },
+                                        with(tabsDensity) { (widthBeforePip / PhonePip.aspect).toDp() }
+                                    )
+                                    .graphicsLayer {
+                                        val scale = tabsWidthPx.toFloat() / widthBeforePip
+                                        scaleX = scale
+                                        scaleY = scale
+                                        transformOrigin = TransformOrigin(0f, 0f)
+                                    }
+
                                 // Due pagine affiancate: la compagna prende il posto che avrebbe l'app (percentuale e lato
                                 // delle Impostazioni, VirtualSplit), la scheda attiva il resto
                                 pairMode && isTabActive ->
@@ -849,7 +873,8 @@ fun MainScreen(
                         }
                     }
 
-                    is Screen.Browser -> {
+                    // Nella finestrella (picture-in-picture) ci dev'essere solo il video: niente barre né tasti
+                    is Screen.Browser -> if (isAutomotive || !PhonePip.active.value) {
                         Box(modifier = Modifier.fillMaxSize().zIndex(10f)) {
                             val homeUrlRes = stringResource(AppSettings.effectiveSearchEngine.homeUrlRes)
                             val baseUrlRes = stringResource(AppSettings.effectiveSearchEngine.baseUrlRes)
@@ -1073,7 +1098,7 @@ fun MainScreen(
 
                 // Feedback visivo
                 AnimatedVisibility(
-                    visible = feedbackMessage != null,
+                    visible = feedbackMessage != null && (isAutomotive || !PhonePip.active.value),
                     enter = fadeIn(),
                     exit = fadeOut(),
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp).zIndex(99f),

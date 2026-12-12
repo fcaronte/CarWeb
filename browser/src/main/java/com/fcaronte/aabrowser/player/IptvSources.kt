@@ -28,7 +28,10 @@ object IptvSources {
     /** Le pagine che hanno delle liste, salvate ognuna per conto suo. */
     enum class Section(internal val key: String) { TV("sources"), RADIO("radio_sources"), PODCAST("podcast_sources") }
 
-    /** [url]: indirizzo M3U/server Xtream/feed RSS, URI del documento per [Type.LOCAL_M3U], codice del Paese. */
+    /**
+     * [url]: indirizzo M3U/server Xtream/feed RSS, URI del documento per [Type.LOCAL_M3U], codice del Paese. [epg]: l'indirizzo
+     * XMLTV scritto dall'utente per le liste TV, vuoto se non c'è.
+     */
     data class Source(
         val id: String,
         val type: Type,
@@ -36,6 +39,7 @@ object IptvSources {
         val url: String,
         val username: String = "",
         val password: String = "",
+        val epg: String = "",
     ) {
         val isPlaylist: Boolean get() = type != Type.DEFAULT_COUNTRY && type != Type.COUNTRY
     }
@@ -71,6 +75,7 @@ object IptvSources {
                     url = item.optString("url"),
                     username = item.optString("username"),
                     password = item.optString("password"),
+                    epg = item.optString("epg"),
                 )
             }
         } catch (_: Exception) {
@@ -143,8 +148,10 @@ object IptvSources {
         url: String,
         username: String = "",
         password: String = "",
+        epg: String = "",
     ) {
         val address = url.trim().let { if (it.contains("://")) it else "http://$it" }.trimEnd('/')
+        val guide = epg.trim().let { if (it.isEmpty() || it.contains("://")) it else "http://$it" }
         val source = Source(
             id = UUID.randomUUID().toString(),
             type = type,
@@ -152,6 +159,7 @@ object IptvSources {
             url = address,
             username = username.trim(),
             password = password,
+            epg = guide,
         )
         save(context, section, savedSources(context, section) + source)
     }
@@ -242,6 +250,7 @@ object IptvSources {
                     .put("url", source.url)
                     .put("username", source.username)
                     .put("password", source.password)
+                    .put("epg", source.epg)
             )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString(section.key, array.toString()) }

@@ -22,6 +22,8 @@ import com.fcaronte.aabrowser.ui.MainScreen
 import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 import com.fcaronte.aabrowser.web.SitePermissions
 import com.fcaronte.aabrowser.web.WebLocation
+import android.content.res.Configuration
+import androidx.lifecycle.Lifecycle
 
 class MainActivity : ComponentActivity() {
 
@@ -66,6 +68,14 @@ class MainActivity : ComponentActivity() {
         }
 
         checkAndRequestAppPermissions()
+    }
+
+    // Finestrella chiusa dalla sua X: la schermata è ferma (CREATED), non torna davanti
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        com.fcaronte.aabrowser.ui.PhonePip.changed(
+            isInPictureInPictureMode, closedByUser = lifecycle.currentState == Lifecycle.State.CREATED
+        )
     }
 
     override fun onNewIntent(intent: Intent) {

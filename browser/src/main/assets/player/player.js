@@ -816,6 +816,10 @@
         video: media,
         strings: config.zoom,
         isVideo: () => kindOf(current) === 'video',
+        cockpit: () => (current && kindOf(current) === 'video'
+            ? { src: withToken('/media/' + current.id), kind: 'file', title: current.name, seconds: media.currentTime }
+            : null),
+        cockpitSent: () => media.pause(),
     });
 
     // --- Comandi ---

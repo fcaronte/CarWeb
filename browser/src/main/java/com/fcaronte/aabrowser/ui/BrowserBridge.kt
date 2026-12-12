@@ -16,7 +16,10 @@ import com.fcaronte.aabrowser.adblock.PopupGuard
 import com.fcaronte.aabrowser.web.PageBridge
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
 import java.util.concurrent.atomic.AtomicLong
+import com.fcaronte.aabrowser.utils.DiagnosticLog
+import com.fcaronte.aabrowser.web.VideoCover
 import java.util.concurrent.atomic.AtomicReference
+import com.fcaronte.aabrowser.web.MediaCommandScripts
 
 /**
  * The `AndroidBridge` that the pages of a Main tab can call (media state, metadata, new tabs and popups, DAZN, SponsorBlock...).
@@ -45,6 +48,8 @@ internal class BrowserBridge(
     private val passengerField: () -> Pair<String, String>?,
     private val suppressInputPopupUntil: () -> Long,
     private val showInputPopup: () -> Unit,
+    private val isFullscreen: () -> Boolean,
+    private val closeFullscreen: () -> Unit,
     private val setPopupUrl: (String?) -> Unit,
     private val setPopupWebView: (WebView?) -> Unit,
 ) : PageBridge() {
@@ -80,6 +85,45 @@ internal class BrowserBridge(
             }
         }
     }
+
+    // Il tasto della finestrella nelle barre dei video (video-zoom.js, video-fit.js): solo la Main sul telefono
+    @JavascriptInterface
+    @Suppress("unused")
+    fun pipAvailable(): Boolean = PhonePip.available(activity)
+
+    // Solo subito dopo un tocco, con un video a schermo intero o nella pagina
+    @JavascriptInterface
+    @Suppress("unused")
+    fun enterPip(width: Int, height: Int, playing: Boolean) {
+        if (!pipAvailable() || !recentTapFor("enterPip")) return
+        webView.post {
+            val host = activity
+            if (host == null) return@post
+            // Prima il video si prende tutta la pagina, poi la schermata rimpicciolisce
+            webView.evaluateJavascript(VideoCover.script(context, "fit", sound = false, keepPlaying = playing) + VideoCover.FOUND_SCRIPT) { found ->
+                // Senza schermo intero serve un video nella pagina, altrimenti nella finestrella finirebbe la pagina
+                if (found != "true" && !isFullscreen()) {
+                    webView.evaluateJavascript(VideoCover.OFF_SCRIPT, null)
+                    return@evaluateJavascript
+                }
+                PhonePip.enter(host, width, height) { closed ->
+                    // Prima si toglie la copertura, che altrimenti farebbe ripartire il video appena fermato
+                    webView.evaluateJavascript(VideoCover.OFF_SCRIPT, null)
+                    if (closed) webView.evaluateJavascript(MediaCommandScripts.PAUSE_SCRIPT, null)
+                    // Tornando dalla finestrella il lettore resta con le misure di prima (video deformato): si esce dallo
+                    // schermo intero come con Indietro, e la pagina si rifà da sé
+                    closeFullscreen()
+                }
+                // Nel registro le misure dentro la finestrella (mai indirizzi): se l'immagine è sbagliata si vede perché
+                webView.postDelayed({
+                    webView.evaluateJavascript(PIP_STATE_SCRIPT) { DiagnosticLog.i("PhonePip", "inside: $it playing asked=$playing") }
+                }, 1500)
+            }
+        }
+    }
+
+    private val PIP_STATE_SCRIPT = "(function(){var v=document.querySelector('video[data-aab-cockpit]');" +
+        "var r=v&&v.getBoundingClientRect();return innerWidth+'x'+innerHeight+(v&&v.paused?' paused':' playing')+' video='+(r?[r.left,r.top,r.width,r.height].map(Math.round).join(','):'none')})()"
 
     // Un tocco sulla scritta rossa «Shizuku non è avviato» (pagina Altre App): sul telefono apre l'app di
     // Shizuku per avviarla e dice true; in auto false, e la pagina non fa niente

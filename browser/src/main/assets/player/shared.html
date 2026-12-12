@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CarWeb</title>
     <link rel="icon" href="/icon.svg">
+    <link rel="stylesheet" href="/video-zoom.css">
     <style>
         html, body { height: 100%; margin: 0; background: #000; color: #fff; }
         #viewer { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         #viewer img, #viewer video { display: block; width: 100%; height: 100%; object-fit: contain; }
         #viewer audio { width: min(720px, 90%); }
+        /* Il video con la barra di TV e Media (video-zoom.js), in alto: in basso ci sono i comandi del browser */
+        #viewer .stage { position: relative; width: 100%; height: 100%; }
+        #viewer .zoom-bar { top: 8px; bottom: auto; }
         #viewer p { margin: 24px; font: 20px/1.4 sans-serif; text-align: center; overflow-wrap: anywhere; }
     </style>
     <!-- Cosa mostrare, inserito dall'app quando serve la pagina (LocalPlayer) -->
@@ -18,6 +22,7 @@
 <body>
 <div id="viewer"></div>
 <!-- Foto, video e file audio condivisi dal telefono con "Condividi su CarWeb": i comandi sono quelli del browser -->
+<script src="/video-zoom.js"></script>
 <script>
     (function () {
         'use strict';
@@ -50,7 +55,23 @@
             title.textContent = config.name;
             viewer.appendChild(title);
         }
-        viewer.appendChild(element);
+        if (config.kind !== 'video') {
+            viewer.appendChild(element);
+            return;
+        }
+        // Lo schermo intero è quello della barra (tiene il modo dell'immagine e permette la finestrella)
+        element.setAttribute('controlsList', 'nofullscreen');
+        const stage = document.createElement('div');
+        stage.className = 'stage';
+        stage.appendChild(element);
+        viewer.appendChild(stage);
+        window.AABVideoZoom.attach({
+            stage,
+            video: element,
+            strings: config.zoom,
+            cockpit: () => ({ src: config.src, kind: 'file', title: config.name, seconds: element.currentTime || 0 }),
+            cockpitSent: () => element.pause(),
+        });
     })();
 </script>
 </body>

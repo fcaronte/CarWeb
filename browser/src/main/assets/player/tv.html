@@ -6,6 +6,7 @@
     <title>CarWeb TV</title>
     <link rel="icon" href="/icon.svg">
     <link rel="stylesheet" href="/player.css">
+    <link rel="stylesheet" href="/video-zoom.css">
     <link rel="stylesheet" href="/tv.css">
     <!-- Colori Material You del telefono, inseriti dall'app (vuoto = colori di player.css) -->
     <style>/*AAB_THEME*/</style>
@@ -58,7 +59,8 @@
                 </button>
                 <div class="zap-middle">
                     <div class="zap-strip" id="zapStrip"></div>
-                    <div class="zap-status" id="zapStatus"></div>
+                    <div class="zap-status zap-on-air" id="zapStatus"></div>
+                    <div class="zap-status" id="zapNext2"></div>
                 </div>
                 <button class="zoom-button" id="zapNext">
                     <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
@@ -117,6 +119,7 @@
 <script src="/lib/hls.min.js"></script>
 <script src="/lib/mpegts.min.js"></script>
 <script src="/video-zoom.js"></script>
+<script src="/stream.js"></script>
 <script src="/store.js"></script>
 <script src="/lists.js"></script>
 <script src="/recover.js"></script>

@@ -1,9 +1,15 @@
+• Modalità diretta, Android Auto dentro CarWeb (sperimentale, spento di serie): CarWeb apre il vero Android Auto e gli fa da autoradio. Così le app di terzi pensate per l'auto compaiono senza bisogno di installarle con KingInstaller: basta avere attive le «Origini sconosciute» di Android Auto, come al solito.
+• Come si avvia: 1) in Impostazioni > Modalità diretta accendi «Android Auto dentro CarWeb» e accetta l'avviso sul certificato che viene scaricato; 2) nelle impostazioni di Android Auto attiva la modalità sviluppatore e le «Origini sconosciute»; 3) avvia il server: «Avvia server dell'head unit» nel menu sviluppatore di Android Auto, oppure «Avvia il server» in CarWeb se hai Shizuku; 4) apri la tessera Android Auto nella home.
+• Aspetto a scelta: cambiando i DPI (e la risoluzione) cambia la disposizione di Android Auto, per esempio per avere la sidebar di lato. Si può anche aprirlo da solo a schermo intero in modalità diretta.
+• Modalità diretta più solida: migliorati il funzionamento a telefono spento e la riconnessione quando il collegamento cade.
+• Picture-in-picture (PiP) da smartphone: il video va in una finestrella sopra le altre app. Il tasto è nella barra del video in CarWeb Media e, sui siti, nella scritta che compare toccando il video a schermo intero. Su YouTube compare anche toccando il lettore, senza passare dallo schermo intero.
+• SponsorBlock: sulla barra di avanzamento di YouTube i pezzi che verranno saltati sono colorati (verde gli sponsor, altri colori per le altre categorie).
+• Invia al cockpit (sperimentale): il video di un sito passa sul quadro strumenti, nelle auto che lo offrono (Android Auto o modalità diretta). A schermo intero tocca il video e scegli «Cockpit»; dalla home lo metti in pausa o lo chiudi. Serve la Modalità passeggero; vale anche per la TV, i tuoi video in CarWeb Media e quelli condivisi dal telefono. Provato finora solo sul simulatore di autoradio. Il quadro è davanti a chi guida: non usarlo in movimento.
 • Notifiche dei messaggi in Android Auto: compaiono sopra qualsiasi app, anche quando non stai usando CarWeb; Android Auto le legge e rispondi a voce. Solo per le app che Android Auto non gestisce già. Si accende in Impostazioni > Telefono e messaggi > Avvisi a schermo con Android Auto.
 • Sidebar adattata alla nuova grafica di Android Auto, chiara o scura come lui (o a scelta tua), anche nella CarWeb principale, dove si accende dal tasto rotondo.
-• Android Auto dentro CarWeb (sperimentale, spento di serie): si accende in Impostazioni > Modalità diretta, dopo un avviso sul certificato che viene scaricato.
 • Ripresa automatica: quando l'auto si ricollega riparte quello che stava suonando (con «Riproduzione automatica media»).
 • Auto senza schermo da toccare: manopola, frecce e touchpad muovono un puntatore. Il telefono può fare da trackpad.
-• Guida TV: per i canali che la hanno si vede il programma in onda e quello successivo (dati di free-epg.de). Si spegne in Impostazioni > TV, Radio e Podcast.
+• Guida TV: per i canali che la hanno si vede il programma in onda e quello successivo (dati di free-epg.de, oppure la guida della tua lista: il suo indirizzo si può scrivere quando la aggiungi). Si spegne in Impostazioni > TV, Radio e Podcast.
 • Modalità diretta e mirroring senza tocchi: con due permessi dati una volta sola (con Shizuku o copiando i comandi) non viene più chiesto il consenso alla condivisione dello schermo, e la modalità diretta si collega da sola anche con Shizuku spento.
 • «Collega auto» e «Trackpad» anche nei pannelli rapidi del telefono.
 

@@ -36,11 +36,13 @@ import com.fcaronte.aabrowser.web.DaznProxy
 import com.fcaronte.aabrowser.web.MediaCommandScripts
 import com.fcaronte.aabrowser.web.PageBridge
 import com.fcaronte.aabrowser.web.UrlUtils
+import com.fcaronte.aabrowser.web.VideoCover
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
 import com.fcaronte.aabrowser.web.addCommonPageScripts
 import com.fcaronte.aabrowser.utils.DiagnosticLog as Log
 import org.json.JSONObject
 import org.json.JSONTokener
+import com.fcaronte.aabrowser.pages.LocalPlayer
 
 /**
  * "Invia al cockpit": una WebView su un display virtuale che scrive nella [Surface] del cluster di Android Auto (o nel
@@ -199,6 +201,8 @@ class CockpitWebHost(
     private val client = object : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             if (request.isForMainFrame) pageHost = request.url.host
+            // La pagina del video di CarWeb Media e i suoi file (dati col token, come nelle altre schermate)
+            LocalPlayer.intercept(context, request)?.let { return it }
             if (AdBlockHost.shouldBlock(request.url.toString(), pageHost)) return AdBlockHost.blockedResponse(request)
             return DaznProxy.preflightResponse(request) ?: super.shouldInterceptRequest(view, request)
         }
@@ -230,7 +234,7 @@ class CockpitWebHost(
                 isDesktopMode = false,
                 isTabActive = true
             )
-            view.evaluateJavascript(coverScript(), null)
+            view.evaluateJavascript(VideoCover.script(context, CockpitSource.fit, sound = true), null)
             startPlayback(view)
         }
 
@@ -288,10 +292,6 @@ class CockpitWebHost(
             return true
         }
     }
-
-    private fun coverScript(): String =
-        context.assets.open("scripts/cockpit-player.js").bufferedReader().use { it.readText() }
-            .replace("/*AAB_ARGS*/null", "{fit:'${CockpitSource.fit}'}")
 
     private companion object {
         const val TAG = "CockpitWebHost"

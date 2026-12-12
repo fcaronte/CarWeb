@@ -367,6 +367,11 @@ fun BrowserScreen(
     var isListening by remember { mutableStateOf(value = false) }
     var customView by remember { mutableStateOf<android.view.View?>(null) }
     var customViewCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
+    fun closeFullscreen() {
+        customViewCallback?.onCustomViewHidden()
+        customView = null
+        customViewCallback = null
+    }
     var popupWebView by remember { mutableStateOf<WebView?>(null) }
     var popupUrl by remember { mutableStateOf<String?>(null) }
 
@@ -494,7 +499,8 @@ fun BrowserScreen(
                         it.invalidate()
                     }
                     // La scheda visibile deve tornare a disegnare, altrimenti la si nasconde e rimostra
-                    webViewReference?.takeIf { currentIsTabActive }?.let { PageResumeCheck(it).start() }
+                    // Con il video ancora a schermo intero (si torna dalla finestrella) la pagina non va toccata
+                    webViewReference?.takeIf { currentIsTabActive && customView == null }?.let { PageResumeCheck(it).start() }
                     if (currentIsTabActive) WideMirror.show(tabId, webViewReference, mediaSessionManager)
                     if (isFullscreenPending) {
                         isFullscreenPending = false
@@ -505,13 +511,12 @@ fun BrowserScreen(
                     }
                 }
                 Lifecycle.Event.ON_PAUSE -> {
-                    // A schermo intero in background la riproduzione si fermava: si esce e al ritorno si rientra
-                    if (customView != null) {
+                    // A schermo intero in background la riproduzione si fermava: si esce e al ritorno si rientra.
+                    // Non per la finestrella (anche lei è una pausa): lì il video resta a schermo intero
+                    if (customView != null && activity?.isInPictureInPictureMode != true) {
                         AppLog.d("##BrowserScreen", "App paused, exiting fullscreen and marking as pending")
                         isFullscreenPending = true
-                        customViewCallback?.onCustomViewHidden()
-                        customView = null
-                        customViewCallback = null
+                        closeFullscreen()
                     }
                 }
                 else -> {}
@@ -601,9 +606,7 @@ fun BrowserScreen(
         if (isTabActive && backTrigger > lastProcessedBackTrigger) {
             lastProcessedBackTrigger = backTrigger
             if (customView != null) {
-                customViewCallback?.onCustomViewHidden()
-                customView = null
-                customViewCallback = null
+                closeFullscreen()
                 return@LaunchedEffect
             }
             val webView = webViewReference
@@ -731,6 +734,8 @@ fun BrowserScreen(
                                 context = context,
                                 tabId = tabId,
                                 activity = activity,
+                                isFullscreen = { customView != null },
+                                closeFullscreen = { closeFullscreen() },
                                 lifecycleOwner = lifecycleOwner,
                                 mediaSessionManager = mediaSessionManager,
                                 fileChooser = fileChooser,

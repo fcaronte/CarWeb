@@ -14,6 +14,7 @@ import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.smartphone.VirtualAppAudio
 import com.fcaronte.aabrowser.utils.AppLog
 import org.json.JSONObject
+import com.fcaronte.aabrowser.cockpit.CockpitMedia
 
 /**
  * The part of the `AndroidBridge` that a Main tab ([com.fcaronte.aabrowser.ui.BrowserBridge]) and a page of the Wide answer in the
@@ -266,6 +267,16 @@ internal abstract class PageBridge {
         if (!cockpitAvailable() || !UrlUtils.isWebUrl(url) || !recentTapFor("sendToCockpit")) return false
         if (!Uri.parse(url).host.equals(hostOfPage(), ignoreCase = true)) return false
         CockpitSource.start(url, if (seconds.isFinite()) seconds else 0f)
+        return true
+    }
+
+    // Lo stesso per i video di CarWeb Media (video-zoom.js, shared.html): solo dalle pagine dell'app e solo file dell'app
+    @JavascriptInterface
+    @Suppress("unused")
+    fun sendMediaToCockpit(src: String, kind: String, title: String, seconds: Float): Boolean {
+        if (!cockpitAvailable() || !LocalPlayer.isPlayerHost(hostOfPage()) || !recentTapFor("sendToCockpit")) return false
+        if (!CockpitMedia.isAppVideo(src, kind)) return false
+        CockpitMedia.send(src, kind, title, seconds)
         return true
     }
 }

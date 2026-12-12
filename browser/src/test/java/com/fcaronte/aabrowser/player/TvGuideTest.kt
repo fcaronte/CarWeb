@@ -31,4 +31,18 @@ class TvGuideTest {
         assertNull(guide.lookup("Rai1.de", "Rai 1", now))
         assertNull(guide.lookup("", "Rai 2", now))
     }
+
+    // La guida di una lista (nessun Paese): per nome anche se il tvg-id è di un altro Paese
+    @Test fun listGuide() {
+        val own = TvGuide.parse(xml.byteInputStream(), "", now - 3 * 3600_000L, now + 18 * 3600_000L)
+        assertEquals("Show & Co", own.lookup("Rai1.de", "Rai 1", now)!!.first.title)
+    }
+
+    @Test fun headerOfTheList() {
+        assertEquals(
+            listOf("https://a.example/g.xml.gz", "http://b.example/g.xml"),
+            IptvLibrary.guideUrlsOf("""#EXTM3U url-tvg="https://a.example/g.xml.gz, http://b.example/g.xml,file:///x" x-other="y"""")
+        )
+        assertEquals(emptyList<String>(), IptvLibrary.guideUrlsOf("#EXTM3U"))
+    }
 }

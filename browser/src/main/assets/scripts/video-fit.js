@@ -22,6 +22,8 @@
     let host = null;            // la scritta
     let button = null;
     let cockpitButton = null;
+    let pipButton = null;
+    let inlineVideo = null;     // il video fuori dallo schermo intero su cui è comparso il tasto della finestrella
     let hideTimer = 0;
     let resizeObserver = null;
     let lastLogged = '';
@@ -168,7 +170,21 @@
         });
         cockpitButton = makeButton(sendToCockpit);
         cockpitButton.textContent = labels.cockpit || 'Cockpit';
-        row.append(button, cockpitButton);
+        let playing = false;
+        pipButton = makeButton(() => {
+            // La scritta non deve finire nella finestrella
+            const video = target || inlineVideo;
+            hide();
+            if (video) setTimeout(() => window.AndroidBridge.enterPip(video.videoWidth || 0, video.videoHeight || 0, playing), 100);
+            return true;
+        });
+        pipButton.textContent = 'PiP';
+        // Come stava il video prima del tocco sul tasto: se andava, deve continuare anche nella finestrella
+        pipButton.addEventListener('pointerdown', () => {
+            const video = target || inlineVideo;
+            playing = !!video && !video.paused;
+        });
+        row.append(button, cockpitButton, pipButton);
         shadow.appendChild(row);
     }
 
@@ -177,6 +193,15 @@
     function cockpitAvailable() {
         try {
             return window === window.top && !!window.AndroidBridge && window.AndroidBridge.cockpitAvailable() === true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    // La finestrella (picture-in-picture) c'è solo nella Main sul telefono: lo dice l'app
+    function pipAvailable() {
+        try {
+            return !!window.AndroidBridge && window.AndroidBridge.pipAvailable() === true;
         } catch (_) {
             return false;
         }
@@ -206,8 +231,8 @@
         item.addEventListener('click', (event) => {
             event.stopPropagation();
             event.preventDefault();
-            onTap();
-            show();
+            // true: la scritta non va rimessa
+            if (!onTap()) show();
         });
         return item;
     }
@@ -220,13 +245,43 @@
         const parent = fullscreen === document.documentElement && document.body ? document.body : fullscreen;
         if (host.parentNode !== parent) parent.appendChild(host);
         log('label shown in ' + describe(parent));
+        inlineVideo = null;
+        button.hidden = false;
+        host.style.top = '12px';
+        host.style.left = '50%';
         button.textContent = labels[mode] || mode;
         cockpitButton.hidden = !cockpitAvailable();
+        pipButton.hidden = !pipAvailable();
         clearTimeout(hideTimer);
         hideTimer = setTimeout(hide, HIDE_MS);
     }
 
+    // YouTube senza schermo intero: toccando il lettore compare, in alto al centro del video, il solo tasto della finestrella
+    function showInline(x, y) {
+        if (!/(^|\.)youtube\.com$/.test(location.hostname) || window !== window.top || !document.body) return;
+        const video = largestVideo(document);
+        const rect = video && video.getBoundingClientRect();
+        if (!rect || rect.width < 200 || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
+        if (!pipAvailable()) return;
+        if (!host) makeLabel();
+        if (host.parentNode !== document.body) document.body.appendChild(host);
+        inlineVideo = video;
+        button.hidden = true;
+        cockpitButton.hidden = true;
+        pipButton.hidden = false;
+        host.style.top = Math.max(0, rect.top + 8) + 'px';
+        host.style.left = (rect.left + rect.width / 2) + 'px';
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(hide, HIDE_MS);
+    }
+
+    // Il tasto è fermo sullo schermo: se la pagina scorre non sta più sul video
+    document.addEventListener('scroll', () => {
+        if (inlineVideo) hide();
+    }, { capture: true, passive: true });
+
     function hide() {
+        inlineVideo = null;
         clearTimeout(hideTimer);
         if (host) host.remove();
     }
@@ -276,8 +331,13 @@
     });
 
     // Un tocco a schermo intero mostra la scritta, insieme ai comandi del sito
-    document.addEventListener('pointerdown', () => {
-        if (!document.fullscreenElement) return;
+    document.addEventListener('pointerdown', (event) => {
+        // Il tocco sulla scritta stessa non la sposta
+        if (host && event.target === host) return;
+        if (!document.fullscreenElement) {
+            showInline(event.clientX, event.clientY);
+            return;
+        }
         if (target) show();
         else log('tap in fullscreen without a video');
     }, { capture: true, passive: true });

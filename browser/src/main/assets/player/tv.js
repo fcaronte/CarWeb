@@ -24,6 +24,7 @@
     // Il pannello del cambio canale a schermo intero (tv.html): la fila dei canali e lo stesso messaggio della pagina
     const zapStrip = byId('zapStrip');
     const zapStatus = byId('zapStatus');
+    const zapFollowing = byId('zapNext2');
 
     // { source, group (indice o 'fav'), last: canale con la sua lista (s), favs: [canali, ognuno con la sua lista (s)] }
     const state = readState();
@@ -82,11 +83,12 @@
         paintZapStatus();
     }
 
-    // A schermo intero il messaggio sotto il riquadro non si vede: lo ripete il pannello del cambio canale. Senza
-    // messaggi, lì c'è il programma che segue quello in onda
+    // A schermo intero quello sotto il riquadro non si vede: il pannello del cambio canale ripete il messaggio, e la guida
+    // del canale in onda (programma di adesso e quello dopo)
     function paintZapStatus() {
         const item = current && guideOf(current);
-        ticker(zapStatus, notice || (item && item.n ? nextText(item) : ''));
+        ticker(zapStatus, notice || (item ? nowText(item) : ''));
+        ticker(zapFollowing, item && item.n ? nextText(item) : '');
     }
 
     // Una scritta più lunga del suo spazio scorre avanti e indietro. La stessa scritta nello stesso spazio non ricomincia
@@ -126,13 +128,17 @@
         return item && Date.now() < item.e ? item : null;
     }
 
+    function nowText(item) {
+        return clock.format(item.s) + ' – ' + clock.format(item.e) + ' · ' + item.t;
+    }
+
     function nextText(item) {
         return S.guideNext + ' ' + clock.format(item.ns) + ' · ' + item.n;
     }
 
     function paintGuide() {
         const item = current && guideOf(current);
-        ticker(byId('guideNow'), item ? clock.format(item.s) + ' – ' + clock.format(item.e) + ' · ' + item.t : '');
+        ticker(byId('guideNow'), item ? nowText(item) : '');
         ticker(byId('guideNext'), item && item.n ? nextText(item) : '');
         paintZapStatus();
     }
@@ -598,41 +604,29 @@
         });
     }
 
+    let playing = null; // l'indirizzo (dell'app) e il tipo dello stream in onda, per mandarlo sul cockpit
+
     function start(info) {
-        if (info.kind === 'hls' && window.Hls && Hls.isSupported()) {
-            hls = new Hls({ backBufferLength: 30, maxBufferLength: 30 });
-            hls.on(Hls.Events.ERROR, (event, data) => {
-                if (!data.fatal) return;
+        playing = info;
+        ({ hls, ts } = window.AABStream.open(media, info, {
+            hls: (player, data) => {
                 // Un tentativo di ripresa, poi il messaggio
                 if (!retried && data.type === Hls.ErrorTypes.NETWORK_ERROR) {
                     retried = true;
-                    hls.startLoad();
+                    player.startLoad();
                 } else if (!retried && data.type === Hls.ErrorTypes.MEDIA_ERROR) {
                     retried = true;
-                    hls.recoverMediaError();
+                    player.recoverMediaError();
                 } else {
                     showMessage(S.unavailable);
                     recover.error(Date.now());
                 }
-            });
-            hls.loadSource(info.url);
-            hls.attachMedia(media);
-        } else if ((info.kind === 'ts' || info.kind === 'flv') && window.mpegts && mpegts.getFeatureList().mseLivePlayback) {
-            ts = mpegts.createPlayer(
-                { type: info.kind === 'flv' ? 'flv' : 'mpegts', isLive: true, url: info.url },
-                { enableWorker: false, lazyLoad: false, autoCleanupSourceBuffer: true }
-            );
-            ts.on(mpegts.Events.ERROR, () => {
+            },
+            ts: () => {
                 showMessage(S.unavailable);
                 recover.error(Date.now());
-            });
-            ts.attachMediaElement(media);
-            ts.load();
-        } else {
-            media.src = info.url;
-        }
-        const attempt = media.play();
-        if (attempt && attempt.catch) attempt.catch(() => {});
+            },
+        }));
     }
 
     // Play: l'ultimo canale, mostrato all'apertura, parte al primo tocco; altrimenti riprende
@@ -705,6 +699,7 @@
         }
         // Le misure ci sono solo con le schede nella pagina
         zapStrip.querySelectorAll('.zap-now').forEach((now) => ticker(now, now.dataset.title));
+        paintZapStatus();
         // Le schede in vista: quello che manca arriva tra poco e la fila si ridisegna
         loadGuide(items.slice(start, start + count));
     }
@@ -757,6 +752,14 @@
         video: media,
         strings: config.zoom,
         isVideo: () => document.body.classList.contains('has-video') || (!!current && !!document.fullscreenElement),
+        cockpit: () => (current && playing && (hls || ts || media.getAttribute('src'))
+            ? { src: playing.url, kind: playing.kind, title: current.n, seconds: 0 }
+            : null),
+        // Lo stream si chiude del tutto: con un abbonamento da una connessione sola il cockpit resterebbe fuori
+        cockpitSent: () => {
+            userPause();
+            stopPlayer();
+        },
     });
 
     // Cambio canale a schermo intero: ⏮ ⏭ cambiano di uno (gli stessi canali di ⏮ ⏭ di sotto: l'elenco mostrato), «‹‹» e «››» scorrono

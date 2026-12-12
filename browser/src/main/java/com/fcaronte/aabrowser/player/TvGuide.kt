@@ -10,8 +10,6 @@ import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.PushbackInputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.text.Normalizer
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -20,9 +18,11 @@ import java.util.zip.GZIPInputStream
 import javax.xml.parsers.SAXParserFactory
 
 /**
- * Guida TV (programma in onda e successivo) per la TV di CarWeb Media: il file XMLTV del Paese dell'app, scaricato da
+ * Guida TV (programma in onda e successivo) per la TV di CarWeb Media: i file XMLTV della lista (l'indirizzo scritto
+ * dall'utente, o quelli che l'M3U dichiara) e, per i canali che lì non ci sono, quello del Paese dell'app scaricato da
  * free-epg.de (servizio di terzi: niente nel repository né nell'APK). Si tiene in memoria solo la finestra di ore vicine,
- * rinnovata ogni 6 ore. I canali si riconoscono dal `tvg-id` della lista, altrimenti dal nome.
+ * rinnovata ogni 6 ore. I canali si riconoscono dal `tvg-id` della lista, altrimenti dal nome. Gli indirizzi possono
+ * contenere credenziali: mai nel registro.
  */
 internal object TvGuide {
     private const val TAG = "TvGuide"
@@ -33,6 +33,7 @@ internal object TvGuide {
     private const val AHEAD_MS = 18 * 3600_000L
     private const val MAX_BYTES = 200L * 1024 * 1024
     private const val MAX_TITLE = 200
+    private const val MAX_CACHED = 4
 
     class Programme(val start: Long, val stop: Long, val title: String)
 
@@ -41,11 +42,12 @@ internal object TvGuide {
 
         /** Il programma in onda a [now] e quello dopo; null se il canale non è nella guida o non ha niente in onda. */
         fun lookup(tvgId: String, name: String, now: Long): Pair<Programme, Programme?>? {
-            val id = tvgId.substringBefore('@').trim().lowercase(Locale.ROOT)
-            var programmes = byId[id]
-            // Per nome solo se la lista non dice che il canale è di un altro Paese
+            val full = tvgId.trim().lowercase(Locale.ROOT)
+            val id = full.substringBefore('@')
+            var programmes = byId[full] ?: byId[id]
+            // Nella guida di un Paese, per nome solo se la lista non dice che il canale è di un altro
             val suffix = id.substringAfterLast('.', "")
-            if (programmes == null && (suffix.isEmpty() || suffix == country)) programmes = byId[byName[normalize(name)]]
+            if (programmes == null && (country.isEmpty() || suffix.isEmpty() || suffix == country)) programmes = byId[byName[normalize(name)]]
             val current = programmes?.firstOrNull { it.start <= now && now < it.stop } ?: return null
             return current to programmes.firstOrNull { it.start >= current.stop }
         }
@@ -117,59 +119,76 @@ internal object TvGuide {
         return Guide(country, programmes, names)
     }
 
-    private class Loaded(val country: String, val guide: Guide, val at: Long)
+    private class Loaded(val guide: Guide, val at: Long)
 
-    @Volatile private var loaded: Loaded? = null
-    @Volatile private var loading = false
-    @Volatile private var failedAt = 0L
+    // Per indirizzo
+    private val loaded = HashMap<String, Loaded>()
+    private val loading = HashSet<String>()
+    private val failedAt = HashMap<String, Long>()
 
     private fun countryFor(context: Context): String {
         val code = RadioApi.countryCodeFor(AppLocale.wrap(context).resources.configuration.locales[0]).lowercase(Locale.ROOT)
         return if (code == "gb") "uk" else code
     }
 
-    /** La guida se c'è (anche vecchia mentre si rinnova); altrimenti la scarica in sottofondo e [second] dice di riprovare. */
+    /**
+     * Le guide che ci sono (anche vecchie mentre si rinnovano), prima quelle della lista ([own]) e in fondo quella del
+     * Paese; quelle che mancano si scaricano in sottofondo e [second] dice di riprovare.
+     */
     @Synchronized
-    fun current(context: Context): Pair<Guide?, Boolean> {
+    fun current(context: Context, own: List<String>): Pair<List<Guide>, Boolean> {
         val country = countryFor(context)
+        val wanted = own.map { it to "" } + ("$BASE_URL$country.xml.gz" to country)
         val now = System.currentTimeMillis()
-        val cached = loaded?.takeIf { it.country == country }
-        if ((cached == null || now - cached.at >= CACHE_MS) && !loading && now - failedAt >= RETRY_MS) {
-            loading = true
-            Thread({ load(country) }, "TvGuide").start()
+        var pending = false
+        val guides = wanted.mapNotNull { (url, guideCountry) ->
+            val cached = loaded[url]
+            if ((cached == null || now - cached.at >= CACHE_MS) && url !in loading && now - (failedAt[url] ?: 0L) >= RETRY_MS) {
+                loading.add(url)
+                Thread({ load(url, guideCountry) }, "TvGuide").start()
+            }
+            if (cached == null && url in loading) pending = true
+            cached?.guide
         }
-        return cached?.guide to (cached == null && loading)
+        return guides to pending
     }
 
-    private fun load(country: String) {
+    // [country] vuoto: una guida della lista
+    private fun load(url: String, country: String) {
+        val label = country.ifEmpty { "a list" }
+        var guide: Guide? = null
         try {
-            val connection = URL("$BASE_URL$country.xml.gz").openConnection() as HttpURLConnection
-            connection.connectTimeout = 10_000
-            connection.readTimeout = 30_000
-            try {
-                if (connection.responseCode >= 400) throw IOException("HTTP ${connection.responseCode}")
+            IptvProxy.open(url).use { upstream ->
+                if (upstream.status >= 400) throw IOException("HTTP ${upstream.status}")
                 // Il server comprime nel trasporto (lo scioglie HttpURLConnection) o dà il file già compresso
-                val raw = PushbackInputStream(connection.inputStream, 2)
+                val raw = PushbackInputStream(upstream.stream, 2)
                 val magic = ByteArray(2)
                 val read = raw.read(magic)
                 if (read > 0) raw.unread(magic, 0, read)
                 val stream = if (read == 2 && magic[0] == 0x1f.toByte() && magic[1] == 0x8b.toByte()) GZIPInputStream(raw) else raw
                 val now = System.currentTimeMillis()
-                val guide = parse(Limited(stream), country, now - PAST_MS, now + AHEAD_MS)
-                loaded = Loaded(country, guide, now)
-                DiagnosticLog.i(TAG, "guide for $country: ${guide.channels} channels")
-            } finally {
-                connection.disconnect()
+                guide = parse(Limited(stream), country, now - PAST_MS, now + AHEAD_MS)
             }
         } catch (e: Exception) {
-            failedAt = System.currentTimeMillis()
-            DiagnosticLog.w(TAG, "guide for $country not loaded: ${e.javaClass.simpleName}")
+            DiagnosticLog.w(TAG, "guide for $label not loaded: ${e.javaClass.simpleName}")
         } catch (e: OutOfMemoryError) {
-            failedAt = System.currentTimeMillis()
-            DiagnosticLog.w(TAG, "guide for $country too big")
-        } finally {
-            loading = false
+            DiagnosticLog.w(TAG, "guide for $label too big")
         }
+        store(url, guide)
+        guide?.let { DiagnosticLog.i(TAG, "guide for $label: ${it.channels} channels") }
+    }
+
+    @Synchronized
+    private fun store(url: String, guide: Guide?) {
+        loading.remove(url)
+        val now = System.currentTimeMillis()
+        if (guide == null) {
+            failedAt[url] = now
+            return
+        }
+        failedAt.remove(url)
+        loaded[url] = Loaded(guide, now)
+        while (loaded.size > MAX_CACHED) loaded.remove(loaded.minBy { it.value.at }.key)
     }
 
     private class Limited(stream: InputStream) : FilterInputStream(stream) {

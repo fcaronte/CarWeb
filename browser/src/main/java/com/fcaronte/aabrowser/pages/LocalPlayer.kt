@@ -46,6 +46,7 @@ import com.fcaronte.aabrowser.player.SharedMedia
 import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.update.GitHubRepo
+import com.fcaronte.aabrowser.cockpit.CockpitMedia
 
 /**
  * Lettore multimediale locale dell'app (pagina in assets/player), uguale nella Main e nella Wide.
@@ -107,12 +108,16 @@ object LocalPlayer {
         return try {
             when {
                 path == "/" || path == "/index.html" -> page(context)
+                // Il video di CarWeb Media mandato sul cockpit
+                path == CockpitMedia.PATH -> cockpitPage(context)
                 path == "/player.js" -> asset(context, "player/player.js", "application/javascript")
                 path == "/player.css" -> asset(context, "player/player.css", "text/css")
                 path == "/lyrics.js" -> asset(context, "player/lyrics.js", "application/javascript")
                 path == "/track-parser.js" -> asset(context, "player/track-parser.js", "application/javascript")
                 path == "/lists.js" -> asset(context, "player/lists.js", "application/javascript")
                 path == "/store.js" -> asset(context, "player/store.js", "application/javascript")
+                path == "/video-zoom.css" -> asset(context, "player/video-zoom.css", "text/css")
+                path == "/stream.js" -> asset(context, "player/stream.js", "application/javascript")
                 path == "/video-zoom.js" -> asset(context, "player/video-zoom.js", "application/javascript")
                 path == "/effects.js" -> asset(context, "player/effects.js", "application/javascript")
                 path == "/recover.js" -> asset(context, "player/recover.js", "application/javascript")
@@ -298,6 +303,7 @@ object LocalPlayer {
         .put("fill", context.getString(R.string.video_fill))
         .put("stretch", context.getString(R.string.video_stretch))
         .put("fullscreen", context.getString(R.string.video_fullscreen))
+        .put("cockpit", context.getString(R.string.cockpit_send))
 
     private fun page(appContext: Context): WebResourceResponse {
         // Nella Wide il context ha la lingua del telefono: i testi vanno nella lingua dell'app
@@ -516,6 +522,7 @@ object LocalPlayer {
             .put("name", item?.name.orEmpty())
             .put("src", if (item == null) JSONObject.NULL else "/api/shared?id=${item.id}&t=$token")
             .put("unavailable", context.getString(R.string.share_to_car_unavailable))
+            .put("zoom", videoZoomStrings(context))
         val html = context.assets.open("player/shared.html").bufferedReader().use { it.readText() }
             .replace("/*AAB_CONFIG*/", "window.AAB_SHARED = $config;")
         return response(
@@ -523,6 +530,16 @@ object LocalPlayer {
             "text/html",
             mapOf("Cache-Control" to "no-store", "X-Frame-Options" to "DENY")
         )
+    }
+
+    private fun cockpitPage(context: Context): WebResourceResponse {
+        val item = CockpitMedia.item ?: return status(404, "Not Found")
+        val config = JSONObject().put("src", item.src).put("kind", item.kind).put("title", item.title)
+            .put("seconds", item.seconds.toDouble())
+        val html = context.assets.open("player/cockpit.html").bufferedReader().use { it.readText() }
+            // Il titolo di un canale viene dalla lista: non deve poter chiudere lo script
+            .replace("/*AAB_CONFIG*/", "window.AAB_COCKPIT = ${config.toString().replace("<", "\\u003c")};")
+        return response(html.toByteArray(Charsets.UTF_8), "text/html", mapOf("Cache-Control" to "no-store", "X-Frame-Options" to "DENY"))
     }
 
     private fun sharedFile(context: Context, id: String?, request: WebResourceRequest): WebResourceResponse {

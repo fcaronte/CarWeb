@@ -62,7 +62,7 @@ internal object IptvApi {
             "/api/tv/groups" -> withLineup(context, source, url.getQueryParameter("refresh") == "1", ::groups)
             "/api/tv/channels" -> withLineup(context, source, false) { channels(it, url) }
             "/api/tv/play" -> withLineup(context, source, false) { play(it, url) }
-            "/api/tv/epg" -> withLineup(context, source, false) { guide(context, it, url) }
+            "/api/tv/epg" -> withLineup(context, source, false) { guide(context, source, it, url) }
             else -> null
         }
     }
@@ -134,15 +134,18 @@ internal object IptvApi {
     }
 
     // Programma in onda e successivo dei canali chiesti (quelli in vista): "loading" finché la guida si scarica
-    private fun guide(context: Context, lineup: IptvLibrary.Lineup, url: Uri): WebResourceResponse {
+    private fun guide(context: Context, source: IptvSources.Source?, lineup: IptvLibrary.Lineup, url: Uri): WebResourceResponse {
         if (!AppSettings.tvGuide.value) return json(JSONObject().put("state", "off"))
-        val (guide, loading) = TvGuide.current(context)
-        if (guide == null) return json(JSONObject().put("state", if (loading) "loading" else "none"))
+        // L'indirizzo scritto dall'utente vale più di quello che la lista dichiara
+        val own = source?.epg?.takeIf { it.isNotEmpty() }?.let { listOf(it) } ?: lineup.guideUrls
+        val (guides, loading) = TvGuide.current(context, own)
+        // Finché manca una guida si riprova: quella della lista arriva anche dopo quella del Paese
+        if (loading || guides.isEmpty()) return json(JSONObject().put("state", if (loading) "loading" else "none"))
         val items = JSONObject()
         val now = System.currentTimeMillis()
         url.getQueryParameter("ch").orEmpty().split(',').take(MAX_GUIDE_CHANNELS).forEach { key ->
             val channel = lineup.channel(key) ?: return@forEach
-            val (current, next) = guide.lookup(channel.tvgId, channel.name, now) ?: return@forEach
+            val (current, next) = guides.firstNotNullOfOrNull { it.lookup(channel.tvgId, channel.name, now) } ?: return@forEach
             val item = JSONObject().put("t", current.title).put("s", current.start).put("e", current.stop)
             if (next != null) item.put("n", next.title).put("ns", next.start)
             items.put(key, item)

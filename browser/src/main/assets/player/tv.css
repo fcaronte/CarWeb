@@ -120,6 +120,12 @@ body.has-video .art {
     color: rgba(255, 255, 255, 0.78);
 }
 
+.zap-status.zap-on-air {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+}
+
 .zap-status:empty {
     display: none;
 }

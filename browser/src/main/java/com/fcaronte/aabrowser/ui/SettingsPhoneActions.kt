@@ -215,8 +215,10 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
     }
 
     when (val shown = dialog) {
-        is PhoneDialog.Iptv -> IptvSourceDialog(shown.type, onDismiss = { dialog = null }) { name, url, username, password ->
-            IptvSources.add(context, shown.section, shown.type, name, url, username, password)
+        is PhoneDialog.Iptv -> IptvSourceDialog(
+            shown.type, withGuide = shown.section == IptvSources.Section.TV, onDismiss = { dialog = null }
+        ) { name, url, username, password, epg ->
+            IptvSources.add(context, shown.section, shown.type, name, url, username, password, epg)
             dialog = null
             refresh()
         }

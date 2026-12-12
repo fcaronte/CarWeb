@@ -34,7 +34,13 @@ object IptvLibrary {
     )
 
     /** [groups]: nomi dei gruppi, nell'ordine della lista ("" = canali senza gruppo). */
-    class Lineup(val groups: List<String>, val channels: List<Channel>, private val loadedAt: Long) {
+    class Lineup(
+        val groups: List<String>,
+        val channels: List<Channel>,
+        private val loadedAt: Long,
+        /** Le guide XMLTV che la lista M3U dichiara nella sua intestazione (`url-tvg`). */
+        val guideUrls: List<String> = emptyList()
+    ) {
         /** Nomi pronti per la ricerca, nell'ordine di [channels]: si calcolano alla prima ricerca e poi restano. */
         val searchKeys: List<MediaMatcher.Key> by lazy { channels.map { MediaMatcher.key(it.name) } }
 
@@ -83,6 +89,8 @@ object IptvLibrary {
         private val groups = LinkedHashMap<String, Int>()
         private val channels = ArrayList<Channel>()
 
+        var guideUrls = emptyList<String>()
+
         fun group(name: String): Int = groups.getOrPut(name.trim()) { groups.size }
 
         fun add(key: String, name: String, group: Int, logo: String?, url: String, headers: Map<String, String> = emptyMap(), tvgId: String = "") {
@@ -91,7 +99,7 @@ object IptvLibrary {
             channels.add(Channel(key, title, group, logo?.trim()?.takeIf { UrlUtils.isWebUrl(it) }, url, headers, tvgId.trim()))
         }
 
-        fun build() = Lineup(groups.keys.toList(), channels, System.currentTimeMillis())
+        fun build() = Lineup(groups.keys.toList(), channels, System.currentTimeMillis(), guideUrls)
     }
 
     // ------------------------------------------------------------------
@@ -99,6 +107,9 @@ object IptvLibrary {
     // ------------------------------------------------------------------
 
     private val ATTRIBUTE = Regex("""([A-Za-z0-9_-]+)="([^"]*)"""")
+
+    private val GUIDE_ATTRIBUTES = setOf("url-tvg", "x-tvg-url", "tvg-url")
+    private const val MAX_GUIDES = 3
 
     private fun parseM3u(stream: InputStream): Lineup {
         val builder = Builder()
@@ -109,8 +120,9 @@ object IptvLibrary {
         var headers = emptyMap<String, String>()
         InputStreamReader(stream, Charsets.UTF_8).buffered().useLines { lines ->
             lines.forEach { raw ->
-                val line = raw.trim()
+                val line = raw.trim().removePrefix("\uFEFF")
                 when {
+                    line.startsWith("#EXTM3U", ignoreCase = true) -> builder.guideUrls = guideUrlsOf(line)
                     line.startsWith("#EXTINF", ignoreCase = true) -> {
                         val comma = nameSeparator(line)
                         val attributes = ATTRIBUTE.findAll(line.substring(0, comma))
@@ -142,6 +154,17 @@ object IptvLibrary {
         }
         return builder.build()
     }
+
+    /** Gli indirizzi web di `url-tvg` / `x-tvg-url` nell'intestazione `#EXTM3U` (anche più d'uno, separati da virgole). */
+    internal fun guideUrlsOf(header: String): List<String> =
+        ATTRIBUTE.findAll(header)
+            .filter { it.groupValues[1].lowercase() in GUIDE_ATTRIBUTES }
+            .flatMap { it.groupValues[2].split(',') }
+            .map { it.trim() }
+            .filter { it.startsWith("http://", ignoreCase = true) || it.startsWith("https://", ignoreCase = true) }
+            .distinct()
+            .take(MAX_GUIDES)
+            .toList()
 
     // Virgola che separa gli attributi dal nome: la prima fuori dalle virgolette (group-title può contenerne)
     private fun nameSeparator(line: String): Int {

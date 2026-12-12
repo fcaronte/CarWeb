@@ -42,12 +42,28 @@
         return segments.find((s) => time >= s.start - 0.05 && time < s.end - END_MARGIN && !skipped.has(s.id)) || null;
     }
 
+    // I colori di SponsorBlock, gli stessi delle altre app
+    const COLORS = {
+        sponsor: '#00d400', selfpromo: '#ffff00', interaction: '#cc00ff', intro: '#00ffff', outro: '#0202ed',
+        preview: '#008fd6', music_offtopic: '#ff9900'
+    };
+
+    // Dove sta ogni parte sulla barra, in percentuale della durata
+    function marksFor(segments, duration) {
+        if (!Number.isFinite(duration) || duration <= 0) return [];
+        return segments.filter((s) => s.start < duration).map((s) => ({
+            left: Math.max(0, s.start / duration * 100),
+            width: Math.max(0.4, (Math.min(s.end, duration) - s.start) / duration * 100),
+            color: COLORS[s.category] || COLORS.sponsor
+        }));
+    }
+
     async function sha256Prefix(text) {
         const digest = await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
         return Array.from(new Uint8Array(digest).slice(0, 2), (b) => b.toString(16).padStart(2, '0')).join('');
     }
 
-    root.AABSponsorBlock = { videoIdOf, segmentsFor, segmentAt, sha256Prefix };
+    root.AABSponsorBlock = { videoIdOf, segmentsFor, segmentAt, marksFor, sha256Prefix };
 
     const bridge = root.AndroidBridge;
     if (!root.document || !bridge || typeof bridge.sponsorBlockCategories !== 'function' || root.__aabSponsorBlockOn) return;
@@ -101,6 +117,54 @@
         } catch (e) {}
     }
 
+    // La barra di YouTube: sito per computer e sito mobile. Con i capitoli i tratti sono più d'uno, uno di seguito all'altro
+    const BARS = '.ytp-progress-bar, yt-progress-bar';
+    const LINES = '.ytp-progress-list, .ytProgressBarLineProgressBarLine';
+    const LAYER = 'aab-sponsorblock-marks';
+
+    // Un livello nostro sopra la barra: si vede e si nasconde con lei. YouTube la rifà di continuo, quindi si ricontrolla
+    function drawMarks() {
+        try {
+            const player = root.document.getElementById('movie_player');
+            const video = (player && player.querySelector('video')) || root.document.querySelector('video');
+            const advert = player && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting'));
+            const marks = video && !advert ? marksFor(segments, video.duration) : [];
+            if (marks.length === 0) {
+                root.document.querySelectorAll('.' + LAYER).forEach((layer) => layer.remove());
+                return;
+            }
+            root.document.querySelectorAll(BARS).forEach((bar) => {
+                const rects = Array.from(bar.querySelectorAll(LINES), (line) => line.getBoundingClientRect())
+                    .filter((rect) => rect.width > 0);
+                if (rects.length === 0) return;
+                let layer = bar.querySelector('.' + LAYER);
+                if (!layer) {
+                    layer = root.document.createElement('div');
+                    layer.className = LAYER;
+                    layer.style.cssText = 'position:absolute;pointer-events:none;z-index:40';
+                    bar.appendChild(layer);
+                }
+                const base = (layer.offsetParent || bar).getBoundingClientRect();
+                const left = Math.min(...rects.map((rect) => rect.left));
+                const right = Math.max(...rects.map((rect) => rect.right));
+                layer.style.left = (left - base.left) + 'px';
+                layer.style.top = (rects[0].top - base.top) + 'px';
+                layer.style.width = (right - left) + 'px';
+                layer.style.height = rects[0].height + 'px';
+                const key = currentId + ':' + marks.length + ':' + Math.round(video.duration);
+                if (layer.dataset.key === key) return;
+                layer.dataset.key = key;
+                layer.textContent = '';
+                marks.forEach((mark) => {
+                    const piece = root.document.createElement('div');
+                    piece.style.cssText = 'position:absolute;top:0;bottom:0;left:' + mark.left + '%;width:' + mark.width +
+                        '%;background:' + mark.color;
+                    layer.appendChild(piece);
+                });
+            });
+        } catch (e) {}
+    }
+
     function check() {
         const id = videoIdOf(root.location.href);
         if (id !== currentId) load(id);
@@ -119,5 +183,8 @@
 
     // timeupdate non risale, ma passa dal document in cattura; il controllo periodico vede i cambi di video
     root.document.addEventListener('timeupdate', check, true);
-    setInterval(check, 1000);
+    setInterval(() => {
+        check();
+        drawMarks();
+    }, 1000);
 })(typeof window !== 'undefined' ? window : globalThis);

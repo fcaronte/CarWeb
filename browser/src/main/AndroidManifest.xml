@@ -89,6 +89,7 @@
 
         <activity
             android:name=".MainActivity"
+            android:supportsPictureInPicture="true"
             android:configChanges="uiMode|screenSize|smallestScreenSize|screenLayout|orientation|density|keyboard|keyboardHidden"
             android:exported="true"
             android:launchMode="singleTop">

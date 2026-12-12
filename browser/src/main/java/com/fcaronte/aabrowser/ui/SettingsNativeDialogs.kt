@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -50,13 +52,16 @@ import kotlin.math.abs
 @Composable
 internal fun IptvSourceDialog(
     type: IptvSources.Type,
+    /** Le liste TV possono avere anche l'indirizzo della loro guida. */
+    withGuide: Boolean,
     onDismiss: () -> Unit,
-    onAdd: (name: String, url: String, username: String, password: String) -> Unit,
+    onAdd: (name: String, url: String, username: String, password: String, epg: String) -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var epg by remember { mutableStateOf("") }
     val xtream = type == IptvSources.Type.XTREAM
     // Xtream: nel campo del server va bene anche il link completo con utente e password
     val link = if (xtream) XtreamLink.parse(url) else null
@@ -66,7 +71,8 @@ internal fun IptvSourceDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (xtream) R.string.iptv_add_xtream else R.string.iptv_add_m3u)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Con la tastiera aperta i campi non ci stanno tutti
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -116,6 +122,17 @@ internal fun IptvSourceDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                if (withGuide) {
+                    OutlinedTextField(
+                        value = epg,
+                        onValueChange = { epg = it },
+                        label = { Text(stringResource(R.string.iptv_guide_url)) },
+                        supportingText = { Text(stringResource(R.string.iptv_guide_url_hint)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         },
         confirmButton = {
@@ -123,7 +140,7 @@ internal fun IptvSourceDialog(
                 onClick = {
                     // Link scritto a mano (quello incollato si è già separato): utente e password vengono dal link
                     val login = link ?: XtreamLink.Login(url, username, password)
-                    onAdd(name, login.server, login.username, login.password)
+                    onAdd(name, login.server, login.username, login.password, epg)
                 },
                 enabled = ready,
             ) {

@@ -47,4 +47,7 @@ pagina riceve solo id e nomi, con un token nell'HTML che solo le pagine dell'app
 
 ## Lettore (libreria)
 `assets/player/lib/` — hls.js (full build, mai la light: serve per le tracce audio separate), mpegts.js.
-- Guida TV (in onda e successivo): `player/TvGuide.kt` (XMLTV di free-epg.de, test `TvGuideTest`), `/api/tv/epg` in `player/IptvApi.kt`, resa in `assets/player/tv.js`.
+- Guida TV (in onda e successivo): `player/TvGuide.kt` (XMLTV della lista — `Source.epg` o `url-tvg` — e di free-epg.de, test `TvGuideTest`), `/api/tv/epg` in `player/IptvApi.kt`, resa in `assets/player/tv.js`.
+- Finestrella (PiP) sul telefono: `ui/PhonePip.kt`, `enterPip` in `ui/BrowserBridge.kt`, tasti in `assets/player/video-zoom.js` e `assets/scripts/video-fit.js`.
+- Cockpit per TV, video dei file e video condivisi: `cockpit/CockpitMedia.kt`, `assets/player/cockpit.html` (`/cockpit`), `sendMediaToCockpit` in `web/PageBridge.kt`.
+- Video condiviso delle pagine: barra in `assets/player/video-zoom.js` + `video-zoom.css` (TV, Media, `shared.html`); collegamento degli stream in `assets/player/stream.js` (TV e `cockpit.html`).

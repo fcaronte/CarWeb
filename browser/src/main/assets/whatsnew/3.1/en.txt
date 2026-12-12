@@ -1,9 +1,15 @@
+• Direct mode, Android Auto inside CarWeb (experimental, off by default): CarWeb opens the real Android Auto and acts as its head unit. Third-party apps made for the car show up without installing them with KingInstaller: you only need Android Auto’s “Unknown sources” on, as usual.
+• How to start it: 1) in Settings > Direct mode turn on “Android Auto inside CarWeb” and accept the notice about the certificate it downloads; 2) in Android Auto’s settings turn on developer mode and “Unknown sources”; 3) start the server: “Start head unit server” in Android Auto’s developer menu, or “Start the server” in CarWeb if you have Shizuku; 4) open the Android Auto tile on the home.
+• Choose how it looks: changing the DPI (and the resolution) changes Android Auto’s layout, for example to get the side bar. It can also open by itself in full screen in direct mode.
+• A sturdier direct mode: better behaviour with the phone screen off and reconnection when the link drops.
+• Picture-in-picture (PiP) on the phone: the video goes into a small window over your other apps. The button is in the video bar of CarWeb Media and, on websites, in the label shown when you tap a fullscreen video. On YouTube it also appears when you tap the player, without going fullscreen first.
+• SponsorBlock: the parts that will be skipped are colored on YouTube’s progress bar (green for sponsors, other colors for the other categories).
+• Send to cockpit (experimental): a website’s video moves to the instrument cluster, in cars that offer it (Android Auto or direct mode). In fullscreen, tap the video and choose “Cockpit”; pause or close it from the home. It needs Passenger mode; it also works for TV, your videos in CarWeb Media and videos shared from the phone. Tried so far only on the head unit simulator. The cluster is in front of the driver: do not use it while moving.
 • Message notifications in Android Auto: they appear over any app, even when you are not using CarWeb; Android Auto reads them and you reply by voice. Only for apps Android Auto does not already handle. Turn them on in Settings > Phone and messages > Alerts on screen with Android Auto.
 • Side bar fitted to the new Android Auto look, light or dark like it (or your choice), also in the main CarWeb, where the round button turns it on.
-• Android Auto inside CarWeb (experimental, off by default): turn it on in Settings > Direct mode, after a warning about the certificate it downloads.
 • Automatic resume: when the car reconnects, what was playing starts again (with "Autoplay media").
 • Cars without a touch screen: knob, arrows and touchpad move a pointer. The phone can work as a trackpad.
-• TV guide: channels that have it show what is on now and what comes next (data from free-epg.de). Turn it off in Settings > TV, Radio and Podcasts.
+• TV guide: channels that have it show what is on now and what comes next (data from free-epg.de, or your list’s own guide: you can enter its address when you add the list). Turn it off in Settings > TV, Radio and Podcasts.
 • Direct mode and mirroring without taps: with two permissions granted once (with Shizuku or by copying the commands) you are no longer asked to share the screen, and direct mode connects by itself even with Shizuku off.
 • “Connect car” and “Trackpad” also in the phone’s quick settings.
 

@@ -39,7 +39,8 @@
 
     /**
      * [stage]: il riquadro del video; [video]: l'elemento video, che finisce in un contenitore che scorre; [strings]:
-     * fit, fill, stretch, fullscreen; [isVideo]: c'è un video da mostrare (la barra non compare con l'audio).
+     * fit, fill, stretch, fullscreen, cockpit; [isVideo]: c'è un video da mostrare (la barra non compare con l'audio).
+     * [cockpit]: quello da mandare al quadro strumenti ({src, kind, title, seconds}, o null); [cockpitSent]: fermarsi qui.
      */
     function attach(options) {
         const stage = options.stage;
@@ -64,10 +65,49 @@
             '<button class="zoom-button" data-zoom="full">' +
             '<svg class="icon-enter" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>' +
             '<svg class="icon-exit" viewBox="0 0 24 24"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>' +
+            '</button>' +
+            '<button class="zoom-button zoom-mode" data-zoom="cockpit" hidden></button>' +
+            '<button class="zoom-button" data-zoom="pip" hidden>' +
+            '<svg viewBox="0 0 24 24"><path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg>' +
             '</button>';
         stage.appendChild(bar);
         const button = (name) => bar.querySelector('[data-zoom="' + name + '"]');
         button('full').setAttribute('aria-label', S.fullscreen || 'Fullscreen');
+        button('pip').setAttribute('aria-label', 'Picture-in-picture');
+        button('cockpit').textContent = S.cockpit || 'Cockpit';
+
+        // Il quadro strumenti: c'è solo se l'app lo dice (cockpit collegato e Modalità passeggero) e la pagina sa cosa mandare
+        function cockpitAvailable() {
+            try {
+                return !!options.cockpit && !!root.AndroidBridge && root.AndroidBridge.cockpitAvailable() === true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // Un passaggio, non due video insieme: la pagina si ferma (options.cockpitSent) e di là riparte
+        function sendToCockpit() {
+            const item = options.cockpit();
+            if (!item || !root.AndroidBridge.sendMediaToCockpit(item.src, item.kind, item.title || '', item.seconds || 0)) return;
+            if (options.cockpitSent) options.cockpitSent();
+            if (doc.fullscreenElement) doc.exitFullscreen().catch(() => {});
+            hideBar();
+        }
+
+        // La finestrella c'è solo nella Main sul telefono: lo dice l'app
+        function pipAvailable() {
+            try {
+                return !!root.AndroidBridge && root.AndroidBridge.pipAvailable() === true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // Android rimpicciolisce tutta la schermata: l'app fa prima prendere al video tutta la pagina
+        function enterPip() {
+            hideBar();
+            root.AndroidBridge.enterPip(video.videoWidth || 0, video.videoHeight || 0, !video.paused);
+        }
 
         let zoom = 1;
         let mode = readMode();
@@ -116,6 +156,8 @@
             button('out').disabled = zoom <= STEPS[0];
             button('in').disabled = zoom >= STEPS[STEPS.length - 1];
             button('mode').textContent = S[mode] || mode;
+            button('pip').hidden = !pipAvailable();
+            button('cockpit').hidden = !cockpitAvailable();
             bar.classList.toggle('in-fullscreen', inFullscreen());
         }
 
@@ -182,6 +224,12 @@
                         stage.requestFullscreen().catch(() => {});
                     }
                     break;
+                case 'cockpit':
+                    sendToCockpit();
+                    return;
+                case 'pip':
+                    enterPip();
+                    return;
             }
             showBar();
         });
