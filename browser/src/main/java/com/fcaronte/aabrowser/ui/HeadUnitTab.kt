@@ -285,6 +285,9 @@ fun HeadUnitTab(
                 size = new
             }
             var state by remember(attempt, size) { mutableStateOf(HeadUnitSession.State.CONNECTING) }
+            // Senza Shizuku il server lo accende l'utente: si dice subito di farlo e intanto si continua a provare, così ci si
+            // collega da soli appena è acceso, senza uscire né ricollegare l'auto
+            var waitingServer by remember { mutableStateOf(false) }
             // Finita una sessione Android Auto ci mette qualche secondo a rimettersi in ascolto (registro dell'11/12/2026): prima
             // di dire «server spento» si riprova tre volte
             // Con Shizuku il server si accende da solo, una volta per apertura della scheda (se non va resta il tasto per riprovare)
@@ -304,6 +307,9 @@ fun HeadUnitTab(
                     HeadUnitState.stopIfStartedByUs(context)
                     autoStarted = false
                 }
+                if (state != HeadUnitSession.State.CONNECTING) {
+                    waitingServer = state == HeadUnitSession.State.SERVER_OFF && !shizuku
+                }
                 if (state == HeadUnitSession.State.SHOWING) {
                     retries = 0
                     restarted = false
@@ -313,6 +319,9 @@ fun HeadUnitTab(
                         autoStarted = true
                         startServer(false)
                     }
+                } else if (state == HeadUnitSession.State.SERVER_OFF && !shizuku) {
+                    delay(RETRY_MS)
+                    attempt++
                 } else if (state == HeadUnitSession.State.SERVER_OFF && retries < RETRIES) {
                     delay(RETRY_MS)
                     retries++
@@ -328,8 +337,12 @@ fun HeadUnitTab(
                     }
                 }
             }
-            val retrying = (state == HeadUnitSession.State.SERVER_OFF && retries < RETRIES) || (stuck && shizuku && !restarted)
-            val shown = if (retrying) HeadUnitSession.State.CONNECTING else state
+            val retrying = (state == HeadUnitSession.State.SERVER_OFF && shizuku && retries < RETRIES) || (stuck && shizuku && !restarted)
+            val shown = when {
+                retrying -> HeadUnitSession.State.CONNECTING
+                waitingServer && state == HeadUnitSession.State.CONNECTING -> HeadUnitSession.State.SERVER_OFF
+                else -> state
+            }
             val current = size
             if (current != null) {
                 val screen = remember(current) {
@@ -342,7 +355,7 @@ fun HeadUnitTab(
                 val viewHeight = with(LocalDensity.current) { (screen.videoHeight * fit).toDp() }
                 key(screen, attempt) {
                     AndroidView(
-                        factory = { headUnitView(it, screen) { new -> state = new; live = new } },
+                        factory = { headUnitView(it, screen, waitingServer) { new -> state = new; live = new } },
                         modifier = Modifier.align(Alignment.Center).requiredSize(viewWidth, viewHeight),
                     )
                 }
@@ -359,6 +372,8 @@ fun HeadUnitTab(
                         starting -> R.string.headunit_server_starting
                         shown == HeadUnitSession.State.NO_CERTIFICATE -> R.string.headunit_no_cert
                         shown == HeadUnitSession.State.SERVER_OFF -> R.string.headunit_server_off
+                        // In modalità diretta non c'è un'altra autoradio: è il server che non risponde, va spento e riacceso
+                        shown == HeadUnitSession.State.BUSY && direct && !shizuku -> R.string.headunit_failed
                         shown == HeadUnitSession.State.BUSY -> R.string.headunit_busy
                         shown == HeadUnitSession.State.FAILED -> R.string.headunit_failed
                         shown == HeadUnitSession.State.ELSEWHERE -> R.string.headunit_elsewhere
@@ -397,7 +412,7 @@ fun HeadUnitTab(
 
 /** La vista del video: la sessione vive quanto la sua superficie, e i tocchi le tornano nelle misure del riquadro visibile. */
 @SuppressLint("ClickableViewAccessibility")
-private fun headUnitView(context: Context, screen: HeadUnitScreen, onState: (HeadUnitSession.State) -> Unit): TextureView {
+private fun headUnitView(context: Context, screen: HeadUnitScreen, quiet: Boolean, onState: (HeadUnitSession.State) -> Unit): TextureView {
     val view = TextureView(context)
     var session: HeadUnitSession? = null
     var surface: Surface? = null
@@ -409,7 +424,7 @@ private fun headUnitView(context: Context, screen: HeadUnitScreen, onState: (Hea
                 return
             }
             val target = Surface(texture).also { surface = it }
-            val new = HeadUnitSession(context.applicationContext, screen, target) { state -> view.post { onState(state) } }
+            val new = HeadUnitSession(context.applicationContext, screen, target, quiet) { state -> view.post { onState(state) } }
             session = new
             new.start()
             keys = new::key

@@ -150,7 +150,8 @@ object ShizukuManager {
      */
     fun hasPermission(): Boolean {
         return try {
-            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+            // Senza Shizuku avviato il controllo lancia un'eccezione: riempiva il registro a ogni ridisegno
+            Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
         } catch (e: Throwable) {
             Log.e(TAG, "Error checking Shizuku permission", e)
             false

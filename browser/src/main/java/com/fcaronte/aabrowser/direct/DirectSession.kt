@@ -150,6 +150,10 @@ internal class DirectSession(
                             override fun onSensors(batch: SensorBatch) {
                                 // Stato di guida dell'autoradio: lo stesso dato che dava Android Auto (0 = ferma, altro = in movimento)
                                 batch.drivingStatusDataList.lastOrNull()?.let { DrivingState.onStatus(it.status, "direct") }
+                                batch.nightModeDataList.lastOrNull()?.takeIf { it.hasNightMode() }?.let {
+                                    if (DirectState.carNight != it.nightMode) Log.i(TAG, "car night mode: ${it.nightMode}")
+                                    DirectState.carNight = it.nightMode
+                                }
                                 // La retromarcia toglie il focus video (l'autoradio mostra la telecamera): alcune autoradio,
                                 // uscendo dalla retromarcia, non lo richiedono mai indietro da sole (segnalato dall'utente,
                                 // 05/12/2026: "quando tolgo la retromarcia non si riapre l'app"). La marcia è un segnale
@@ -486,6 +490,7 @@ internal class DirectSession(
             DirectState.active.value = false
             com.fcaronte.aabrowser.phone.PhoneMessagesGate.update(context)
             DirectState.endedAt = android.os.SystemClock.elapsedRealtime()
+            DirectState.carNight = null
             com.fcaronte.aabrowser.voice.ResumeGate.directSessionEnded()
             DirectState.leaveToHeadUnit = null
             pointer.hide()

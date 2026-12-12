@@ -50,8 +50,10 @@ import aap_protobuf.service.sensorsource.message.SensorRequestOuterClass.SensorR
 import aap_protobuf.service.sensorsource.message.SensorTypeOuterClass.SensorType
 import aap_protobuf.shared.MessageStatusOuterClass.MessageStatus
 import android.content.Context
+import android.content.res.Configuration
 import android.media.AudioAttributes
 import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.settings.ThemeMode
 import android.view.Surface
 import com.fcaronte.aabrowser.utils.DiagnosticLog as Log
 import com.google.protobuf.MessageLite
@@ -82,6 +84,8 @@ class HeadUnitSession(
     private val context: Context,
     private val screen: HeadUnitScreen,
     private val surface: Surface,
+    /** Un nuovo tentativo mentre si aspetta che l'utente accenda il server: se è ancora spento non scrive nel registro. */
+    private val quiet: Boolean,
     /** Su un thread qualunque. */
     private val onState: (State) -> Unit,
 ) {
@@ -99,7 +103,18 @@ class HeadUnitSession(
     private val outgoing = Executors.newSingleThreadExecutor()
 
     fun start() {
-        Thread({ run() }, "headunit-session").start()
+        val before = last
+        val thread = Thread({
+            // Un collegamento alla volta: due insieme (scheda chiusa e riaperta, rotazione) lasciano Android Auto muto fino al
+            // riavvio del suo server (registro del 12/12/2026). Si aspetta che il precedente abbia finito di chiudersi
+            runCatching {
+                before?.join(PREVIOUS_WAIT_MS)
+                Thread.sleep(SETTLE_MS)
+            }
+            if (!stopped) run()
+        }, "headunit-session")
+        last = thread
+        thread.start()
     }
 
     /** [pointers]: id, x, y nel riquadro visibile ([HeadUnitScreen.visibleWidth] x [HeadUnitScreen.visibleHeight]). */
@@ -128,6 +143,14 @@ class HeadUnitSession(
         if (AppSettings.passengerMode.value || com.fcaronte.aabrowser.input.DrivingState.moving.value != true) 0
         else DRIVING_NO_KEYBOARD or DRIVING_NO_CONFIG or DRIVING_LIMIT_MESSAGES
 
+    /** Notte per Android Auto: il tema forzato in CarWeb, altrimenti il sensore dell'auto, altrimenti il tema del telefono. */
+    private fun night(): Boolean {
+        if (AppSettings.forceTheme.value) return AppSettings.themeMode.value != ThemeMode.LIGHT
+        DirectState.carNight?.let { return it }
+        val mode = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return mode == Configuration.UI_MODE_NIGHT_YES
+    }
+
     fun stop() {
         if (stopped) return
         stopped = true
@@ -149,6 +172,10 @@ class HeadUnitSession(
     }
 
     private companion object {
+    private var last: Thread? = null
+    private const val PREVIOUS_WAIT_MS = 1500L
+    // Una vista che dura meno di così (l'auto che ruota) non arriva a collegarsi
+    private const val SETTLE_MS = 250L
     private const val TAG = "HeadUnitSession"
     private const val PORT = 5277
     private const val MAX_HANDSHAKE_MESSAGES = 20
@@ -204,13 +231,14 @@ class HeadUnitSession(
                 end = State.NO_CERTIFICATE
                 return
             }
-            Log.i(TAG, "connecting to 127.0.0.1:$PORT, video ${screen.videoWidth}x${screen.videoHeight} " +
+            if (!quiet) Log.i(TAG, "connecting to 127.0.0.1:$PORT, video ${screen.videoWidth}x${screen.videoHeight} " +
                 "margins ${screen.marginWidth}x${screen.marginHeight} dpi ${screen.dpi}")
             val connection = Socket()
             socket = connection
             connection.connect(InetSocketAddress("127.0.0.1", PORT), 2000)
             OwnHeadUnit.started()
             linked = true
+            if (quiet) Log.i(TAG, "the server is on: connected, video ${screen.videoWidth}x${screen.videoHeight}")
             if (wasPlaying) keepPlaying = com.fcaronte.aabrowser.mediaservice.CarMediaService.keepPlayingThroughHeadUnit()
             val transport = SocketTransport(connection)
             val cryptor = Cryptor(headUnit.certificate, headUnit.privateKey, headUnit.chain, client = true)
@@ -270,11 +298,21 @@ class HeadUnitSession(
                     .addDrivingStatusData(DrivingStatusData.newBuilder().setStatus(now)).build())
                 Log.i(TAG, "driving status now $now")
             }
+            var nightSent: Boolean? = null
+            fun refreshNight() {
+                val now = night()
+                if (nightSent == null || now == nightSent) return
+                nightSent = now
+                send(SENSORS, SensorMsg.BATCH, SensorBatch.newBuilder()
+                    .addNightModeData(NightModeData.newBuilder().setNightMode(now)).build())
+                Log.i(TAG, "night mode now $now")
+            }
             while (!bye && !stopped) {
                 val m = try {
                     reader.read()
                 } catch (timeout: SocketTimeoutException) {
                     refreshDriving()
+                    refreshNight()
                     continue
                 }
                 // I primi messaggi, uno per riga (non i dati di video e audio): dice fin dove arriva Android Auto
@@ -396,7 +434,12 @@ class HeadUnitSession(
                                 .setStatus(MessageStatus.STATUS_SUCCESS).build())
                         val batch = SensorBatch.newBuilder()
                         when (req.type) {
-                            SensorType.SENSOR_NIGHT_MODE -> batch.addNightModeData(NightModeData.newBuilder().setNightMode(false))
+                            SensorType.SENSOR_NIGHT_MODE -> {
+                                val now = night()
+                                nightSent = now
+                                Log.i(TAG, "night mode asked: $now (car ${DirectState.carNight})")
+                                batch.addNightModeData(NightModeData.newBuilder().setNightMode(now))
+                            }
                             SensorType.SENSOR_DRIVING_STATUS_DATA -> {
                                 drivingAsked = true
                                 drivingSent = drivingStatus()
@@ -410,7 +453,8 @@ class HeadUnitSession(
             }
         } catch (error: Exception) {
             // Chiusa da noi: il socket che si chiude non è un guasto
-            if (!stopped) Log.w(TAG, "failed: ${error.javaClass.simpleName} ${error.message}")
+            val stillOff = quiet && !linked && error is java.net.ConnectException
+            if (!stopped && !stillOff) Log.w(TAG, "failed: ${error.javaClass.simpleName} ${error.message}")
             // Nel ciclo i silenzi si aspettano: un timeout qui è prima del video, cioè Android Auto non ci ha risposto
             end = when (error) {
                 is java.net.ConnectException -> State.SERVER_OFF
@@ -425,7 +469,7 @@ class HeadUnitSession(
             DirectAudio.active?.stopRelays()
             micOut?.stop()
             runCatching { socket?.close() }
-            Log.i(TAG, "ended: ${summary(stats)}")
+            if (linked || !quiet) Log.i(TAG, "ended: ${summary(stats)}")
             if (!stopped) onState(end)
         }
     }

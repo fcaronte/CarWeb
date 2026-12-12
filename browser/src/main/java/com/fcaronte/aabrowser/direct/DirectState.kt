@@ -15,6 +15,9 @@ object DirectState {
     @Volatile
     var endedAt = 0L
 
+    /** Il sensore giorno/notte dell'auto in questa sessione (null = l'auto non lo dice): lo si passa ad Android Auto. */
+    @Volatile var carNight: Boolean? = null
+
     /** H.265 non è partito in questa esecuzione dell'app (codificatore o autoradio): si resta su H.264 fino al riavvio. */
     @Volatile var hevcFailed = false
 
