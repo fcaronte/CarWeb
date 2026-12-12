@@ -427,6 +427,9 @@
     <string name="tv_source_error">Список недоступен или доступ запрещён</string>
     <string name="tv_no_results">Каналы не найдены</string>
     <string name="tv_no_favorites">Нет избранных каналов: нажмите ★ на текущем канале, чтобы добавить его.</string>
+    <string name="tv_guide_label">Телепрограмма</string>
+    <string name="tv_guide_desc">Показывает текущую и следующую передачу. Программа вашей страны загружается с free-epg.de, бесплатного стороннего сервиса.</string>
+    <string name="tv_guide_next">Далее</string>
     <string name="radio_title">Радио</string>
     <string name="radio_in_country">Популярные станции в стране: %1$s</string>
     <string name="radio_search">Поиск радиостанций</string>
@@ -688,7 +691,7 @@
     <string name="phone_auto_read_desc">Когда приходит сообщение, оно читается само (не во время звонка). По умолчанию выключено. Выключено и при скрытом тексте.</string>
     <string name="direct_channel_name">Прямой режим</string>
     <string name="direct_notification_title">Прямой режим CarWeb</string>
-    <string name="direct_notification_text">Сервер разработки включён</string>
+    <string name="direct_notification_text">Соединение с автомобилем</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Кнопки справа от вкладок</string>
     <string name="tab_bar_actions_desc">Выберите, какие показывать и в каком порядке. Если оставить больше кнопок, чем нужно видеть сразу, остальные доступны смахиванием кнопок вправо или влево.</string>
@@ -722,6 +725,7 @@
     <string name="bt_input_notification">Открыт. Нажмите, чтобы вернуться</string>
     <string name="bt_search_hint">Enter — искать, Esc — отмена</string>
     <string name="bt_input_shortcut">Тачпад</string>
+    <string name="bt_input_start">Начать</string>
     <string name="tab_side_by_side_on">Показать рядом с этой страницей</string>
     <string name="tab_side_by_side_off">Убрать из режима рядом</string>
     <string name="phone_voice_note">Голосовое сообщение</string>
@@ -832,6 +836,21 @@
     <string name="phone_in_aa_desc">Показывает страницы «Телефон» и «Сообщения» на главной и в режиме Android Auto (читать и отвечать на сообщения, звонить одним касанием; голосовые сообщения только с Shizuku). Всплывающие окна, карточка звонка и автоматическое чтение остаются только в прямом режиме. Нужен доступ к уведомлениям (кнопка ниже).</string>
     <string name="direct_audio_shizuku">Звук с Shizuku: автоматически.</string>
     <string name="direct_audio_screen_sharing">Без Shizuku: звуку нужна трансляция экрана («Весь экран»); даётся заново при каждом подключении.</string>
+    <string name="direct_tile_add">Добавить в быстрые настройки</string>
+    <string name="direct_tile_manual">Добавьте «%1$s», изменив быстрые настройки телефона</string>
+    <string name="direct_tile_present">Плитка уже добавлена</string>
+    <string name="direct_tile_off">Сначала включите прямой режим в настройках</string>
+    <string name="vapp_share_title">Дублирование без окна согласия</string>
+    <string name="vapp_share_desc">С двумя разрешениями, выданными один раз, дублирование запускается без запроса на показ экрана каждый раз. Это те же команды, что и для прямого режима: если вы уже выдали их там, здесь ничего делать не нужно. Выдайте их здесь при запущенном Shizuku или скопируйте команды: в терминале Shizuku как есть, с ПК — добавив «adb shell» в начале.</string>
+    <string name="direct_share_title">Без Shizuku: автоматическое согласие</string>
+    <string name="direct_share_desc">С двумя разрешениями, выданными один раз, CarWeb больше не спрашивает о показе экрана и подключается сам даже без Shizuku. Выдайте их здесь при работающем Shizuku или скопируйте команды: в терминале с Shizuku как есть, с компьютера с «adb shell» впереди.</string>
+    <string name="direct_share_on">Разрешения выданы.</string>
+    <string name="direct_share_off">Разрешения не выданы.</string>
+    <string name="direct_share_grant">Выдать через Shizuku</string>
+    <string name="direct_share_copy">Скопировать команды</string>
+    <string name="direct_share_done">Разрешения выданы</string>
+    <string name="direct_share_failed">Не удалось: %1$s</string>
+    <string name="direct_share_copied">Команды скопированы</string>
     <string name="direct_phone_volume_label">Громкость телефона без Shizuku</string>
     <string name="direct_phone_volume_desc">Трансляция экрана сама по себе не отключает звук телефона: громкость снижается до этого процента от прежней (0 = без звука) и возвращается при отключении. Подтверждено (на проверенном пока телефоне): в автомобиле всё равно слышна полная громкость.</string>
     <string name="check_updates_label">Проверять обновления</string>

@@ -104,7 +104,9 @@ fun MainScreen(
     bringToFront: (() -> Unit)? = null,
     openWide: (() -> Unit)? = null,
     // La Main nascosta della ripresa automatica (ResumeHost): carica solo la scheda da riprendere
-    resumeOnly: Boolean = false
+    resumeOnly: Boolean = false,
+    // Solo sullo schermo della modalità diretta: riporta Android Auto a schermo intero al posto di questa Main
+    openHeadUnitFull: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
@@ -266,10 +268,11 @@ fun MainScreen(
     }
 
     // Tasto rapido «Impostazioni» (pressione prolungata sull'icona dell'app): apre le Impostazioni appena pronta,
-    // anche con l'app già aperta (il tick cambia a ogni richiesta, pure ripetuta)
+    // anche con l'app già aperta (il tick cambia a ogni richiesta, pure ripetuta). Solo la Main del telefono, dove si è premuto:
+    // le Main sono più d'una e quella in auto se le prendeva lei
     val settingsShortcutTick by MainSettingsShortcut.tick
     LaunchedEffect(settingsShortcutTick) {
-        if (settingsShortcutTick > 0 && MainSettingsShortcut.consume()) {
+        if (!isAutomotive && settingsShortcutTick > 0 && MainSettingsShortcut.consume()) {
             previousScreen = Screen.Dashboard
             currentScreen = Screen.Settings
         }
@@ -331,10 +334,15 @@ fun MainScreen(
     }
     // Android Auto dentro CarWeb, chiesto dalla home: la sua scheda, in QUESTA Main. Prima era una richiesta globale: in modalità
     // diretta la prendeva la Main del telefono, e sullo schermo dell'auto la scheda si apriva restando sulla home
+    // Con «a schermo intero» acceso, in modalità diretta, la tessera torna allo schermo intero invece di aprire la scheda
     val openHeadUnit: () -> Unit = {
-        TabManager.openOrSwitchTo(url = HeadUnitState.URL, title = "Android Auto")
-        currentScreen = Screen.Browser
-        android.util.Log.i("HeadUnitTab", "opened: tabs ${TabManager.tabs.size}, active ${TabManager.activeTab?.url == HeadUnitState.URL}, split $splitOn")
+        if (openHeadUnitFull != null && AppSettings.headUnitAutostart.value) {
+            openHeadUnitFull()
+        } else {
+            TabManager.openOrSwitchTo(url = HeadUnitState.URL, title = "Android Auto")
+            currentScreen = Screen.Browser
+            android.util.Log.i("HeadUnitTab", "opened: tabs ${TabManager.tabs.size}, active ${TabManager.activeTab?.url == HeadUnitState.URL}, split $splitOn")
+        }
     }
     // "Altre App" dalla barra dell'app sullo schermo virtuale: l'elenco delle app, in una scheda
     val openAppsPage: () -> Unit = {

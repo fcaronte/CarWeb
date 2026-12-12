@@ -39,6 +39,7 @@ internal class DirectProjection(
     private var presentation: Presentation? = null
     private var webView: WebView? = null
     private var owner: DirectOwner? = null
+    private var frames: DirectFrames? = null
 
     val isShown: Boolean get() = presentation != null
 
@@ -97,6 +98,8 @@ internal class DirectProjection(
                         setViewTreeLifecycleOwner(host)
                         setViewTreeViewModelStoreOwner(host)
                         setViewTreeSavedStateRegistryOwner(host)
+                        // Si aggiorna anche a telefono spento (vedi DirectFrames)
+                        DirectFrames().also { frames = it }.attach(this)
                         // Senza la tastiera di Android Auto: il gestore vuoto fa usare la tastiera dell'app (passeggero)
                         setContent {
                             // «Android Auto a schermo intero»: al posto della Main, finché non si esce
@@ -105,13 +108,19 @@ internal class DirectProjection(
                             androidx.compose.runtime.CompositionLocalProvider(
                                 com.fcaronte.aabrowser.ui.LocalBtCursor provides com.fcaronte.aabrowser.ui.BtCursor.direct
                             ) {
-                                if (!resumeOnly && !closed && com.fcaronte.aabrowser.ui.HeadUnitState.directKioskWanted()) {
+                                val kiosk = !resumeOnly && !closed && com.fcaronte.aabrowser.ui.HeadUnitState.directKioskWanted()
+                                androidx.compose.runtime.LaunchedEffect(kiosk) {
+                                    com.fcaronte.aabrowser.utils.DiagnosticLog.i(TAG, "car screen: " + if (kiosk) "Android Auto full screen" else
+                                        "CarWeb (Android Auto inside: ${AppSettings.headUnitEnabled.value}, at start: ${AppSettings.headUnitAutostart.value})")
+                                }
+                                if (kiosk) {
                                     com.fcaronte.aabrowser.ui.HeadUnitKiosk(onClose = { closed = true })
                                 } else {
                                     MainScreen(
                                         carInputManager = com.fcaronte.aabrowser.CarInputManager(null),
                                         isAutomotive = true,
-                                        resumeOnly = resumeOnly
+                                        resumeOnly = resumeOnly,
+                                        openHeadUnitFull = { closed = false }
                                     )
                                 }
                             }
@@ -155,6 +164,8 @@ internal class DirectProjection(
         webView = null
         owner?.destroy()
         owner = null
+        frames?.release()
+        frames = null
         display?.release()
         display = null
     }

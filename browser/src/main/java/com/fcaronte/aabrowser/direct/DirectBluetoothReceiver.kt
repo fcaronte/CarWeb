@@ -65,6 +65,16 @@ class DirectBluetoothReceiver : BroadcastReceiver() {
         // Senza Shizuku l'audio ha bisogno del consenso alla condivisione dello schermo, che si dà solo con un tocco sul telefono:
         // una notifica («Tocca per collegare»), che apre la schermata del consenso
         if (DirectConnectActivity.needsScreenSharing(context)) {
+            if (AutoScreenShare.active(context)) {
+                // Coi due permessi il consenso arriva da solo: si apre subito. La notifica resta di riserva (un avvio dallo sfondo
+                // rifiutato non dà errore) e la toglie la schermata quando si apre
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "no Shizuku, screen sharing already allowed: connecting by itself")
+                notifyTapToConnect(context)
+                context.startActivity(
+                    android.content.Intent(context, DirectConnectActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+                return
+            }
             Log.i("DirectMode", "no Shizuku: asking the user to tap the notification (screen sharing for the audio)")
             notifyTapToConnect(context)
             return
@@ -97,8 +107,8 @@ class DirectBluetoothReceiver : BroadcastReceiver() {
         manager.notify(TAP_NOTIFICATION_ID, notification)
     }
 
-    private companion object {
-        const val TAP_CHANNEL = "direct_tap"
+    companion object {
+        private const val TAP_CHANNEL = "direct_tap"
         const val TAP_NOTIFICATION_ID = 7311
     }
 }

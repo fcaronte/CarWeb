@@ -104,7 +104,24 @@ class CarMediaService : MediaBrowserServiceCompat() {
         else if (!connected && wasConnected == true) onCarDisconnected()
     }
 
-    internal fun isInCar(): Boolean = wasConnectedToCar == true
+    internal fun isInCar(): Boolean = wasConnectedToCar == true || insideDirect()
+
+    // Android Auto dentro CarWeb sullo schermo della modalità diretta: per il player è un'auto (scheda anche a musica ferma),
+    // ma non per la ripresa automatica, che la fa già CarWeb
+    private var wasInsideDirect = false
+
+    private fun insideDirect(): Boolean =
+        com.fcaronte.aabrowser.direct.DirectState.active.value && com.fcaronte.aabrowser.direct.OwnHeadUnit.linked()
+
+    private fun onOwnHeadUnitChanged() {
+        if (mMediasessioncompat == null) return
+        val inside = insideDirect()
+        if (inside == wasInsideDirect) return
+        wasInsideDirect = inside
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i(TAG, "player: Android Auto inside CarWeb on the car screen=$inside")
+        checkAndUpdateWeatherMetadata()
+        updateNotification()
+    }
 
     /** Collegamento all'auto (anche col servizio appena creato in auto): se non sta suonando niente si torna al meteo. */
     private fun onNewCarConnection() {
@@ -317,6 +334,10 @@ class CarMediaService : MediaBrowserServiceCompat() {
         settingsPreferences.registerOnSharedPreferenceChangeListener(settingsListener)
         registerNetworkCallback()
         carConnectionType = CarConnection(this).type.also { it.observeForever(carConnectionObserver) }
+        // Il servizio può nascere a collegamento già aperto (lo chiede Android Auto stessa)
+        wasInsideDirect = insideDirect()
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        com.fcaronte.aabrowser.direct.OwnHeadUnit.listener = { main.post { onOwnHeadUnitChanged() } }
         checkAndUpdateWeatherMetadata()
         updateNotification()
     }
@@ -367,6 +388,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
         settingsPreferences.unregisterOnSharedPreferenceChangeListener(settingsListener)
         unregisterNetworkCallback()
         carConnectionType?.removeObserver(carConnectionObserver)
+        com.fcaronte.aabrowser.direct.OwnHeadUnit.listener = null
         weatherCheckJob?.cancel()
         abandonAudioFocus()
         mCarmedianotificationmanager?.cancel()
@@ -399,7 +421,14 @@ class CarMediaService : MediaBrowserServiceCompat() {
 
         val prefs = getSharedPreferences("aa_browser_settings", MODE_PRIVATE)
         val mediaPlayerEnabled = prefs.getBoolean("media_player_enabled", true)
-        
+        // Chi chiede il player, per capire dai registri se Android Auto si collega (mai i nomi delle altre app)
+        val client = when (clientPackageName) {
+            ANDROID_AUTO_PACKAGE -> "Android Auto"
+            packageName -> "CarWeb"
+            else -> "another app"
+        }
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i(TAG, "player: asked by $client, enabled=$mediaPlayerEnabled, inCar=${isInCar()}")
+
         if (!mediaPlayerEnabled) {
             mMediasessioncompat?.isActive = false
             return BrowserRoot("root", null)
@@ -556,6 +585,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
             .setActions(state.actions or VOICE_SEARCH_ACTIONS)
             .build()
         mMediasessioncompat?.setPlaybackState(withVoiceSearch)
+        logPlayerState(withVoiceSearch.state)
     }
 
     // Microfono dei comandi vocali in ascolto (anche col doppio tocco su ⏮ e l'app dietro): in auto il player mostra
@@ -567,6 +597,19 @@ class CarMediaService : MediaBrowserServiceCompat() {
     /** I metadati di quello che suona: mentre si ascolta un comando vocale quelli tenuti da parte. */
     private fun playerMetadata(): MediaMetadataCompat? =
         if (voiceListening) metadataUnderVoice else mMediacontrollercompat?.metadata
+
+    // In auto, ogni cambio di stato del player: dice se la scheda di Android Auto aveva qualcosa da mostrare
+    private var loggedPlayerState = -1
+
+    private fun logPlayerState(state: Int) {
+        if (state == loggedPlayerState || !isInCar()) return
+        loggedPlayerState = state
+        val titled = playerMetadata()?.getString(MediaMetadataCompat.METADATA_KEY_TITLE).isNullOrEmpty().not()
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i(
+            TAG,
+            "player: state=$state title=$titled active=${mMediasessioncompat?.isActive} weather=${isWeatherEnabled()}"
+        )
+    }
 
     /** Metadati del player, tranne mentre si ascolta un comando vocale: allora restano da parte fino alla fine. */
     internal fun setSessionMetadata(metadata: MediaMetadataCompat) {

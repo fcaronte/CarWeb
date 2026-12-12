@@ -21,7 +21,7 @@ import com.fcaronte.aabrowser.direct.ProjectionAudio
  * fallirebbe sempre dopo la prima. Il display virtuale si crea quindi una volta sola in [attach] e le volte dopo gli
  * si dà solo la superficie nuova (`VirtualDisplay.surface`), mai un nuovo display.
  */
-class ScreenMirrorSession(private val width: Int, private val height: Int, private val dpi: Int) {
+class ScreenMirrorSession(private var width: Int, private var height: Int, private var dpi: Int) {
     private var display: VirtualDisplay? = null
 
     // Il consenso (MediaProjection) per cui [display] è stato creato: ogni nuovo consenso (es. una nuova connessione
@@ -34,8 +34,18 @@ class ScreenMirrorSession(private val width: Int, private val height: Int, priva
 
     val running: Boolean get() = display != null
 
+    /**
+     * Crea il display, senza superficie, appena c'è il consenso: Android (14+) lo lascia usare per un display solo per pochi
+     * minuti, e uno dato per la modalità diretta (che lì serve solo all'audio) scadeva prima che si aprisse un'app.
+     * Niente se per questo consenso c'è già: toglierebbe la superficie a chi lo sta mostrando.
+     */
+    fun prepare(): Boolean {
+        val current = ProjectionAudio.projection() ?: return false
+        return (display != null && createdForProjection === current) || attach(null)
+    }
+
     /** La vista ha una superficie (nuova o di nuovo la stessa scheda): la dà al display, creandolo la prima volta. */
-    fun attach(surface: Surface): Boolean {
+    fun attach(surface: Surface?): Boolean {
         val current = ProjectionAudio.projection()
         display?.let {
             if (createdForProjection === current && current != null) {
@@ -80,8 +90,12 @@ class ScreenMirrorSession(private val width: Int, private val height: Int, priva
      */
     fun resize(width: Int, height: Int, dpi: Int): Boolean {
         val current = display ?: return false
+        if (width == this.width && height == this.height && dpi == this.dpi) return true
         return try {
             current.resize(width, height, dpi)
+            this.width = width
+            this.height = height
+            this.dpi = dpi
             true
         } catch (error: Exception) {
             Log.w(TAG, "resize failed: ${error.javaClass.simpleName} ${error.message}")

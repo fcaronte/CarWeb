@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.smartphone
 
+import com.fcaronte.aabrowser.BuildConfig
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.ActivityOptions
@@ -239,6 +240,20 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     override fun headUnitServer(on: Boolean): String = headUnitServerImpl(on)
 
     override fun forceStopHeadUnitServer(): String = forceStopServerImpl()
+
+    override fun allowAutoScreenShare(): String = try {
+        var failure = ""
+        for (op in arrayOf("PROJECT_MEDIA", "SYSTEM_ALERT_WINDOW")) {
+            val process = ProcessBuilder("appops", "set", BuildConfig.APPLICATION_ID, op, "allow").redirectErrorStream(true).start()
+            val output = process.inputStream.bufferedReader().use { it.readText() }.trim().take(200)
+            val code = process.waitFor()
+            Log.i(TAG, "appops $op -> $code $output")
+            if (code != 0) failure = "appops exit $code: $output"
+        }
+        if (failure.isEmpty()) "OK" else "ERROR:$failure"
+    } catch (error: Throwable) {
+        "ERROR:${error.javaClass.simpleName}: ${error.message}"
+    }
 
     @Synchronized
     override fun setAndroidAutoEnabled(enabled: Boolean): String = try {

@@ -426,6 +426,9 @@
     <string name="tv_source_error">Liste inaccessible ou accès refusé</string>
     <string name="tv_no_results">Aucune chaîne trouvée</string>
     <string name="tv_no_favorites">Aucune chaîne favorite : touchez ★ sur la chaîne en cours pour l\'ajouter.</string>
+    <string name="tv_guide_label">Guide TV</string>
+    <string name="tv_guide_desc">Affiche le programme en cours et le suivant. Le guide de votre pays est téléchargé depuis free-epg.de, un service tiers gratuit.</string>
+    <string name="tv_guide_next">Ensuite</string>
     <string name="radio_title">Radio</string>
     <string name="radio_in_country">Stations populaires en %1$s</string>
     <string name="radio_search">Rechercher des stations</string>
@@ -687,7 +690,7 @@
     <string name="phone_auto_read_desc">Quand un message arrive il est lu tout seul (pas pendant un appel). Désactivé par défaut. Aussi désactivé avec le texte masqué.</string>
     <string name="direct_channel_name">Mode direct</string>
     <string name="direct_notification_title">Mode direct de CarWeb</string>
-    <string name="direct_notification_text">Serveur de développement actif</string>
+    <string name="direct_notification_text">Connexion avec la voiture</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Boutons à droite des onglets</string>
     <string name="tab_bar_actions_desc">Choisissez lesquels afficher et dans quel ordre. Si vous en gardez plus que vous n\'en voulez voir à la fois, les autres s\'atteignent en faisant glisser les boutons vers la droite ou la gauche.</string>
@@ -721,6 +724,7 @@
     <string name="bt_input_notification">Ouvert. Touchez pour y revenir</string>
     <string name="bt_search_hint">Entrée pour chercher, Échap pour annuler</string>
     <string name="bt_input_shortcut">Trackpad</string>
+    <string name="bt_input_start">Démarrer</string>
     <string name="tab_side_by_side_on">Afficher côte à côte avec cette page</string>
     <string name="tab_side_by_side_off">Ne plus afficher côte à côte</string>
     <string name="phone_voice_note">Message vocal</string>
@@ -829,6 +833,21 @@
     <string name="phone_in_aa_desc">Affiche les pages Téléphone et Messages sur l\'accueil aussi en mode Android Auto (lire et répondre aux messages, appeler d\'un toucher ; messages vocaux seulement avec Shizuku). Les fenêtres contextuelles, la carte d\'appel et la lecture automatique restent réservées au mode direct. Nécessite l\'accès aux notifications (bouton ci-dessous).</string>
     <string name="direct_audio_shizuku">Audio avec Shizuku : automatique.</string>
     <string name="direct_audio_screen_sharing">Sans Shizuku : l\'audio a besoin du partage d\'écran (choisissez «Tout l\'écran») ; à redonner à chaque connexion.</string>
+    <string name="direct_tile_add">Ajouter aux réglages rapides</string>
+    <string name="direct_tile_manual">Ajoutez «%1$s» en modifiant les réglages rapides du téléphone</string>
+    <string name="direct_tile_present">La tuile est déjà là</string>
+    <string name="direct_tile_off">Activez d\'abord le mode direct dans les Réglages</string>
+    <string name="vapp_share_title">Recopie sans fenêtre d’autorisation</string>
+    <string name="vapp_share_desc">Avec deux autorisations accordées une seule fois, la recopie démarre sans demander à chaque fois de partager l’écran. Ce sont les mêmes commandes que pour le mode direct : si vous les avez déjà accordées là-bas, il n’y a rien à faire ici. Accordez-les ici avec Shizuku actif, ou copiez les commandes : telles quelles dans un terminal Shizuku, depuis un PC précédées de «adb shell».</string>
+    <string name="direct_share_title">Sans Shizuku : consentement automatique</string>
+    <string name="direct_share_desc">Avec deux autorisations accordées une seule fois, CarWeb ne demande plus le partage d\'écran et se connecte seul même avec Shizuku éteint. Accordez-les ici avec Shizuku actif, ou copiez les commandes : telles quelles dans un terminal Shizuku, depuis un PC précédées de «adb shell».</string>
+    <string name="direct_share_on">Autorisations accordées.</string>
+    <string name="direct_share_off">Autorisations non accordées.</string>
+    <string name="direct_share_grant">Accorder avec Shizuku</string>
+    <string name="direct_share_copy">Copier les commandes</string>
+    <string name="direct_share_done">Autorisations accordées</string>
+    <string name="direct_share_failed">Échec : %1$s</string>
+    <string name="direct_share_copied">Commandes copiées</string>
     <string name="direct_phone_volume_label">Volume du téléphone sans Shizuku</string>
     <string name="direct_phone_volume_desc">Le partage d\'écran ne coupe pas le son du téléphone à lui seul : le volume descend à ce pourcentage de celui d\'avant (0 = silence) et revient à la déconnexion. Confirmé (sur le téléphone testé jusqu\'ici) : la voiture entend quand même le volume complet.</string>
     <string name="check_updates_label">Rechercher les mises à jour</string>

@@ -198,6 +198,30 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- «Collega auto» nei pannelli rapidi -->
+        <service
+            android:name=".direct.ConnectTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_notification_car"
+            android:label="@string/direct_connect_shortcut"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- «Trackpad» nei pannelli rapidi -->
+        <service
+            android:name=".TrackpadTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_trackpad"
+            android:label="@string/bt_input_shortcut"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- Senza Shizuku: chiede il consenso alla condivisione dello schermo (serve per l'audio) e poi collega l'autoradio -->
         <activity
             android:name=".direct.DirectProjectionActivity"

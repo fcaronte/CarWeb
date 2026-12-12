@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.player
 
+import com.fcaronte.aabrowser.settings.AppSettings
 import android.content.Context
 import android.net.Uri
 import android.webkit.WebResourceResponse
@@ -19,6 +20,7 @@ internal object IptvApi {
     private const val TAG = "IptvApi"
     private const val MAX_SEARCH_RESULTS = 300
     private const val MAX_GROUP_CHANNELS = 20_000
+    private const val MAX_GUIDE_CHANNELS = 40
 
     fun page(context: Context, token: String, theme: String): WebResourceResponse {
         val strings = JSONObject()
@@ -31,6 +33,7 @@ internal object IptvApi {
             .put("sourceError", context.getString(R.string.tv_source_error))
             .put("noResults", context.getString(R.string.tv_no_results))
             .put("noFavorites", context.getString(R.string.tv_no_favorites))
+            .put("guideNext", context.getString(R.string.tv_guide_next))
             .put("addList", context.getString(R.string.media_lists_add))
             .put("addOnPhone", context.getString(R.string.iptv_add_on_phone))
         val config = JSONObject()
@@ -59,6 +62,7 @@ internal object IptvApi {
             "/api/tv/groups" -> withLineup(context, source, url.getQueryParameter("refresh") == "1", ::groups)
             "/api/tv/channels" -> withLineup(context, source, false) { channels(it, url) }
             "/api/tv/play" -> withLineup(context, source, false) { play(it, url) }
+            "/api/tv/epg" -> withLineup(context, source, false) { guide(context, it, url) }
             else -> null
         }
     }
@@ -127,6 +131,23 @@ internal object IptvApi {
                 .forEach { add(it, null) }
         }
         return json(JSONObject().put("channels", channels).put("confident", MediaMatcher.CONFIDENT))
+    }
+
+    // Programma in onda e successivo dei canali chiesti (quelli in vista): "loading" finché la guida si scarica
+    private fun guide(context: Context, lineup: IptvLibrary.Lineup, url: Uri): WebResourceResponse {
+        if (!AppSettings.tvGuide.value) return json(JSONObject().put("state", "off"))
+        val (guide, loading) = TvGuide.current(context)
+        if (guide == null) return json(JSONObject().put("state", if (loading) "loading" else "none"))
+        val items = JSONObject()
+        val now = System.currentTimeMillis()
+        url.getQueryParameter("ch").orEmpty().split(',').take(MAX_GUIDE_CHANNELS).forEach { key ->
+            val channel = lineup.channel(key) ?: return@forEach
+            val (current, next) = guide.lookup(channel.tvgId, channel.name, now) ?: return@forEach
+            val item = JSONObject().put("t", current.title).put("s", current.start).put("e", current.stop)
+            if (next != null) item.put("n", next.title).put("ns", next.start)
+            items.put(key, item)
+        }
+        return json(JSONObject().put("state", "ok").put("items", items))
     }
 
     private fun play(lineup: IptvLibrary.Lineup, url: Uri): WebResourceResponse {

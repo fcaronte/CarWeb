@@ -112,6 +112,15 @@ object ShizukuAppBridge {
         }
     }
 
+    /** I permessi per la modalità diretta senza Shizuku (vedi AutoScreenShare). */
+    fun allowAutoScreenShare(context: Context, onResult: (Boolean, String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
+            val reply = service.allowAutoScreenShare()
+            Log.i(TAG, "allowAutoScreenShare -> ${reply.take(200)}")
+            main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
+        }
+    }
+
     /** Disattiva o riattiva Android Auto (con Shizuku). Il risultato torna sul thread principale. */
     fun setAndroidAutoEnabled(context: Context, enabled: Boolean, onResult: (Boolean, String) -> Unit) {
         run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->

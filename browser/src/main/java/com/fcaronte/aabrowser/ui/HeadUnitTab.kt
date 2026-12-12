@@ -176,6 +176,7 @@ private const val RESIZE_MAX_WAIT_MS = 8000L
 private const val RECONNECT_MS = 2500L
 private const val RETRIES = 3
 private const val RETRY_MS = 2000L
+private const val VIEW_WAIT_MS = 5000L
 
 @Composable
 fun HeadUnitTab(
@@ -190,6 +191,9 @@ fun HeadUnitTab(
     // Le schede sono condivise: con la modalità diretta questa è sullo schermo dell'auto. Aprendo CarWeb sul telefono la sua copia si
     // collegava con la forma del telefono e la toglieva all'auto (registro del 12/12/2026)
     val direct by com.fcaronte.aabrowser.direct.DirectState.active
+    LaunchedEffect(onPhone, direct) {
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i("HeadUnitTab", "on screen: kiosk=$kiosk phone=$onPhone direct=$direct")
+    }
     if (onPhone && direct) {
         Box(Modifier.fillMaxSize().background(Color.Black).padding(24.dp), contentAlignment = Alignment.Center) {
             Text(context.getString(R.string.headunit_elsewhere), color = Color.White, textAlign = TextAlign.Center)
@@ -344,6 +348,16 @@ fun HeadUnitTab(
                 else -> state
             }
             val current = size
+            // In auto è rimasta la scritta senza che il riquadro del video nascesse, quindi senza nessun tentativo (registro del
+            // 12/12/2026): se dopo un po' non c'è, lo si rifà
+            var viewReady by remember(attempt, current) { mutableStateOf(false) }
+            LaunchedEffect(attempt, current) {
+                delay(VIEW_WAIT_MS)
+                if (!viewReady) {
+                    com.fcaronte.aabrowser.utils.DiagnosticLog.i("HeadUnitTab", "no video view after ${VIEW_WAIT_MS / 1000} s (pane ${width}x$height, declared $current): again")
+                    attempt++
+                }
+            }
             if (current != null) {
                 val screen = remember(current) {
                     HeadUnitScreen.forView(current.width, current.height, AppSettings.headUnitResolution.value, AppSettings.headUnitDpi.value)
@@ -355,7 +369,7 @@ fun HeadUnitTab(
                 val viewHeight = with(LocalDensity.current) { (screen.videoHeight * fit).toDp() }
                 key(screen, attempt) {
                     AndroidView(
-                        factory = { headUnitView(it, screen, waitingServer) { new -> state = new; live = new } },
+                        factory = { headUnitView(it, screen, waitingServer, { viewReady = true }) { new -> state = new; live = new } },
                         modifier = Modifier.align(Alignment.Center).requiredSize(viewWidth, viewHeight),
                     )
                 }
@@ -412,7 +426,7 @@ fun HeadUnitTab(
 
 /** La vista del video: la sessione vive quanto la sua superficie, e i tocchi le tornano nelle misure del riquadro visibile. */
 @SuppressLint("ClickableViewAccessibility")
-private fun headUnitView(context: Context, screen: HeadUnitScreen, quiet: Boolean, onState: (HeadUnitSession.State) -> Unit): TextureView {
+private fun headUnitView(context: Context, screen: HeadUnitScreen, quiet: Boolean, onReady: () -> Unit, onState: (HeadUnitSession.State) -> Unit): TextureView {
     val view = TextureView(context)
     var session: HeadUnitSession? = null
     var surface: Surface? = null
@@ -420,9 +434,12 @@ private fun headUnitView(context: Context, screen: HeadUnitScreen, quiet: Boolea
     view.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
         override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
             if (!HeadUnitState.acquire(view)) {
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i("HeadUnitTab", "another view holds the connection")
                 view.post { onState(HeadUnitSession.State.ELSEWHERE) }
                 return
             }
+            onReady()
+            if (!quiet) com.fcaronte.aabrowser.utils.DiagnosticLog.i("HeadUnitTab", "video view ready ${width}x$height")
             val target = Surface(texture).also { surface = it }
             val new = HeadUnitSession(context.applicationContext, screen, target, quiet) { state -> view.post { onState(state) } }
             session = new

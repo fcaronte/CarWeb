@@ -289,6 +289,20 @@ internal object SettingsSchema {
                 ),
                 showIf = listOf(on("virtual_apps_enabled"))
             ),
+            // Mirroring senza finestra di consenso: gli stessi due permessi (e gli stessi comandi) della modalità diretta,
+            // anche qui per chi la modalità diretta non la usa
+            Card(
+                listOf(
+                    Buttons(
+                        label = R.string.vapp_share_title, descKey = "vapp_share_info",
+                        buttons = listOf(
+                            Btn(R.string.direct_share_grant, act = "direct_share_grant"),
+                            Btn(R.string.direct_share_copy, act = "direct_share_copy", outline = true),
+                        ),
+                    ),
+                ),
+                showIf = listOf(on("virtual_apps_enabled"))
+            ),
             // Il mirroring senza Shizuku (un gruppo che si apre e si chiude): i permessi facoltativi
             Card(
                 listOf(
@@ -459,7 +473,10 @@ internal object SettingsSchema {
                 listOf(
                     Buttons(
                         label = R.string.bt_input_label, desc = R.string.bt_input_desc,
-                        buttons = listOf(Btn(R.string.bt_input_open, nat = "bt_input", notPhone = R.string.not_available_in_car))
+                        buttons = listOf(
+                            Btn(R.string.bt_input_open, nat = "bt_input", notPhone = R.string.not_available_in_car),
+                            Btn(R.string.direct_tile_add, nat = "trackpad_add_tile", outline = true, notPhone = R.string.not_available_in_car),
+                        )
                     ),
                     Stepper(
                         "bt_pointer_speed", BtInput.MIN_SPEED, BtInput.MAX_SPEED, BtInput.SPEED_STEP,
@@ -628,7 +645,22 @@ internal object SettingsSchema {
                     Heading(R.string.direct_step_connect, R.string.direct_step_connect_desc),
                     Buttons(
                         descKey = "direct_audio_info",
-                        buttons = listOf(Btn(R.string.direct_wireless_connect, act = "direct_wireless_connect")),
+                        buttons = listOf(
+                            Btn(R.string.direct_wireless_connect, act = "direct_wireless_connect"),
+                            Btn(R.string.direct_tile_add, nat = "direct_add_tile", outline = true, notPhone = R.string.not_available_in_car),
+                        ),
+                    ),
+                ),
+                showIf = listOf(on("direct_mode")),
+            ),
+            Card(
+                listOf(
+                    Buttons(
+                        label = R.string.direct_share_title, descKey = "direct_share_info",
+                        buttons = listOf(
+                            Btn(R.string.direct_share_grant, act = "direct_share_grant"),
+                            Btn(R.string.direct_share_copy, act = "direct_share_copy", outline = true),
+                        ),
                     ),
                 ),
                 showIf = listOf(on("direct_mode")),
@@ -816,6 +848,7 @@ internal object SettingsSchema {
             Card(
                 listOf(
                     Heading(R.string.iptv_title, R.string.iptv_desc),
+                    Switch("tv_guide", R.string.tv_guide_label, R.string.tv_guide_desc),
                     Items("iptv_tv", "iptv_remove", scope = "tv"),
                     Buttons(
                         phoneNote = R.string.iptv_add_on_phone,

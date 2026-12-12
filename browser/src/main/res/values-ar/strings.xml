@@ -429,6 +429,9 @@
     <string name="tv_source_error">تعذر الوصول إلى القائمة أو تم رفض الوصول</string>
     <string name="tv_no_results">لم يتم العثور على قنوات</string>
     <string name="tv_no_favorites">لا توجد قنوات مفضلة: اضغط ★ على القناة الجارية لإضافتها.</string>
+    <string name="tv_guide_label">دليل التلفزيون</string>
+    <string name="tv_guide_desc">يعرض البرنامج الحالي والتالي. يُنزَّل دليل بلدك من free-epg.de، وهي خدمة مجانية من طرف ثالث.</string>
+    <string name="tv_guide_next">التالي</string>
     <string name="radio_title">راديو</string>
     <string name="radio_in_country">محطات شائعة في %1$s</string>
     <string name="radio_search">البحث عن محطات</string>
@@ -690,7 +693,7 @@
     <string name="phone_auto_read_desc">عند وصول رسالة تُقرأ من تلقاء نفسها (ليس أثناء مكالمة). متوقف افتراضيًا. ومتوقف أيضًا مع إخفاء النص.</string>
     <string name="direct_channel_name">الوضع المباشر</string>
     <string name="direct_notification_title">الوضع المباشر في CarWeb</string>
-    <string name="direct_notification_text">خادم التطوير نشط</string>
+    <string name="direct_notification_text">الاتصال بالسيارة</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">الأزرار على يمين علامات التبويب</string>
     <string name="tab_bar_actions_desc">اختر ما تريد عرضه وبأي ترتيب. إذا أبقيت أكثر مما تريد رؤيته دفعة واحدة، يمكن الوصول إلى الباقي بتمرير الأزرار يميناً أو يساراً.</string>
@@ -724,6 +727,7 @@
     <string name="bt_input_notification">مفتوحة. المس للعودة إليها</string>
     <string name="bt_search_hint">Enter للبحث، Esc للإلغاء</string>
     <string name="bt_input_shortcut">لوحة اللمس</string>
+    <string name="bt_input_start">بدء</string>
     <string name="tab_side_by_side_on">عرض بجانب هذه الصفحة</string>
     <string name="tab_side_by_side_off">إيقاف العرض بجانب الصفحة</string>
     <string name="phone_voice_note">رسالة صوتية</string>
@@ -836,6 +840,21 @@
     <string name="phone_in_aa_desc">يعرض صفحتي الهاتف والرسائل في الرئيسية في وضع Android Auto أيضًا (قراءة الرسائل والرد عليها، الاتصال بلمسة؛ الرسائل الصوتية مع Shizuku فقط). تبقى النوافذ المنبثقة وبطاقة المكالمة والقراءة التلقائية للوضع المباشر فقط. يتطلب الوصول إلى الإشعارات (الزر أدناه).</string>
     <string name="direct_audio_shizuku">الصوت مع Shizuku: تلقائي.</string>
     <string name="direct_audio_screen_sharing">بدون Shizuku: يحتاج الصوت إلى مشاركة الشاشة (اختر «الشاشة بالكامل»)؛ يُمنح عند كل اتصال من جديد.</string>
+    <string name="direct_tile_add">إضافة إلى الإعدادات السريعة</string>
+    <string name="direct_tile_manual">أضف «%1$s» بتعديل الإعدادات السريعة في الهاتف</string>
+    <string name="direct_tile_present">اللوحة موجودة بالفعل</string>
+    <string name="direct_tile_off">فعّل الوضع المباشر من الإعدادات أولاً</string>
+    <string name="vapp_share_title">النسخ دون نافذة الموافقة</string>
+    <string name="vapp_share_desc">بإذنين يُمنحان مرة واحدة يبدأ نسخ الشاشة دون طلب مشاركتها في كل مرة. إنها الأوامر نفسها المستخدمة في الوضع المباشر: إذا منحتها هناك فلا حاجة لفعل شيء هنا. امنحها هنا أثناء تشغيل Shizuku، أو انسخ الأوامر: في طرفية Shizuku كما هي، ومن الحاسوب مع «adb shell» قبلها.</string>
+    <string name="direct_share_title">بدون Shizuku: موافقة تلقائية</string>
+    <string name="direct_share_desc">بإذنين يُمنحان مرة واحدة، لن يطلب CarWeb مشاركة الشاشة وسيتصل تلقائيًا حتى مع إيقاف Shizuku. امنحهما هنا أثناء تشغيل Shizuku أو انسخ الأوامر: كما هي في طرفية Shizuku، ومن الحاسوب مع «adb shell» في البداية.</string>
+    <string name="direct_share_on">الأذونات ممنوحة.</string>
+    <string name="direct_share_off">الأذونات غير ممنوحة.</string>
+    <string name="direct_share_grant">المنح عبر Shizuku</string>
+    <string name="direct_share_copy">نسخ الأوامر</string>
+    <string name="direct_share_done">الأذونات ممنوحة</string>
+    <string name="direct_share_failed">فشل: %1$s</string>
+    <string name="direct_share_copied">تم نسخ الأوامر</string>
     <string name="direct_phone_volume_label">مستوى صوت الهاتف بدون Shizuku</string>
     <string name="direct_phone_volume_desc">مشاركة الشاشة لا تكتم صوت الهاتف من تلقائها: ينخفض المستوى إلى هذه النسبة من السابق (0 = صامت) ويعود عند قطع الاتصال. تم التأكيد (على الهاتف الذي جُرِّب حتى الآن): لا تزال السيارة تسمع الصوت كاملاً رغم ذلك.</string>
     <string name="check_updates_label">البحث عن تحديثات</string>

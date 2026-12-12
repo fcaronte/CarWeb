@@ -4,27 +4,29 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.Intent
-import android.bluetooth.BluetoothManager
 import android.content.pm.ServiceInfo
 import android.hardware.usb.UsbAccessory
 import android.hardware.usb.UsbManager
 import android.net.LocalServerSocket
 import android.os.Build
-import android.util.Log
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.IntentCompat
 import com.fcaronte.aabrowser.R
-import com.fcaronte.aabrowser.settings.AppSettings
-import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.direct.wireless.HandshakeChoice
 import com.fcaronte.aabrowser.direct.wireless.WirelessConnector
 import com.fcaronte.aabrowser.direct.wireless.WirelessPermissionException
+import com.fcaronte.aabrowser.mediaservice.CarMediaService
+import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.utils.AppLog
+import com.fcaronte.aabrowser.voice.VoiceCommands
 import net.prototux.aare.aap.PhoneIdentity
-import net.prototux.aare.aap.wireless.WirelessBootstrap
 import net.prototux.aare.aap.cert.SelfSignedCertificate
+import net.prototux.aare.aap.wireless.WirelessBootstrap
 
 /**
  * La modalità diretta (CarWeb prende il posto di Android Auto sul telefono): tiene le connessioni con l'autoradio. Per ora
@@ -64,7 +66,7 @@ class DirectModeService : Service() {
         }
         if (intent?.action == ACTION_RECONNECT_NOW) {
             // Un'impostazione che si vede solo al prossimo collegamento (i DPI): si chiude la sessione wireless in corso
-            // e si riconnette subito, senza aspettare i tempi di `scheduleReconnect` (richiesta dell'utente, 29/11/2026)
+            // e si riconnette subito, senza la pausa di `reconnectAfterDrop` (richiesta dell'utente, 29/11/2026)
             val address = sessionWireless
             if (address == null) {
                 Log.i(TAG, "reconnect now ignored: no wireless session running")
@@ -107,7 +109,7 @@ class DirectModeService : Service() {
     @Volatile
     private var stopRequested = false
 
-    // Il prossimo `onEnded` deve riconnettere subito, senza l'attesa di `scheduleReconnect` (ACTION_RECONNECT_NOW)
+    // Il prossimo `onEnded` deve riconnettere subito, senza la pausa della musica (ACTION_RECONNECT_NOW)
     @Volatile
     private var immediateReconnect = false
 
@@ -123,11 +125,18 @@ class DirectModeService : Service() {
      * sopra a quella, come prima, era tempo morto in più che allungava la gara contro Android Auto senza bisogno).
      */
     @android.annotation.SuppressLint("MissingPermission") // device.name: il permesso Bluetooth lo controlla il collegamento, qui un rifiuto è gestito
-    private fun connectWireless(address: String) {
+    private fun connectWireless(address: String, reconnecting: Boolean = false) {
         if (wirelessRunning) return
+        // L'auto ricollega il Bluetooth anche a collegamento in corso: un secondo tentativo disturbava quello buono (registro del
+        // 12/12/2026, «is a projection already running on the head unit?»). Se quello è caduto davvero, se ne occupa la sua fine
+        if (current != null && sessionWireless == address) {
+            AppLog.i(TAG, "wireless: already connected to this car, no second attempt")
+            return
+        }
         wirelessRunning = true
         Thread({
             var connected = false
+            var wakeLock: android.os.PowerManager.WakeLock? = null
             try {
                 val adapter = getSystemService(BluetoothManager::class.java)?.adapter
                 val device = adapter?.getRemoteDevice(address)
@@ -151,35 +160,62 @@ class DirectModeService : Service() {
                 )
                 val connector = WirelessConnector(this, DirectLog, options)
                 var attempt = 0
-                val deadline = android.os.SystemClock.elapsedRealtime() + WIRELESS_DEADLINE_MS
+                val start = android.os.SystemClock.elapsedRealtime()
+                // Con il consenso alla condivisione dello schermo (senza Shizuku) si aspetta a lungo: rinunciando il consenso si
+                // perde, e così lo si può dare prima di salire in auto. Per fermare c'è «Disconnetti» nella notifica. Con Shizuku
+                // non serve: il collegamento riparte da sé quando si vede il Bluetooth dell'auto.
+                // Dopo una caduta si insiste per un paio di minuti: chiudere subito perdeva il consenso per una caduta di pochi secondi
+                val waitForCar = !reconnecting && ProjectionAudio.isActive()
+                val window = when {
+                    reconnecting -> WIRELESS_RECONNECT_MS
+                    waitForCar -> WIRELESS_CONSENT_DEADLINE_MS
+                    else -> WIRELESS_DEADLINE_MS
+                }
+                val deadline = start + window
+                if (waitForCar || reconnecting) {
+                    // Il telefono in tasca si addormenta tra un tentativo e l'altro
+                    wakeLock = getSystemService(android.os.PowerManager::class.java)
+                        ?.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "carweb:direct-wait")
+                        ?.also { it.acquire(window) }
+                    AppLog.i(TAG, "wireless: waiting for the car up to ${window / 60_000} min (${if (reconnecting) "the connection dropped" else "screen sharing given"})")
+                }
+                // Dopo una caduta un attimo di respiro: l'autoradio sta ancora chiudendo
+                if (reconnecting) Thread.sleep(WIRELESS_RECONNECT_FIRST_MS)
                 while (attempt < WIRELESS_ATTEMPTS && !stopRequested && android.os.SystemClock.elapsedRealtime() < deadline) {
                     attempt++
                     try {
                         val transport = connector.connectBlocking(device)
                         DirectCars.remember(this, address, runCatching { device.name }.getOrNull())
                         connected = true
-                        reconnectRounds = 0
+                        releaseWakeLock(wakeLock)
                         begin(transport, address)
+                        resumeAfterDrop()
                         return@Thread
                     } catch (error: WirelessPermissionException) {
                         AppLog.w(TAG, "wireless: missing permissions ${error.missing.map { it.substringAfterLast('.') }}")
                         return@Thread
                     } catch (error: Exception) {
                         AppLog.w(TAG, "wireless attempt $attempt/$WIRELESS_ATTEMPTS failed: ${error.javaClass.simpleName} ${error.message}")
-                        if (attempt < WIRELESS_ATTEMPTS && android.os.SystemClock.elapsedRealtime() < deadline) Thread.sleep(WIRELESS_RETRY_MS)
+                        // Passata la gara dei primi secondi, l'auto spenta si cerca più di rado
+                        val late = reconnecting || android.os.SystemClock.elapsedRealtime() - start > WIRELESS_DEADLINE_MS
+                        if (attempt < WIRELESS_ATTEMPTS && android.os.SystemClock.elapsedRealtime() < deadline) {
+                            Thread.sleep(if (late) WIRELESS_LATE_RETRY_MS else WIRELESS_RETRY_MS)
+                        }
                     }
                 }
             } finally {
+                releaseWakeLock(wakeLock)
                 wirelessRunning = false
-                if (!connected && reconnectRounds > 0 && !stopRequested) {
-                    // Era una riconnessione dopo una caduta e i tre tentativi sono falliti: altro giro, con l'attesa più lunga
-                    scheduleReconnect(address)
-                } else if (current == null && !AppSettings.directDevServer.value) {
-                    // Tre tentativi falliti e nessuna sessione: niente da tenere acceso
+                if (!connected && current == null && !AppSettings.directDevServer.value) {
+                    // Tempo scaduto e nessuna sessione: niente da tenere acceso
                     stopSelf()
                 }
             }
         }, "carweb-direct-wireless").start()
+    }
+
+    private fun releaseWakeLock(lock: android.os.PowerManager.WakeLock?) {
+        runCatching { if (lock?.isHeld == true) lock.release() }
     }
 
     /** Un'autoradio con il cavo: la connessione nuova prende il posto di quella vecchia. */
@@ -204,39 +240,33 @@ class DirectModeService : Service() {
     @Volatile
     private var sessionWireless: String? = null
 
+    // La musica di CarWeb l'abbiamo messa in pausa noi alla caduta del collegamento
     @Volatile
-    private var reconnectRounds = 0
+    private var pausedByDrop = false
 
     /**
-     * Il collegamento è caduto (Wi-Fi o Bluetooth) senza che l'abbiamo chiuso noi: si riprova con attese crescenti (10, 20, 40,
-     * 60, 60 s). Si smette se il Bluetooth dell'auto non è più collegato (auto spenta: al prossimo collegamento riparte da sé),
-     * se la modalità diretta è spenta o se l'utente ha toccato «Disconnetti».
+     * Il collegamento è caduto (Wi-Fi o Bluetooth) senza che l'abbiamo chiuso noi. Senza autoradio le pagine suonerebbero mute
+     * (il volume del telefono resta abbassato) perdendo il punto: si mettono in pausa e ripartono al ricollegamento.
      */
-    private fun scheduleReconnect(address: String) {
-        if (stopRequested || !AppSettings.directMode.value || wirelessRunning) return
-        if (reconnectRounds >= RECONNECT_WAITS_S.size) {
-            AppLog.i(TAG, "wireless: reconnection given up after $reconnectRounds rounds")
-            stopSelf()
-            return
+    private fun reconnectAfterDrop(address: String) {
+        if (stopRequested || !AppSettings.directMode.value) return
+        if (CarMediaService.isBrowserPlaying()) {
+            pausedByDrop = true
+            // Questa pausa non è dell'utente: il punto di ripresa resta
+            DirectState.endedAt = android.os.SystemClock.elapsedRealtime()
+            android.os.Handler(mainLooper).post { CarMediaService.sendPlayerCommand(VoiceCommands.PlayerAction.PAUSE) }
         }
-        val wait = RECONNECT_WAITS_S[reconnectRounds++]
-        Thread({
-            try {
-                Thread.sleep(wait * 1000L)
-            } catch (_: InterruptedException) {
-                return@Thread
-            }
-            if (stopRequested || !AppSettings.directMode.value || current != null) return@Thread
-            val device = runCatching { getSystemService(BluetoothManager::class.java)?.adapter?.getRemoteDevice(address) }.getOrNull()
-            val btUp = device != null && WirelessConnector.isConnected(device)
-            if (!btUp) {
-                AppLog.i(TAG, "wireless: the car's Bluetooth is not connected, no reconnection (next Bluetooth connection starts it)")
-                if (!wirelessRunning && current == null && !AppSettings.directDevServer.value) stopSelf()
-                return@Thread
-            }
-            AppLog.i(TAG, "wireless: reconnecting (round $reconnectRounds)")
-            connectWireless(address)
-        }, "carweb-direct-reconnect").start()
+        connectWireless(address, reconnecting = true)
+    }
+
+    private fun resumeAfterDrop() {
+        if (!pausedByDrop) return
+        pausedByDrop = false
+        AppLog.i(TAG, "wireless: back after a drop, playing again")
+        // Il tempo che lo schermo dell'auto e il suo audio siano pronti
+        android.os.Handler(mainLooper).postDelayed(
+            { CarMediaService.sendPlayerCommand(VoiceCommands.PlayerAction.PLAY) }, RESUME_AFTER_DROP_MS
+        )
     }
 
     @Synchronized
@@ -250,9 +280,9 @@ class DirectModeService : Service() {
             if (dropped != null && current == null && !stopRequested) {
                 if (immediateReconnect) {
                     immediateReconnect = false
-                    connectWireless(dropped)
+                    connectWireless(dropped, reconnecting = true)
                 } else {
-                    scheduleReconnect(dropped)
+                    reconnectAfterDrop(dropped)
                 }
                 return@DirectSession
             }
@@ -324,6 +354,12 @@ class DirectModeService : Service() {
                 startForeground(NOTIFICATION_ID, notification, type)
                 android.util.Log.i("DirectModeService", "foreground with the screen sharing type")
                 ProjectionAudio.adopt(this)
+                // Senza Shizuku il mirroring di Altre App usa questo stesso consenso: va preparato subito, o scade
+                if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(this) !=
+                    com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY
+                ) {
+                    com.fcaronte.aabrowser.smartphone.ScreenMirror.prepareMirror(this)
+                }
                 // Un canale audio può essersi già aperto prima che il consenso arrivasse (restava muto, registro del 29/11/2026:
                 // serviva disconnettersi e ricollegarsi): si ritenta subito, senza toccare la sessione
                 current?.retryAudio()
@@ -445,11 +481,15 @@ class DirectModeService : Service() {
         // solito ferma il giro prima): con un tentativo che fallisce da solo in 2-3 s, 20 tentativi duravano in
         // realtà 45-65 s, non bastanti perché un tocco solo su «Connetti» vincesse la gara con Android Auto quanto
         // bastava premerlo più volte (richiesta dell'utente, 04/12/2026: un tocco solo, senza spam)
-        private const val WIRELESS_ATTEMPTS = 200
+        private const val WIRELESS_ATTEMPTS = 1000
         private const val WIRELESS_RETRY_MS = 300L
         // Un giro di «Connetti» (a mano o automatico) prova per questo tempo prima di arrendersi
         private const val WIRELESS_DEADLINE_MS = 90_000L
-        private val RECONNECT_WAITS_S = intArrayOf(10, 20, 40, 60, 60)
+        private const val WIRELESS_CONSENT_DEADLINE_MS = 10 * 60_000L
+        private const val WIRELESS_LATE_RETRY_MS = 3_000L
+        private const val WIRELESS_RECONNECT_MS = 2 * 60_000L
+        private const val WIRELESS_RECONNECT_FIRST_MS = 2_000L
+        private const val RESUME_AFTER_DROP_MS = 3_000L
 
         /** Avvia il collegamento wireless con [address]. Vero se il servizio è partito (Android può rifiutarlo dallo sfondo). */
         fun connectWireless(context: Context, address: String): Boolean {

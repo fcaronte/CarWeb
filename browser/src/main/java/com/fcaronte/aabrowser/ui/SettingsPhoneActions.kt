@@ -175,6 +175,14 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
                 "accessibility_settings" -> runCatching { com.fcaronte.aabrowser.smartphone.ScreenMirror.openAccessibilitySettings(context) }
                 "write_settings_permission" -> runCatching { com.fcaronte.aabrowser.smartphone.ScreenMirror.openWriteSettingsPermission(context) }
                 "overlay_permission" -> runCatching { com.fcaronte.aabrowser.smartphone.ScreenMirrorDimOverlay.openOverlayPermission(context) }
+                "direct_add_tile" -> addQuickTile(
+                    context, com.fcaronte.aabrowser.direct.ConnectTileService::class.java,
+                    R.string.direct_connect_shortcut, R.drawable.ic_notification_car,
+                )
+                "trackpad_add_tile" -> addQuickTile(
+                    context, com.fcaronte.aabrowser.TrackpadTileService::class.java,
+                    R.string.bt_input_shortcut, R.drawable.ic_tile_trackpad,
+                )
                 "direct_wireless_permissions" -> {
                     val missing = com.fcaronte.aabrowser.direct.wireless.WirelessConnector(context, com.fcaronte.aabrowser.direct.DirectLog).missingPermissions()
                     if (missing.isEmpty()) Toast.makeText(context, R.string.direct_aa_done, Toast.LENGTH_SHORT).show()
@@ -308,4 +316,26 @@ private fun exportAndShareLogs(context: Context, scope: CoroutineScope) {
             Toast.makeText(context, context.getString(R.string.share_logs_failed, e.message.orEmpty()), Toast.LENGTH_SHORT).show()
         }
     }
+}
+
+/** Mette un riquadro di CarWeb nei pannelli rapidi; prima di Android 13 il sistema non lo fa fare all'app e si dice come. */
+private fun addQuickTile(context: android.content.Context, tile: Class<*>, label: Int, icon: Int) {
+    val manual = { Toast.makeText(context, context.getString(R.string.direct_tile_manual, context.getString(label)), Toast.LENGTH_LONG).show() }
+    if (android.os.Build.VERSION.SDK_INT < 33) {
+        manual()
+        return
+    }
+    val statusBar = context.getSystemService(android.app.StatusBarManager::class.java) ?: return manual()
+    runCatching {
+        statusBar.requestAddTileService(
+            android.content.ComponentName(context, tile),
+            context.getString(label),
+            android.graphics.drawable.Icon.createWithResource(context, icon),
+            context.mainExecutor,
+        ) { result ->
+            if (result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
+                Toast.makeText(context, R.string.direct_tile_present, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }.onFailure { manual() }
 }

@@ -33,6 +33,7 @@ class WideSession : Session() {
 
     override fun onNewIntent(intent: Intent) {
         Log.d(TAG, "onNewIntent: ${describe(intent)}")
+        screen?.renewSurface()
         // Aperta da Gemini mentre era già avviata: davanti va la Main
         if (MainHandOver.isAssistantOpen(intent) && MainHandOver.wantsMain()) {
             MainHandOver.openMainSoon(carContext)

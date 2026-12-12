@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.fcaronte.aabrowser.direct
 
+import com.fcaronte.aabrowser.R
 import android.app.Activity
 import android.os.Bundle
 import android.util.Log
@@ -21,10 +22,14 @@ class DirectConnectActivity : Activity() {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         AppSettings.init(applicationContext)
+        getSystemService(android.app.NotificationManager::class.java)?.cancel(DirectBluetoothReceiver.TAP_NOTIFICATION_ID)
         val chosen = DirectCars.target().orEmpty()
         if (!AppSettings.directMode.value || chosen.isEmpty()) {
             Log.i("DirectMode", "connect shortcut: direct mode off or no head unit chosen")
+            // Dal tasto rapido o dai pannelli rapidi senza configurazione non succederebbe niente, senza dire perché
+            toast(if (!AppSettings.directMode.value) R.string.direct_tile_off else R.string.direct_wireless_no_device)
         } else {
+            toast(R.string.direct_wireless_connecting)
             if (needsScreenSharing(this)) {
                 // Senza Shizuku l'audio passa dalla condivisione dello schermo: prima il consenso, poi il collegamento
                 Log.i("DirectMode", "connect shortcut: no Shizuku, asking the screen sharing first")
@@ -35,6 +40,12 @@ class DirectConnectActivity : Activity() {
             }
         }
         finish()
+    }
+
+    private fun toast(text: Int) {
+        android.widget.Toast.makeText(
+            com.fcaronte.aabrowser.settings.AppLocale.wrap(applicationContext), text, android.widget.Toast.LENGTH_SHORT
+        ).show()
     }
 
     companion object {

@@ -384,6 +384,9 @@
     <string name="tv_source_error">Lista non raggiungibile o accesso negato</string>
     <string name="tv_no_results">Nessun canale trovato</string>
     <string name="tv_no_favorites">Nessun canale preferito: tocca ★ sul canale in onda per aggiungerlo.</string>
+    <string name="tv_guide_label">Guida TV</string>
+    <string name="tv_guide_desc">Mostra il programma in onda e quello dopo. La guida del tuo Paese si scarica da free-epg.de, un servizio gratuito di terzi.</string>
+    <string name="tv_guide_next">A seguire</string>
     <string name="radio_title">Radio</string>
     <string name="radio_in_country">Stazioni popolari in %1$s</string>
     <string name="radio_search">Cerca stazioni</string>
@@ -645,7 +648,7 @@
     <string name="phone_auto_read_desc">Quando arriva un messaggio lo legge da solo (non durante una chiamata). Spenta di serie. Spenta anche con il testo nascosto.</string>
     <string name="direct_channel_name">Modalità diretta</string>
     <string name="direct_notification_title">Modalità diretta di CarWeb</string>
-    <string name="direct_notification_text">Server di sviluppo attivo</string>
+    <string name="direct_notification_text">Collegamento con l\'auto</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Pulsanti a destra delle schede</string>
     <string name="tab_bar_actions_desc">Scegli quali mostrare e in che ordine. Se ne tieni più di quanti ne vuoi vedere insieme, gli altri si raggiungono strisciando i pulsanti a destra o a sinistra.</string>
@@ -679,6 +682,7 @@
     <string name="bt_input_notification">Aperto. Tocca per tornarci</string>
     <string name="bt_search_hint">Invio per cercare, Esc per annullare</string>
     <string name="bt_input_shortcut">Trackpad</string>
+    <string name="bt_input_start">Avvia</string>
     <string name="tab_side_by_side_on">Affianca a questa pagina</string>
     <string name="tab_side_by_side_off">Togli dal fianco</string>
     <string name="phone_voice_note">Messaggio vocale</string>
@@ -787,6 +791,21 @@
     <string name="phone_in_aa_desc">Mostra le pagine Telefono e Messaggi nella home anche in modalità Android Auto (leggere e rispondere ai messaggi, chiamare con un tocco; i vocali solo con Shizuku). I popup, la scheda della chiamata e la lettura automatica restano solo della modalità diretta. Serve l\'accesso alle notifiche (tasto qui sotto).</string>
     <string name="direct_audio_shizuku">Audio con Shizuku: automatico.</string>
     <string name="direct_audio_screen_sharing">Senza Shizuku: l\'audio ha bisogno della condivisione dello schermo (scegli «Tutto lo schermo»); si dà a ogni collegamento.</string>
+    <string name="direct_tile_add">Aggiungi ai pannelli rapidi</string>
+    <string name="direct_tile_manual">Aggiungi «%1$s» modificando i pannelli rapidi del telefono</string>
+    <string name="direct_tile_present">Il riquadro c\'è già</string>
+    <string name="direct_tile_off">Accendi prima la modalità diretta nelle Impostazioni</string>
+    <string name="vapp_share_title">Mirroring senza finestra di consenso</string>
+    <string name="vapp_share_desc">Con due permessi dati una volta sola, il mirroring parte senza chiedere ogni volta di condividere lo schermo. Sono gli stessi comandi della modalità diretta: se li hai già dati lì, qui non devi fare niente. Concedili qui con Shizuku acceso, oppure copia i comandi: in un terminale con Shizuku così come sono, da un PC con «adb shell» davanti.</string>
+    <string name="direct_share_title">Senza Shizuku: consenso automatico</string>
+    <string name="direct_share_desc">Con due permessi dati una volta sola, CarWeb non chiede più il consenso alla condivisione dello schermo e si collega da solo anche con Shizuku spento. Concedili qui con Shizuku acceso, oppure copia i comandi: in un terminale con Shizuku così come sono, da un PC con «adb shell» davanti.</string>
+    <string name="direct_share_on">Permessi concessi.</string>
+    <string name="direct_share_off">Permessi non concessi.</string>
+    <string name="direct_share_grant">Concedi con Shizuku</string>
+    <string name="direct_share_copy">Copia i comandi</string>
+    <string name="direct_share_done">Permessi concessi</string>
+    <string name="direct_share_failed">Non riuscito: %1$s</string>
+    <string name="direct_share_copied">Comandi copiati</string>
     <string name="direct_phone_volume_label">Volume del telefono senza Shizuku</string>
     <string name="direct_phone_volume_desc">La condivisione dello schermo non zittisce da sola il telefono: il volume scende a questa percentuale di quello di prima (0 = muto), e torna quando ti disconnetti. Confermato (sul telefono provato finora): l\'auto continua a sentire il volume pieno comunque.</string>
     <string name="check_updates_label">Controlla gli aggiornamenti</string>

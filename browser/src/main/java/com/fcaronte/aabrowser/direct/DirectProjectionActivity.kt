@@ -45,7 +45,8 @@ class DirectProjectionActivity : Activity() {
             finish()
             return
         }
-        Toast.makeText(this, R.string.direct_projection_hint, Toast.LENGTH_LONG).show()
+        // Col consenso già dato non compare nessuna finestra: non c'è niente da scegliere
+        if (!AutoScreenShare.projectionAllowed(this)) Toast.makeText(this, R.string.direct_projection_hint, Toast.LENGTH_LONG).show()
         // Tiene il processo in primo piano mentre si aspetta il consenso: su alcuni telefoni, se nel frattempo un'altra app
         // torna in primo piano, questa attività viene eliminata dal sistema prima che il consenso arrivi (log del 05/12/2026:
         // "recent-task-trimmed"), perdendo in silenzio un consenso che l'utente ha dato. Se una condivisione è già attiva

@@ -14,15 +14,25 @@ object OwnHeadUnit {
     private var endedAt = 0L
     internal var clock: () -> Long = { SystemClock.elapsedRealtime() }
 
+    /** Chiamata a ogni collegamento aperto o chiuso, dal thread della sessione: il player ci regola la sua scheda. */
+    @Volatile
+    var listener: (() -> Unit)? = null
+
+    /** Un collegamento è aperto adesso (senza l'attesa di [active]). */
+    @Synchronized
+    fun linked(): Boolean = open > 0
+
     @Synchronized
     fun started() {
         open++
+        listener?.invoke()
     }
 
     @Synchronized
     fun ended() {
         if (open > 0) open--
         endedAt = clock()
+        listener?.invoke()
     }
 
     /** Il collegamento (o lo scollegamento) che arriva ora è il nostro. */

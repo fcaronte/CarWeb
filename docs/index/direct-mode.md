@@ -24,6 +24,8 @@ il codice". Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/di
 - `DirectState.kt` — `active: MutableState<Boolean>`, indirizzo auto connessa, `endedAt`/`endedRecently()`.
 - `DirectProjection.kt` / `DirectOwner.kt` — display virtuale + `Presentation` che ospita `MainScreen` in modalità
   diretta (NON `MainCarActivity`: qui Compose vive in una `Presentation` con un `LifecycleOwner` fatto a mano).
+- `DirectFrames.kt` — ricompositore di quella finestra con un orologio di riserva: a telefono spento alcuni sistemi
+  fermano le animazioni e l'interfaccia sull'auto restava ferma (12/12/2026).
 - `DirectVideo.kt` — codificatore H.264 Annex-B (CarWeb ha solo un ENCODER: nessun decoder video in arrivo).
 - `DirectTouch.kt` — dai tocchi dell'autoradio (coordinate del suo pannello) ai `MotionEvent` veri; gestisce pannelli
   dichiarati in modo sbagliato (`panelUnreliable`, correzione del 04/12/2026).
@@ -74,3 +76,7 @@ chiave di un'autoradio di un costruttore, repository di terzi): senza, non esist
 - Il percorso Shizuku (Altre App) resta com'è: questo è in più (utente, 04/12/2026).
 
 - `ui/KnobPointer.kt` e `input/CarPad.kt` — manopola e touchpad dell'auto (senza schermo tattile): puntatore sulla Main; registro `DirectInput`. In Android Auto `ui/CarKnobFrame.kt` (registro `CarKnob`).
+
+- `direct/AutoScreenShare.kt`: consenso automatico alla condivisione dello schermo senza Shizuku (appops PROJECT_MEDIA e SYSTEM_ALERT_WINDOW).
+- `direct/ConnectTileService.kt`: riquadro «Collega auto» nei pannelli rapidi (apre `DirectConnectActivity`).
+- `TrackpadTileService.kt`: riquadro «Trackpad» nei pannelli rapidi (apre `BtInputActivity`).

@@ -424,6 +424,9 @@
     <string name="tv_source_error">无法访问列表或访问被拒绝</string>
     <string name="tv_no_results">未找到频道</string>
     <string name="tv_no_favorites">还没有收藏的频道：点按正在播放的频道上的 ★ 即可添加。</string>
+    <string name="tv_guide_label">电视节目单</string>
+    <string name="tv_guide_desc">显示正在播出和下一个节目。所在国家的节目单从免费的第三方服务 free-epg.de 下载。</string>
+    <string name="tv_guide_next">接下来</string>
     <string name="radio_title">收音机</string>
     <string name="radio_in_country">%1$s 的热门电台</string>
     <string name="radio_search">搜索电台</string>
@@ -685,7 +688,7 @@
     <string name="phone_auto_read_desc">消息到来时会自动朗读（通话期间除外）。默认关闭。文字隐藏时也关闭。</string>
     <string name="direct_channel_name">直连模式</string>
     <string name="direct_notification_title">CarWeb 直连模式</string>
-    <string name="direct_notification_text">开发服务器已启用</string>
+    <string name="direct_notification_text">与车辆的连接</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">标签页右侧的按钮</string>
     <string name="tab_bar_actions_desc">选择要显示的按钮及其顺序。如果保留的按钮多于想同时看到的数量，其余按钮可通过向左或向右滑动按钮来访问。</string>
@@ -719,6 +722,7 @@
     <string name="bt_input_notification">已打开。点按返回</string>
     <string name="bt_search_hint">按 Enter 搜索，按 Esc 取消</string>
     <string name="bt_input_shortcut">触控板</string>
+    <string name="bt_input_start">开始</string>
     <string name="tab_side_by_side_on">与此页面并排显示</string>
     <string name="tab_side_by_side_off">取消并排显示</string>
     <string name="phone_voice_note">语音消息</string>
@@ -827,6 +831,21 @@
     <string name="phone_in_aa_desc">在 Android Auto 模式下也在主页显示「电话」和「信息」页面（读取并回复信息，点按即可拨号；语音消息仅限 Shizuku）。弹窗、通话卡片和自动朗读仍仅用于直连模式。需要通知访问权限（下方按钮）。</string>
     <string name="direct_audio_shizuku">使用 Shizuku 时音频自动传输。</string>
     <string name="direct_audio_screen_sharing">没有 Shizuku 时：音频需要屏幕共享（选择「整个屏幕」）；每次连接都要重新授权。</string>
+    <string name="direct_tile_add">添加到快捷设置</string>
+    <string name="direct_tile_manual">编辑手机快捷设置，添加“%1$s”</string>
+    <string name="direct_tile_present">该快捷开关已存在</string>
+    <string name="direct_tile_off">请先在设置中开启直连模式</string>
+    <string name="vapp_share_title">无需同意窗口的镜像</string>
+    <string name="vapp_share_desc">只需授予一次两项权限，之后开始镜像时就不会每次询问是否共享屏幕。这与直连模式使用的命令相同：如果已在那里授权，此处无需任何操作。可在 Shizuku 运行时直接在此授权，或复制命令：在 Shizuku 终端中原样执行，在电脑上则在前面加 «adb shell»。</string>
+    <string name="direct_share_title">无需 Shizuku：自动同意</string>
+    <string name="direct_share_desc">只需一次授予两项权限，CarWeb 就不再询问屏幕共享，即使 Shizuku 未运行也能自动连接。请在 Shizuku 运行时在此授予，或复制命令：在 Shizuku 终端中原样执行，在电脑上则在前面加 «adb shell»。</string>
+    <string name="direct_share_on">权限已授予。</string>
+    <string name="direct_share_off">权限未授予。</string>
+    <string name="direct_share_grant">用 Shizuku 授予</string>
+    <string name="direct_share_copy">复制命令</string>
+    <string name="direct_share_done">权限已授予</string>
+    <string name="direct_share_failed">失败：%1$s</string>
+    <string name="direct_share_copied">命令已复制</string>
     <string name="direct_phone_volume_label">无 Shizuku 时的手机音量</string>
     <string name="direct_phone_volume_desc">屏幕共享本身不会让手机静音：音量会降到之前的这个百分比（0 = 静音），断开连接后恢复。已确认（在目前测试过的手机上）：车里听到的音量依然不受影响。</string>
     <string name="check_updates_label">检查更新</string>

@@ -1,6 +1,5 @@
 package com.fcaronte.aabrowser.car
 
-import com.fcaronte.aabrowser.web.PageGestureScripts
 import android.annotation.SuppressLint
 import android.app.Presentation
 import android.content.Context
@@ -55,32 +54,34 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.adblock.AdBlockHost
+import com.fcaronte.aabrowser.adblock.PopupGuard
+import com.fcaronte.aabrowser.input.BtInput
+import com.fcaronte.aabrowser.input.BtInputRouter
+import com.fcaronte.aabrowser.input.DrivingState
+import com.fcaronte.aabrowser.input.WideTouchProbe
 import com.fcaronte.aabrowser.mediaservice.CarMediaService
 import com.fcaronte.aabrowser.mediaservice.MediaFocusManager
 import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
 import com.fcaronte.aabrowser.model.FavoriteSite
+import com.fcaronte.aabrowser.pages.LocalPlayer
+import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.settings.SidebarAction
-import com.fcaronte.aabrowser.adblock.AdBlockHost
-import com.fcaronte.aabrowser.settings.AppLocale
+import com.fcaronte.aabrowser.update.UpdateManager
+import com.fcaronte.aabrowser.utils.DiagnosticLog
+import com.fcaronte.aabrowser.voice.VoiceCommandRouter
+import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.web.BrowserJavascript
-import com.fcaronte.aabrowser.input.BtInput
-import com.fcaronte.aabrowser.input.BtInputRouter
-import com.fcaronte.aabrowser.input.DrivingState
 import com.fcaronte.aabrowser.web.GoogleLoginManager
-import com.fcaronte.aabrowser.pages.LocalPlayer
-import com.fcaronte.aabrowser.adblock.PopupGuard
+import com.fcaronte.aabrowser.web.PageGestureScripts
 import com.fcaronte.aabrowser.web.SitePermission
 import com.fcaronte.aabrowser.web.SitePermissionPrompts
 import com.fcaronte.aabrowser.web.SslErrorPrompts
-import com.fcaronte.aabrowser.update.UpdateManager
 import com.fcaronte.aabrowser.web.UrlUtils
-import com.fcaronte.aabrowser.input.WideTouchProbe
-import com.fcaronte.aabrowser.voice.VoiceCommandRouter
-import com.fcaronte.aabrowser.voice.VoiceCommands
 import com.fcaronte.aabrowser.web.WebViewScriptRouter
-import kotlinx.coroutines.flow.first
 import kotlin.math.abs
+import kotlinx.coroutines.flow.first
 
 /**
  * Schermata "wide" (finto navigatore).
@@ -116,6 +117,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
         // Le novità compaiono dopo che la superficie e la prima pagina sono arrivate
         const val WHATS_NEW_DELAY_MS = 3000L
+        const val SURFACE_RETRY_MS = 2000L
+        const val SURFACE_REQUESTS = 5
+        const val SURFACE_RENEW_MS = 200L
+        const val PRESENTATION_CHECK_MS = 700L
 
         // Scorrimento in attesa del fotogramma da più di così: si riposta (WebView ricreata nel frattempo)
         const val SCROLL_FLUSH_STALE_MS = 500L
@@ -546,6 +551,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         carContext.onBackPressedDispatcher.addCallback(this, closeQrOnBack)
         try {
             carContext.getCarService(AppManager::class.java).setSurfaceCallback(this)
+            handler.post { scheduleSurfaceRetry() }
 
             val navManager = carContext.getCarService(NavigationManager::class.java)
             navManager.setNavigationManagerCallback(object : NavigationManagerCallback {
@@ -594,6 +600,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
             override fun onResume(owner: LifecycleOwner) {
                 isWideResumed = true
+                ensureSurface()
                 com.fcaronte.aabrowser.direct.CarStats.start(carContext, "Wide")
                 // Avvisi di messaggi e chiamate (se accesi nelle Impostazioni): qui un avviso breve di Android Auto
                 com.fcaronte.aabrowser.phone.CarAlerts.wideToast = { CarToast.makeText(carContext, it, CarToast.LENGTH_LONG).show() }
@@ -624,6 +631,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                 handler.removeCallbacks(applyAreaRunnable)
                 handler.removeCallbacks(applyAreaSettledRunnable)
                 handler.removeCallbacks(startupReapplyRunnable)
+                handler.removeCallbacks(surfaceRetry)
+                handler.removeCallbacks(presentationCheck)
                 virtualApp.shutdown()
                 releaseVirtualDisplay()
                 mediaSessionManager.disconnect()
@@ -745,7 +754,57 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // SurfaceCallback
     // ------------------------------------------------------------------
 
+    // Android Auto può rifiutare la richiesta della superficie (visto nel registro appena riavviata l'app: «Could not retrieve
+    // host while dispatching call setSurfaceListener»): la libreria lo scrive e basta, e la Wide restava nera finché il
+    // processo viveva, perché la sessione resta la stessa. Se la superficie non arriva la si richiede
+    private var surfaceReceived = false
+    private var surfaceRequests = 0
+    private val surfaceRetry: Runnable = Runnable {
+        if (surfaceReceived) return@Runnable
+        surfaceRequests++
+        DiagnosticLog.w(TAG, "asking Android Auto for the drawing surface again ($surfaceRequests)")
+        try {
+            carContext.getCarService(AppManager::class.java).setSurfaceCallback(this)
+            invalidate()
+        } catch (e: Exception) {
+            DiagnosticLog.w(TAG, "surface request failed: ${e.javaClass.simpleName}")
+        }
+        if (surfaceRequests < SURFACE_REQUESTS) scheduleSurfaceRetry()
+    }
+
+    private fun scheduleSurfaceRetry(delayMs: Long = SURFACE_RETRY_MS) {
+        handler.removeCallbacks(surfaceRetry)
+        handler.postDelayed(surfaceRetry, delayMs)
+    }
+
+    /** La Wide torna davanti: se non ha la superficie la richiede. */
+    internal fun ensureSurface() {
+        if (surfaceReceived || handler.hasCallbacks(surfaceRetry)) return
+        surfaceRequests = 0
+        scheduleSurfaceRetry()
+    }
+
+    /**
+     * La Wide viene riaperta: la sessione vive quanto il processo, quindi può essere un Android Auto diverso da quello che ha
+     * avuto la richiesta (auto vera, poi quello dentro CarWeb: registro del 12/12/2026, Wide nera). La si richiede sempre.
+     */
+    internal fun renewSurface() {
+        surfaceReceived = false
+        surfaceRequests = 0
+        scheduleSurfaceRetry(SURFACE_RENEW_MS)
+    }
+
+    // Con misure o densità diverse dal display di prima il sistema può chiudere la Presentation: resterebbe nero
+    private val presentationCheck = Runnable {
+        if (surface == null || presentation?.isShowing != false) return@Runnable
+        DiagnosticLog.w(TAG, "presentation dismissed after the new surface: rebuilding it")
+        createVirtualDisplayAndPresentation()
+        applyVisibleArea()
+    }
+
     override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
+        surfaceReceived = true
+        handler.removeCallbacks(surfaceRetry)
         try {
             AppSettings.init(carContext)
         } catch (e: Exception) {
@@ -766,6 +825,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                 virtualDisplay?.surface = surface
                 virtualDisplay?.resize(surfaceWidth, surfaceHeight, surfaceDensity)
                 applyVisibleArea()
+                handler.removeCallbacks(presentationCheck)
+                handler.postDelayed(presentationCheck, PRESENTATION_CHECK_MS)
                 return
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to swap surface on VirtualDisplay, recreating", e)

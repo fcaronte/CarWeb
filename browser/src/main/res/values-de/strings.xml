@@ -425,6 +425,9 @@
     <string name="tv_source_error">Liste nicht erreichbar oder Zugriff verweigert</string>
     <string name="tv_no_results">Keine Sender gefunden</string>
     <string name="tv_no_favorites">Keine Favoriten: Tippe beim laufenden Sender auf ★, um ihn hinzuzufügen.</string>
+    <string name="tv_guide_label">TV-Programm</string>
+    <string name="tv_guide_desc">Zeigt die laufende und die nächste Sendung. Das Programm deines Landes wird von free-epg.de geladen, einem kostenlosen Drittanbieter.</string>
+    <string name="tv_guide_next">Danach</string>
     <string name="radio_title">Radio</string>
     <string name="radio_in_country">Beliebte Sender in %1$s</string>
     <string name="radio_search">Sender suchen</string>
@@ -686,7 +689,7 @@
     <string name="phone_auto_read_desc">Wenn eine Nachricht eintrifft, wird sie selbst vorgelesen (nicht während eines Anrufs). Standardmäßig aus. Auch aus, wenn der Text ausgeblendet ist.</string>
     <string name="direct_channel_name">Direktmodus</string>
     <string name="direct_notification_title">CarWeb-Direktmodus</string>
-    <string name="direct_notification_text">Entwicklungsserver aktiv</string>
+    <string name="direct_notification_text">Verbindung mit dem Auto</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Tasten rechts neben den Tabs</string>
     <string name="tab_bar_actions_desc">Wähle, welche angezeigt werden und in welcher Reihenfolge. Wenn du mehr behältst, als du gleichzeitig sehen willst, erreichst du die anderen durch Wischen der Tasten nach rechts oder links.</string>
@@ -720,6 +723,7 @@
     <string name="bt_input_notification">Geöffnet. Tippen, um zurückzukehren</string>
     <string name="bt_search_hint">Eingabe zum Suchen, Esc zum Abbrechen</string>
     <string name="bt_input_shortcut">Trackpad</string>
+    <string name="bt_input_start">Starten</string>
     <string name="tab_side_by_side_on">Nebeneinander mit dieser Seite anzeigen</string>
     <string name="tab_side_by_side_off">Nicht mehr nebeneinander anzeigen</string>
     <string name="phone_voice_note">Sprachnachricht</string>
@@ -828,6 +832,21 @@
     <string name="phone_in_aa_desc">Zeigt die Seiten Telefon und Nachrichten auf der Startseite auch im Android-Auto-Modus (Nachrichten lesen und beantworten, Anrufe per Tipp starten; Sprachnachrichten nur mit Shizuku). Pop-ups, Anrufkarte und automatisches Vorlesen bleiben dem direkten Modus vorbehalten. Benötigt den Benachrichtigungszugriff (Taste unten).</string>
     <string name="direct_audio_shizuku">Audio mit Shizuku: automatisch.</string>
     <string name="direct_audio_screen_sharing">Ohne Shizuku: Der Ton braucht die Bildschirmfreigabe (wähle «Gesamter Bildschirm»); bei jeder Verbindung neu zu geben.</string>
+    <string name="direct_tile_add">Zu den Schnelleinstellungen</string>
+    <string name="direct_tile_manual">«%1$s» beim Bearbeiten der Schnelleinstellungen hinzufügen</string>
+    <string name="direct_tile_present">Die Kachel ist schon vorhanden</string>
+    <string name="direct_tile_off">Zuerst den Direktmodus in den Einstellungen einschalten</string>
+    <string name="vapp_share_title">Spiegeln ohne Zustimmungsfenster</string>
+    <string name="vapp_share_desc">Mit zwei einmal erteilten Berechtigungen startet das Spiegeln, ohne jedes Mal nach der Bildschirmfreigabe zu fragen. Es sind dieselben Befehle wie im Direktmodus: Wenn du sie dort schon erteilt hast, ist hier nichts zu tun. Erteile sie hier bei laufendem Shizuku oder kopiere die Befehle: in einem Shizuku-Terminal unverändert, vom PC mit «adb shell» davor.</string>
+    <string name="direct_share_title">Ohne Shizuku: automatische Zustimmung</string>
+    <string name="direct_share_desc">Mit zwei einmal erteilten Berechtigungen fragt CarWeb nicht mehr nach der Bildschirmfreigabe und verbindet sich auch ohne Shizuku von selbst. Hier bei laufendem Shizuku erteilen oder die Befehle kopieren: in einem Shizuku-Terminal unverändert, vom PC mit «adb shell» davor.</string>
+    <string name="direct_share_on">Berechtigungen erteilt.</string>
+    <string name="direct_share_off">Berechtigungen nicht erteilt.</string>
+    <string name="direct_share_grant">Mit Shizuku erteilen</string>
+    <string name="direct_share_copy">Befehle kopieren</string>
+    <string name="direct_share_done">Berechtigungen erteilt</string>
+    <string name="direct_share_failed">Fehlgeschlagen: %1$s</string>
+    <string name="direct_share_copied">Befehle kopiert</string>
     <string name="direct_phone_volume_label">Telefonlautstärke ohne Shizuku</string>
     <string name="direct_phone_volume_desc">Die Bildschirmfreigabe schaltet das Telefon nicht von selbst stumm: Die Lautstärke sinkt auf diesen Prozentsatz des vorherigen Werts (0 = stumm) und kehrt beim Trennen zurück. Bestätigt (auf dem bisher getesteten Telefon): Das Auto hört trotzdem die volle Lautstärke.</string>
     <string name="check_updates_label">Nach Updates suchen</string>

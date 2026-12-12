@@ -155,6 +155,9 @@ object AppSettings {
     private val _dashboardThreeColumns = mutableStateOf(false)
     val dashboardThreeColumns: State<Boolean> = _dashboardThreeColumns
 
+    private val _tvGuide = mutableStateOf(true)
+    val tvGuide: State<Boolean> = _tvGuide
+
     private val _openDashboardOnNewTab = mutableStateOf(false)
     val openDashboardOnNewTab: State<Boolean> = _openDashboardOnNewTab
 
@@ -422,6 +425,7 @@ object AppSettings {
         _wideLastWasHome.value = prefs.getBoolean("wide_last_was_home", false)
         _mainResumeUrl.value = prefs.getString("main_resume_url", "") ?: ""
         _dashboardThreeColumns.value = prefs.getBoolean("dashboard_three_columns", false)
+        _tvGuide.value = prefs.getBoolean("tv_guide", true)
         _openDashboardOnNewTab.value = prefs.getBoolean("open_dashboard_on_new_tab", false)
         _forceEnglish.value = prefs.getBoolean("force_english", false)
         _customSearchEngine.value = prefs.getBoolean("custom_search_engine", false)
@@ -1017,6 +1021,11 @@ object AppSettings {
     fun setWideLastUrl(context: Context, url: String) {
         _wideLastUrl.value = url
         saveString(context, "wide_last_url", url)
+    }
+
+    fun setTvGuide(context: Context, enabled: Boolean) {
+        _tvGuide.value = enabled
+        saveBoolean(context, "tv_guide", enabled)
     }
 
     fun setDashboardThreeColumns(context: Context, enabled: Boolean) {

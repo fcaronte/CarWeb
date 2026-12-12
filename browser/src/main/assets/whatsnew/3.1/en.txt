@@ -3,5 +3,8 @@
 • Android Auto inside CarWeb (experimental, off by default): turn it on in Settings > Direct mode, after a warning about the certificate it downloads.
 • Automatic resume: when the car reconnects, what was playing starts again (with "Autoplay media").
 • Cars without a touch screen: knob, arrows and touchpad move a pointer. The phone can work as a trackpad.
+• TV guide: channels that have it show what is on now and what comes next (data from free-epg.de). Turn it off in Settings > TV, Radio and Podcasts.
+• Direct mode and mirroring without taps: with two permissions granted once (with Shizuku or by copying the commands) you are no longer asked to share the screen, and direct mode connects by itself even with Shizuku off.
+• “Connect car” and “Trackpad” also in the phone’s quick settings.
 
 The driver must not use Passenger mode.

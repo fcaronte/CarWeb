@@ -28,7 +28,9 @@ object IptvLibrary {
         val group: Int,
         val logo: String?,
         val url: String,
-        val headers: Map<String, String> = emptyMap()
+        val headers: Map<String, String> = emptyMap(),
+        /** Il nome del canale nella guida TV (`tvg-id`, o quello dell'account Xtream); vuoto se la lista non lo dice. */
+        val tvgId: String = ""
     )
 
     /** [groups]: nomi dei gruppi, nell'ordine della lista ("" = canali senza gruppo). */
@@ -83,10 +85,10 @@ object IptvLibrary {
 
         fun group(name: String): Int = groups.getOrPut(name.trim()) { groups.size }
 
-        fun add(key: String, name: String, group: Int, logo: String?, url: String, headers: Map<String, String> = emptyMap()) {
+        fun add(key: String, name: String, group: Int, logo: String?, url: String, headers: Map<String, String> = emptyMap(), tvgId: String = "") {
             if (channels.size >= MAX_CHANNELS) return
             val title = name.trim().ifEmpty { Uri.parse(url).lastPathSegment.orEmpty() }
-            channels.add(Channel(key, title, group, logo?.trim()?.takeIf { UrlUtils.isWebUrl(it) }, url, headers))
+            channels.add(Channel(key, title, group, logo?.trim()?.takeIf { UrlUtils.isWebUrl(it) }, url, headers, tvgId.trim()))
         }
 
         fun build() = Lineup(groups.keys.toList(), channels, System.currentTimeMillis())
@@ -103,6 +105,7 @@ object IptvLibrary {
         var name: String? = null
         var group: String? = null
         var logo: String? = null
+        var tvgId = ""
         var headers = emptyMap<String, String>()
         InputStreamReader(stream, Charsets.UTF_8).buffered().useLines { lines ->
             lines.forEach { raw ->
@@ -116,6 +119,7 @@ object IptvLibrary {
                             .ifEmpty { attributes["tvg-name"].orEmpty() }
                         group = attributes["group-title"]
                         logo = attributes["tvg-logo"]
+                        tvgId = attributes["tvg-id"].orEmpty()
                         headers = headers + IptvHeaders.fromAttributes(attributes)
                     }
                     line.startsWith("#EXTGRP:", ignoreCase = true) -> group = line.substringAfter(':')
@@ -125,11 +129,12 @@ object IptvLibrary {
                         val (address, inline) = IptvHeaders.splitAddress(line)
                         // Solo stream http(s): rtmp, udp e simili la WebView non li apre
                         if (UrlUtils.isWebUrl(address)) {
-                            builder.add(line.hashCode().toUInt().toString(36), name.orEmpty(), builder.group(group.orEmpty()), logo, address, headers + inline)
+                            builder.add(line.hashCode().toUInt().toString(36), name.orEmpty(), builder.group(group.orEmpty()), logo, address, headers + inline, tvgId)
                         }
                         name = null
                         group = null
                         logo = null
+                        tvgId = ""
                         headers = emptyMap()
                     }
                 }
@@ -181,6 +186,7 @@ object IptvLibrary {
                     var name = ""
                     var logo: String? = null
                     var category = ""
+                    var guideId = ""
                     reader.beginObject()
                     while (reader.hasNext()) {
                         val field = reader.nextName()
@@ -193,13 +199,14 @@ object IptvLibrary {
                             "name" -> name = reader.nextString()
                             "stream_icon" -> logo = reader.nextString()
                             "category_id" -> category = reader.nextString()
+                            "epg_channel_id" -> guideId = reader.nextString()
                             else -> reader.skipValue()
                         }
                     }
                     reader.endObject()
                     val streamId = id ?: continue
                     val group = categories[category] ?: builder.group("")
-                    builder.add("x$streamId", name, group, logo, "$base$streamId.$extension")
+                    builder.add("x$streamId", name, group, logo, "$base$streamId.$extension", tvgId = guideId)
                 }
                 reader.endArray()
             }

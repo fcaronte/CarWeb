@@ -3,5 +3,8 @@
 • Android Auto dentro CarWeb (sperimentale, spento di serie): si accende in Impostazioni > Modalità diretta, dopo un avviso sul certificato che viene scaricato.
 • Ripresa automatica: quando l'auto si ricollega riparte quello che stava suonando (con «Riproduzione automatica media»).
 • Auto senza schermo da toccare: manopola, frecce e touchpad muovono un puntatore. Il telefono può fare da trackpad.
+• Guida TV: per i canali che la hanno si vede il programma in onda e quello successivo (dati di free-epg.de). Si spegne in Impostazioni > TV, Radio e Podcast.
+• Modalità diretta e mirroring senza tocchi: con due permessi dati una volta sola (con Shizuku o copiando i comandi) non viene più chiesto il consenso alla condivisione dello schermo, e la modalità diretta si collega da sola anche con Shizuku spento.
+• «Collega auto» e «Trackpad» anche nei pannelli rapidi del telefono.
 
 Il guidatore non deve usare la Modalità passeggero.

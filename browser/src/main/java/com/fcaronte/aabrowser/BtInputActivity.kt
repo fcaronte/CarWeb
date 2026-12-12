@@ -52,7 +52,7 @@ class BtInputActivity : ComponentActivity() {
     private lateinit var root: FrameLayout
     private lateinit var status: TextView
     private lateinit var column: LinearLayout
-    private lateinit var close: Button
+    private lateinit var buttons: LinearLayout
     private lateinit var trackpad: PhoneTrackpad
     private var strings: Context? = null
 
@@ -78,7 +78,7 @@ class BtInputActivity : ComponentActivity() {
     private val goBlack = Runnable {
         column.animate().alpha(0f).setDuration(FADE_MS).start()
         // Invisibile non si deve poter premere: il dito che fa da trackpad passa anche di lì
-        close.visibility = View.INVISIBLE
+        buttons.visibility = View.INVISIBLE
         setBrightness(BLACK_BRIGHTNESS)
     }
 
@@ -89,7 +89,7 @@ class BtInputActivity : ComponentActivity() {
     private fun showText() {
         column.animate().cancel()
         column.alpha = 1f
-        close.visibility = View.VISIBLE
+        buttons.visibility = View.VISIBLE
         setBrightness(BRIGHTNESS)
         root.removeCallbacks(goBlack)
         root.postDelayed(goBlack, BLACK_AFTER_MS)
@@ -113,9 +113,18 @@ class BtInputActivity : ComponentActivity() {
         strings = text
         val density = resources.displayMetrics.density
         trackpad = PhoneTrackpad(density)
-        close = Button(this).apply {
-            this.text = text.getString(R.string.close_button)
-            setOnClickListener { finish() }
+        fun button(value: Int, action: () -> Unit) = Button(this).apply {
+            this.text = text.getString(value)
+            setOnClickListener { action() }
+        }
+        buttons = LinearLayout(this).apply {
+            gravity = Gravity.CENTER
+            // «Avvia»: chi conosce già i gesti va subito allo schermo nero, senza aspettare che la scritta sparisca da sola
+            addView(button(R.string.bt_input_start) {
+                root.removeCallbacks(goBlack)
+                goBlack.run()
+            })
+            addView(button(R.string.close_button) { finish() })
         }
         fun label(value: String, size: Float, color: Int, top: Int = 0) = TextView(this).apply {
             this.text = value
@@ -133,7 +142,7 @@ class BtInputActivity : ComponentActivity() {
             addView(status, wrap)
             addView(label(text.getString(R.string.bt_input_hint), 15f, HINT_COLOR, top = 18), wrap)
             addView(
-                close,
+                buttons,
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     topMargin = (24 * density).toInt()
                 }

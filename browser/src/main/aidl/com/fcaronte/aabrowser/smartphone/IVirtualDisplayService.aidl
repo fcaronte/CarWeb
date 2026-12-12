@@ -122,4 +122,10 @@ interface IVirtualDisplayService {
      * Serve all'uscita da CarWeb, dove il tocco di menu (una decina di secondi) non farebbe in tempo. "OK:<dettagli>" o "ERROR:<motivo>".
      */
     String forceStopHeadUnitServer() = 27;
+
+    /**
+     * Dà a CarWeb (e solo a lei) i due permessi per la modalità diretta senza Shizuku: PROJECT_MEDIA e SYSTEM_ALERT_WINDOW con
+     * `appops set`. "OK" o "ERROR:<motivo>".
+     */
+    String allowAutoScreenShare() = 28;
 }

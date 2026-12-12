@@ -47,3 +47,4 @@ pagina riceve solo id e nomi, con un token nell'HTML che solo le pagine dell'app
 
 ## Lettore (libreria)
 `assets/player/lib/` — hls.js (full build, mai la light: serve per le tracce audio separate), mpegts.js.
+- Guida TV (in onda e successivo): `player/TvGuide.kt` (XMLTV di free-epg.de, test `TvGuideTest`), `/api/tv/epg` in `player/IptvApi.kt`, resa in `assets/player/tv.js`.

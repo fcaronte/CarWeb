@@ -78,9 +78,99 @@
     function showMessage(text) {
         message.textContent = text || '';
         message.hidden = !text;
-        // A schermo intero il messaggio sotto il riquadro non si vede: lo ripete il pannello del cambio canale
-        zapStatus.textContent = text || '';
+        notice = text || '';
+        paintZapStatus();
     }
+
+    // A schermo intero il messaggio sotto il riquadro non si vede: lo ripete il pannello del cambio canale. Senza
+    // messaggi, lì c'è il programma che segue quello in onda
+    function paintZapStatus() {
+        const item = current && guideOf(current);
+        ticker(zapStatus, notice || (item && item.n ? nextText(item) : ''));
+    }
+
+    // Una scritta più lunga del suo spazio scorre avanti e indietro. La stessa scritta nello stesso spazio non ricomincia
+    function ticker(element, text) {
+        const size = text + '|' + element.clientWidth;
+        if (element.dataset.ticker === size) return;
+        element.textContent = '';
+        element.classList.remove('scrolls');
+        element.dataset.ticker = size;
+        if (!text) return; // vuoto davvero: le regole :empty lo nascondono
+        const inner = document.createElement('span');
+        inner.textContent = text;
+        element.appendChild(inner);
+        element.dataset.ticker = text + '|' + element.clientWidth;
+        const extra = inner.offsetWidth - element.clientWidth;
+        if (!element.clientWidth || extra <= 1) return;
+        const rtl = getComputedStyle(element).direction === 'rtl';
+        element.style.setProperty('--ticker-shift', (rtl ? extra : -extra) + 'px');
+        // 30 px al secondo, più le soste alle due estremità (il 30 % del giro, keyframes in tv.css)
+        element.style.setProperty('--ticker-time', Math.max(4, extra / 30 / 0.7) + 's');
+        element.classList.add('scrolls');
+    }
+
+    // ------------------------------------------------------------------
+    // Guida TV: programma in onda e successivo dei canali in vista, chiesti all'app
+    // ------------------------------------------------------------------
+
+    const guide = new Map(); // «lista|canale» -> { at: quando è stato chiesto, item: il programma o null }
+    const GUIDE_MS = 60000;
+    let guideRetry = null;
+    let notice = '';
+    const clock = new Intl.DateTimeFormat(config.locale, { hour: '2-digit', minute: '2-digit' });
+
+    function guideOf(channel) {
+        const entry = guide.get(sourceOf(channel) + '|' + channel.k);
+        const item = entry && entry.item;
+        return item && Date.now() < item.e ? item : null;
+    }
+
+    function nextText(item) {
+        return S.guideNext + ' ' + clock.format(item.ns) + ' · ' + item.n;
+    }
+
+    function paintGuide() {
+        const item = current && guideOf(current);
+        ticker(byId('guideNow'), item ? clock.format(item.s) + ' – ' + clock.format(item.e) + ' · ' + item.t : '');
+        ticker(byId('guideNext'), item && item.n ? nextText(item) : '');
+        paintZapStatus();
+    }
+
+    function loadGuide(channels) {
+        const wanted = new Map(); // lista -> canali da chiedere
+        channels.forEach((channel) => {
+            const source = sourceOf(channel);
+            const key = source + '|' + channel.k;
+            const entry = guide.get(key);
+            if (entry && Date.now() - entry.at < GUIDE_MS && (!entry.item || Date.now() < entry.item.e)) return;
+            guide.set(key, { at: Date.now(), item: entry ? entry.item : null });
+            if (!wanted.has(source)) wanted.set(source, []);
+            wanted.get(source).push(channel.k);
+        });
+        wanted.forEach((keys, source) => {
+            request('/api/tv/epg', { source, ch: keys.join(',') }).then((data) => {
+                if (data.state === 'loading') {
+                    // La guida si sta scaricando: si richiede tra poco
+                    keys.forEach((k) => guide.delete(source + '|' + k));
+                    clearTimeout(guideRetry);
+                    guideRetry = setTimeout(refreshGuide, 3000);
+                    return;
+                }
+                keys.forEach((k) => guide.set(source + '|' + k, { at: Date.now(), item: (data.items && data.items[k]) || null }));
+                paintGuide();
+                if (byId('stage').classList.contains('bar-shown')) renderZap();
+            }).catch(() => {});
+        });
+    }
+
+    function refreshGuide() {
+        paintGuide();
+        if (current) loadGuide([current]);
+        if (byId('stage').classList.contains('bar-shown')) renderZap();
+    }
+
+    setInterval(refreshGuide, GUIDE_MS);
 
     // ------------------------------------------------------------------
     // Liste e gruppi
@@ -374,6 +464,8 @@
         // La fila dei canali si rimette con quello in onda al centro
         zapStart = null;
         renderZap();
+        paintGuide();
+        loadGuide([channel]);
         const art = byId('art');
         const image = byId('artImage');
         if (channel.l) {
@@ -597,12 +689,24 @@
             name.className = 'zap-name';
             name.textContent = channel.n;
             chip.appendChild(name);
+            const item = guideOf(channel);
+            if (item) {
+                const now = document.createElement('div');
+                now.className = 'zap-now';
+                now.dataset.title = item.t;
+                chip.appendChild(now);
+                chip.classList.add('has-now');
+            }
             chip.addEventListener('click', () => {
                 play(channel);
                 zoom.keepBar();
             });
             zapStrip.appendChild(chip);
         }
+        // Le misure ci sono solo con le schede nella pagina
+        zapStrip.querySelectorAll('.zap-now').forEach((now) => ticker(now, now.dataset.title));
+        // Le schede in vista: quello che manca arriva tra poco e la fila si ridisegna
+        loadGuide(items.slice(start, start + count));
     }
 
     /** Scorre la fila di una pagina (tante schede quante se ne vedono), senza cambiare canale. */
@@ -672,7 +776,10 @@
         if (byId('stage').classList.contains('bar-shown')) renderZap();
     }).observe(byId('stage'), { attributes: true, attributeFilter: ['class'] });
     document.addEventListener('fullscreenchange', () => renderZap());
-    window.addEventListener('resize', () => renderZap());
+    window.addEventListener('resize', () => {
+        paintGuide();
+        renderZap();
+    });
     // Senza video (canale che parte o non parte) la copertina sta sopra il riquadro e prende lei il tocco
     byId('art').addEventListener('click', () => {
         if (document.fullscreenElement) zoom.toggleBar();

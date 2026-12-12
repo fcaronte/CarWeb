@@ -277,3 +277,70 @@ body.has-video .art {
     color: var(--muted);
     text-align: center;
 }
+
+/* Guida TV: programma in onda e successivo, sotto il nome del canale e nelle schede a schermo intero */
+.guide-now,
+.guide-next {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.guide-now {
+    margin-top: 6px;
+    font-weight: 600;
+}
+
+.guide-next {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.guide-now:empty,
+.guide-next:empty {
+    display: none;
+}
+
+/* Guida TV: le scritte più lunghe del loro spazio scorrono (tv.js, ticker) */
+.guide-now,
+.guide-next,
+.zap-status {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.scrolls {
+    text-overflow: clip;
+}
+
+.scrolls > span {
+    display: inline-block;
+    animation: tv-ticker var(--ticker-time) linear infinite alternate;
+}
+
+@keyframes tv-ticker {
+    0%, 15% { transform: translateX(0); }
+    85%, 100% { transform: translateX(var(--ticker-shift)); }
+}
+
+.zap-chip.has-now {
+    padding-top: 2px;
+    padding-bottom: 2px;
+    gap: 1px;
+}
+
+.zap-chip.has-now .zap-name {
+    -webkit-line-clamp: 1;
+}
+
+.zap-chip .zap-now {
+    max-width: 100%;
+    font-size: 11px;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.78);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

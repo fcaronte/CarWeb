@@ -189,6 +189,7 @@ object SettingsApi {
         pick("theme_mode", { AppSettings.themeMode.value.name }) { c, v ->
             ThemeMode.entries.firstOrNull { it.name == v }?.also { AppSettings.setThemeMode(c, it) } != null
         }
+        flag("tv_guide", { AppSettings.tvGuide.value }) { c, v -> AppSettings.setTvGuide(c, v) }
         flag("dashboard_three_columns", { AppSettings.dashboardThreeColumns.value }) { c, v -> AppSettings.setDashboardThreeColumns(c, v) }
         flag("open_dashboard_on_new_tab", { AppSettings.openDashboardOnNewTab.value }) { c, v -> AppSettings.setOpenDashboardOnNewTab(c, v) }
         // Pagina iniziale: acceso sceglie la prima voce dell'elenco (siti, poi app con la stella), spento nessuna
@@ -611,6 +612,26 @@ object SettingsApi {
                     Outcome(notice = message.ifEmpty { app.getString(R.string.direct_aa_need_shizuku) })
                 }
             }
+            "direct_share_grant" -> {
+                if (ShizukuManager.status(context) != ShizukuManager.Status.READY) {
+                    Outcome(notice = app.getString(R.string.direct_aa_need_shizuku))
+                } else {
+                    val done = java.util.concurrent.CountDownLatch(1)
+                    var message = app.getString(R.string.direct_aa_need_shizuku)
+                    com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.allowAutoScreenShare(context) { ok, reason ->
+                        message = if (ok) app.getString(R.string.direct_share_done) else app.getString(R.string.direct_share_failed, reason)
+                        done.countDown()
+                    }
+                    done.await(8, java.util.concurrent.TimeUnit.SECONDS)
+                    Outcome(notice = message)
+                }
+            }
+            "direct_share_copy" -> {
+                val commands = com.fcaronte.aabrowser.direct.AutoScreenShare.commands(context)
+                context.getSystemService(android.content.ClipboardManager::class.java)
+                    .setPrimaryClip(android.content.ClipData.newPlainText("CarWeb", commands))
+                Outcome(notice = app.getString(R.string.direct_share_copied))
+            }
             "direct_wireless_connect" -> {
                 val address = AppSettings.directWirelessDevice.value
                 val missing = com.fcaronte.aabrowser.direct.wireless.WirelessConnector(context, com.fcaronte.aabrowser.direct.DirectLog).missingPermissions()
@@ -770,6 +791,8 @@ object SettingsApi {
         "direct_cert_info" to { c, app -> directCertInfo(c, app) },
         "direct_aa_info" to { c, app -> directAndroidAutoInfo(c, app) },
         "direct_audio_info" to { c, app -> directAudioInfo(c, app) },
+        "direct_share_info" to { c, app -> directShareInfo(c, app, R.string.direct_share_desc) },
+        "vapp_share_info" to { c, app -> directShareInfo(c, app, R.string.vapp_share_desc) },
         "vapp_mirror_a11y_info" to { c, app ->
             app.getString(if (com.fcaronte.aabrowser.smartphone.ScreenMirror.isAccessibilityEnabled(c)) R.string.vapp_mirror_a11y_on else R.string.vapp_mirror_a11y_off) +
                 "\n" + app.getString(R.string.vapp_mirror_a11y_desc)
@@ -813,6 +836,11 @@ object SettingsApi {
         if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(context) == com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY)
             app.getString(R.string.direct_audio_shizuku)
         else app.getString(R.string.direct_audio_screen_sharing)
+
+    private fun directShareInfo(context: Context, app: Context, desc: Int): String {
+        val state = if (com.fcaronte.aabrowser.direct.AutoScreenShare.active(context)) R.string.direct_share_on else R.string.direct_share_off
+        return app.getString(state) + "\n" + app.getString(desc)
+    }
 
     private fun directAndroidAutoInfo(context: Context, app: Context): String {
         val state = when (DirectAndroidAuto.state(context)) {

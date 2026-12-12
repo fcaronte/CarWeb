@@ -98,6 +98,8 @@ class HeadUnitSession(
     @Volatile
     private var stopped = false
     @Volatile
+    private var stoppedAt = 0L
+    @Volatile
     private var sender: ((Int, Int, MessageLite) -> Unit)? = null
     // La rete non si usa dal thread principale, da cui arrivano i tocchi e la chiusura
     private val outgoing = Executors.newSingleThreadExecutor()
@@ -153,13 +155,15 @@ class HeadUnitSession(
 
     fun stop() {
         if (stopped) return
+        stoppedAt = android.os.SystemClock.elapsedRealtime()
         stopped = true
         post {
             it(0, ControlMsg.BYEBYE_REQUEST, ByeByeRequest.newBuilder().setReason(ByeByeReason.USER_SELECTION).build())
         }
         runCatching {
             outgoing.execute {
-                runCatching { Thread.sleep(200) }
+                // La chiude il ciclo di lettura dopo la risposta al saluto; questo è il paracadute se non arriva niente
+                runCatching { Thread.sleep(BYE_WAIT_MS) }
                 runCatching { socket?.close() }
             }
             outgoing.shutdown()
@@ -180,6 +184,8 @@ class HeadUnitSession(
     private const val PORT = 5277
     private const val MAX_HANDSHAKE_MESSAGES = 20
     private const val IDLE_SOCKET_TIMEOUT_MS = 4000
+    private const val VERSION_TIMEOUT_MS = 10_000
+    private const val BYE_WAIT_MS = 1000L
 
     // Numerazione dei canali come in HeadUnitSimulator
     private const val VIDEO = 1
@@ -256,7 +262,8 @@ class HeadUnitSession(
                 synchronized(writeLock) { writer.write(channel, control, tlsUp, AapMessage.plaintext(id, body.toByteArray())) }
 
             sendPlain(ControlMsg.VERSION_REQUEST, byteArrayOf(0, 1, 0, 6))
-            connection.soTimeout = 3000
+            // Il server di Android Auto fermo da ore può metterci più di qualche secondo: chiudere prima lo lasciava muto
+            connection.soTimeout = VERSION_TIMEOUT_MS
             val versionResponse = reader.read()
             if (versionResponse.id != ControlMsg.VERSION_RESPONSE) {
                 Log.w(TAG, "unexpected answer: $versionResponse")
@@ -307,7 +314,9 @@ class HeadUnitSession(
                     .addNightModeData(NightModeData.newBuilder().setNightMode(now)).build())
                 Log.i(TAG, "night mode now $now")
             }
-            while (!bye && !stopped) {
+            // Dopo il saluto si legge ancora finché Android Auto risponde: chiudere subito, con il video in arrivo, poteva buttare
+            // via il saluto e lasciare il server convinto di avere ancora un'autoradio
+            while (!bye && (!stopped || android.os.SystemClock.elapsedRealtime() - stoppedAt < BYE_WAIT_MS)) {
                 val m = try {
                     reader.read()
                 } catch (timeout: SocketTimeoutException) {
@@ -319,6 +328,11 @@ class HeadUnitSession(
                 if (logged < MESSAGES_LOGGED && !(m.id == MediaMsg.DATA && (m.channel == VIDEO || m.channel in AUDIO))) {
                     logged++
                     Log.i(TAG, "received $m control=${m.control}")
+                }
+                if (stopped) {
+                    // La vista non c'è più: interessa solo la risposta al saluto
+                    if (m.channel == 0 && !m.control && m.id == ControlMsg.BYEBYE_RESPONSE) bye = true
+                    continue
                 }
                 when {
                     m.channel == 0 && !m.control -> when (m.id) {

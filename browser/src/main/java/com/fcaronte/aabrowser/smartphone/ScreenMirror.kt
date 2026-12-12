@@ -104,7 +104,17 @@ object ScreenMirror {
     /** La scheda ha una superficie (nuova o la stessa di prima): la dà al display condiviso, creandolo la prima volta. */
     fun attachMirror(surface: Surface, widthPx: Int, heightPx: Int, dpi: Int): Boolean {
         val session = mirrorSession ?: ScreenMirrorSession(widthPx, heightPx, dpi).also { mirrorSession = it }
-        return session.attach(surface)
+        if (!session.attach(surface)) return false
+        // Il display può essere nato prima, con altre misure (vedi [prepareMirror])
+        session.resize(widthPx, heightPx, dpi)
+        return true
+    }
+
+    /** Appena preso il consenso: il display del mirroring nasce subito, vuoto (vedi [ScreenMirrorSession.prepare]). */
+    fun prepareMirror(context: Context) {
+        val (w, h, dpi) = mirrorSizeFor(context, Surface.ROTATION_0) ?: return
+        val session = mirrorSession ?: ScreenMirrorSession(w, h, dpi).also { mirrorSession = it }
+        session.prepare()
     }
 
     /**

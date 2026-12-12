@@ -429,6 +429,9 @@
     <string name="tv_source_error">List not reachable or access denied</string>
     <string name="tv_no_results">No channels found</string>
     <string name="tv_no_favorites">No favorite channels: tap ★ on the channel that is playing to add it.</string>
+    <string name="tv_guide_label">TV guide</string>
+    <string name="tv_guide_desc">Shows what is on now and next. The guide of your country is downloaded from free-epg.de, a free third-party service.</string>
+    <string name="tv_guide_next">Next</string>
     <string name="radio_title">Radio</string>
     <string name="radio_in_country">Popular stations in %1$s</string>
     <string name="radio_search">Search stations</string>
@@ -696,7 +699,7 @@
     <string name="favorite_default_url_14" translatable="false">https://player.local/messages</string>
     <string name="direct_channel_name">Direct mode</string>
     <string name="direct_notification_title">CarWeb direct mode</string>
-    <string name="direct_notification_text">Development server active</string>
+    <string name="direct_notification_text">Connection to the car</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">Buttons at the right of the tabs</string>
     <string name="tab_bar_actions_desc">Choose which ones to show and in what order. If you keep more than you want to see at once, the others are reached by swiping the buttons left or right.</string>
@@ -730,6 +733,7 @@
     <string name="bt_input_notification">Open. Tap to go back to it</string>
     <string name="bt_search_hint">Enter to search, Esc to cancel</string>
     <string name="bt_input_shortcut">Trackpad</string>
+    <string name="bt_input_start">Start</string>
     <string name="tab_side_by_side_on">Show side by side with this page</string>
     <string name="tab_side_by_side_off">Stop showing side by side</string>
     <string name="phone_voice_note">Voice message</string>
@@ -838,6 +842,21 @@
     <string name="phone_in_aa_desc">Shows the Phone and Messages pages on the home also in Android Auto mode (read and answer messages, start calls with a tap; voice notes only with Shizuku). The pop-ups, the call card and the automatic reading stay for direct mode only. Needs notification access (button below).</string>
     <string name="direct_audio_shizuku">Audio with Shizuku: automatic.</string>
     <string name="direct_audio_screen_sharing">Without Shizuku: the audio needs screen sharing (choose «Entire screen»); you give it each time you connect.</string>
+    <string name="direct_tile_add">Add to quick settings</string>
+    <string name="direct_tile_manual">Add «%1$s» by editing the phone quick settings</string>
+    <string name="direct_tile_present">The tile is already there</string>
+    <string name="direct_tile_off">Turn on direct mode in Settings first</string>
+    <string name="vapp_share_title">Mirroring without the consent window</string>
+    <string name="vapp_share_desc">With two permissions granted once, mirroring starts without asking every time to share the screen. They are the same commands as in direct mode: if you already gave them there, there is nothing to do here. Grant them here with Shizuku running, or copy the commands: in a Shizuku terminal as they are, from a PC with «adb shell» in front.</string>
+    <string name="direct_share_title">Without Shizuku: automatic consent</string>
+    <string name="direct_share_desc">With two permissions granted once, CarWeb no longer asks for screen sharing consent and connects by itself even with Shizuku off. Grant them here while Shizuku is running, or copy the commands: run them as they are in a Shizuku terminal, or from a PC with «adb shell» in front.</string>
+    <string name="direct_share_on">Permissions granted.</string>
+    <string name="direct_share_off">Permissions not granted.</string>
+    <string name="direct_share_grant">Grant with Shizuku</string>
+    <string name="direct_share_copy">Copy the commands</string>
+    <string name="direct_share_done">Permissions granted</string>
+    <string name="direct_share_failed">Failed: %1$s</string>
+    <string name="direct_share_copied">Commands copied</string>
     <string name="direct_phone_volume_label">Phone volume without Shizuku</string>
     <string name="direct_phone_volume_desc">Screen sharing doesn\'t silence the phone on its own: the volume goes down to this percentage of what it was (0 = silent), and comes back when you disconnect. Confirmed (on the phone tried so far): the car keeps hearing the full volume regardless.</string>
     <string name="check_updates_label">Check for updates</string>

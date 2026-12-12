@@ -425,6 +425,9 @@
     <string name="tv_source_error">A lista nem érhető el, vagy a hozzáférés megtagadva</string>
     <string name="tv_no_results">Nincs találat</string>
     <string name="tv_no_favorites">Nincs kedvenc csatorna: koppints a ★ gombra az éppen játszott csatornánál a hozzáadáshoz.</string>
+    <string name="tv_guide_label">TV-műsor</string>
+    <string name="tv_guide_desc">Mutatja a futó és a következő műsort. Az országod műsorújsága a free-epg.de ingyenes, külső szolgáltatásból töltődik le.</string>
+    <string name="tv_guide_next">Utána</string>
     <string name="radio_title">Rádió</string>
     <string name="radio_in_country">Népszerű állomások itt: %1$s</string>
     <string name="radio_search">Állomások keresése</string>
@@ -686,7 +689,7 @@
     <string name="phone_auto_read_desc">Ha üzenet érkezik, magától felolvassa (hívás közben nem). Alapból ki van kapcsolva. Elrejtett szövegnél is ki van kapcsolva.</string>
     <string name="direct_channel_name">Közvetlen mód</string>
     <string name="direct_notification_title">A CarWeb közvetlen módja</string>
-    <string name="direct_notification_text">Fejlesztői szerver aktív</string>
+    <string name="direct_notification_text">Kapcsolat az autóval</string>
     <!-- Barra delle schede personalizzabile; contenuti protetti delle app sullo schermo virtuale -->
     <string name="tab_bar_actions_label">A lapok jobb oldali gombjai</string>
     <string name="tab_bar_actions_desc">Válaszd ki, melyik látszódjon és milyen sorrendben. Ha többet tartasz meg, mint amennyit egyszerre látni szeretnél, a többit a gombok jobbra vagy balra húzásával éred el.</string>
@@ -720,6 +723,7 @@
     <string name="bt_input_notification">Nyitva. Koppintson a visszatéréshez</string>
     <string name="bt_search_hint">Enter: keresés, Esc: mégse</string>
     <string name="bt_input_shortcut">Érintőpad</string>
+    <string name="bt_input_start">Indítás</string>
     <string name="tab_side_by_side_on">Megjelenítés egymás mellett ezzel az oldallal</string>
     <string name="tab_side_by_side_off">Egymás melletti megjelenítés kikapcsolása</string>
     <string name="phone_voice_note">Hangüzenet</string>
@@ -828,6 +832,21 @@
     <string name="phone_in_aa_desc">A Telefon és Üzenetek oldalakat a kezdőlapon Android Auto módban is megjeleníti (üzenetek olvasása és megválaszolása, hívás egy koppintással; hangüzenetek csak Shizukuval). A felugró ablakok, a híváskártya és az automatikus felolvasás csak a közvetlen módban maradnak. Értesítéshozzáférés szükséges (gomb lent).</string>
     <string name="direct_audio_shizuku">Hang Shizukuval: automatikus.</string>
     <string name="direct_audio_screen_sharing">Shizuku nélkül: a hangnak képernyőmegosztás kell («Teljes képernyő»); minden csatlakozáskor újra meg kell adni.</string>
+    <string name="direct_tile_add">Hozzáadás a gyorsbeállításokhoz</string>
+    <string name="direct_tile_manual">Add hozzá a «%1$s» csempét a gyorsbeállítások szerkesztésével</string>
+    <string name="direct_tile_present">A csempe már ott van</string>
+    <string name="direct_tile_off">Először kapcsold be a közvetlen módot a Beállításokban</string>
+    <string name="vapp_share_title">Tükrözés jóváhagyó ablak nélkül</string>
+    <string name="vapp_share_desc">Két, egyszer megadott engedéllyel a tükrözés úgy indul, hogy nem kéri minden alkalommal a képernyő megosztását. Ugyanazok a parancsok, mint a közvetlen módban: ha ott már megadtad őket, itt nincs teendőd. Add meg itt futó Shizuku mellett, vagy másold ki a parancsokat: Shizuku terminálban változtatás nélkül, PC-ről elé írt «adb shell»-lel.</string>
+    <string name="direct_share_title">Shizuku nélkül: automatikus hozzájárulás</string>
+    <string name="direct_share_desc">Két egyszer megadott engedéllyel a CarWeb többé nem kér képernyőmegosztást, és kikapcsolt Shizuku mellett is magától csatlakozik. Add meg itt futó Shizuku mellett, vagy másold ki a parancsokat: Shizuku-terminálban változtatás nélkül, PC-ről «adb shell» előtaggal.</string>
+    <string name="direct_share_on">Engedélyek megadva.</string>
+    <string name="direct_share_off">Nincsenek megadva az engedélyek.</string>
+    <string name="direct_share_grant">Megadás Shizukuval</string>
+    <string name="direct_share_copy">Parancsok másolása</string>
+    <string name="direct_share_done">Engedélyek megadva</string>
+    <string name="direct_share_failed">Sikertelen: %1$s</string>
+    <string name="direct_share_copied">Parancsok kimásolva</string>
     <string name="direct_phone_volume_label">Telefon hangereje Shizuku nélkül</string>
     <string name="direct_phone_volume_desc">A képernyőmegosztás önmagában nem némítja el a telefont: a hangerő erre a százalékra csökken az előzőhöz képest (0 = néma), és visszaáll a kapcsolat bontásakor. Megerősítve (az eddig kipróbált telefonon): az autó így is a teljes hangerőt hallja.</string>
     <string name="check_updates_label">Frissítések keresése</string>
