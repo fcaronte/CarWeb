@@ -1,6 +1,9 @@
 package com.fcaronte.aabrowser.pages
 
 import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.saver.SaverApi
+import com.fcaronte.aabrowser.saver.SaverFiles
+import com.fcaronte.aabrowser.saver.SaverScreen
 import android.content.ContentResolver
 import android.content.Context
 import android.content.res.Configuration
@@ -161,6 +164,10 @@ object LocalPlayer {
                 path == "/settings.css" -> asset(context, "player/settings.css", "text/css")
                 path == "/settings-paypal.svg" -> asset(context, "player/settings-paypal.svg", "image/svg+xml")
                 path == "/settings-coffee.svg" -> asset(context, "player/settings-coffee.svg", "image/svg+xml")
+                // Il salvaschermo delle schermate dell'auto
+                path == SaverApi.PAGE_PATH -> saverPage(context, url)
+                path == "/saver.js" -> asset(context, "player/saver.js", "application/javascript")
+                path == "/saver.css" -> asset(context, "player/saver.css", "text/css")
                 // Foto, video e file audio condivisi dal telefono ("Condividi su CarWeb")
                 path.startsWith(SharedMedia.PAGE_PATH) -> sharedPage(context, path.removePrefix(SharedMedia.PAGE_PATH))
                 path in TV_LIBRARIES -> asset(context, "player$path", "application/javascript")
@@ -174,6 +181,8 @@ object LocalPlayer {
                 path.startsWith("/api/touchtest/") -> TouchTestApi.handle(context, path, url) ?: status(404, "Not Found")
                 path.startsWith("/api/settings/") -> SettingsApi.handle(context, path, url) ?: status(404, "Not Found")
                 // Comandi vocali: quello in attesa per la pagina che chiede, e cosa fare se non ha trovato niente
+                path.startsWith(SaverApi.FILE_PATH) -> saverFile(context, path.removePrefix(SaverApi.FILE_PATH), request)
+                path == "/api/saver/weather" -> json(HomeApi.weather(context))
                 path == "/api/voice" -> json(MediaVoice.take(url.getQueryParameter("section")))
                 path == "/api/pages/save" -> if (MediaPages.save(context, url)) status(204, "No Content") else status(400, "Bad Request")
                 path == "/api/voice/fallback" -> {
@@ -407,6 +416,27 @@ object LocalPlayer {
         return ":root{color-scheme:" + (if (light) "only light" else "dark") + ";" + variables + "}"
     }
 
+    private fun saverPage(context: Context, url: Uri): WebResourceResponse {
+        val screen = SaverScreen.entries.firstOrNull { it.key == url.getQueryParameter("screen") } ?: SaverScreen.MAIN
+        val html = context.assets.open("player/saver.html").use { it.readBytes() }.toString(Charsets.UTF_8)
+        // "<" escapato: l'indirizzo scritto dall'utente non deve poter chiudere il blocco della configurazione
+        val config = SaverApi.config(context, screen, token).toString().replace("<", "\\u003c")
+        return response(
+            html.replace("__CONFIG__", config).toByteArray(Charsets.UTF_8), "text/html",
+            mapOf("Cache-Control" to "no-store", "X-Frame-Options" to "DENY")
+        )
+    }
+
+    private fun saverFile(context: Context, name: String, request: WebResourceRequest): WebResourceResponse {
+        val file = SaverFiles.list(context).firstOrNull { it.name == name } ?: return status(404, "Not Found")
+        val mime = when (file.extension) {
+            "mp4" -> "video/mp4"
+            "webm" -> "video/webm"
+            else -> "image/jpeg"
+        }
+        return serveFile(context, Uri.fromFile(file), request, mime)
+    }
+
     private fun asset(context: Context, name: String, mime: String): WebResourceResponse =
         response(context.assets.open(name).use { it.readBytes() }, mime, mapOf("Cache-Control" to "no-store"))
 
@@ -565,9 +595,9 @@ object LocalPlayer {
         return response(jpeg.toByteArray(), "image/jpeg", mapOf("Cache-Control" to "no-store"))
     }
 
-    private fun serveFile(context: Context, documentUri: Uri, request: WebResourceRequest): WebResourceResponse {
+    private fun serveFile(context: Context, documentUri: Uri, request: WebResourceRequest, knownMime: String? = null): WebResourceResponse {
         val resolver = context.contentResolver
-        val mime = resolver.getType(documentUri)?.takeIf { it != "application/octet-stream" } ?: "application/octet-stream"
+        val mime = knownMime ?: resolver.getType(documentUri)?.takeIf { it != "application/octet-stream" } ?: "application/octet-stream"
         val descriptor = resolver.openAssetFileDescriptor(documentUri, "r") ?: return status(404, "Not Found")
         val length = if (descriptor.length >= 0) descriptor.length else descriptor.parcelFileDescriptor.statSize
 

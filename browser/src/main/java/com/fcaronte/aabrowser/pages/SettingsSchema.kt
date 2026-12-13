@@ -1,6 +1,7 @@
 package com.fcaronte.aabrowser.pages
 
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.saver.SaverSettings
 import com.fcaronte.aabrowser.direct.HeadUnitScreen
 import com.fcaronte.aabrowser.settings.SearchEngine
 import com.fcaronte.aabrowser.settings.TabBarAction
@@ -135,6 +136,8 @@ internal object SettingsSchema {
         val empty: Int = 0,
         val listLabel: Int = 0,
         override val showIf: List<Cond> = emptyList(),
+        /** Azione del telefono per il tasto «rinomina» di ogni voce: parte come «azione:id». */
+        val edit: String? = null,
     ) : Row()
 
     /**
@@ -508,7 +511,7 @@ internal object SettingsSchema {
                     )
                 )
             ),
-        )
+        ) + saverCards("main", R.string.saver_main_desc)
     )
 
     // Quello che prima stava nella home della Wide: la dimensione della sidebar e il video a schermo intero
@@ -520,9 +523,96 @@ internal object SettingsSchema {
                     Switch("wide_reopen_last_page", R.string.wide_reopen_last_page),
                     Choice("wide_sidebar_size", R.string.wide_sidebar_size, optionsData = "wide_sidebar_size_options", buttons = true),
                 )
+            ),
+            Card(
+                listOf(
+                    Switch("wide_auto_open_enabled", R.string.auto_open_favorite_label, R.string.auto_open_favorite_desc),
+                    Choice(
+                        "wide_auto_open_favorite", R.string.selected_favorite_label,
+                        optionsData = "auto_open_options", showIf = listOf(on("wide_auto_open_enabled"), on("auto_open_has_options"))
+                    ),
+                )
             )
-        )
+        ) + saverCards("wide", R.string.saver_wide_desc)
     )
+
+    // Il salvaschermo di una schermata dell'auto, nella sua sezione. Le foto, i video e gli indirizzi sono in comune: i loro
+    // pulsanti compaiono in ognuna, quando lì è scelto quel tipo
+    // Un gruppo che si apre e si chiude (chiuso dice solo che salvaschermo c'è); dentro, anche gli elenchi dei file e degli
+    // indirizzi sono gruppi, che non restano aperti
+    private fun saverCards(screen: String, desc: Int): List<Card> {
+        val type = "saver_${screen}_type"
+        val file = "saver_${screen}_file"
+        val active = listOf(Cond(type, ne = "off"))
+        val media = listOf(eq(type, "media"))
+        val rotating = media + eq(file, SaverSettings.ALL_FILES)
+        val rows = listOf(
+            Choice(
+                type, R.string.saver_type_label,
+                options = listOf(
+                    Option("off", R.string.saver_type_off), Option("dark", R.string.saver_type_dark),
+                    Option("media", R.string.saver_type_media), Option("url", R.string.saver_type_url),
+                )
+            ),
+            Choice(
+                "saver_${screen}_url", R.string.saver_type_url, optionsData = "saver_url_options",
+                showIf = listOf(eq(type, "url"), on("saver_has_urls"))
+            ),
+            Group(
+                "saver_${screen}_urls", R.string.saver_url_list, R.string.saver_url_desc,
+                R.string.saver_url_count, "saver_urls_count",
+                listOf(
+                    Buttons(buttons = listOf(Btn(R.string.saver_url_add, nat = "saver_url", notPhone = R.string.not_available_in_car))),
+                    Items("saver_urls", "saver_url_remove", empty = R.string.saver_url_none),
+                ),
+                showIf = listOf(eq(type, "url"))
+            ),
+            Group(
+                "saver_${screen}_files", R.string.saver_files_label, R.string.saver_files_desc,
+                R.string.saver_summary, "saver_files_info",
+                listOf(
+                    Buttons(
+                        buttons = listOf(
+                            Btn(R.string.saver_files_add, nat = "saver_files", notPhone = R.string.not_available_in_car),
+                            Btn(R.string.saver_files_clear, act = "saver_clear", outline = true, confirmTap = true),
+                        )
+                    ),
+                    Items("saver_file_list", "saver_file_remove", edit = "saver_file_rename"),
+                ),
+                showIf = media
+            ),
+            Choice(file, R.string.saver_file_label, optionsData = "saver_file_options", showIf = media + on("saver_has_choice")),
+            Choice(
+                "saver_${screen}_interval", R.string.saver_interval_label,
+                options = SaverSettings.INTERVALS.map { Option(it.toString(), text = if (it < 60) "$it s" else "${it / 60} min") },
+                buttons = true, showIf = rotating
+            ),
+            Switch("saver_${screen}_shuffle", R.string.saver_shuffle_label, showIf = rotating),
+            Choice(
+                "saver_${screen}_delay", R.string.saver_delay_label,
+                options = SaverSettings.DELAYS.map { Option(it.toString(), text = if (it < 60) "$it s" else "${it / 60} min") },
+                showIf = active
+            ),
+            Choice(
+                "saver_${screen}_fit", R.string.saver_fit_label,
+                options = listOf(
+                    Option("auto", R.string.saver_fit_auto), Option("contain", R.string.video_fit),
+                    Option("cover", R.string.video_fill), Option("fill", R.string.video_stretch),
+                ),
+                showIf = active + Cond(type, ne = "dark")
+            ),
+            Choice(
+                "saver_${screen}_info", R.string.saver_info_label,
+                options = listOf(
+                    Option("none", R.string.saver_info_none), Option("time", R.string.saver_info_time),
+                    Option("date", R.string.saver_info_date), Option("weather", R.string.saver_info_weather),
+                ),
+                showIf = active
+            ),
+        )
+        val summary = "saver_${screen}_summary"
+        return listOf(Card(listOf(Group("saver_$screen", R.string.saver_title, desc, R.string.saver_summary, summary, rows))))
+    }
 
     // In movimento l'app va solo con la modalità passeggero, e la tastiera dell'app sostituisce quella di Android Auto: si
     // accendono dopo l'avviso (anche in auto, da fermi)

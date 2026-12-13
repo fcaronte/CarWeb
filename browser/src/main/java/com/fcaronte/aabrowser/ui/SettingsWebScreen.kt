@@ -76,7 +76,7 @@ internal class SettingsNative {
 
         /** Le azioni che solo il telefono può fare: ogni `nat` dello schema deve starci, o il tocco viene scartato. */
         internal val PHONE = setOf(
-            "open_link", "share_logs", "change_language", "weather_permission", "backup_export", "backup_import",
+            "open_link", "saver_files", "saver_file_rename", "saver_url", "share_logs", "change_language", "weather_permission", "backup_export", "backup_import",
             "iptv_m3u", "iptv_file", "iptv_xtream", "iptv_country", "iptv_rss", "iptv_opml", "adblock_custom", "bt_input",
             // Modalità diretta: importare certificato e chiave, impostazioni di Android Auto, permessi del wireless
             "direct_cert_import", "headunit_cert_import", "direct_aa_settings", "direct_wireless_permissions", "direct_add_tile", "trackpad_add_tile", "phone_notification_access", "phone_calls_permissions",

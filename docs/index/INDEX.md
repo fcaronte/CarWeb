@@ -22,6 +22,7 @@ indice dice DOVE sta il codice, quei due file dicono PERCHÉ è fatto così e co
 | CarWeb Media (TV, Radio, Podcast, lettore locale, IPTV) | [media-pages.md](media-pages.md) | `pages/LocalPlayer.kt`, `player/*.kt`, `assets/player/*` |
 | Sessione multimediale, player di Android Auto, ripresa automatica | [media-session-audio.md](media-session-audio.md) | `mediaservice/*.kt`, ripresa automatica (Main/Wide/app del telefono), focus audio |
 | Impostazioni (pagina unica Main+Wide) | [settings.md](settings.md) | `pages/Settings*.kt`, `ui/Settings*.kt`, `assets/player/settings.*` |
+| Salvaschermo (Main e Wide) | [screensaver.md](screensaver.md) | `saver/*.kt`, `assets/player/saver.*`, attesa senza tocchi |
 | Home e preferiti | [home-favorites.md](home-favorites.md) | `pages/HomeApi.kt`, `model/Favorite*.kt`, `ui/DashboardScreen.kt`, `assets/home/*` |
 | Telefono, messaggi, voce | [phone-voice.md](phone-voice.md) | `phone/*.kt`, `voice/*.kt`, comandi vocali, chiamate, notifiche |
 | Input esterni (Bluetooth mouse/tastiera, tastiera passeggero, stato di guida) | [input-devices.md](input-devices.md) | `input/*.kt`, `ui/BtInputUi.kt`, `ui/MainBtTarget.kt`, `ui/PassengerKeyboardKeys.kt` |

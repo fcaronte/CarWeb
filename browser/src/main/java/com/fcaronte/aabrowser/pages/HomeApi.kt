@@ -126,7 +126,7 @@ object HomeApi {
 
     // Il meteo per l'orologio della home: stessa cache della Main (`WeatherCache`, 15 minuti), non più una propria,
     // altrimenti le due partivano in momenti diversi e potevano mostrare temperature diverse (05/12/2026).
-    private fun weather(context: Context): JSONObject {
+    internal fun weather(context: Context): JSONObject {
         val data = kotlinx.coroutines.runBlocking { com.fcaronte.aabrowser.utils.WeatherCache.get(context) }
         return if (data == null) JSONObject().put("ok", false) else JSONObject().put("ok", true)
             .put("temp", Math.round(data.temperature).toInt()).put("text", data.description)

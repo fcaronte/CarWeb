@@ -32,6 +32,16 @@ object AutoOpenFavorite {
      */
     fun appToOpenAtStart(context: Context, id: String?): String? = appPackage(id)?.takeIf { it != context.packageName }
 
+    /**
+     * L'indirizzo da aprire all'avvio per la scelta [id]: il sito preferito, oppure `app://pacchetto` dell'app se si può ancora
+     * aprire. null senza scelta, o se il preferito non c'è più.
+     */
+    fun urlToOpenAtStart(context: Context, id: String?, sites: List<FavoriteSite>): String? {
+        if (id == null) return null
+        if (appPackage(id) != null) return appToOpenAtStart(context, id)?.takeIf { VirtualApps.isAvailable(context, it) }?.let { id }
+        return sites.find { it.id == id }?.url
+    }
+
     /** Le scelte di «schermo diviso all'avvio»: solo le app (indirizzo e nome), come [options] senza i siti. */
     fun splitOptions(context: Context): List<Pair<String, String>> = options(context, emptyList())
 

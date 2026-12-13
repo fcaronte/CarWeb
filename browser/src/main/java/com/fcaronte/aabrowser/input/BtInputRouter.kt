@@ -1,5 +1,7 @@
 package com.fcaronte.aabrowser.input
 
+import com.fcaronte.aabrowser.saver.SaverIdle
+import com.fcaronte.aabrowser.saver.SaverScreen
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -98,6 +100,12 @@ object BtInputRouter {
             device.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC
     }
 
+    // Il mouse e la tastiera del telefono contano come presenza per il salvaschermo delle due schermate
+    private fun saverTouched() {
+        val now = android.os.SystemClock.uptimeMillis()
+        SaverScreen.entries.forEach { SaverIdle.touched(it, now) }
+    }
+
     fun register(target: Target) {
         if (target !in targets) targets.add(target)
     }
@@ -166,6 +174,7 @@ object BtInputRouter {
      * touchpad catturato dà posizioni assolute del pad, non spostamenti: da quello si prendono solo i pulsanti.
      */
     fun onPointer(event: MotionEvent): Boolean {
+        saverTouched()
         val target = pick() ?: return false
         val size = target.size() ?: return false
         if (!select(target, size)) return false
@@ -225,6 +234,7 @@ object BtInputRouter {
      * resta al telefono (volume, indietro, tasti multimediali) o nessuno schermo dell'auto è davanti.
      */
     fun onKey(event: KeyEvent): Boolean {
+        saverTouched()
         val code = event.keyCode
         if (!BtInput.forwardable(code)) return false
         if (event.action == KeyEvent.ACTION_UP && consumedKeys.remove(code)) return true

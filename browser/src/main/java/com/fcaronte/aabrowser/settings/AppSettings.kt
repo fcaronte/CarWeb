@@ -185,6 +185,9 @@ object AppSettings {
     val splitStartScope: State<String> = _splitStartScope
     private val _autoOpenFavoriteId = mutableStateOf<String?>(null)
     val autoOpenFavoriteId: State<String?> = _autoOpenFavoriteId
+    /** La pagina iniziale della Wide: una scelta sua, indipendente da quella della Main. */
+    private val _wideAutoOpenFavoriteId = mutableStateOf<String?>(null)
+    val wideAutoOpenFavoriteId: State<String?> = _wideAutoOpenFavoriteId
 
     private val _persistentNavigation = mutableStateOf(false)
     val persistentNavigation: State<Boolean> = _persistentNavigation
@@ -444,6 +447,7 @@ object AppSettings {
         )
         _uiScale.floatValue = prefs.getFloat("ui_scale", 1.0f)
         _autoOpenFavoriteId.value = prefs.getString("auto_open_favorite_id", null)
+        _wideAutoOpenFavoriteId.value = prefs.getString("wide_auto_open_favorite_id", null)
         _splitStartApp.value = prefs.getString("split_start_app", "") ?: ""
         _splitStartScope.value = prefs.getString("split_start_scope", "direct") ?: "direct"
         _persistentNavigation.value = prefs.getBoolean("persistent_navigation", false)
@@ -1085,6 +1089,11 @@ object AppSettings {
     fun setAutoOpenFavoriteId(context: Context, id: String?) {
         _autoOpenFavoriteId.value = id
         saveStringOrNull(context, "auto_open_favorite_id", id)
+    }
+
+    fun setWideAutoOpenFavoriteId(context: Context, id: String?) {
+        _wideAutoOpenFavoriteId.value = id
+        saveStringOrNull(context, "wide_auto_open_favorite_id", id)
     }
 
     fun setPersistentNavigation(context: Context, enabled: Boolean) {

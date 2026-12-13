@@ -293,6 +293,8 @@ internal fun WideScreen.layoutVisibleArea() {
         rightAreaM,
         if (rawMargins[3] > bigBandV) rawMargins[3] else 0,
     )
+    // Il salvaschermo copre l'area di CarWeb (sidebar compresa), mai i pannelli di Android Auto a fianco o sotto
+    saver.setMargins(appMargins[0], appMargins[1], appMargins[2], maxOf(appMargins[3], bottomPanelPx()))
     if (fixed) {
         if (rtl) appMargins[2] = maxOf(appMargins[2], lp.rightMargin)
         else appMargins[0] = maxOf(appMargins[0], lp.leftMargin)

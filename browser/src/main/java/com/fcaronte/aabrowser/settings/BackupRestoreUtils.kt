@@ -22,7 +22,8 @@ object BackupRestoreUtils {
     private const val TAG = "BackupRestore"
     private const val FORMAT = 2
     private val PREFS = listOf(
-        "BOOKMARKS", "aa_browser_settings", "adblock_prefs", "site_permissions", "iptv_sources", MediaPages.PREFS
+        "BOOKMARKS", "aa_browser_settings", "adblock_prefs", "site_permissions", "iptv_sources", MediaPages.PREFS,
+        com.fcaronte.aabrowser.saver.SaverSettings.PREFS
     )
     private val LEGACY = mapOf("bookmarks" to "BOOKMARKS", "settings" to "aa_browser_settings")
 

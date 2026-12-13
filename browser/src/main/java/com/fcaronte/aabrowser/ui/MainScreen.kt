@@ -531,6 +531,7 @@ fun MainScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (inPip) Modifier else Modifier.statusBarsPadding().navigationBarsPadding())
+                    .then(if (isAutomotive) Modifier.saverTouches() else Modifier)
                     .pointerInput(isNavMenuOpen) {
                         awaitPointerEventScope {
                             while (true) {
@@ -1142,6 +1143,23 @@ fun MainScreen(
                             },
                         )
                     }
+                }
+
+                // Il salvaschermo (solo sugli schermi dell'auto): sotto la copertura in movimento, le chiamate e i messaggi
+                if (isAutomotive && !resumeOnly) {
+                    val tabUrl = TabManager.activeTab?.url
+                    val appOnScreen = VirtualApps.isAppUrl(tabUrl) || tabUrl == HeadUnitState.URL || TabManager.isSideBySideOn() ||
+                            (AppSettings.virtualSplitEnabled.value && TabManager.tabs.any { VirtualApps.isAppUrl(it.url) })
+                    ScreenSaverOverlay(
+                        blocked = (currentScreen != Screen.Dashboard && currentScreen != Screen.Browser) ||
+                                (currentScreen == Screen.Browser && (isFullScreen || appOnScreen)) ||
+                                voiceInput.isListening || isKeyboardActiveManual ||
+                                (DrivingState.moving.value == true && !AppSettings.passengerMode.value),
+                        page = { activeWebView.takeIf { currentScreen == Screen.Browser } },
+                        // Un comando che apre qualcosa (voce, condivisione, il volante) lo chiude
+                        opened = currentScreen to tabUrl,
+                        modifier = Modifier.zIndex(94.5f),
+                    )
                 }
 
                 // In movimento, senza la Modalità passeggero, sullo schermo dell'auto l'app resta coperta (se l'auto si

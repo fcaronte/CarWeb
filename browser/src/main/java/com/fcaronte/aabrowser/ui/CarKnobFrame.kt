@@ -1,11 +1,14 @@
 package com.fcaronte.aabrowser.ui
 
 import android.content.Context
+import android.os.SystemClock
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.widget.FrameLayout
 import com.fcaronte.aabrowser.input.CarPad
+import com.fcaronte.aabrowser.saver.SaverIdle
+import com.fcaronte.aabrowser.saver.SaverScreen
 import com.fcaronte.aabrowser.utils.DiagnosticLog
 
 /**
@@ -33,6 +36,7 @@ class CarKnobFrame(context: Context, private val pointer: KnobPointer) : FrameLa
         // dell'auto possono arrivare come tastiera virtuale: quelli sì
         val device = event.device
         if (device != null && !device.isVirtual && device.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC) return false
+        SaverIdle.touched(SaverScreen.MAIN, SystemClock.uptimeMillis())
         log("key ${event.keyCode} ${if (event.action == KeyEvent.ACTION_DOWN) "down" else "up"} source=${event.source} touchScreen=$touchScreen")
         return pointer.key(event.keyCode, event.action == KeyEvent.ACTION_DOWN, touchScreen)
     }
@@ -57,6 +61,7 @@ class CarKnobFrame(context: Context, private val pointer: KnobPointer) : FrameLa
         val seen = listOf(event.actionMasked, event.eventTime, event.x, event.y)
         if (seen == lastPad) return
         lastPad = seen
+        SaverIdle.touched(SaverScreen.MAIN, SystemClock.uptimeMillis())
         val action = when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> CarPad.Action.DOWN
             MotionEvent.ACTION_MOVE -> CarPad.Action.MOVE

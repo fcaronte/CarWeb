@@ -14,6 +14,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.model.FavoritesRepository
+import com.fcaronte.aabrowser.settings.AutoOpenFavorite
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.input.BtInputRouter
@@ -83,6 +85,7 @@ internal fun WideScreen.startUpdateDownload() {
 // ------------------------------------------------------------------
 
 internal fun WideScreen.showHome() {
+    saver.dismiss()
     hideCustomView()
     // Nello schermo diviso la home va nel pannello del browser e l'app resta accanto
     // La pagina va nel pannello del browser: l'app che lo occupava esce di scena (quella fissa resta)
@@ -167,6 +170,7 @@ internal fun WideScreen.openFieldInput() {
 }
 
 internal fun WideScreen.loadUrl(url: String) {
+    saver.dismiss()
     if (VirtualApps.isAppUrl(url)) {
         VirtualApps.packageOf(url)?.let { openVirtualApp(it) }
         return
@@ -185,6 +189,7 @@ internal fun WideScreen.loadUrl(url: String) {
 
 /** Un'app del telefono sullo schermo virtuale, sopra la pagina: serve Shizuku (se manca l'app lo dice sullo schermo). */
 internal fun WideScreen.openVirtualApp(packageName: String) {
+    saver.dismiss()
     if (!VirtualApps.isAvailable(carContext, packageName)) {
         CarToast.makeText(carContext, strings.getString(R.string.vapp_error_no_app), CarToast.LENGTH_LONG).show()
         return
@@ -246,8 +251,10 @@ internal fun WideScreen.refreshSitePermission() {
 /**
  * All'apertura della WebView:
  * 1) se la surface viene ricreata (ricerca, crash, ecc.) riapre dov'eri;
- * 2) altrimenti, se "riapri ultima pagina" è ON, l'ultima pagina salvata;
- * 3) altrimenti la home.
+ * 2) altrimenti la ripresa di quello che suonava (se accesa);
+ * 3) altrimenti il preferito scelto come pagina iniziale della Wide;
+ * 4) altrimenti, se "riapri ultima pagina" è ON, l'ultima pagina salvata;
+ * 5) altrimenti la home.
  */
 internal fun WideScreen.loadInitial() {
     val resume = lastUrl
@@ -259,16 +266,29 @@ internal fun WideScreen.loadInitial() {
     // Wide nuova con la ripresa automatica accesa: riapre e fa ripartire quello che suonava (se c'è)
     if (startResume()) return
 
-    // Schermo diviso all'avvio: l'app scelta si apre accanto alla pagina (la home, o l'ultima pagina)
-    com.fcaronte.aabrowser.settings.AutoOpenFavorite.splitAppToStart(carContext)?.let { pkg ->
+    // Schermo diviso all'avvio: l'app scelta si apre accanto alla pagina iniziale
+    AutoOpenFavorite.splitAppToStart(carContext)?.let { pkg ->
         android.util.Log.i("SplitStart", "Wide: opening the chosen app in split view")
         AppSettings.setVirtualSplitEnabled(carContext, true)
-        val saved = savedUrl()
-        if (reopenEnabled() && saved.isNotEmpty() && !AppSettings.wideLastWasHome.value) loadUrl(saved) else showHome()
+        openStartPage()
         openVirtualApp(pkg)
         return
     }
 
+    openStartPage()
+}
+
+/** La pagina con cui parte la Wide: il suo preferito iniziale, l'ultima pagina o la home. */
+private fun WideScreen.openStartPage() {
+    val start = AutoOpenFavorite.urlToOpenAtStart(
+        carContext, AppSettings.wideAutoOpenFavoriteId.value, FavoritesRepository(strings).loadFavorites()
+    )
+    if (start != null) {
+        // Un'app del telefono sta sopra la pagina: sotto ci va la home
+        if (VirtualApps.isAppUrl(start)) showHome()
+        loadUrl(start)
+        return
+    }
     val saved = savedUrl()
     // «Riapri l'ultima pagina»: se l'ultima cosa vista era la home si riparte dalla home (la pagina di prima resta nel tasto Riprendi)
     if (reopenEnabled() && saved.isNotEmpty() && !AppSettings.wideLastWasHome.value) loadUrl(saved) else showHome()

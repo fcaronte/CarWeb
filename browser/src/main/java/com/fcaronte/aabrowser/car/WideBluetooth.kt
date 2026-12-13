@@ -117,6 +117,7 @@ internal fun WideScreen.btSearchKey(event: KeyEvent): Boolean {
  * ripetizioni comprese; il rilascio non fa niente.
  */
 internal fun WideScreen.btKey(event: KeyEvent): Boolean {
+    if (saver.userActed()) return true
     // La tastiera passeggero copre la pagina e i tasti sono suoi
     if (!isDriveLocked() && qrOverlayReference?.isVisible != true) {
         passengerKeyboard?.takeIf { it.isVisible }?.let { return it.handleKey(event) }

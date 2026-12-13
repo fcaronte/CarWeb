@@ -109,6 +109,7 @@ internal object SettingsSchemaJson {
                 is Items -> {
                     json.put("type", "items").put("data", row.data).put("act", row.act)
                     put(json, "scope", row.scope)
+                    put(json, "edit", row.edit)
                     put(json, "empty", text(row.empty))
                     put(json, "listLabel", text(row.listLabel))
                 }

@@ -29,6 +29,8 @@ import java.util.UUID
 
 /** Mostra o nasconde il dock e, insieme, la barra dell'app del telefono se ce n'è una aperta: la pagina si riadatta. */
 internal fun WideScreen.toggleDock() {
+    // Il tasto di Android Auto in alto a destra resta sopra il salvaschermo: anche lui lo chiude soltanto
+    if (saver.userActed()) return
     dockVisible = !dockVisible
     closeDockOverflow()
     virtualApp.setSidebarVisible(dockVisible)

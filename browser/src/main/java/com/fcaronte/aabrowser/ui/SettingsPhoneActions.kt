@@ -32,6 +32,8 @@ import com.fcaronte.aabrowser.settings.BackupRestoreUtils
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.player.PodcastApi
 import com.fcaronte.aabrowser.pages.SettingsApi
+import com.fcaronte.aabrowser.saver.SaverFiles
+import com.fcaronte.aabrowser.saver.SaverSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -46,6 +48,8 @@ private sealed interface PhoneDialog {
     object Rss : PhoneDialog
     class Country(val section: IptvSources.Section) : PhoneDialog
     object AdBlock : PhoneDialog
+    object SaverUrl : PhoneDialog
+    class SaverName(val file: String) : PhoneDialog
 }
 
 /** Le liste M3U: il tipo di un file di playlist non è sempre quello giusto, dipende da chi l'ha salvato. */
@@ -96,6 +100,22 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
             Toast.makeText(context, if (restored) R.string.import_success else R.string.import_error, Toast.LENGTH_LONG).show()
             // Il ripristino sostituisce tutto: l'app riparte per rileggerlo
             if (restored) restartApp(context, activity)
+        }
+    }
+
+    // Salvaschermo: le foto e i video scelti vengono copiati nell'app, in coda a quelli che ci sono
+    val saverFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isEmpty()) return@rememberLauncherForActivityResult
+        Toast.makeText(context, R.string.saver_files_copying, Toast.LENGTH_SHORT).show()
+        scope.launch {
+            val added = withContext(Dispatchers.IO) { SaverFiles.add(context, uris) }
+            val skipped = uris.size - added
+            val message = context.getString(R.string.saver_files_added, added) +
+                    if (skipped > 0) "\n" + context.getString(R.string.saver_files_skipped, skipped, SaverFiles.MAX_FILES) else ""
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            refresh()
+            // Uno solo: si può dargli subito un nome, come a un indirizzo (tanti si rinominano dall'elenco)
+            if (added == 1) SaverFiles.list(context).lastOrNull()?.let { dialog = PhoneDialog.SaverName(it.name) }
         }
     }
 
@@ -204,6 +224,9 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
                 "iptv_rss" -> sectionAmong(IptvSources.Section.PODCAST)?.let { dialog = PhoneDialog.Rss }
                 "iptv_opml" -> sectionAmong(IptvSources.Section.PODCAST)?.let { opmlFile.launch(arrayOf("*/*")) }
                 "adblock_custom" -> dialog = PhoneDialog.AdBlock
+                "saver_files" -> saverFiles.launch(arrayOf("image/*", "video/*"))
+                "saver_url" -> dialog = PhoneDialog.SaverUrl
+                "saver_file_rename" -> dialog = PhoneDialog.SaverName(arg)
                 // Mouse e tastiera Bluetooth del telefono per lo schermo dell'auto: una schermata da lasciare aperta
                 // (dall'Activity: il contesto di MainScreen non lo è, e senza una nuova attività non può avviarne altre)
                 "bt_input" -> activity?.startActivity(Intent(activity, BtInputActivity::class.java))
@@ -233,6 +256,21 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
             dialog = null
             refresh()
         })
+
+        PhoneDialog.SaverUrl -> SaverLinkDialog(onDismiss = { dialog = null }) { name, address ->
+            dialog = null
+            SaverSettings.addLink(context, name, address)
+            refresh()
+        }
+
+        is PhoneDialog.SaverName -> SaverNameDialog(
+            initial = SaverFiles.labels(context).firstOrNull { it.first == shown.file }?.second.orEmpty(),
+            onDismiss = { dialog = null }
+        ) { name ->
+            dialog = null
+            SaverFiles.rename(context, shown.file, name)
+            refresh()
+        }
 
         PhoneDialog.AdBlock -> AdBlockListDialog(
             initial = AdBlockSettings.customListUrl.value,

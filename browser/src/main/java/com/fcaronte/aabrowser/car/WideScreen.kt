@@ -328,6 +328,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     // Comandi vocali: scheda "In ascolto…" sulla superficie, tasto della sidebar (rosso mentre ascolta)
     internal var voiceCardReference: LinearLayout? = null
+    internal val saver = WideSaver(this)
     internal var voiceDetailReference: TextView? = null
     internal val sidebarVoiceButton: ImageButton? get() = dockButtons[SidebarAction.VOICE]
     internal var voiceRecognizer: SpeechRecognizer? = null
@@ -921,6 +922,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         if (isDriveLocked()) return
         // Sonda dei tocchi (solo guarda: il gesto va avanti come prima)
         if (BuildConfig.DEBUG) WideTouchProbe.hostClick(x, y)
+        // Con il salvaschermo acceso il primo tocco lo chiude e basta
+        if (saver.userActed()) return
 
         // La scheda della ricerca scritta con la tastiera Bluetooth: un tocco la chiude
         if (isBtSearchOpen) {
@@ -1040,6 +1043,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     override fun onScroll(distanceX: Float, distanceY: Float) {
         if (BuildConfig.DEBUG) WideTouchProbe.hostScroll(distanceX, distanceY)
+        if (saver.userActed()) return
         closeDockOverflow()
         if (isInputPopupVisible || isPageCovered()) return
         // All'inizio di uno scorrimento si vede chi lo riceve
@@ -1082,6 +1086,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     override fun onFling(velocityX: Float, velocityY: Float) {
         if (BuildConfig.DEBUG) WideTouchProbe.hostFling(velocityX, velocityY)
+        if (saver.userActed()) return
         if (isInputPopupVisible || isPageCovered()) return
         gestureApp()?.let {
             it.onFling(velocityX, velocityY)
@@ -1120,6 +1125,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) {
         if (BuildConfig.DEBUG) WideTouchProbe.hostScale(focusX, focusY, scaleFactor)
+        if (saver.userActed()) return
         // Scrivendo veloce, il secondo di due tocchi ravvicinati arriva dall'host come doppio tocco (un salto di scala):
         // sulla tastiera passeggero è un tasto premuto, scartarlo perdeva la lettera
         if (passengerKeyboard?.isVisible == true && !isDriveLocked()) {
@@ -1283,6 +1289,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     }
                     focusMarkReference = focusMark
                     frame.addView(focusMark, FrameLayout.LayoutParams(0, 0))
+                    // Il salvaschermo copre pagina e sidebar; sopra restano i riquadri e la copertura in movimento
+                    saver.install(ctx).let { frame.addView(it, it.layoutParams) }
                     frame.addView(qrOverlay, FrameLayout.LayoutParams(-1, -1))
                     frame.addView(popupOverlay, FrameLayout.LayoutParams(-1, -1))
                     frame.addView(keyboard.view, FrameLayout.LayoutParams(-1, -1))
@@ -1400,6 +1408,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         driveLockReference = null
         driveLockCardReference = null
         voiceCardReference = null
+        saver.release()
         voiceDetailReference = null
         dockButtons.clear()
         qrOverlayReference = null

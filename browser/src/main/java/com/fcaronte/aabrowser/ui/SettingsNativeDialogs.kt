@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.adblock.AdBlockLists
 import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.player.IptvSources
@@ -258,18 +259,60 @@ internal fun RadioCountryDialog(onDismiss: () -> Unit, onPick: (String) -> Unit)
 
 /** L'indirizzo di una lista dei siti pubblicitari scelta dall'utente: un dominio per riga, formato hosts o regole ||dominio^. */
 @Composable
-internal fun AdBlockListDialog(initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+internal fun AdBlockListDialog(initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) = AddressDialog(
+    title = R.string.adblock_lists_custom, description = R.string.adblock_lists_custom_desc, hint = R.string.adblock_lists_custom_hint,
+    initial = initial, valid = AdBlockLists::isValidAddress, onDismiss = onDismiss, onConfirm = onConfirm,
+)
+
+/** Un indirizzo per il salvaschermo, con il nome con cui sceglierlo poi. */
+@Composable
+internal fun SaverLinkDialog(onDismiss: () -> Unit, onConfirm: (String, String) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    AddressDialog(
+        title = R.string.saver_url_add, description = R.string.saver_url_desc, hint = R.string.saver_url_hint,
+        initial = "", valid = UrlUtils::isWebUrl, onDismiss = onDismiss, onConfirm = { onConfirm(name.trim(), it) },
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text(stringResource(R.string.saver_url_name)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/** Il nome di una foto o di un video del salvaschermo. */
+@Composable
+internal fun SaverNameDialog(initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) = AddressDialog(
+    title = R.string.saver_file_rename, description = R.string.saver_file_name_desc, hint = R.string.saver_file_name,
+    initial = initial, valid = { it.isNotEmpty() }, onDismiss = onDismiss, onConfirm = onConfirm,
+)
+
+/** Una finestra con un indirizzo (o un testo) da scrivere; OK solo quando [valid] lo accetta. [above]: un campo in più prima dell'indirizzo. */
+@Composable
+internal fun AddressDialog(
+    title: Int,
+    description: Int,
+    hint: Int,
+    initial: String,
+    valid: (String) -> Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+    above: @Composable () -> Unit = {},
+) {
     var address by remember { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.adblock_lists_custom)) },
+        title = { Text(stringResource(title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.adblock_lists_custom_desc), fontSize = 13.sp)
+                Text(stringResource(description), fontSize = 13.sp)
+                above()
                 OutlinedTextField(
                     value = address,
                     onValueChange = { address = it },
-                    label = { Text(stringResource(R.string.adblock_lists_custom_hint)) },
+                    label = { Text(stringResource(hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -278,7 +321,7 @@ internal fun AdBlockListDialog(initial: String, onDismiss: () -> Unit, onConfirm
         confirmButton = {
             TextButton(
                 onClick = { onConfirm(address.trim()) },
-                enabled = AdBlockLists.isValidAddress(address.trim()),
+                enabled = valid(address.trim()),
             ) {
                 Text(stringResource(R.string.ok_button))
             }

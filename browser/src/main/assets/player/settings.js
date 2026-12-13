@@ -243,6 +243,7 @@
         chevron: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z',
         refresh: 'M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A5.99 5.99 0 0 1 12 18a6 6 0 1 1 0-12c1.66 0 3.14.69 4.22 1.78L13 11h7V4z',
         remove: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+        edit: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
         close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
         mic: 'M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
         location: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z',
@@ -790,6 +791,14 @@
             items.forEach((item) => {
                 const line = element('div', 'item');
                 line.appendChild(labelBlock(item.title, item.sub));
+                // Rinominare si fa con la tastiera del telefono
+                if (row.edit && phone) {
+                    const edit = element('button', 'icon-btn');
+                    edit.setAttribute('aria-label', S.rename || '');
+                    edit.appendChild(icon(PATHS.edit));
+                    edit.addEventListener('click', () => native(row.edit + ':' + item.id));
+                    line.appendChild(edit);
+                }
                 if (removable(item) && !item.children) {
                     const remove = element('button', 'icon-btn');
                     remove.setAttribute('aria-label', S.remove || '');

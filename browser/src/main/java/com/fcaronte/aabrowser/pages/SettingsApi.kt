@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.pages
 
+import android.text.format.Formatter
 import android.annotation.SuppressLint
 import android.Manifest
 import android.content.Context
@@ -49,6 +50,11 @@ import com.fcaronte.aabrowser.web.SslExceptions
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.settings.AutoOpenFavorite
+import com.fcaronte.aabrowser.saver.SaverFiles
+import com.fcaronte.aabrowser.saver.SaverInfo
+import com.fcaronte.aabrowser.saver.SaverScreen
+import com.fcaronte.aabrowser.saver.SaverSettings
+import com.fcaronte.aabrowser.saver.SaverType
 import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.settings.CacheSize
 import com.fcaronte.aabrowser.update.GitHubRepo
@@ -183,6 +189,26 @@ object SettingsApi {
         })
     }
 
+    /**
+     * Le due righe di «Usa Preferito come pagina iniziale»: `<prefix>_enabled` (acceso sceglie la prima voce dell'elenco,
+     * siti e poi app con la stella; spento nessuna) e `<prefix>_favorite`.
+     */
+    private fun MutableMap<String, Setting>.startPage(prefix: String, selected: () -> String?, select: (Context, String?) -> Unit) {
+        put("${prefix}_enabled", Setting({ flagText(selected() != null) }) { c, v ->
+            when (parseFlag(v)) {
+                true -> {
+                    if (selected() != null) OK
+                    else autoOpenOptions(c).firstOrNull()?.let { select(c, it.first); OK }
+                }
+                false -> { select(c, null); OK }
+                null -> null
+            }
+        })
+        put("${prefix}_favorite", Setting({ selected().orEmpty() }) { c, v ->
+            if (autoOpenOptions(c).any { it.first == v }) { select(c, v); OK } else null
+        })
+    }
+
     private val registry: Map<String, Setting> = buildMap {
         // --- App ---
         flag("force_theme", { AppSettings.forceTheme.value }) { c, v -> AppSettings.setForceTheme(c, v) }
@@ -192,20 +218,9 @@ object SettingsApi {
         flag("tv_guide", { AppSettings.tvGuide.value }) { c, v -> AppSettings.setTvGuide(c, v) }
         flag("dashboard_three_columns", { AppSettings.dashboardThreeColumns.value }) { c, v -> AppSettings.setDashboardThreeColumns(c, v) }
         flag("open_dashboard_on_new_tab", { AppSettings.openDashboardOnNewTab.value }) { c, v -> AppSettings.setOpenDashboardOnNewTab(c, v) }
-        // Pagina iniziale: acceso sceglie la prima voce dell'elenco (siti, poi app con la stella), spento nessuna
-        put("auto_open_enabled", Setting({ flagText(AppSettings.autoOpenFavoriteId.value != null) }) { c, v ->
-            when (parseFlag(v)) {
-                true -> {
-                    if (AppSettings.autoOpenFavoriteId.value != null) OK
-                    else autoOpenOptions(c).firstOrNull()?.let { AppSettings.setAutoOpenFavoriteId(c, it.first); OK }
-                }
-                false -> { AppSettings.setAutoOpenFavoriteId(c, null); OK }
-                null -> null
-            }
-        })
-        put("auto_open_favorite", Setting({ AppSettings.autoOpenFavoriteId.value.orEmpty() }) { c, v ->
-            if (autoOpenOptions(c).any { it.first == v }) { AppSettings.setAutoOpenFavoriteId(c, v); OK } else null
-        })
+        // Pagina iniziale, una per la Main e una per la Wide
+        startPage("auto_open", { AppSettings.autoOpenFavoriteId.value }) { c, id -> AppSettings.setAutoOpenFavoriteId(c, id) }
+        startPage("wide_auto_open", { AppSettings.wideAutoOpenFavoriteId.value }) { c, id -> AppSettings.setWideAutoOpenFavoriteId(c, id) }
         // Schermo diviso all'avvio sull'auto: acceso sceglie la prima app dell'elenco, spento nessuna
         put("split_start_enabled", Setting({ flagText(AppSettings.splitStartApp.value.isNotEmpty()) }) { c, v ->
             when (parseFlag(v)) {
@@ -222,6 +237,32 @@ object SettingsApi {
         })
         pick("split_start_scope", { AppSettings.splitStartScope.value }) { c, v ->
             (v == "direct" || v == "both").also { if (it) AppSettings.setSplitStartScope(c, v) }
+        }
+        SaverScreen.entries.forEach { screen ->
+            put("saver_${screen.key}_type", Setting({ SaverSettings.type(it, screen).key }) { c, v ->
+                SaverType.entries.firstOrNull { it.key == v }?.let { SaverSettings.setType(c, screen, it); OK }
+            })
+            put("saver_${screen.key}_delay", Setting({ SaverSettings.delay(it, screen).toString() }) { c, v ->
+                v.toIntOrNull()?.takeIf { it in SaverSettings.DELAYS }?.let { SaverSettings.setDelay(c, screen, it); OK }
+            })
+            put("saver_${screen.key}_url", Setting({ SaverSettings.url(it, screen) }) { c, v ->
+                if (SaverSettings.links(c).any { it.url == v }) { SaverSettings.setUrl(c, screen, v); OK } else null
+            })
+            put("saver_${screen.key}_file", Setting({ SaverSettings.file(it, screen) }) { c, v ->
+                if (v == SaverSettings.ALL_FILES || SaverFiles.list(c).any { it.name == v }) { SaverSettings.setFile(c, screen, v); OK } else null
+            })
+            put("saver_${screen.key}_fit", Setting({ SaverSettings.fit(it, screen) }) { c, v ->
+                if (v in SaverSettings.FITS) { SaverSettings.setFit(c, screen, v); OK } else null
+            })
+            put("saver_${screen.key}_interval", Setting({ SaverSettings.interval(it, screen).toString() }) { c, v ->
+                v.toIntOrNull()?.takeIf { it in SaverSettings.INTERVALS }?.let { SaverSettings.setInterval(c, screen, it); OK }
+            })
+            put("saver_${screen.key}_shuffle", Setting({ flagText(SaverSettings.shuffle(it, screen)) }) { c, v ->
+                parseFlag(v)?.let { SaverSettings.setShuffle(c, screen, it); OK }
+            })
+            put("saver_${screen.key}_info", Setting({ SaverSettings.info(it, screen).key }) { c, v ->
+                SaverInfo.entries.firstOrNull { it.key == v }?.let { SaverSettings.setInfo(c, screen, it); OK }
+            })
         }
         number("audio_boost", 0..15, 1, { AppSettings.audioBoostDb.value.roundToInt() }) { c, n -> AppSettings.setAudioBoostDb(c, n.toFloat()) }
         flag("autoplay", { AppSettings.autoplayMedia.value }) { c, v -> AppSettings.setAutoplayMedia(c, v) }
@@ -499,6 +540,18 @@ object SettingsApi {
                     else app.getString(R.string.no_new_favorites)
                 )
             }
+            "saver_url_remove" -> {
+                SaverSettings.removeLink(context, arg.substringAfter('|'))
+                OK
+            }
+            "saver_file_remove" -> {
+                SaverFiles.remove(context, arg.substringAfter('|'))
+                OK
+            }
+            "saver_clear" -> {
+                SaverFiles.clear(context)
+                OK
+            }
             "iptv_remove" -> {
                 val section = sectionOf(arg.substringBefore('|')) ?: return null
                 val id = arg.substringAfter('|', "").takeIf { it.isNotEmpty() } ?: return null
@@ -759,6 +812,7 @@ object SettingsApi {
         .put("siteState", app.getString(R.string.site_permission_state))
         .put("siteRemove", app.getString(R.string.site_permission_remove))
         .put("remove", app.getString(R.string.iptv_remove))
+        .put("rename", app.getString(R.string.saver_file_rename))
         .put("qrTitle", app.getString(R.string.qr_code_title))
         .put("qrLabel", app.getString(R.string.qr_code_label))
         .put("logsPhoneOnly", app.getString(R.string.share_logs_phone_only))
@@ -783,6 +837,12 @@ object SettingsApi {
         "split_start_has_options" to { c, _ -> flagText(AutoOpenFavorite.splitOptions(c).isNotEmpty()) },
         "phone_available" to { _, _ -> flagText(AppSettings.phoneAvailable()) },
         "auto_open_has_options" to { c, _ -> flagText(autoOpenOptions(c).isNotEmpty()) },
+        "saver_files_info" to { c, app -> app.getString(R.string.saver_files_count, SaverFiles.list(c).size, SaverFiles.MAX_FILES) },
+        "saver_has_choice" to { c, _ -> flagText(SaverFiles.list(c).size > 1) },
+        "saver_main_summary" to { c, app -> saverSummary(c, app, SaverScreen.MAIN) },
+        "saver_wide_summary" to { c, app -> saverSummary(c, app, SaverScreen.WIDE) },
+        "saver_urls_count" to { c, _ -> SaverSettings.links(c).size.toString() },
+        "saver_has_urls" to { c, _ -> flagText(SaverSettings.links(c).isNotEmpty()) },
         "adblock_custom_url" to { _, _ -> AdBlockSettings.customListUrl.value },
         "adblock_custom_set" to { _, _ -> flagText(AdBlockSettings.customListUrl.value.isNotBlank()) },
         "adblock_list_info" to { _, app -> adBlockInfo(app, AdBlockLists.info.value) },
@@ -874,6 +934,16 @@ object SettingsApi {
         return if (info.failed) state + " · " + app.getString(R.string.adblock_lists_failed) else state
     }
 
+    // Il gruppo chiuso del salvaschermo dice solo quale tipo è scelto
+    private fun saverSummary(context: Context, app: Context, screen: SaverScreen) = app.getString(
+        when (SaverSettings.type(context, screen)) {
+            SaverType.OFF -> R.string.saver_type_off
+            SaverType.DARK -> R.string.saver_type_dark
+            SaverType.MEDIA -> R.string.saver_type_media
+            SaverType.URL -> R.string.saver_type_url
+        }
+    )
+
     private fun options(list: List<Pair<String, String>>) = JSONArray().apply {
         list.forEach { (value, text) -> put(JSONArray().put(value).put(text)) }
     }
@@ -910,6 +980,26 @@ object SettingsApi {
     private val datasets: Map<String, (Context, Context, Boolean) -> JSONArray> = mapOf(
         "split_start_options" to { c, _, _ -> options(AutoOpenFavorite.splitOptions(c)) },
         "auto_open_options" to { c, _, _ -> options(autoOpenOptions(c)) },
+        "saver_url_options" to { c, _, _ -> options(SaverSettings.links(c).map { it.url to it.name }) },
+        "saver_file_options" to { _, app, _ ->
+            options(listOf(SaverSettings.ALL_FILES to app.getString(R.string.saver_file_all)) + SaverFiles.labels(app))
+        },
+        "saver_file_list" to { _, app, _ ->
+            JSONArray().apply {
+                val files = SaverFiles.list(app).associateBy { it.name }
+                SaverFiles.labels(app).forEach { (id, label) ->
+                    val file = files[id] ?: return@forEach
+                    val size = Formatter.formatShortFileSize(app, file.length())
+                    val sub = if (SaverFiles.isVideo(file)) "▶ $size" else size
+                    put(JSONObject().put("id", id).put("title", label).put("sub", sub))
+                }
+            }
+        },
+        "saver_urls" to { c, _, _ ->
+            JSONArray().apply {
+                SaverSettings.links(c).forEach { put(JSONObject().put("id", it.url).put("title", it.name).put("sub", it.url)) }
+            }
+        },
         "direct_known_cars_list" to { _, app, _ ->
             options(listOf("" to app.getString(R.string.direct_known_cars_none)) + com.fcaronte.aabrowser.direct.DirectCars.known().map { it.address to it.name })
         },
