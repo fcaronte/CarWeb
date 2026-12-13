@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.Icon
@@ -205,4 +206,5 @@ private fun SidebarAction.icon(): ImageVector = when (this) {
     SidebarAction.SETTINGS -> Icons.Default.Settings
     SidebarAction.EXIT -> Icons.AutoMirrored.Filled.ExitToApp
     SidebarAction.PAIR -> Icons.Default.VerticalSplit
+    SidebarAction.SWAP -> Icons.Default.SwapHoriz
 }

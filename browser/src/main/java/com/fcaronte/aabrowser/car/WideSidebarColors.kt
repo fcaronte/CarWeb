@@ -35,6 +35,7 @@ internal fun WideScreen.applySidebarColors() {
     dockButtons.values.forEach { it.setColorFilter(colors.icon) }
     dockMoreButton?.setColorFilter(colors.icon)
     virtualApp.setColors(colors)
+    otherApp.setColors(colors)
 }
 
 internal fun WideScreen.watchSidebarColors() {

@@ -22,6 +22,7 @@ argomento, non in `WideScreen.kt`.
 | `WideResume.kt` | ripresa automatica media nella Wide |
 | `WideSitePrefs.kt` | AdBlock/desktop-mobile per sito nella Wide, rilevazione DAZN |
 | `WidePageWebView.kt` | costruzione della WebView di una pagina (anche la "secondary" dello schermo diviso) |
+- `car/WideAppPair.kt` — due app del telefono affiancate (Shizuku): `virtualApp` e `otherApp`, quale riceve i gesti, quando la coppia finisce.
 | `WideVirtualApp.kt` | un'app del telefono sul display virtuale, in TextureView sopra la pagina |
 | `WideSession.kt` | tocco sulla scheda del player di Android Auto, "Ok Google, apri CarWeb" |
 | `WideOverlays.kt` | popup compatto tastiera/microfono |

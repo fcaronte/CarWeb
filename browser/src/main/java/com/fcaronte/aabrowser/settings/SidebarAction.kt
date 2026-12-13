@@ -41,6 +41,9 @@ enum class SidebarAction(
     /** Due pagine web una accanto all'altra: la pagina aperta resta e a fianco si apre la home per il secondo sito. Wide e Main (il secondo sito si sceglie dalla home). */
     PAIR("pair", R.string.pair_button),
 
+    /** Scambia le due pagine affiancate: si sceglie e si ordina come gli altri, ma nel dock c'è solo quando ci sono ([inDock]). */
+    SWAP("swap", R.string.pair_swap),
+
     /** Chiude l'app: di serie nascosto, un tocco sbagliato non deve chiudere tutto. */
     EXIT("exit", R.string.exit_button);
 
@@ -50,8 +53,11 @@ enum class SidebarAction(
         /** Tutti, nell'ordine in cui si propongono a chi li vuole aggiungere. */
         val ALL: List<SidebarAction> = entries.toList()
 
+        /** I tasti che il dock disegna ora: «Inverti» solo con due pagine affiancate ([paired]). */
+        fun inDock(actions: List<SidebarAction>, paired: Boolean): List<SidebarAction> = if (paired) actions else actions - SWAP
+
         /** Quelli mostrati di serie, nell'ordine di serie: gli altri si accendono nelle Impostazioni. */
-        val DEFAULT: List<SidebarAction> = listOf(HOME, BACK, FORWARD, RELOAD, SEARCH, ADBLOCK, DESKTOP, VOICE, FAVORITE, PAIR, SETTINGS)
+        val DEFAULT: List<SidebarAction> = listOf(HOME, BACK, FORWARD, RELOAD, SEARCH, ADBLOCK, DESKTOP, VOICE, FAVORITE, PAIR, SWAP, SETTINGS)
 
         /**
          * Dalla preferenza salvata ("home,back,reload"): null (mai scelta) = [DEFAULT]. Un tasto sconosciuto (di una versione

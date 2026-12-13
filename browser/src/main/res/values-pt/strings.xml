@@ -27,6 +27,7 @@
     <string name="tabs_button">Separadores</string>
     <string name="settings_button">Definições</string>
     <string name="pair_button">Páginas lado a lado</string>
+    <string name="pair_swap">Trocar páginas</string>
     <string name="pair_needs_no_app">Feche primeiro a app no ecrã do carro: duas páginas precisam de todo o espaço.</string>
     <string name="add_favorite_title">Adicionar favorito</string>
     <string name="edit_favorite_title">Editar favorito</string>
@@ -528,6 +529,7 @@
     <string name="vapp_split_desc">Mostra a app do telemóvel aberta num painel estreito na vertical ao lado do navegador. O primeiro botão da barra da app faz o mesmo.</string>
     <string name="vapp_split_on">Navegador ao lado da app</string>
     <string name="vapp_split_off">App em ecrã inteiro</string>
+    <string name="vapp_swap">Trocar aplicações</string>
     <string name="virtual_split_fraction">Largura do painel lateral (app ou segunda página): %1$d%%</string>
     <string name="virtual_split_side">Lado do painel lateral</string>
     <string name="virtual_split_side_left">Esquerda</string>

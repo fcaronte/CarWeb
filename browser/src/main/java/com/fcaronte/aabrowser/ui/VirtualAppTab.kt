@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.VerticalSplit
@@ -99,6 +100,10 @@ fun VirtualAppTab(
     onToggleSplit: () -> Unit = {},
     // La barra si mostra e si nasconde dal tasto rotondo (menu a ventaglio) o dal dock della Main, non da un tasto suo
     sidebarVisible: Boolean = true,
+    // Con due app affiancate: scambia quella fissa con l'altra; null quando non ce ne sono due
+    onSwap: (() -> Unit)? = null,
+    // La scheda sta nel pannello laterale: display in verticale e densità limitata. Il pannello grande si riempie tutto
+    narrow: Boolean = split,
 ) {
     val context = LocalContext.current
 
@@ -135,7 +140,7 @@ fun VirtualAppTab(
         VirtualApps.sessionOf(tabId)?.takeIf { it.packageName == packageName } ?: VirtualAppSession(context, packageName, inCar)
     }
     // Prima di ogni attach (cambio di misure compreso): nel pannello la densità si limita (VirtualAppSession.attach)
-    SideEffect { session.splitMode = split }
+    SideEffect { session.splitMode = narrow }
     // La barra delle schede nascosta a mano vale solo mentre si usa quest'app: uscendo dall'app (altra scheda, home, app chiusa)
     // la barra torna
     androidx.compose.runtime.LaunchedEffect(isActive) {
@@ -250,6 +255,7 @@ fun VirtualAppTab(
             modifier = modifier,
             split = split,
             onToggleSplit = onToggleSplit,
+            onSwap = onSwap,
             onBack = { session.key(android.view.KeyEvent.KEYCODE_BACK) },
             onHome = { session.openHome() },
             onApps = onOpenApps,
@@ -284,7 +290,7 @@ fun VirtualAppTab(
                 // riempie, uno largo (50% di un'auto molto larga) lascia bande nere ai lati. Intero, riempie tutta la vista
                 val density = LocalDensity.current
                 BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                    val displayWidth = if (split) {
+                    val displayWidth = if (narrow) {
                         with(density) { VirtualSplit.displayWidth(constraints.maxWidth, constraints.maxHeight).toDp() }
                     } else {
                         maxWidth
@@ -623,6 +629,7 @@ private fun VirtualAppSidebar(
     onRecents: (() -> Unit)? = null,
     onRotate: (() -> Unit)? = null,
     onBrightness: (() -> Unit)? = null,
+    onSwap: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -642,6 +649,7 @@ private fun VirtualAppSidebar(
             onToggleSplit,
             tint = sidebarTint(split)
         )
+        if (onSwap != null) SidebarButton(Icons.Default.SwapHoriz, R.string.vapp_swap, onSwap)
         SidebarButton(Icons.AutoMirrored.Filled.ArrowBack, R.string.vapp_back, onBack)
         // La schermata Home del telefono sul display: da lì si aprono le app che si vogliono (se il telefono lo permette)
         if (onHome != null) SidebarButton(Icons.Default.Home, R.string.home_button, onHome)

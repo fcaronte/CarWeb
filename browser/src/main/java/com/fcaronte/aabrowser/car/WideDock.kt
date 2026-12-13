@@ -17,6 +17,7 @@ import com.fcaronte.aabrowser.settings.SidebarHost
 import com.fcaronte.aabrowser.adblock.AdBlockHost
 import com.fcaronte.aabrowser.web.DesktopModeSites
 import com.fcaronte.aabrowser.pages.LocalPlayer
+import com.fcaronte.aabrowser.utils.DiagnosticLog
 import com.fcaronte.aabrowser.utils.QRCodeUtils
 import kotlinx.coroutines.flow.drop
 import com.fcaronte.aabrowser.web.UrlUtils
@@ -31,6 +32,9 @@ internal fun WideScreen.toggleDock() {
     dockVisible = !dockVisible
     closeDockOverflow()
     virtualApp.setSidebarVisible(dockVisible)
+    otherApp.setSidebarVisible(dockVisible)
+    // Se la barra di un'app restasse in vista, il registro dice in che stato era
+    DiagnosticLog.i("WideDock", "dock visible=$dockVisible app=${virtualApp.isShown} split=${virtualApp.isSplit}")
     applyVisibleArea()
     // L'icona del tasto in alto a destra cambia (tre righe / X): il modello va richiesto di nuovo
     invalidate()
@@ -38,7 +42,7 @@ internal fun WideScreen.toggleDock() {
 
 /** I tasti da mostrare: quelli scelti dall'utente che la Wide sa fare (niente schede: ha una pagina sola). */
 internal fun WideScreen.dockActions(): List<SidebarAction> =
-    SidebarAction.forHost(AppSettings.sidebarActions.value, SidebarHost.WIDE)
+    SidebarAction.inDock(SidebarAction.forHost(AppSettings.sidebarActions.value, SidebarHost.WIDE), pairMode)
 
 /** Mette nel dock i tasti scelti dall'utente, al posto di quelli che c'erano. */
 internal fun WideScreen.fillDock(sb: LinearLayout) {
@@ -148,6 +152,7 @@ internal fun WideScreen.performDockAction(action: SidebarAction) {
         SidebarAction.SETTINGS -> loadUrl(LocalPlayer.SETTINGS_URL)
         SidebarAction.EXIT -> closeApp()
         SidebarAction.PAIR -> togglePair()
+        SidebarAction.SWAP -> swapPages()
         // Le schede sono solo della Main: la Wide ha una pagina sola
         SidebarAction.TABS -> Unit
     }

@@ -27,6 +27,7 @@
     <string name="tabs_button">Onglets</string>
     <string name="settings_button">Paramètres</string>
     <string name="pair_button">Pages côte à côte</string>
+    <string name="pair_swap">Inverser les pages</string>
     <string name="pair_needs_no_app">Fermez d\'abord l\'application sur l\'écran de la voiture : deux pages ont besoin de toute la place.</string>
     <string name="add_favorite_title">Ajouter un favori</string>
     <string name="edit_favorite_title">Modifier le favori</string>
@@ -528,6 +529,7 @@
     <string name="vapp_split_desc">Affiche l\'application du téléphone ouverte dans un panneau étroit en portrait à côté du navigateur. Le premier bouton de la barre de l\'application fait la même chose.</string>
     <string name="vapp_split_on">Navigateur à côté de l\'application</string>
     <string name="vapp_split_off">Application en plein écran</string>
+    <string name="vapp_swap">Inverser les applications</string>
     <string name="virtual_split_fraction">Largeur du panneau latéral (application ou seconde page) : %1$d%%</string>
     <string name="virtual_split_side">Côté du panneau latéral</string>
     <string name="virtual_split_side_left">Gauche</string>

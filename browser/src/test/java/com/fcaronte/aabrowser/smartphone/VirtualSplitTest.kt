@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.smartphone
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -140,5 +141,15 @@ class VirtualSplitTest {
         val top = VirtualSplit.stackedPanels(1000, 40, VirtualSplit.Side.LEFT)
         assertEquals(0, top.appStart); assertEquals(400, top.appWidth); assertEquals(400, top.browserStart); assertEquals(600, top.browserWidth)
         assertEquals(750, VirtualSplit.stackedPanels(1000, 99, VirtualSplit.Side.RIGHT).appWidth)
+    }
+
+    @Test
+    fun twoAppsPairOnlyWithTheirOwnDisplays() {
+        assertTrue(VirtualSplit.canPair(null, null, false))
+        assertTrue(VirtualSplit.canPair("a.one", null, false))
+        assertTrue(VirtualSplit.canPair(null, "a.two", false))
+        assertTrue(VirtualSplit.canPair("a.one", "a.two", true))
+        assertFalse(VirtualSplit.canPair("a.one", "a.two", false))
+        assertFalse(VirtualSplit.canPair("a.one", "a.one", true))
     }
 }

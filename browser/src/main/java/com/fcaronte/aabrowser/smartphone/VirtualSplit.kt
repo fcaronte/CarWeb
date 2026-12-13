@@ -56,6 +56,14 @@ object VirtualSplit {
         }
     }
 
+    /**
+     * Se due schede possono stare affiancate («Affianca»), date le app che mostrano (null = pagina web). Con almeno una pagina
+     * sempre; due app solo diverse e con [ownDisplays] (un display virtuale per ciascuna, con Shizuku: il mirroring ha il solo
+     * schermo del telefono).
+     */
+    fun canPair(activeApp: String?, pinnedApp: String?, ownDisplays: Boolean): Boolean =
+        activeApp == null || pinnedApp == null || (ownDisplays && activeApp != pinnedApp)
+
     fun clampPercent(percent: Int): Int = percent.coerceIn(MIN_PERCENT, MAX_PERCENT)
 
     /** Posizioni e larghezze dei due pannelli, dall'inizio della regione. */

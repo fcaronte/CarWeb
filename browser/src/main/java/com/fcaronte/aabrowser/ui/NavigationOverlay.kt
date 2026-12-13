@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.VerticalSplit
 import androidx.compose.material3.FloatingActionButton
@@ -119,6 +120,8 @@ fun NavigationOverlay(
     onDisableDock: (() -> Unit)? = null,
     // Due pagine affiancate: la pagina aperta resta e a fianco si apre la home per il secondo sito (di nuovo = si chiude)
     onPairPages: () -> Unit = {},
+    // Con due pagine web affiancate: le scambia di posto; null quando non ci sono
+    onSwapPages: (() -> Unit)? = null,
 ) {
     var showQRCode by remember { mutableStateOf(false) }
     var showSearchDialog by remember { mutableStateOf(false) }
@@ -145,6 +148,7 @@ fun NavigationOverlay(
             SidebarAction.SETTINGS -> onOpenSettings()
             SidebarAction.EXIT -> onExit()
             SidebarAction.PAIR -> onPairPages()
+            SidebarAction.SWAP -> onSwapPages?.invoke()
         }
     }
 
@@ -259,7 +263,7 @@ fun NavigationOverlay(
                 TabBarMode.AUTO_HIDE -> if (isVisible) 48.dp else 0.dp
             }
             MainDock(
-                actions = SidebarAction.forHost(sidebarActions, SidebarHost.MAIN),
+                actions = SidebarAction.inDock(SidebarAction.forHost(sidebarActions, SidebarHost.MAIN), onSwapPages != null),
                 currentUrl = currentUrl,
                 adBlockOff = adBlockOff,
                 desktopModeOn = desktopModeOn,
@@ -277,7 +281,7 @@ fun NavigationOverlay(
                     .padding(16.dp)
             ) {
                 Box {
-                    val menuItems = remember(currentUrl, adBlockOff, desktopModeOn, appBarVisible) {
+                    val menuItems = remember(currentUrl, adBlockOff, desktopModeOn, appBarVisible, onSwapPages) {
                         listOf(
                             // Inner Ring (2 items: AdBlock, Desktop Mode)
                             MenuItem(
@@ -324,6 +328,12 @@ fun NavigationOverlay(
                                         onEnableDock()
                                         onShowMenuChange(false)
                                     }
+                                )
+                            }
+                            if (onSwapPages != null) {
+                                items.add(
+                                    items.size - 1,
+                                    MenuItem(Icons.Default.SwapHoriz, R.string.pair_swap) { onInteraction(); onSwapPages(); onShowMenuChange(false) }
                                 )
                             }
                             val visible = appBarVisible ?: false

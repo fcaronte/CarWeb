@@ -28,6 +28,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 - `smartphone/VirtualAppResume.kt` — ripresa automatica dell'app aperta quando il telefono suonava.
 - `smartphone/VirtualScreenPower.kt` — tiene sveglio il telefono mentre un'app è davanti sull'auto (schermata di
   attesa `StandbyActivity.kt`), con un'attesa di 8 s prima di rilasciare. NON chiude mai sessioni/schede da solo.
+- Due app affiancate nella Main: la regola è `VirtualSplit.canPair`, il disegno in `ui/MainScreen.kt` (`pairMode`, `twoApps`).
 - `smartphone/VirtualSplit.kt` — misure del pannello dello schermo diviso (puro, senza Android, con test): densità,
   larghezza minima (barra + 240 dp).
 - `smartphone/RawTouch.kt` (Main, tocchi veri rifatti puliti) / `smartphone/VirtualTouch.kt` (Wide, gesti

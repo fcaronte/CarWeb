@@ -398,6 +398,16 @@ object AppSettings {
             saveString(context, "sidebar_actions", SidebarAction.serialize(_sidebarActions.value))
             saveBoolean(context, "sidebar_pair_added", true)
         }
+        // Lo stesso per «Inverti le pagine», dopo «Affianca»: si aggiunge una volta a chi aveva già scelto i suoi tasti
+        if (prefs.getString("sidebar_actions", null) != null && !prefs.getBoolean("sidebar_swap_added", false)) {
+            val actions = _sidebarActions.value
+            if (SidebarAction.SWAP !in actions) {
+                val at = actions.indexOf(SidebarAction.PAIR).takeIf { it >= 0 }?.plus(1) ?: actions.size
+                _sidebarActions.value = actions.toMutableList().apply { add(at, SidebarAction.SWAP) }
+                saveString(context, "sidebar_actions", SidebarAction.serialize(_sidebarActions.value))
+            }
+            saveBoolean(context, "sidebar_swap_added", true)
+        }
         _mainDock.value = prefs.getBoolean("main_dock", false)
         _fabLocation.value = FABLocation.valueOf(
             prefs.getString("fab_location", FABLocation.BOTTOM_RIGHT.name)

@@ -28,6 +28,7 @@
     <string name="tabs_button">Tabs</string>
     <string name="settings_button">Settings</string>
     <string name="pair_button">Side-by-side pages</string>
+    <string name="pair_swap">Swap pages</string>
     <string name="pair_needs_no_app">Close the app on the car screen first: two pages need the whole area.</string>
     <string name="add_favorite_title">Add Favorite</string>
     <string name="edit_favorite_title">Edit Favorite</string>
@@ -535,6 +536,7 @@
     <string name="vapp_split_desc">Shows the open phone app in a narrow portrait panel beside the browser. The first button of the app\'s bar does the same.</string>
     <string name="vapp_split_on">Browser beside the app</string>
     <string name="vapp_split_off">App full screen</string>
+    <string name="vapp_swap">Swap apps</string>
     <string name="virtual_split_fraction">Side panel width (app or second page): %1$d%%</string>
     <string name="virtual_split_side">Side panel position</string>
     <string name="virtual_split_side_left">Left</string>

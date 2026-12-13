@@ -35,8 +35,9 @@ internal fun WideScreen.togglePair() {
         closePair()
         return
     }
-    // Con un'app del telefono davanti non c'è posto per due pagine: prima si chiude l'app
+    // Con un'app del telefono davanti si affiancano due app (WideAppPair); col mirroring non si può: prima si chiude l'app
     if (virtualApp.isShown) {
+        if (toggleAppPair()) return
         CarToast.makeText(carContext, strings.getString(R.string.pair_needs_no_app), CarToast.LENGTH_LONG).show()
         return
     }
@@ -46,7 +47,8 @@ internal fun WideScreen.togglePair() {
     pairMode = true
     second.visibility = View.VISIBLE
     focusPage(second)
-    applyVisibleArea()
+    // Il dock prende il tasto «Inverti» e la pagina si riadatta
+    rebuildDock()
     loadUrl(HomePage.BASE_URL)
     Log.d(TAG, "pair: opened")
 }
@@ -68,8 +70,17 @@ internal fun WideScreen.closePair() {
         }
     }
     mediaSessionManagerB.disconnect()
-    applyVisibleArea()
+    pairSwapped = false
+    rebuildDock()
     Log.d(TAG, "pair: closed")
+}
+
+/** Le due pagine affiancate si scambiano di posto, senza ricaricarsi. */
+internal fun WideScreen.swapPages() {
+    if (!pairMode) return
+    pairSwapped = !pairSwapped
+    applyVisibleArea()
+    Log.d(TAG, "pair: swapped")
 }
 
 /** La pagina attiva diventa [page]: da ora dock, Indietro, scorrimento e tastiera agiscono su di lei. */
@@ -130,8 +141,8 @@ internal fun WideScreen.layoutPair(baseLeft: Int, baseRight: Int, baseTop: Int =
         view.layoutParams = lp
         view.requestLayout()
     }
-    params(first, panels.browserStart, panels.browserWidth)
-    params(second, panels.appStart, panels.appWidth)
+    params(if (pairSwapped) second else first, panels.browserStart, panels.browserWidth)
+    params(if (pairSwapped) first else second, panels.appStart, panels.appWidth)
 }
 
 internal fun WideScreen.applyPageFlags(force: Boolean = false) {
@@ -285,6 +296,10 @@ internal fun WideScreen.layoutVisibleArea() {
     // Schermo diviso (VirtualSplit): la regione dell'app (senza la sidebar) si divide in due, 65/35 di serie: l'app ha il suo
     // pannello e la pagina l'altro, visibile e toccabile. Il confine è lo stesso per tutti e due
     virtualApp.stacked = splitStacked()
+    otherApp.stacked = splitStacked()
+    // Con due app la seconda prende il pannello del browser (la pagina è nascosta)
+    val pair = twoApps
+    var otherMargins: IntArray? = null
     if (virtualApp.isSplit) {
         if (splitStacked()) {
             // Schermo alto: il browser sopra e l'app sotto (o al contrario, dal lato scelto), 50/50 di serie, a tutta larghezza
@@ -297,6 +312,10 @@ internal fun WideScreen.layoutVisibleArea() {
             lp.bottomMargin = maxOf(lp.bottomMargin, surfaceHeight - (regionTop + panels.browserStart + panels.browserWidth))
             wv.layoutParams = lp
             wv.requestLayout()
+            if (pair) otherMargins = intArrayOf(
+                appMargins[0], regionTop + panels.browserStart,
+                appMargins[2], surfaceHeight - (regionTop + panels.browserStart + panels.browserWidth)
+            )
             appMargins[1] = regionTop + panels.appStart
             appMargins[3] = surfaceHeight - (regionTop + panels.appStart + panels.appWidth)
             splitBrowserY = intArrayOf(regionTop + panels.browserStart, regionTop + panels.browserStart + panels.browserWidth)
@@ -316,6 +335,10 @@ internal fun WideScreen.layoutVisibleArea() {
             lp.rightMargin = maxOf(lp.rightMargin, surfaceWidth - (regionLeft + panels.browserStart + panels.browserWidth))
             wv.layoutParams = lp
             wv.requestLayout()
+            if (pair) otherMargins = intArrayOf(
+                regionLeft + panels.browserStart, appMargins[1],
+                surfaceWidth - (regionLeft + panels.browserStart + panels.browserWidth), appMargins[3]
+            )
             appMargins[0] = regionLeft + panels.appStart
             appMargins[2] = surfaceWidth - (regionLeft + panels.appStart + panels.appWidth)
             splitBrowserX = intArrayOf(regionLeft + panels.browserStart, regionLeft + panels.browserStart + panels.browserWidth)
@@ -327,16 +350,19 @@ internal fun WideScreen.layoutVisibleArea() {
     }
     // Tasto dell'host a sinistra e barra dell'app sul suo bordo (non lontana, come in split con l'app a destra): i tasti scendono
     // come quelli del dock, che si abbassano di un'icona più 24 px
-    val barUnderHostButton = buttonOnLeft && !rtl && appMargins[0] < surfaceWidth * BUTTON_BAND_MAX_WIDTH ||
-        underHostButton && appMargins[0] < leftAreaM
     val barIcon = minOf((SIDEBAR_ICON_DP * sidebarSizeScale() * surfaceScale()).toInt(), sidebarWidthPx)
-    virtualApp.setTopOffset(if (!barUnderHostButton) 0 else if (underHostButton) hostButtonBottom else barIcon + 24)
-    virtualApp.layout(
-        leftPx = appMargins[0],
-        topPx = appMargins[1],
-        rightPx = appMargins[2],
-        bottomPx = appMargins[3]
-    )
+    fun place(app: WideVirtualApp, margins: IntArray) {
+        val barUnderHostButton = buttonOnLeft && !rtl && margins[0] < surfaceWidth * BUTTON_BAND_MAX_WIDTH ||
+            underHostButton && margins[0] < leftAreaM
+        app.setTopOffset(if (!barUnderHostButton) 0 else if (underHostButton) hostButtonBottom else barIcon + 24)
+        app.layout(leftPx = margins[0], topPx = margins[1], rightPx = margins[2], bottomPx = margins[3])
+    }
+    virtualApp.fillsPane = false
+    otherApp.fillsPane = true
+    virtualApp.setSwapVisible(pair)
+    otherApp.setSwapVisible(pair)
+    place(virtualApp, appMargins)
+    otherMargins?.let { place(otherApp, it) }
     wv.post {
         Log.d(
             TAG,

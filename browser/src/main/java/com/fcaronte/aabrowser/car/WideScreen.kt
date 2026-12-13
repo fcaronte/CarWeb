@@ -409,42 +409,16 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     internal var pageA: WebView? = null
     internal var pageB: WebView? = null
     internal var pairMode = false
+    // Le due pagine scambiate di posto (tasto «Inverti» del dock)
+    internal var pairSwapped = false
     internal var createSecondPage: (() -> WebView)? = null
     internal val handler = Handler(Looper.getMainLooper())
 
-    // Un'app del telefono sullo schermo virtuale, sopra la pagina (Altre App)
-    internal val virtualApp: WideVirtualApp = WideVirtualApp(carContext, handler, { strings }, object : WideVirtualApp.Callbacks {
-        override fun onShownChanged(shown: Boolean) {
-            handler.post {
-                // Sotto l'app la pagina non serve: nascosta non si disegna. Nello schermo diviso resta accanto all'app.
-                // Il tasto in alto a destra cambia (template)
-                // Un'app a schermo intero non convive con le due pagine affiancate
-                if (shown && pairMode) closePair()
-                setPagesVisibility(if (shown && !virtualApp.isSplit) View.INVISIBLE else View.VISIBLE)
-                // La pagina prende il suo pannello accanto all'app (schermo diviso) o torna a tutta l'area libera
-                applyVisibleArea()
-                invalidate()
-            }
-        }
-
-        override fun onSplitChanged() {
-            handler.post { refreshSplit() }
-        }
-
-        override fun openAppsPage() {
-            handler.post { loadUrl("${LocalPlayer.BASE_URL}apps") }
-        }
-
-        override fun message(text: String) {
-            handler.post { CarToast.makeText(carContext, text, CarToast.LENGTH_LONG).show() }
-        }
-
-        override fun isRtl(): Boolean = this@WideScreen.isRtl
-
-        override fun onFocusChanged() {
-            handler.post { updateFocusMark() }
-        }
-    })
+    // Un'app del telefono sullo schermo virtuale, sopra la pagina (Altre App); `otherApp` è la seconda (WideAppPair)
+    internal var virtualApp: WideVirtualApp = createVirtualApp()
+    internal var otherApp: WideVirtualApp = createVirtualApp()
+    internal var appPair = false
+    internal var otherFocused = false
 
     // Sito della pagina principale, letto dal thread del ponte JavaScript (proxy DAZN)
     @Volatile
@@ -634,6 +608,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                 handler.removeCallbacks(surfaceRetry)
                 handler.removeCallbacks(presentationCheck)
                 virtualApp.shutdown()
+                otherApp.shutdown()
+                appPair = false
+                virtualApp.forcedSplit = false
+                otherApp.forcedSplit = false
                 releaseVirtualDisplay()
                 mediaSessionManager.disconnect()
                 try {
@@ -682,8 +660,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     internal fun goBack() {
         if (customView != null) {
             hideCustomView()
-        } else if (virtualApp.receivesGestures()) {
-            virtualApp.back()
+        } else if (gestureApp() != null) {
+            gestureApp()?.back()
         } else {
             webView?.let { if (it.canGoBack()) it.goBack() }
         }
@@ -709,7 +687,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     /** Avanti: solo nella pagina (con un video a schermo intero o un'app del telefono davanti non c'è niente da avanzare). */
     internal fun goForward() {
-        if (customView != null || virtualApp.receivesGestures()) return
+        if (customView != null || gestureApp() != null) return
         webView?.let { if (it.canGoForward()) it.goForward() }
     }
 
@@ -726,7 +704,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // non si andava su un'altra pagina e la si riapriva)
         if (AppSettings.virtualSplitEnabled.value) virtualApp.reshowIfRunning()
         virtualApp.onSettingsChanged()
-        setPagesVisibility(if (virtualApp.isShown && !virtualApp.isSplit) View.INVISIBLE else View.VISIBLE)
+        otherApp.onSettingsChanged()
+        // Schermo diviso spento (anche dalle Impostazioni): la seconda app non ha più il suo pannello
+        if (!virtualApp.isSplit) otherApp.hide()
+        setPagesVisibility(if (pagesHidden) View.INVISIBLE else View.VISIBLE)
         applyVisibleArea()
         // La pagina torna visibile con le misure nuove: si ridisegna (dopo essere stata nascosta sotto l'app)
         webView?.post {
@@ -892,7 +873,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     internal var pageFlags: String? = null
     internal var lastLayoutLine: String? = null
 
-    private fun setPagesVisibility(visibility: Int) {
+    internal fun setPagesVisibility(visibility: Int) {
         pageA?.visibility = visibility
         pageB?.visibility = visibility
     }
@@ -947,6 +928,11 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // a quale pannello vanno poi scorrimenti e Indietro. Un video a schermo intero nello schermo diviso riempie solo il
         // pannello del browser (layoutCustomView): l'app resta toccabile, e il resto va al video
         if (handleDockOverflowTap(x, y)) return
+
+        pairedAppAt(x, y)?.let {
+            it.onClick(x, y)
+            return
+        }
 
         val onApp = virtualApp.isShown && virtualApp.contains(x, y)
         if (virtualApp.isSplit) {
@@ -1020,8 +1006,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         if (isInputPopupVisible || isPageCovered()) return
         // Nello schermo diviso con un video a schermo intero nel pannello del browser l'app resta usabile: lo scorrimento va a lei
         // se è il pannello attivo (il video non scorre)
-        if (virtualApp.receivesGestures()) {
-            virtualApp.onScroll(distanceX, distanceY)
+        gestureApp()?.let {
+            it.onScroll(distanceX, distanceY)
             return
         }
         if (customView != null) return
@@ -1055,8 +1041,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     override fun onFling(velocityX: Float, velocityY: Float) {
         if (BuildConfig.DEBUG) WideTouchProbe.hostFling(velocityX, velocityY)
         if (isInputPopupVisible || isPageCovered()) return
-        if (virtualApp.receivesGestures()) {
-            virtualApp.onFling(velocityX, velocityY)
+        gestureApp()?.let {
+            it.onFling(velocityX, velocityY)
             return
         }
         if (customView != null) return
@@ -1103,6 +1089,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         }
         // Il pizzico ha la posizione delle dita: nello schermo diviso va al pannello sotto di loro, e quel pannello riceve poi
         // anche scorrimenti e Indietro
+        pairedAppAt(focusX, focusY)?.let {
+            if (!isPageCovered()) it.onScale(focusX, focusY, scaleFactor)
+            return
+        }
         val onApp = if (virtualApp.isSplit) {
             virtualApp.contains(focusX, focusY).also { inApp ->
                 if (inApp) virtualApp.setFocus(true) else if (inBrowserPanel(focusX, focusY)) virtualApp.setFocus(false)
@@ -1234,6 +1224,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     // L'app del telefono sullo schermo virtuale: sopra pagina e dock, sotto popup, tastiera e copertura
                     frame.addView(virtualApp.install(ctx, sidebarWidthPx()), FrameLayout.LayoutParams(-1, -1))
                     virtualApp.setSidebarVisible(dockVisible)
+                    frame.addView(otherApp.install(ctx, sidebarWidthPx()), FrameLayout.LayoutParams(-1, -1))
+                    otherApp.setSidebarVisible(dockVisible)
                     // La seconda colonna del dock: sopra l'app del telefono, sotto popup, tastiera e copertura
                     frame.addView(dockOverflow, FrameLayout.LayoutParams(-2, -2))
                     applySidebarColors()
@@ -1346,6 +1338,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     internal fun releaseVirtualDisplay() {
         virtualApp.release()
+        otherApp.release()
         mediaSessionManager.disconnect()
         sslPrompts.cancelAll()
         sitePrompts.cancelAll()
@@ -1402,6 +1395,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         pageA = null
         pageB = null
         pairMode = false
+        pairSwapped = false
         createSecondPage = null
         mediaSessionManagerB.disconnect()
 

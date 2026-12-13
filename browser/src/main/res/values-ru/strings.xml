@@ -27,6 +27,7 @@
     <string name="tabs_button">Вкладки</string>
     <string name="settings_button">Настройки</string>
     <string name="pair_button">Две страницы рядом</string>
+    <string name="pair_swap">Поменять страницы местами</string>
     <string name="pair_needs_no_app">Сначала закройте приложение на экране автомобиля: двум страницам нужно всё место.</string>
     <string name="add_favorite_title">Добавить в избранное</string>
     <string name="edit_favorite_title">Изменить избранное</string>
@@ -529,6 +530,7 @@
     <string name="vapp_split_desc">Показывает открытое приложение телефона в узкой вертикальной панели рядом с браузером. Первая кнопка панели приложения делает то же самое.</string>
     <string name="vapp_split_on">Браузер рядом с приложением</string>
     <string name="vapp_split_off">Приложение на весь экран</string>
+    <string name="vapp_swap">Поменять приложения местами</string>
     <string name="virtual_split_fraction">Ширина боковой панели (приложение или вторая страница): %1$d%%</string>
     <string name="virtual_split_side">Сторона боковой панели</string>
     <string name="virtual_split_side_left">Слева</string>

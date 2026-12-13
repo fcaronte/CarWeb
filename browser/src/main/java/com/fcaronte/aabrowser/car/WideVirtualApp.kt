@@ -38,7 +38,7 @@ import kotlin.math.abs
 
 /**
  * Lo schermo virtuale della Wide: un'app del telefono sul suo display, mostrata in una TextureView dentro la Presentation,
- * sopra la pagina web (che resta com'è, nascosta). La Wide ha un'app aperta alla volta; uscendo (home, un'altra pagina)
+ * sopra la pagina web (che resta com'è, nascosta). La Wide ha un'app aperta alla volta (due se affiancate, WideAppPair); uscendo (home, un'altra pagina)
  * l'app continua a girare in secondo plano finché non la si chiude o non se ne apre un'altra.
  *
  * Android Auto non passa tocchi veri: [VirtualTouch] rifà tocchi, scorrimenti, fling e pizzico da quello che manda l'host.
@@ -72,6 +72,15 @@ class WideVirtualApp(
         /** Lo schermo diviso si accende o si spegne (tasto della barra): la pagina torna visibile accanto all'app, o sparisce. */
         fun onSplitChanged()
 
+        /** Il tasto dello schermo diviso: true se se ne occupa la Wide (due app, o diviso da «Affianca»). */
+        fun onSplitButton(): Boolean
+
+        /** L'app chiusa dal tasto Chiudi della sua barra. */
+        fun onClosedByUser()
+
+        /** Il tasto «Inverti» della barra (con due app affiancate). */
+        fun onSwap()
+
         /** Il tasto "Altre App" della barra. */
         fun openAppsPage()
 
@@ -96,6 +105,8 @@ class WideVirtualApp(
     // La barra sta sempre accanto all'app (il display si restringe e niente è coperto)
     private var barWidth = 0
     private var splitButton: ImageButton? = null
+    private var swapButton: ImageButton? = null
+    private var swapVisible = false
     private var homeButton: ImageButton? = null
     private var keyboardButton: ImageButton? = null
     private var standbyButton: ImageButton? = null
@@ -145,8 +156,21 @@ class WideVirtualApp(
     val isShown: Boolean get() = wantShown && layer != null
     val packageName: String? get() = if (mirroring) mirrorPackageName else session?.packageName
 
+    /** Due app affiancate (WideAppPair): lo schermo è diviso anche con l'impostazione spenta. */
+    var forcedSplit = false
+
+    private val splitWanted: Boolean get() = forcedSplit || AppSettings.virtualSplitEnabled.value
+
     /** Schermo diviso con l'app davanti: la pagina resta visibile accanto, la vista è il pannello dell'app. */
-    val isSplit: Boolean get() = isShown && AppSettings.virtualSplitEnabled.value
+    val isSplit: Boolean get() = isShown && splitWanted
+
+    /** La seconda app, nel pannello grande: lo riempie tutto invece di stare in verticale come quella del pannello laterale. */
+    var fillsPane = false
+        set(value) {
+            if (field == value) return
+            field = value
+            applyDock()
+        }
 
     /** Schermo alto: i pannelli stanno uno sopra l'altro e quello dell'app è largo e basso (display orizzontale, a tutto il pannello). */
     var stacked = false
@@ -169,6 +193,12 @@ class WideVirtualApp(
         for (i in 0 until bar.childCount) (bar.getChildAt(i) as? ImageButton)?.setColorFilter(new.icon)
         applyMirrorToggleTint()
         applySplitButton()
+    }
+
+    /** Il tasto «Inverti» c'è solo con due app affiancate. */
+    fun setSwapVisible(visible: Boolean) {
+        swapVisible = visible
+        swapButton?.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     /** Crea le viste (nascoste) nella Presentation: la Wide le aggiunge a [FrameLayout] sopra pagina e menu fisso. */
@@ -202,6 +232,8 @@ class WideVirtualApp(
         val s = strings()
         barWidth = sidebarWidthPx
         splitButton = addButton(ctx, bar, R.drawable.ic_vapp_split, s.getString(R.string.vapp_split_on), sidebarWidthPx) { toggleSplit() }
+        swapButton = addButton(ctx, bar, R.drawable.ic_vapp_swap, s.getString(R.string.vapp_swap), sidebarWidthPx) { callbacks.onSwap() }
+        swapButton?.visibility = if (swapVisible) View.VISIBLE else View.GONE
         addButton(ctx, bar, R.drawable.ic_vapp_back, s.getString(R.string.vapp_back), sidebarWidthPx) { back() }
         homeButton = addButton(ctx, bar, R.drawable.ic_vapp_home, s.getString(R.string.home_button), sidebarWidthPx) { homeAction() }
         recentsButton = addButton(ctx, bar, R.drawable.ic_vapp_recents, s.getString(R.string.vapp_mirror_recents), sidebarWidthPx) {
@@ -215,7 +247,10 @@ class WideVirtualApp(
         }
         rotateButton = addButton(ctx, bar, R.drawable.ic_vapp_rotate, s.getString(R.string.vapp_mirror_rotate), sidebarWidthPx) { toggleMirrorRotation() }
         brightnessButton = addButton(ctx, bar, R.drawable.ic_vapp_brightness, s.getString(R.string.vapp_mirror_brightness), sidebarWidthPx) { toggleMirrorBrightness() }
-        addButton(ctx, bar, R.drawable.ic_vapp_close, s.getString(R.string.vapp_close), sidebarWidthPx) { close() }
+        addButton(ctx, bar, R.drawable.ic_vapp_close, s.getString(R.string.vapp_close), sidebarWidthPx) {
+            close()
+            callbacks.onClosedByUser()
+        }
         frame.addView(bar, FrameLayout.LayoutParams(sidebarWidthPx, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START))
 
         layer = frame
@@ -277,6 +312,7 @@ class WideVirtualApp(
         sidebar = null
         statusView = null
         splitButton = null
+        swapButton = null
         homeButton = null
         standbyButton = null
         keyboardButton = null
@@ -503,6 +539,7 @@ class WideVirtualApp(
 
     /** Il primo tasto della barra: schermo diviso con la pagina, o l'app a schermo intero. Il display cambia misura. */
     private fun toggleSplit() {
+        if (callbacks.onSplitButton()) return
         AppSettings.setVirtualSplitEnabled(carContext, !AppSettings.virtualSplitEnabled.value)
         focusOnApp = true
         applySplitButton()
@@ -518,7 +555,7 @@ class WideVirtualApp(
 
     /** Il tasto dello schermo diviso: azzurro quando è diviso; dice cosa farebbe se lo si tocca. */
     private fun applySplitButton() {
-        val on = AppSettings.virtualSplitEnabled.value
+        val on = splitWanted
         splitButton?.setColorFilter(if (on) colors.active else colors.icon)
         splitButton?.contentDescription = strings().getString(if (on) R.string.vapp_split_off else R.string.vapp_split_on)
     }
@@ -541,7 +578,7 @@ class WideVirtualApp(
         val offset = if (sidebarVisible) barWidth else 0
         val available = ((layer?.width ?: 0) - offset).coerceAtLeast(0)
         val height = layer?.height ?: 0
-        val split = AppSettings.virtualSplitEnabled.value
+        val split = splitWanted && !fillsPane
         val width = if (split && !stacked && available > 0 && height > 0) VirtualSplit.displayWidth(available, height) else ViewGroup.LayoutParams.MATCH_PARENT
         // Il display sta attaccato alla barra: l'eventuale banda nera resta sul bordo dello schermo e non in mezzo (utente, foto dello
         // schermo diviso, 15/11/2026). In RTL resta al centro come prima

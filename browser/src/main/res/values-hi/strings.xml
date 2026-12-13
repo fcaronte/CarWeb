@@ -27,6 +27,7 @@
     <string name="tabs_button">टैब</string>
     <string name="settings_button">सेटिंग्स</string>
     <string name="pair_button">दो पेज साथ-साथ</string>
+    <string name="pair_swap">पेजों की जगह बदलें</string>
     <string name="pair_needs_no_app">पहले कार की स्क्रीन पर ऐप बंद करें: दो पेजों के लिए पूरी जगह चाहिए।</string>
     <string name="add_favorite_title">पसंदीदा जोड़ें</string>
     <string name="edit_favorite_title">पसंदीदा संपादित करें</string>
@@ -527,6 +528,7 @@
     <string name="vapp_split_desc">खुले फ़ोन ऐप को ब्राउज़र के बगल में एक संकरे वर्टिकल पैनल में दिखाता है। ऐप बार का पहला बटन भी यही करता है।</string>
     <string name="vapp_split_on">ऐप के बगल में ब्राउज़र</string>
     <string name="vapp_split_off">ऐप फ़ुलस्क्रीन</string>
+    <string name="vapp_swap">ऐप्स की जगह बदलें</string>
     <string name="virtual_split_fraction">साइड पैनल की चौड़ाई (ऐप या दूसरा पेज): %1$d%%</string>
     <string name="virtual_split_side">साइड पैनल की ओर</string>
     <string name="virtual_split_side_left">बाएँ</string>

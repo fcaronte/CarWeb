@@ -27,6 +27,7 @@
     <string name="tabs_button">علامات التبويب</string>
     <string name="settings_button">الإعدادات</string>
     <string name="pair_button">صفحتان جنبًا إلى جنب</string>
+    <string name="pair_swap">تبديل الصفحتين</string>
     <string name="pair_needs_no_app">أغلق أولًا التطبيق على شاشة السيارة: تحتاج الصفحتان إلى كامل المساحة.</string>
     <string name="add_favorite_title">إضافة مفضلة</string>
     <string name="edit_favorite_title">تعديل المفضلة</string>
@@ -531,6 +532,7 @@
     <string name="vapp_split_desc">يعرض تطبيق الهاتف المفتوح في لوحة ضيقة عمودية بجانب المتصفح. أول زر في شريط التطبيق يفعل الشيء نفسه.</string>
     <string name="vapp_split_on">المتصفح بجانب التطبيق</string>
     <string name="vapp_split_off">التطبيق بملء الشاشة</string>
+    <string name="vapp_swap">تبديل التطبيقين</string>
     <string name="virtual_split_fraction">عرض اللوحة الجانبية (التطبيق أو الصفحة الثانية): %1$d%%</string>
     <string name="virtual_split_side">جانب اللوحة الجانبية</string>
     <string name="virtual_split_side_left">يسار</string>

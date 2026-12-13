@@ -27,6 +27,7 @@
     <string name="tabs_button">Tabs</string>
     <string name="settings_button">Einstellungen</string>
     <string name="pair_button">Seiten nebeneinander</string>
+    <string name="pair_swap">Seiten tauschen</string>
     <string name="pair_needs_no_app">Schließe zuerst die App auf dem Autobildschirm: Zwei Seiten brauchen den ganzen Platz.</string>
     <string name="add_favorite_title">Favorit hinzufügen</string>
     <string name="edit_favorite_title">Favorit bearbeiten</string>
@@ -527,6 +528,7 @@
     <string name="vapp_split_desc">Zeigt die geöffnete Handy-App in einem schmalen Hochformat-Bereich neben dem Browser. Die erste Taste der App-Leiste macht dasselbe.</string>
     <string name="vapp_split_on">Browser neben der App</string>
     <string name="vapp_split_off">App im Vollbild</string>
+    <string name="vapp_swap">Apps tauschen</string>
     <string name="virtual_split_fraction">Breite des Seitenbereichs (App oder zweite Seite): %1$d%%</string>
     <string name="virtual_split_side">Seite des Seitenbereichs</string>
     <string name="virtual_split_side_left">Links</string>

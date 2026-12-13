@@ -85,6 +85,8 @@ internal fun WideScreen.startUpdateDownload() {
 internal fun WideScreen.showHome() {
     hideCustomView()
     // Nello schermo diviso la home va nel pannello del browser e l'app resta accanto
+    // La pagina va nel pannello del browser: l'app che lo occupava esce di scena (quella fissa resta)
+    otherApp.hide()
     if (!virtualApp.isSplit) virtualApp.hide()
     lastUrl = HOME
     val wv = webView ?: return
@@ -171,6 +173,8 @@ internal fun WideScreen.loadUrl(url: String) {
     }
     // Una pagina o la home: l'app del telefono esce di scena (continua a girare, la riapre il suo tasto). Nello schermo
     // diviso la pagina si apre nel pannello del browser e l'app resta accanto
+    // La pagina va nel pannello del browser: l'app che lo occupava esce di scena (quella fissa resta)
+    otherApp.hide()
     if (!virtualApp.isSplit) virtualApp.hide()
     lastUrl = url
     webView?.let {
@@ -186,6 +190,7 @@ internal fun WideScreen.openVirtualApp(packageName: String) {
         return
     }
     hideCustomView()
+    if (openBeside(packageName)) return
     virtualApp.open(packageName)
 }
 

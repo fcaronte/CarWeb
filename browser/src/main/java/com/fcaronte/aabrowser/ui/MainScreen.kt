@@ -71,6 +71,7 @@ import com.fcaronte.aabrowser.model.TabManager
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.settings.TabBarMode
 import com.fcaronte.aabrowser.settings.ThemeMode
+import com.fcaronte.aabrowser.smartphone.ShizukuManager
 import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
 import com.fcaronte.aabrowser.settings.AppLocale
@@ -78,6 +79,7 @@ import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.input.DrivingState
 import com.fcaronte.aabrowser.player.IptvSources
 import com.fcaronte.aabrowser.pages.LocalPlayer
+import com.fcaronte.aabrowser.utils.DiagnosticLog
 import com.fcaronte.aabrowser.web.UrlUtils
 import com.fcaronte.aabrowser.voice.VoiceCommandRouter
 import com.fcaronte.aabrowser.voice.VoiceCommands
@@ -161,8 +163,8 @@ fun MainScreen(
     // Il dock (la sidebar della Wide) nella Main, se acceso nelle Impostazioni: il tasto rotondo lo apre e lo chiude
     val mainDock by AppSettings.mainDock
     var isDockOpen by remember { mutableStateOf(true) }
-    // Schede di app del telefono con la barra nascosta (la si mostra e nasconde dal tasto rotondo o dal dock)
-    var hiddenAppBars by remember { mutableStateOf(emptySet<String>()) }
+    // La barra delle app del telefono nascosta (dal tasto rotondo o dal dock): vale per tutte le schede, come il dock
+    var appBarsHidden by remember { mutableStateOf(false) }
 
     LaunchedEffect(persistentNav) {
         if (persistentNav) {
@@ -325,10 +327,14 @@ fun MainScreen(
     // Un'app del telefono sullo schermo virtuale: una scheda come una pagina web (indirizzo app://pacchetto)
     val openVirtualApp: (String) -> Unit = { packageName ->
         if (VirtualApps.isAvailable(context, packageName)) {
-            TabManager.openOrSwitchTo(
-                url = VirtualApps.urlFor(packageName),
-                title = VirtualApps.label(context, packageName)
-            )
+            // L'app fissata a fianco è già davanti: sceglierla di nuovo non la sposta nell'altro pannello
+            val pinned = TabManager.sideBySidePartnerId()
+            if (TabManager.tabs.none { it.id == pinned && VirtualApps.packageOf(it.url) == packageName }) {
+                TabManager.openOrSwitchTo(
+                    url = VirtualApps.urlFor(packageName),
+                    title = VirtualApps.label(context, packageName)
+                )
+            }
             currentScreen = Screen.Browser
         } else {
             feedbackMessage = localizedContext.getString(R.string.vapp_error_no_app)
@@ -620,11 +626,10 @@ fun MainScreen(
                     TabBarMode.ALWAYS_ON -> !isFullScreen
                 }
 
-                // Lo spazio della barra delle schede, tolto a ogni scheda (non al contenitore): un'app del telefono ha sempre
-                // quello della barra, anche quando la barra si nasconde da sola, così il suo display non cambia misura e l'app
-                // non si ridisegna a ogni tocco
+                // Lo spazio della barra delle schede, tolto a ogni scheda (non al contenitore). Anche un'app del telefono se lo
+                // riprende quando la barra si nasconde da sola: il suo display cambia misura (utente, 13/12/2026)
                 val webTopPadding = if (isTabBarVisible && isBrowserVisible) 48.dp else 0.dp
-                val appTopPadding = if (tabBarMode != TabBarMode.OFF && !tabBarHiddenByUser) 48.dp else 0.dp
+                val appTopPadding = if (isTabBarVisible) 48.dp else 0.dp
 
                 // Il dock aperto prende il suo spazio sul bordo di inizio: la pagina e le app non finiscono sotto i tasti
                 val dockPadding = if (mainDock && isDockOpen && isBrowserVisible && !isFullScreen) MAIN_DOCK_WIDTH else 0.dp
@@ -634,23 +639,48 @@ fun MainScreen(
                 val activeIsApp = VirtualApps.isAppUrl(activeTab?.url)
                 var lastWebTabId by remember { mutableStateOf<String?>(null) }
                 var lastAppTabId by remember { mutableStateOf<String?>(null) }
+                // Due app affiancate chiedono un display virtuale per ciascuna: solo con Shizuku (col mirroring lo schermo è uno)
+                var shizukuReady by remember { mutableStateOf(ShizukuManager.status(context) == ShizukuManager.Status.READY) }
+                DisposableEffect(Unit) {
+                    val remove = ShizukuManager.registerListeners(
+                        onPermissionResult = { _, _ -> shizukuReady = ShizukuManager.status(context) == ShizukuManager.Status.READY },
+                        onBinderReceived = { shizukuReady = ShizukuManager.status(context) == ShizukuManager.Status.READY }
+                    )
+                    onDispose(remove)
+                }
                 LaunchedEffect(activeTab?.id, activeIsApp) {
-                    if (activeTab != null) {
-                        if (activeIsApp) lastAppTabId = activeTab.id else lastWebTabId = activeTab.id
+                    if (activeTab == null) return@LaunchedEffect
+                    if (!activeIsApp) {
+                        lastWebTabId = activeTab.id
+                        return@LaunchedEffect
                     }
+                    // Con lo schermo diviso la prima app resta nel suo pannello: questa va nell'altro, al posto del browser
+                    val first = TabManager.tabs.firstOrNull { it.id == lastAppTabId && it.id != activeTab.id }
+                    if (splitOn && shizukuReady && !TabManager.isSideBySideOn() && first != null && VirtualApps.isAppUrl(first.url) &&
+                        VirtualSplit.canPair(VirtualApps.packageOf(activeTab.url), VirtualApps.packageOf(first.url), true)
+                    ) {
+                        TabManager.pinSideBySide(first.id)
+                    }
+                    lastAppTabId = activeTab.id
                 }
                 // Aprire un'app sostituisce due pagine web affiancate, non si aggiunge a loro (utente, 06/12/2026: "se apro
                 // un'app Shizuku con split view, deve sostituirsi a quella che avevo aperto di YouTube"): l'affiancamento
                 // web+web si spegne per sempre (non solo nascosto finché si guarda l'app), così tornando a una pagina web
-                // non resuscita la vecchia coppia
+                // non resuscita la vecchia coppia. Se invece la scheda fissata è un'app resta: le due app stanno affiancate
                 LaunchedEffect(activeIsApp) {
-                    if (activeIsApp) TabManager.clearSideBySide()
+                    val pinned = TabManager.sideBySidePartnerId()
+                    if (activeIsApp && TabManager.tabs.any { it.id == pinned && !VirtualApps.isAppUrl(it.url) }) TabManager.clearSideBySide()
                 }
                 // L'app dello schermo diviso: la scheda scelta se è un'app, altrimenti l'ultima app usata finché la sua scheda c'è:
                 // lo schermo diviso resta cambiando scheda (utente, 15/11/2026: «dovrebbe essere persistente»; prima l'app si
                 // staccava e tornava solo riscegliendo la sua scheda)
-                // Due pagine web affiancate (dal gestore delle schede): hanno la precedenza sull'app, che non c'è in quel caso
-                val pairPartnerId = if (isBrowserVisible && !activeIsApp) TabManager.sideBySidePartnerId() else null
+                // Due schede affiancate («Affianca»): pagine o app; hanno la precedenza sullo schermo diviso app + browser
+                val pairPartner = if (isBrowserVisible) {
+                    TabManager.sideBySidePartnerId()?.let { id -> TabManager.tabs.firstOrNull { it.id == id } }
+                } else null
+                val pairPartnerId = pairPartner?.id?.takeIf {
+                    VirtualSplit.canPair(VirtualApps.packageOf(activeTab?.url), VirtualApps.packageOf(pairPartner.url), shizukuReady)
+                }
                 val pairMode = pairPartnerId != null
                 val splitAppId = if (!pairMode && splitOn && isBrowserVisible) {
                     if (activeIsApp) activeTab?.id
@@ -682,6 +712,24 @@ fun MainScreen(
                     minOf((44 + VirtualSplit.MIN_DISPLAY_DP).dp, splitRegion * (VirtualSplit.MAX_PERCENT / 100f))
                 )
                 val splitWebWidth = splitRegion - splitAppWidth
+
+                // Il primo tasto della barra di un'app: con due schede affiancate si esce dallo schermo diviso e resta questa
+                fun toggleAppSplit(tabId: String, paired: Boolean, on: Boolean) {
+                    if (!paired) return AppSettings.setVirtualSplitEnabled(context, !on)
+                    TabManager.clearSideBySide()
+                    TabManager.switchTab(TabManager.tabs.indexOfFirst { it.id == tabId })
+                    AppSettings.setVirtualSplitEnabled(context, false)
+                }
+
+                // Due schede affiancate: la scelta diventa quella fissa e la fissa diventa quella scelta
+                val swapPair: () -> Unit = {
+                    val active = TabManager.activeTab
+                    val pinned = TabManager.tabs.indexOfFirst { it.id == pairPartnerId }
+                    if (active != null && pinned >= 0) {
+                        TabManager.pinSideBySide(active.id)
+                        TabManager.switchTab(pinned)
+                    }
+                }
 
                 Box(
                     modifier = Modifier
@@ -771,10 +819,10 @@ fun MainScreen(
                                     HeadUnitTab(
                                         context = localizedContext,
                                         split = (splitActive && isSplitApp) || pairMode,
-                                        sidebarVisible = tab.id !in hiddenAppBars,
+                                        sidebarVisible = !appBarsHidden,
                                         kiosk = false,
                                         onPhone = !isAutomotive,
-                                        onToggleSplit = { AppSettings.setVirtualSplitEnabled(context, !splitOn) },
+                                        onToggleSplit = { toggleAppSplit(tab.id, pairMode, splitOn) },
                                         onClose = {
                                             HeadUnitState.stopIfStartedByUs(context)
                                             closeTabById(tab.id)
@@ -790,8 +838,11 @@ fun MainScreen(
                                         onClose = { closeTabById(tab.id) },
                                         onShowFeedback = { if (isTabActive || isSplitApp || (pairMode && isCompanion)) feedbackMessage = it },
                                         split = (splitActive && isSplitApp) || pairMode,
-                                        sidebarVisible = tab.id !in hiddenAppBars,
-                                        onToggleSplit = { AppSettings.setVirtualSplitEnabled(context, !splitOn) }
+                                        // Stretta solo nel pannello laterale: con due schede affiancate, quella fissata
+                                        narrow = (splitActive && isSplitApp) || (pairMode && isCompanion),
+                                        sidebarVisible = !appBarsHidden,
+                                        onToggleSplit = { toggleAppSplit(tab.id, pairMode, splitOn) },
+                                        onSwap = if (pairMode && activeIsApp && VirtualApps.isAppUrl(pairPartner?.url)) swapPair else null
                                     )
                                 } else BrowserScreen(
                                     tabId = tab.id,
@@ -1000,17 +1051,24 @@ fun MainScreen(
                                 dockMode = mainDock,
                                 dockOpen = isDockOpen,
                                 onDockToggle = {
-                                    // Con un'app del telefono davanti il tasto rotondo mostra e nasconde insieme il dock e la barra dell'app
+                                    // Il tasto rotondo mostra e nasconde insieme il dock e le barre delle app, anche di quelle non davanti
                                     isDockOpen = !isDockOpen
-                                    appBarTabId?.let { id -> hiddenAppBars = if (isDockOpen) hiddenAppBars - id else hiddenAppBars + id }
+                                    appBarsHidden = !isDockOpen
+                                    DiagnosticLog.i("MainDock", "dock open=$isDockOpen app bars hidden=$appBarsHidden tabs=${TabManager.tabs.size}")
                                 },
-                                appBarVisible = appBarTabId?.let { it !in hiddenAppBars },
+                                appBarVisible = appBarTabId?.let { !appBarsHidden },
+                                onSwapPages = if (pairMode && !activeIsApp && !VirtualApps.isAppUrl(pairPartner?.url)) swapPair else null,
                                 onPairPages = {
                                     if (TabManager.isSideBySideOn()) {
                                         TabManager.clearSideBySide()
                                     } else {
                                         val active = TabManager.activeTab
-                                        if (active != null) {
+                                        val app = appBarTabId
+                                        if (app != null && shizukuReady) {
+                                            // L'app davanti resta fissata nel suo pannello; accanto si sceglie in Altre App
+                                            TabManager.pinSideBySide(app)
+                                            openAppsPage()
+                                        } else if (active != null) {
                                             // La pagina aperta resta fissata a fianco; nello spazio libero si apre una scheda
                                             // nuova sulla home, da cui scegliere (e poi navigare liberamente) il secondo sito
                                             TabManager.pinSideBySide(active.id)
@@ -1023,9 +1081,11 @@ fun MainScreen(
                                 onEnableDock = {
                                     AppSettings.setMainDock(context, true)
                                     isDockOpen = true
+                                    appBarsHidden = false
                                 },
                                 onToggleAppBar = {
-                                    appBarTabId?.let { id -> hiddenAppBars = if (id in hiddenAppBars) hiddenAppBars - id else hiddenAppBars + id }
+                                    appBarsHidden = !appBarsHidden
+                                    DiagnosticLog.i("MainDock", "app bar only: hidden=$appBarsHidden tabs=${TabManager.tabs.size}")
                                 },
                                 onExit = {
                                     // Con la modalità diretta «Esci» riporta l'autoradio alla sua schermata, senza chiudere il collegamento

@@ -13,7 +13,7 @@ class SidebarActionTest {
         assertEquals(
             listOf(
                 SidebarAction.HOME, SidebarAction.BACK, SidebarAction.FORWARD, SidebarAction.RELOAD, SidebarAction.SEARCH,
-                SidebarAction.ADBLOCK, SidebarAction.DESKTOP, SidebarAction.VOICE, SidebarAction.FAVORITE, SidebarAction.PAIR, SidebarAction.SETTINGS
+                SidebarAction.ADBLOCK, SidebarAction.DESKTOP, SidebarAction.VOICE, SidebarAction.FAVORITE, SidebarAction.PAIR, SidebarAction.SWAP, SidebarAction.SETTINGS
             ),
             SidebarAction.DEFAULT
         )
@@ -25,7 +25,7 @@ class SidebarActionTest {
         // Indietro, avanti, home, schede, ricarica, cerca, preferiti, AdBlock, desktop, voce, condividi, impostazioni, esci
         val ids = SidebarAction.ALL.map { it.id }.toSet()
         assertEquals(
-            setOf("back", "forward", "home", "tabs", "reload", "search", "favorite", "adblock", "desktop", "voice", "share", "settings", "pair", "exit"),
+            setOf("back", "forward", "home", "tabs", "reload", "search", "favorite", "adblock", "desktop", "voice", "share", "settings", "pair", "swap", "exit"),
             ids
         )
         // Gli id sono quelli salvati nelle preferenze: non devono ripetersi
@@ -62,6 +62,13 @@ class SidebarActionTest {
         assertEquals(shown - SidebarAction.BACK, SidebarAction.without(shown, SidebarAction.BACK))
         assertTrue(SidebarAction.HOME.essential)
         assertEquals(listOf(SidebarAction.HOME), SidebarAction.ALL.filter { it.essential })
+    }
+
+    @Test
+    fun theSwapButtonIsInTheDockOnlyWithTwoPages() {
+        val chosen = listOf(SidebarAction.HOME, SidebarAction.SWAP, SidebarAction.BACK)
+        assertEquals(chosen, SidebarAction.inDock(chosen, true))
+        assertEquals(chosen - SidebarAction.SWAP, SidebarAction.inDock(chosen, false))
     }
 
     @Test
