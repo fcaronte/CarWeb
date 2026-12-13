@@ -153,6 +153,17 @@ object VirtualApps {
 
     fun sessionOf(tabId: String?): VirtualAppSession? = tabId?.let { sessions[it] }
 
+    /** Una scheda della Main sull'auto ha un'app aperta. */
+    fun hasCarSession(): Boolean = sessions.values.any { it.inCar }
+
+    /** Auto scollegata (vedi CarGone): si chiudono le app delle schede; la scheda resta e le riapre quando si torna. */
+    fun closeCarSessions() {
+        sessions.filterValues { it.inCar }.forEach { (tabId, session) ->
+            unregister(tabId, session)
+            session.close()
+        }
+    }
+
     /** Indietro dell'app (il tasto del telefono, della barra schede, comando vocale): true se c'era un'app a riceverlo. */
     fun back(tabId: String?): Boolean {
         val session = sessionOf(tabId) ?: return false

@@ -7,6 +7,7 @@ import androidx.car.app.connection.CarConnection
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import com.fcaronte.aabrowser.direct.DirectState
+import com.fcaronte.aabrowser.smartphone.CarGone
 import com.fcaronte.aabrowser.utils.DiagnosticLog
 
 /**
@@ -53,8 +54,12 @@ object ResumeGate {
         CarConnection(app).type.observeForever { type ->
             // Android Auto collegato a CarWeb stessa non è un'auto
             if (com.fcaronte.aabrowser.direct.OwnHeadUnit.active()) return@observeForever
-            if (onCarConnection(type != CarConnection.CONNECTION_TYPE_NOT_CONNECTED)) {
+            val connected = type != CarConnection.CONNECTION_TYPE_NOT_CONNECTED
+            if (onCarConnection(connected)) {
                 DiagnosticLog.i("ResumePoint", "car disconnected: the resume is armed for the next connection")
+                CarGone.left(app)
+            } else if (connected) {
+                CarGone.back(app)
             }
         }
     }

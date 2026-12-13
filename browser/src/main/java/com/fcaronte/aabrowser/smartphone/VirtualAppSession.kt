@@ -25,7 +25,7 @@ class VirtualAppSession(
     context: Context,
     val packageName: String,
     // Sullo schermo dell'auto: la tastiera si apre sul display e il telefono deve restare acceso (VirtualScreenPower)
-    private val inCar: Boolean
+    val inCar: Boolean
 ) {
     enum class Phase { IDLE, STARTING, RUNNING, ERROR }
 

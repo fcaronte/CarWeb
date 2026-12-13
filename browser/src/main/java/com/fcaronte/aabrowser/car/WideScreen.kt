@@ -415,6 +415,15 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     internal val handler = Handler(Looper.getMainLooper())
 
     // Un'app del telefono sullo schermo virtuale, sopra la pagina (Altre App); `otherApp` è la seconda (WideAppPair)
+    /** Un'app del telefono (o il mirroring) è aperta in uno dei due pannelli. */
+    val hasOpenApp: Boolean get() = virtualApp.packageName != null || otherApp.packageName != null
+
+    /** L'auto si è scollegata (vedi CarGone). Prima l'altra app: chiusa quella fissa, resterebbe lei al suo posto. */
+    fun closeAppsForCarGone() {
+        otherApp.closeForCarGone()
+        virtualApp.closeForCarGone()
+    }
+
     internal var virtualApp: WideVirtualApp = createVirtualApp()
     internal var otherApp: WideVirtualApp = createVirtualApp()
     internal var appPair = false

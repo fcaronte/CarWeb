@@ -26,6 +26,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 - `smartphone/VirtualAppAudio.kt` / `smartphone/AudioHandoff.kt` — audio tra il browser e l'app aperta (l'app
   prende il focus da sola, CarWeb non lo chiede mai a suo nome; il browser riprende quando l'app smette).
 - `smartphone/VirtualAppResume.kt` — ripresa automatica dell'app aperta quando il telefono suonava.
+- `smartphone/CarGone.kt` — allo scollegamento dell auto mette subito in pausa la musica e dopo 30 s chiude app e mirroring e libera il telefono, anche se la sessione della Wide resta viva (chiamato da `voice/ResumeGate.kt`).
 - `smartphone/VirtualScreenPower.kt` — tiene sveglio il telefono mentre un'app è davanti sull'auto (schermata di
   attesa `StandbyActivity.kt`), con un'attesa di 8 s prima di rilasciare. NON chiude mai sessioni/schede da solo.
 - Due app affiancate nella Main: la regola è `VirtualSplit.canPair`, il disegno in `ui/MainScreen.kt` (`pairMode`, `twoApps`).

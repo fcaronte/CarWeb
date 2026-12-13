@@ -506,6 +506,13 @@ class WideVirtualApp(
         callbacks.onShownChanged(false)
     }
 
+    /** Auto scollegata (vedi CarGone): l'app o il mirroring di questo pannello si chiudono come con il tasto Chiudi. */
+    fun closeForCarGone() {
+        if (packageName == null) return
+        close()
+        callbacks.onClosedByUser()
+    }
+
     /** Chiude l'app e il suo display (il tasto Chiudi della barra), o ferma il mirroring di questa scheda e torna alla home del telefono. */
     fun close() {
         hide()

@@ -27,6 +27,9 @@ object VirtualAppResume {
     private val inFront = LinkedHashSet<String>()
     private var silentSince = 0L
 
+    /** L'auto è scollegata: il silenzio di un'app messa in pausa allora non la fa dimenticare. */
+    var carGone = false
+
     /** Da aprire e far suonare: lo mette l'avvio, lo legge la sessione quando l'app gira. */
     @Volatile
     var pendingPlay: String? = null
@@ -43,7 +46,7 @@ object VirtualAppResume {
      * dopo [FORGET_MS] di silenzio con l'app ancora davanti si dimentica. [browserPlaying]: suona il browser, non l'app.
      */
     fun tick(context: Context, otherPlaying: Boolean, browserPlaying: Boolean, now: Long) {
-        if (!AppSettings.autoplayMedia.value) return
+        if (carGone || !AppSettings.autoplayMedia.value) return
         val front = inFront.lastOrNull() ?: return
         if (otherPlaying && !browserPlaying) {
             silentSince = 0L

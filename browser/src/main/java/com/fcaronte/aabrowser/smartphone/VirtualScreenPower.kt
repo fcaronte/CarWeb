@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.fcaronte.aabrowser.StandbyActivity
+import com.fcaronte.aabrowser.direct.DirectState
 import com.fcaronte.aabrowser.settings.AppSettings
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -70,6 +71,23 @@ object VirtualScreenPower {
     private var receiver: BroadcastReceiver? = null
     private var wakeAttempt = 0
     private var lastTouchWake = 0L
+    private var carGone = false
+
+    // Scollegata l'auto, le app rimaste "davanti" nella sessione della Wide (Android Auto non sempre la chiude) non
+    // contano più; la modalità diretta non è un collegamento di Android Auto e vale sempre
+    private fun needed(): Boolean = users.any { !carGone || DirectState.active.value || it !is VirtualAppSession }
+
+    /** L'auto si è scollegata, o è tornata ([CarGone]). Dal thread principale. */
+    fun setCarGone(gone: Boolean) {
+        if (carGone == gone) return
+        carGone = gone
+        main.removeCallbacks(releaseLater)
+        if (needed()) {
+            if (!active) activate()
+        } else if (active) {
+            deactivate()
+        }
+    }
 
     /** Un'app del telefono è davanti sull'auto: la schermata di attesa deve esserci (o essere pronta a tornare). */
     @Volatile
@@ -98,7 +116,7 @@ object VirtualScreenPower {
     fun setInUse(context: Context, user: Any, inUse: Boolean) {
         appContext = context.applicationContext
         if (inUse) users.add(user) else users.remove(user)
-        if (users.isNotEmpty()) {
+        if (needed()) {
             main.removeCallbacks(releaseLater)
             if (!active) activate()
         } else if (active) {
@@ -155,7 +173,7 @@ object VirtualScreenPower {
     }
 
     private val releaseLater = Runnable {
-        if (users.isEmpty() && active) deactivate()
+        if (!needed() && active) deactivate()
     }
 
     private val wakeStep = Runnable { wakeUpNow() }
