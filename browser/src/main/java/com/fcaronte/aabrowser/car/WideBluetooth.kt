@@ -60,7 +60,11 @@ internal fun WideScreen.btPointer(x: Float, y: Float, action: BtInputRouter.Poin
             btLastY = y
         }
 
-        BtInputRouter.PointerAction.UP -> if (!btDragging) onClick(btDownX, btDownY)
+        BtInputRouter.PointerAction.UP -> if (!btDragging) {
+            mouseClicking = true
+            onClick(btDownX, btDownY)
+            mouseClicking = false
+        }
     }
 }
 

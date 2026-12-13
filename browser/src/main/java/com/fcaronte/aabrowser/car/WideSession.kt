@@ -28,7 +28,7 @@ class WideSession : Session() {
 
     // Android Auto passa da chiaro a scuro (giorno e notte): la sidebar lo segue
     override fun onCarConfigurationChanged(newConfiguration: Configuration) {
-        screen?.applySidebarColors()
+        screen?.applyCarTheme("configuration changed")
     }
 
     override fun onNewIntent(intent: Intent) {

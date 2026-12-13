@@ -87,6 +87,7 @@ internal fun WideScreen.swapPages() {
 internal fun WideScreen.focusPage(page: WebView) {
     if (webView === page) return
     webView = page
+    updateFocusMark()
     refreshDockStates()
     Log.d(TAG, "pair: focus on ${if (page === pageA) "first" else "second"}")
 }
@@ -149,7 +150,7 @@ internal fun WideScreen.applyPageFlags(force: Boolean = false) {
     val wv = webView ?: return
     val area = (stableArea ?: visibleArea)?.takeUnless { it.isEmpty }
     val small = area != null && surfaceWidth > 0 && area.width() < surfaceWidth / 2
-    val clear = virtualApp.isSplit && surfaceWidth - splitBrowserX[1] >= HOST_BUTTON_ZONE_PX
+    val clear = hostButtonOnLeft || virtualApp.isSplit && surfaceWidth - splitBrowserX[1] >= HOST_BUTTON_ZONE_PX
     val flags = "$small/$clear"
     if (!force && flags == pageFlags) return
     pageFlags = flags
@@ -213,6 +214,9 @@ internal fun WideScreen.layoutVisibleArea() {
     // Barra flottante e tasto di Android Auto nello stesso margine: la sidebar, della sua misura, sta sotto il tasto
     val underHostButton = fixed && !rtl && !portrait && leftAreaM >= HOST_COLUMN_MIN_DP * surfaceScale() &&
         leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH
+    // A sinistra: in verticale come sopra; in orizzontale nella colonna della barra flottante, anche a dock nascosto
+    hostButtonOnLeft = buttonOnLeft || (!rtl && !portrait && leftAreaM >= HOST_COLUMN_MIN_DP * surfaceScale() &&
+        leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH)
     val hostButtonBottom = if (underHostButton) (leftAreaM * HOST_BUTTON_BOTTOM).toInt() else 0
     val sidebarEdge = when {
         rtl -> rightAreaM
@@ -404,29 +408,46 @@ internal fun WideScreen.updatePopupPosition() {
 }
 
 /**
- * Il segno del pannello attivo nello schermo diviso: una riga di 3 dp sul bordo alto del pannello che riceve scorrimenti e
- * Indietro, azzurra come il tasto dello schermo diviso acceso. Non si vede senza schermo diviso né sotto un video a
- * schermo intero, e non prende tocchi.
+ * Quale pannello riceve scorrimenti e Indietro (l'host non dà la posizione del dito: è l'ultimo toccato): un bordo azzurro che
+ * compare e sfuma quando il pannello attivo cambia e all'inizio di uno scorrimento ([scrolling]). Fisso sembrava un difetto
+ * grafico (utente, 15/11/2026), senza niente non si capiva chi si sarebbe mosso (utente, 13/12/2026). Non prende tocchi.
  */
-internal fun WideScreen.updateFocusMark() {
+internal fun WideScreen.updateFocusMark(scrolling: Boolean = false) {
     val mark = focusMarkReference ?: return
-    // Spento il 15/11/2026: sul bordo alto del pannello attivo sembrava una linea vuota, un difetto (utente, foto dello schermo
-    // diviso). Scorrimenti e Indietro vanno comunque al pannello toccato per ultimo
-    val show = false
-    if (!show) {
-        mark.visibility = View.GONE
-        return
+    // Dopo il prossimo giro di impaginazione: le misure dei pannelli possono essere appena cambiate
+    mark.post {
+        val target: Any? = when {
+            twoApps -> if (otherFocused) otherApp else virtualApp
+            virtualApp.isShown && virtualApp.isSplit -> if (virtualApp.focusedOnApp) virtualApp else webView
+            pairMode && pageB != null -> webView
+            else -> null
+        }
+        val changed = target !== focusMarkTarget
+        focusMarkTarget = target
+        val bounds = when (target) {
+            is WideVirtualApp -> target.bounds
+            is View -> Rect(target.left, target.top, target.right, target.bottom)
+            else -> null
+        }
+        if (bounds == null || bounds.isEmpty) {
+            mark.animate().cancel()
+            mark.visibility = View.GONE
+        } else if (changed || scrolling) {
+            mark.layoutParams = FrameLayout.LayoutParams(bounds.width(), bounds.height(), Gravity.TOP or Gravity.START).apply {
+                leftMargin = bounds.left
+                topMargin = bounds.top
+            }
+            mark.animate().cancel()
+            mark.alpha = 1f
+            mark.visibility = View.VISIBLE
+            mark.animate().alpha(0f).setStartDelay(FOCUS_MARK_HOLD_MS).setDuration(FOCUS_MARK_FADE_MS)
+                .withEndAction { mark.visibility = View.GONE }
+        }
     }
-    val x = if (virtualApp.focusedOnApp) splitAppX else splitBrowserX
-    val lp = (mark.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(0, 0)
-    lp.gravity = Gravity.TOP or Gravity.START
-    lp.leftMargin = x[0]
-    lp.topMargin = splitTopY
-    lp.width = (x[1] - x[0]).coerceAtLeast(0)
-    lp.height = (3 * mark.resources.displayMetrics.density).toInt().coerceAtLeast(2)
-    mark.layoutParams = lp
-    mark.visibility = View.VISIBLE
 }
+
+private const val FOCUS_MARK_HOLD_MS = 600L
+private const val FOCUS_MARK_FADE_MS = 500L
 
 /** Il punto (coordinate della superficie) sta sul pannello della pagina, che nello schermo diviso è la sua WebView. */
 internal fun WideScreen.inBrowserPanel(x: Float, y: Float): Boolean {

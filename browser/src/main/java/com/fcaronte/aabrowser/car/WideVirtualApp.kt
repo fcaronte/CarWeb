@@ -2,6 +2,7 @@ package com.fcaronte.aabrowser.car
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.SurfaceTexture
 import android.os.Handler
 import android.os.SystemClock
@@ -95,6 +96,9 @@ class WideVirtualApp(
 
     private var session: VirtualAppSession? = null
     private var layer: FrameLayout? = null
+
+    /** Il rettangolo del pannello sulla superficie, o null senza vista. */
+    val bounds: Rect? get() = layer?.let { Rect(it.left, it.top, it.right, it.bottom) }
     private var textureView: TextureView? = null
     private val blackSampler = BlackFrame.Sampler()
     private var surface: Surface? = null

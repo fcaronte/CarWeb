@@ -143,6 +143,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // Il tasto in alto a destra dell'host sta sopra la pagina solo se questa arriva fino a meno di tanti pixel dal bordo
         const val HOST_BUTTON_ZONE_PX = 140
 
+        // Una pausa più lunga di così tra due scorrimenti: è un gesto nuovo
+        const val SCROLL_GESTURE_GAP_MS = 700L
+        const val THEME_RECHECK_MS = 3_000L
+
         // Primo avvio: il controllo dell'impaginazione delle pagine di CarWeb, dopo che l'area visibile si è assestata
         const val LAYOUT_CHECK_DELAY_MS = 1500L
         const val LAYOUT_CHECK_TOLERANCE_PX = 12
@@ -291,6 +295,17 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // del dito per quelli: vanno al pannello toccato per ultimo, e il segno lo mostra). Le ascisse dei due pannelli e il bordo
     // alto, in pixel della superficie, quando lo schermo diviso è acceso
     internal var focusMarkReference: View? = null
+    internal var focusMarkTarget: Any? = null
+
+    /** Il tema di Android Auto con cui sono disegnate le pagine. */
+    internal var shownCarDark = carContext.isDarkMode
+
+    /** Il tocco in corso viene dal mouse Bluetooth. */
+    internal var mouseClicking = false
+    private var lastScrollEventAt = 0L
+
+    /** Il tasto obbligatorio di Android Auto sta a sinistra: in alto a destra le pagine non devono lasciargli posto. */
+    internal var hostButtonOnLeft = false
     internal var splitBrowserX = IntArray(2)
     internal var splitAppX = IntArray(2)
     internal var splitBrowserY = IntArray(2)
@@ -793,6 +808,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     }
 
     override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
+        // Il tema letto all'avvio a volte è vecchio e Android Auto non sempre avvisa (utente, 13/12/2026): si ricontrolla
+        // quando la Wide compare sullo schermo e poco dopo
+        handler.post { applyCarTheme("surface") }
+        handler.postDelayed({ applyCarTheme("surface +3s") }, THEME_RECHECK_MS)
         surfaceReceived = true
         handler.removeCallbacks(surfaceRetry)
         try {
@@ -938,24 +957,34 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // pannello del browser (layoutCustomView): l'app resta toccabile, e il resto va al video
         if (handleDockOverflowTap(x, y)) return
 
+        // Il primo tocco sulla metà non attiva la seleziona soltanto, senza premere niente (utente, 13/12/2026); il mouse ha
+        // il puntatore e preme subito
+        val otherWasFocused = otherFocused
         pairedAppAt(x, y)?.let {
-            it.onClick(x, y)
+            if (mouseClicking || otherFocused == otherWasFocused) it.onClick(x, y)
             return
         }
 
         val onApp = virtualApp.isShown && virtualApp.contains(x, y)
         if (virtualApp.isSplit) {
+            val appWasFocused = virtualApp.focusedOnApp
             val onPage = !onApp && inBrowserPanel(x, y)
             if (onApp) virtualApp.setFocus(true) else if (onPage) virtualApp.setFocus(false)
             logSplitTap(x, y, if (onApp) "app" else if (onPage) (if (customView != null) "video" else "page") else "dock")
+            if (!mouseClicking && virtualApp.isShown && virtualApp.focusedOnApp != appWasFocused) return
         }
         if (onApp) {
             virtualApp.onClick(x, y)
             return
         }
 
-        // Due pagine affiancate: il tocco rende attiva la pagina sotto il dito (poi scorrimenti, Indietro e dock sono suoi)
-        pagePanelAt(x, y)?.let { focusPage(it) }
+        // Due pagine affiancate: il tocco rende attiva la pagina sotto il dito (poi scorrimenti, Indietro e dock sono suoi);
+        // sull'altra pagina il primo tocco seleziona soltanto
+        pagePanelAt(x, y)?.let {
+            val selecting = it !== webView
+            focusPage(it)
+            if (selecting && !mouseClicking) return
+        }
 
         lastTapAt = SystemClock.uptimeMillis()
         webView?.evaluateJavascript("window.__lastTouchX = $x; window.__lastTouchY = $y;", null)
@@ -1013,6 +1042,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         if (BuildConfig.DEBUG) WideTouchProbe.hostScroll(distanceX, distanceY)
         closeDockOverflow()
         if (isInputPopupVisible || isPageCovered()) return
+        // All'inizio di uno scorrimento si vede chi lo riceve
+        val scrollAt = SystemClock.uptimeMillis()
+        if (scrollAt - lastScrollEventAt > SCROLL_GESTURE_GAP_MS) updateFocusMark(scrolling = true)
+        lastScrollEventAt = scrollAt
         // Nello schermo diviso con un video a schermo intero nel pannello del browser l'app resta usabile: lo scorrimento va a lei
         // se è il pannello attivo (il video non scorre)
         gestureApp()?.let {
@@ -1240,7 +1273,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     applySidebarColors()
                     // Il segno del pannello attivo nello schermo diviso (non prende tocchi)
                     val focusMark = View(ctx).apply {
-                        setBackgroundColor(0xCC8AB4F8.toInt())
+                        background = android.graphics.drawable.GradientDrawable().apply {
+                            setStroke((3 * dp).toInt().coerceAtLeast(4), 0xFF8AB4F8.toInt())
+                            cornerRadius = 10 * dp
+                        }
                         visibility = View.GONE
                         isClickable = false
                         isFocusable = false

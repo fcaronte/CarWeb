@@ -5,6 +5,7 @@ import android.widget.LinearLayout
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.lifecycleScope
 import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.utils.DiagnosticLog
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
@@ -36,6 +37,16 @@ internal fun WideScreen.applySidebarColors() {
     dockMoreButton?.setColorFilter(colors.icon)
     virtualApp.setColors(colors)
     otherApp.setColors(colors)
+}
+
+/** Android Auto passa da chiaro a scuro: la sidebar cambia colore e la home, che ha il tema scritto nella pagina, si ricarica. */
+internal fun WideScreen.applyCarTheme(source: String) {
+    val dark = carContext.isDarkMode
+    DiagnosticLog.i("WideTheme", "$source: car dark mode: $dark (pages drawn with $shownCarDark)")
+    applySidebarColors()
+    if (dark == shownCarDark) return
+    shownCarDark = dark
+    listOfNotNull(pageA, pageB).filter { it.url?.startsWith(HomePage.BASE_URL) == true }.forEach { it.reload() }
 }
 
 internal fun WideScreen.watchSidebarColors() {

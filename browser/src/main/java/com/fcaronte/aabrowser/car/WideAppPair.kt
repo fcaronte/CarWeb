@@ -34,6 +34,7 @@ internal fun WideScreen.pairedAppAt(x: Float, y: Float): WideVirtualApp? {
     if (!twoApps) return null
     val app = if (otherApp.contains(x, y)) otherApp else if (virtualApp.contains(x, y)) virtualApp else return null
     otherFocused = app === otherApp
+    updateFocusMark()
     return app
 }
 
