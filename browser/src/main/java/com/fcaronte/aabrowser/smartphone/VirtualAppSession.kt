@@ -46,6 +46,12 @@ class VirtualAppSession(
     var problem by mutableStateOf<Problem?>(null)
         private set
 
+    /** L'utente ha aperto l'app sul telefono: sul display non c'è più niente. La vista lo dice e un tocco la riporta. */
+    var onPhone by mutableStateOf(false)
+        private set
+    private var movedRun = 0
+    private val placeWatch = Runnable { checkPlace() }
+
     /** Id del display su cui gira l'app, -1 finché non esiste. */
     var displayId = -1
         private set
@@ -207,6 +213,7 @@ class VirtualAppSession(
             return
         }
         homeMode = true
+        stopPlaceWatch()
         val id = displayId
         if (id > 0) {
             ShizukuAppBridge.closeApp(appContext, id)
@@ -270,6 +277,7 @@ class VirtualAppSession(
         closed = true
         VirtualAppAudio.release()
         stopBlackWatch()
+        stopPlaceWatch()
         val id = displayId
         displayId = -1
         surface = null
@@ -311,6 +319,7 @@ class VirtualAppSession(
                 updateInUse()
                 stateListener?.invoke()
                 startBlackWatch()
+                startPlaceWatch()
                 VirtualAppResume.onRunning(this)
             } else {
                 fail(Problem(Kind.FAILED, message))
@@ -339,8 +348,39 @@ class VirtualAppSession(
         this.problem = problem
         phase = Phase.ERROR
         stopBlackWatch()
+        stopPlaceWatch()
         updateInUse()
         stateListener?.invoke()
+    }
+
+    private fun startPlaceWatch() {
+        stopPlaceWatch()
+        handler.postDelayed(placeWatch, PLACE_CHECK_MS)
+    }
+
+    private fun stopPlaceWatch() {
+        handler.removeCallbacks(placeWatch)
+        movedRun = 0
+        onPhone = false
+    }
+
+    // Due risposte di fila: mentre l'app si apre o si sposta il suo task può non essere ancora da nessuna parte
+    private fun checkPlace() {
+        if (closed || phase != Phase.RUNNING || homeMode) return
+        val id = displayId
+        if (surface != null && !VirtualScreenPower.asleep) {
+            ShizukuAppBridge.movedToPhone(appContext, id, packageName) { moved ->
+                if (closed || displayId != id || phase != Phase.RUNNING) return@movedToPhone
+                movedRun = if (moved) movedRun + 1 else 0
+                val now = movedRun >= 2
+                if (now != onPhone) {
+                    onPhone = now
+                    Log.i(TAG, "display $id: the app is ${if (now) "on the phone" else "back"}")
+                    stateListener?.invoke()
+                }
+            }
+        }
+        handler.postDelayed(placeWatch, PLACE_CHECK_MS)
     }
 
     /**
@@ -413,6 +453,7 @@ class VirtualAppSession(
         private const val TAG = "VirtualAppSession"
         private const val MAX_RECREATIONS = 1
         private const val MAX_GESTURE_LOGS = 40
+        private const val PLACE_CHECK_MS = 2000L
 
         // Controllo del nero: la prima occhiata dopo l'apertura, poi una al secondo; per dire "tutta nera" servono sei occhiate
         // nere di seguito (circa otto secondi dall'apertura) e si smette dopo quaranta

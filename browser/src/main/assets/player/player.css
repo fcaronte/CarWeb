@@ -185,6 +185,13 @@ svg {
     background: #000;
 }
 
+/* WebView vecchie (stereo Android 8): senza aspect-ratio il riquadro non avrebbe altezza */
+@supports not (aspect-ratio: 1) {
+    .stage {
+        height: 34vh;
+    }
+}
+
 .stage video {
     display: none;
     width: 100%;
@@ -195,7 +202,7 @@ svg {
 
 .art {
     position: absolute;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -226,7 +233,7 @@ svg {
 /* Effetti animati: sopra la copertina, che resta visibile sotto */
 .visual {
     position: absolute;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     width: 100%;
     height: 100%;
 }
@@ -484,7 +491,7 @@ body.is-playing .control.main .icon-stop {
 
 .sheet {
     position: fixed;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     z-index: 10;
     display: flex;
     align-items: center;
@@ -543,7 +550,7 @@ body.is-playing .control.main .icon-stop {
 
 .lyrics-overlay {
     position: fixed;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     z-index: 20;
     display: flex;
     align-items: center;

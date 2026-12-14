@@ -1,6 +1,6 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #fff; font-family: sans-serif; }
-#stage { position: fixed; inset: 0; background: radial-gradient(circle at 50% 40%, #16181d, #000 75%); }
-.layer { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity 1.4s ease-in-out; }
+#stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: radial-gradient(circle at 50% 40%, #16181d, #000 75%); }
+.layer { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; opacity: 0; transition: opacity 1.4s ease-in-out; }
 .layer.on { opacity: 1; }
 .layer > * { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
 .layer > img { animation: zoom-in var(--zoom-time, 30s) ease-out both; }

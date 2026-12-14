@@ -51,6 +51,7 @@ object HomeApi {
             when {
                 // La pagina solo come pagina principale: dentro un riquadro di un altro sito non serve a nessuno
                 path == "/" -> if (request.isForMainFrame) page(context) else status(403, "Forbidden")
+                path == "/compat.js" -> asset(context, "player/compat.js", "application/javascript")
                 path == "/home.js" -> asset(context, "home/home.js", "application/javascript")
                 path == "/home.css" -> asset(context, "home/home.css", "text/css")
                 url.getQueryParameter("t") != token -> status(403, "Forbidden")

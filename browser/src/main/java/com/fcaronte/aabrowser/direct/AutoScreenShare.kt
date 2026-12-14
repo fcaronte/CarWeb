@@ -3,6 +3,7 @@ package com.fcaronte.aabrowser.direct
 
 import android.app.AppOpsManager
 import android.content.Context
+import android.os.Build
 import android.os.Process
 import android.provider.Settings
 
@@ -18,8 +19,13 @@ object AutoScreenShare {
     fun active(context: Context): Boolean = Settings.canDrawOverlays(context) && projectionAllowed(context)
 
     fun projectionAllowed(context: Context): Boolean = runCatching {
-        context.getSystemService(AppOpsManager::class.java)
-            .unsafeCheckOpNoThrow(PROJECT_MEDIA, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
+        val ops = context.getSystemService(AppOpsManager::class.java)
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ops.unsafeCheckOpNoThrow(PROJECT_MEDIA, Process.myUid(), context.packageName)
+        } else {
+            @Suppress("DEPRECATION") ops.checkOpNoThrow(PROJECT_MEDIA, Process.myUid(), context.packageName)
+        }
+        mode == AppOpsManager.MODE_ALLOWED
     }.getOrDefault(false)
 
     /** I comandi da dare a mano: così in un terminale con Shizuku, da un PC con «adb shell» davanti. */

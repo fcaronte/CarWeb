@@ -46,7 +46,7 @@ body {
 .backdrop {
     display: none;
     position: fixed;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     background-size: cover;
     background-position: center;
     opacity: 0.2;
@@ -496,7 +496,7 @@ svg {
 
 .modal {
     position: fixed;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     z-index: 30;
     display: flex;
     align-items: center;
@@ -506,6 +506,8 @@ svg {
 }
 
 .sheet {
+    width: 100%;
+    max-width: 980px;
     width: min(980px, 100%);
     max-height: 100%;
     display: flex;
@@ -720,6 +722,7 @@ svg {
     top: 12px;
     left: 50%;
     z-index: 40;
+    max-width: calc(100% - 32px);
     max-width: min(560px, calc(100% - 32px));
     padding: 12px 18px;
     border-radius: 12px;

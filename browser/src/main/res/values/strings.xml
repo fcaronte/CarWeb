@@ -530,6 +530,7 @@
     <string name="dock_more">More buttons</string>
     <string name="vapp_phone_asleep">The phone went to sleep. Tap the car screen to wake it.</string>
     <string name="vapp_black_notice">This app stays black. Banking apps and protected video hide their window from other screens, and the phone does not let them show on the car.</string>
+    <string name="vapp_on_phone">The app is open on the phone.\nTap to bring it back here.</string>
     <string name="vapp_scale_label">Size of the apps on the car screen</string>
     <string name="vapp_scale_desc">Larger makes the apps bigger and easier to touch, smaller shows more of them. Applies to apps opened from now on.</string>
     <string name="vapp_split">Split view with the browser</string>

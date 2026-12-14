@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
@@ -165,7 +166,7 @@ object MessageStore {
         @Suppress("DEPRECATION")
         if (NotificationCompat.CarExtender(notification).unreadConversation != null) return true
         if (NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(notification) == null) return false
-        val meanings = notification.actions.orEmpty().map { it.semanticAction } +
+        val meanings = (0 until NotificationCompat.getActionCount(notification)).mapNotNull { NotificationCompat.getAction(notification, it)?.semanticAction } +
             NotificationCompat.getInvisibleActions(notification).map { it.semanticAction }
         return Notification.Action.SEMANTIC_ACTION_REPLY in meanings && Notification.Action.SEMANTIC_ACTION_MARK_AS_READ in meanings
     }
@@ -223,9 +224,11 @@ object MessageStore {
             sbn.packageName
         }
         val actions = notification.actions.orEmpty()
-        val reply = actions.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_REPLY && !it.remoteInputs.isNullOrEmpty() }
+        // Il significato del tasto passa da NotificationCompat: l'azione di sistema lo ha solo da Android 9
+        fun meaning(action: Notification.Action) = NotificationCompat.getAction(notification, actions.indexOf(action))?.semanticAction
+        val reply = actions.firstOrNull { meaning(it) == Notification.Action.SEMANTIC_ACTION_REPLY && !it.remoteInputs.isNullOrEmpty() }
             ?: actions.firstOrNull { action -> action.remoteInputs?.any { it.allowFreeFormInput } == true }
-        val markRead = actions.firstOrNull { it.semanticAction == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ }
+        val markRead = actions.firstOrNull { meaning(it) == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ }
         return Conversation(
             id = idOf(sbn.key), key = sbn.key, app = sbn.packageName, appLabel = label, title = title,
             messages = messages, time = sbn.postTime, reply = reply, markRead = markRead,
@@ -241,7 +244,7 @@ object MessageStore {
             val intent = Intent()
             val results = Bundle().apply { putCharSequence(input.resultKey, text) }
             RemoteInput.addResultsToIntent(inputs, intent, results)
-            RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
             action.actionIntent.send(context, 0, intent)
             true
         } catch (_: PendingIntent.CanceledException) {

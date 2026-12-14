@@ -156,9 +156,23 @@
         return result;
     }
 
+    /**
+     * Una descrizione che comincia con lo stato («Permesso non dato», poi a capo la spiegazione): lo stato, chiuso dal suo
+     * punto, e il resto. Senza a capo non c'è uno stato da mettere in evidenza.
+     */
+    function splitStatus(desc) {
+        const at = desc.indexOf('\n');
+        if (at < 0) return null;
+        let status = desc.slice(0, at).trim();
+        if (!/[.!?:…。！？।]$/.test(status)) {
+            status += /[\u4e00-\u9fff]$/.test(status) ? '。' : /[\u0900-\u097f]$/.test(status) ? '।' : '.';
+        }
+        return [status, desc.slice(at + 1).trim()];
+    }
+
     root.AABSettings = {
         search: search, fmt: fmt, holds: holds, visible: visible, stepped: stepped, optionsOf: optionsOf, selectedLabel: selectedLabel,
-        shownIds: shownIds, toggled: toggled, moved: moved, pickable: pickable,
+        shownIds: shownIds, toggled: toggled, moved: moved, pickable: pickable, splitStatus: splitStatus,
     };
 
     if (typeof document === 'undefined') return;
@@ -481,7 +495,12 @@
     function labelBlock(label, desc) {
         const text = element('div', 'text');
         if (label) text.appendChild(element('div', 'label', label));
-        if (desc) text.appendChild(element('div', 'desc', desc));
+        if (desc) {
+            const parts = splitStatus(desc);
+            const node = element('div', 'desc', parts ? undefined : desc);
+            if (parts) node.append(element('strong', '', parts[0]), ' ' + parts[1]);
+            text.appendChild(node);
+        }
         return text;
     }
 

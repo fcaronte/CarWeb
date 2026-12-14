@@ -205,6 +205,12 @@ body {
     line-height: 1.35;
 }
 
+/* Lo stato davanti a una descrizione (permesso dato o no) */
+.desc strong {
+    color: var(--text);
+    font-weight: 700;
+}
+
 /* Interruttore come quello di Material: la levetta è piccola da spento e si allarga da acceso */
 .switch {
     position: relative;
@@ -349,7 +355,7 @@ body {
 .option.selected .radio::after {
     content: "";
     position: absolute;
-    inset: 3px;
+    top: 3px; right: 3px; bottom: 3px; left: 3px;
     border-radius: 50%;
     background: var(--accent);
 }
@@ -750,7 +756,7 @@ body {
 
 .modal {
     position: fixed;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     z-index: 30;
     display: flex;
     align-items: center;

@@ -92,7 +92,7 @@
                 const entries = Object.entries(cache)
                     .filter((entry) => entry[1] && entry[1].expiresAt > Date.now())
                     .slice(-80);
-                localStorage.setItem(CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
+                localStorage.setItem(CACHE_KEY, JSON.stringify(entries.reduce((all, pair) => { all[pair[0]] = pair[1]; return all; }, {})));
             } catch (_) {
                 // Lyrics remain usable when browser storage is unavailable or full.
             }

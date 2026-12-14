@@ -523,6 +523,7 @@
     <string name="dock_more">Mais botões</string>
     <string name="vapp_phone_asleep">O telemóvel entrou em suspensão. Toque no ecrã do carro para o reativar.</string>
     <string name="vapp_black_notice">Esta app fica preta. As apps de bancos e os vídeos protegidos escondem a janela dos outros ecrãs e o telemóvel não permite mostrá-los no carro.</string>
+    <string name="vapp_on_phone">A app está aberta no telemóvel.\nToque para a trazer de volta.</string>
     <string name="vapp_scale_label">Tamanho das apps no ecrã do carro</string>
     <string name="vapp_scale_desc">Maior torna as apps maiores e mais fáceis de tocar, menor mostra mais conteúdo. Aplica-se às apps abertas a partir de agora.</string>
     <string name="vapp_split">Ecrã dividido com o navegador</string>

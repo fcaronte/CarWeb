@@ -1,7 +1,7 @@
 /* Zoom del video (video-zoom.js): il video ingrandito scorre nel suo contenitore */
 .zoom-box {
     position: absolute;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
     overflow: hidden;
     overscroll-behavior: contain;
     scrollbar-width: none;

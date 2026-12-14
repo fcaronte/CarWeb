@@ -509,29 +509,13 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     @Synchronized
     override fun closeApp(displayId: Int): String {
         if (!entries.containsKey(displayId)) return "none"
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "ERROR:needs Android 10"
         return try {
-            val service = Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)!!
-            var tasks: List<*>? = null
-            for (method in service.javaClass.methods) {
-                if (method.name != "getTasks") continue
-                val p = method.parameterTypes
-                val args = arrayOfNulls<Any>(p.size)
-                for (i in p.indices) {
-                    when (p[i]) {
-                        Int::class.javaPrimitiveType -> args[i] = if (i == 0) 100 else displayId
-                        Boolean::class.javaPrimitiveType -> args[i] = false
-                    }
-                }
-                tasks = method.invoke(service, *args) as? List<*>
-                break
-            }
-            if (tasks == null) return "ERROR:no usable getTasks"
+            val (service, tasks) = runningTasks(displayId)
             val remove = service.javaClass.getMethod("removeTask", Int::class.javaPrimitiveType)
-            val displayField = android.app.TaskInfo::class.java.getField("displayId")
             var removed = 0
-            for (task in tasks) {
-                val info = task as? android.app.TaskInfo ?: continue
-                if (displayField.getInt(info) != displayId) continue
+            for ((info, display) in tasks) {
+                if (display != displayId) continue
                 if (remove.invoke(service, info.taskId) as Boolean) removed++
             }
             if (removed > 0) "ok" else "none"
@@ -539,6 +523,38 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             Log.w(TAG, "closeApp failed", error)
             "ERROR:${describe(error)}"
         }
+    }
+
+    @Synchronized
+    override fun movedToPhone(displayId: Int, packageName: String?): Boolean {
+        if (!entries.containsKey(displayId) || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        return try {
+            val tasks = runningTasks(-1).second
+            tasks.none { it.second == displayId } && tasks.any { (info, display) ->
+                display == Display.DEFAULT_DISPLAY &&
+                        (info.baseActivity ?: info.baseIntent.component)?.packageName == packageName
+            }
+        } catch (error: Throwable) {
+            Log.w(TAG, "movedToPhone failed", error)
+            false
+        }
+    }
+
+    /** I task aperti con il loro display, e il servizio da cui toglierli. [filter]: solo quel display (Android 13+), -1 tutti. */
+    private fun runningTasks(filter: Int): Pair<Any, List<Pair<android.app.TaskInfo, Int>>> {
+        val service = Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)!!
+        val method = service.javaClass.methods.firstOrNull { it.name == "getTasks" } ?: error("no usable getTasks")
+        val p = method.parameterTypes
+        val args = arrayOfNulls<Any>(p.size)
+        for (i in p.indices) {
+            when (p[i]) {
+                Int::class.javaPrimitiveType -> args[i] = if (i == 0) 100 else filter
+                Boolean::class.javaPrimitiveType -> args[i] = false
+            }
+        }
+        val tasks = method.invoke(service, *args) as? List<*> ?: error("no usable getTasks")
+        val displayField = android.app.TaskInfo::class.java.getField("displayId")
+        return service to tasks.filterIsInstance<android.app.TaskInfo>().map { it to displayField.getInt(it) }
     }
 
     // ------------------------------------------------------------------ input

@@ -21,6 +21,9 @@ private const val SERVER = "DeveloperHeadUnitNetworkService"
 private const val FALLBACK_ACTIVITY = "$AA/.companion.settings.DefaultSettingsActivity"
 private const val DUMP_FILE = "/data/local/tmp/carweb_aa_ui.xml"
 private const val MENU_ITEM = 3
+private const val PAGE_WAIT_MS = 8000L
+private const val MENU_WAIT_MS = 5000L
+private const val DUMP_PAUSE_MS = 600L
 private const val TAG_HU = "CarWebDisplayService"
 
 private val NODE = Regex("""<node [^>]*?clickable="true"[^>]*?bounds="\[(\d+),(\d+)]\[(\d+),(\d+)]"""")
@@ -58,7 +61,29 @@ internal fun forceStopServerImpl(): String = try {
     "ERROR:${error.javaClass.simpleName}: ${error.message}"
 }
 
+// Accendendo, un giro andato a vuoto si rifà una volta da capo: nel registro del 14/12/2026 il menu non era ancora comparso
+// («menu has 0 items») e il server restava spento. Spegnendo c'è già l'arresto forzato
 private fun VirtualDisplayService.toggleServer(want: Boolean): String {
+    val first = toggleServerOnce(want)
+    if (!want || !first.startsWith("ERROR") || serverRunning()) return first
+    Log.i(TAG_HU, "head unit server: $first, trying again")
+    return toggleServerOnce(true)
+}
+
+/** La pagina delle impostazioni è disegnata quando due letture di fila sono uguali: solo allora si sa dove toccare. */
+private fun settledDump(displayId: Int): List<Hit>? {
+    val end = SystemClock.uptimeMillis() + PAGE_WAIT_MS
+    var last = dump(displayId)
+    while (SystemClock.uptimeMillis() < end) {
+        SystemClock.sleep(DUMP_PAUSE_MS)
+        val next = dump(displayId)
+        if (!next.isNullOrEmpty() && next == last) return next
+        last = next
+    }
+    return last
+}
+
+private fun VirtualDisplayService.toggleServerOnce(want: Boolean): String {
     val width = 1080
     val height = 1920
     // Superficie vera da svuotare: senza, l'app potrebbe non disegnare e non avere finestra
@@ -73,19 +98,23 @@ private fun VirtualDisplayService.toggleServer(want: Boolean): String {
         val component = ComponentName.unflattenFromString(settingsActivity()) ?: return "ERROR:no settings activity"
         val launched = launch(displayId, component)
         if (!launched.startsWith("OK")) return "ERROR:launch: $launched"
-        SystemClock.sleep(2500)
+        SystemClock.sleep(1500)
 
-        val before = dump(displayId) ?: return "ERROR:uiautomator dump failed on the display (${lastDumpError})"
+        val before = settledDump(displayId) ?: return "ERROR:uiautomator dump failed on the display (${lastDumpError})"
         // I tre puntini: il bersaglio cliccabile più in alto a destra, nella fascia alta dello schermo
         val overflow = before.filter { it.top < height * 0.15 }.maxWithOrNull(compareBy({ it.right }, { -it.top }))
             ?: return "ERROR:no menu button found (${before.size} clickable)"
         tap(displayId, overflow.centerX, overflow.centerY)
-        SystemClock.sleep(900)
-
-        val after = dump(displayId) ?: return "ERROR:second dump failed"
+        // Le voci del menu: cliccabili nuove sotto il pulsante, dall'alto in basso. Si aspetta che ci siano tutte: con
+        // Android Auto appena partito il menu può metterci qualche secondo
         val known = before.toSet()
-        // Le voci del menu: cliccabili nuove sotto il pulsante, dall'alto in basso
-        val items = after.filter { it !in known && it.top >= overflow.top }.sortedBy { it.top }
+        val end = SystemClock.uptimeMillis() + MENU_WAIT_MS
+        var items = emptyList<Hit>()
+        do {
+            SystemClock.sleep(DUMP_PAUSE_MS)
+            val after = dump(displayId) ?: return "ERROR:second dump failed"
+            items = after.filter { it !in known && it.top >= overflow.top }.sortedBy { it.top }
+        } while (items.size < MENU_ITEM && SystemClock.uptimeMillis() < end)
         if (items.size < MENU_ITEM) return "ERROR:menu has ${items.size} items, need $MENU_ITEM"
         val item = items[MENU_ITEM - 1]
         tap(displayId, item.centerX, item.centerY)

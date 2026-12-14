@@ -3,7 +3,9 @@ package com.fcaronte.aabrowser.web
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
+import android.net.http.SslCertificate
 import android.net.http.SslError
+import android.os.Build
 import android.webkit.SslErrorHandler
 import java.security.MessageDigest
 import com.fcaronte.aabrowser.utils.AppLog
@@ -119,7 +121,7 @@ object SslExceptions {
     fun keyOf(error: SslError): String {
         val uri = Uri.parse(error.url)
         val fingerprint = try {
-            error.certificate.x509Certificate?.encoded?.let { encoded ->
+            encodedCertificate(error.certificate)?.let { encoded ->
                 MessageDigest.getInstance("SHA-256").digest(encoded).joinToString("") { "%02x".format(it) }
             }
         } catch (_: Exception) {
@@ -127,6 +129,11 @@ object SslExceptions {
         }
         return "${uri.host}:${uri.port}|${fingerprint ?: error.certificate.toString()}"
     }
+
+    // Prima di Android 10 i byte del certificato si leggono solo dallo stato salvato
+    private fun encodedCertificate(certificate: SslCertificate): ByteArray? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) certificate.x509Certificate?.encoded
+        else SslCertificate.saveState(certificate)?.getByteArray("x509-certificate")
 
     @Synchronized
     fun isAllowed(error: SslError): Boolean = keyOf(error) in allowed

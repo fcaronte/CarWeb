@@ -19,6 +19,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.net.toUri
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.BuildConfig
@@ -353,8 +354,11 @@ object UpdateManager {
      */
     private fun updateProblem(context: Context, apkFile: File): Int? = try {
         val pm = context.packageManager
-        val apk = pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.GET_SIGNING_CERTIFICATES)
-        val installed = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+        // Prima di Android 9 le firme si chiedono col vecchio indicatore
+        @Suppress("DEPRECATION")
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val apk = pm.getPackageArchiveInfo(apkFile.absolutePath, flags)
+        val installed = pm.getPackageInfo(context.packageName, flags)
         val apkSigners = apk?.let(::signers).orEmpty()
         when {
             apk == null -> {
@@ -369,8 +373,8 @@ object UpdateManager {
                 Log.w(TAG, "Update: the APK has another signature (signers: ${apkSigners.size})")
                 R.string.update_invalid_apk
             }
-            apk.longVersionCode <= installed.longVersionCode && !isTestingOldVersion(context) -> {
-                Log.w(TAG, "Update: the APK is not newer (${apk.longVersionCode} <= ${installed.longVersionCode})")
+            PackageInfoCompat.getLongVersionCode(apk) <= PackageInfoCompat.getLongVersionCode(installed) && !isTestingOldVersion(context) -> {
+                Log.w(TAG, "Update: the APK is not newer (${PackageInfoCompat.getLongVersionCode(apk)} <= ${PackageInfoCompat.getLongVersionCode(installed)})")
                 R.string.update_not_newer
             }
             else -> null
@@ -388,7 +392,8 @@ object UpdateManager {
 
     // Impronte SHA-256 dei certificati con cui è firmato il contenuto dell'APK
     private fun signers(info: PackageInfo): Set<String> =
-        info.signingInfo?.apkContentsSigners.orEmpty().map { signature ->
+        @Suppress("DEPRECATION")
+        (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.signingInfo?.apkContentsSigners else info.signatures).orEmpty().map { signature ->
             MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).joinToString("") { "%02x".format(it) }
         }.toSet()
 

@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.Rect
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -162,7 +163,9 @@ class BtInputActivity : ComponentActivity() {
             }
             // Un dito che parte dal bordo non deve valere come il gesto Indietro del telefono
             addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-                view.systemGestureExclusionRects = listOf(Rect(0, 0, view.width, view.height))
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    view.systemGestureExclusionRects = listOf(Rect(0, 0, view.width, view.height))
+                }
             }
         }
         setContentView(root)

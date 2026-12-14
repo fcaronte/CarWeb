@@ -526,6 +526,7 @@
     <string name="dock_more">أزرار أخرى</string>
     <string name="vapp_phone_asleep">دخل الهاتف في وضع السكون. المس شاشة السيارة لإيقاظه.</string>
     <string name="vapp_black_notice">يبقى هذا التطبيق أسود. تخفي تطبيقات البنوك والفيديو المحمي نافذتها عن الشاشات الأخرى، ولا يسمح الهاتف بعرضها على السيارة.</string>
+    <string name="vapp_on_phone">التطبيق مفتوح على الهاتف.\nانقر لإعادته إلى هنا.</string>
     <string name="vapp_scale_label">حجم التطبيقات على شاشة السيارة</string>
     <string name="vapp_scale_desc">الأكبر يجعل التطبيقات أكبر وأسهل في اللمس، والأصغر يعرض منها أكثر. يسري على التطبيقات التي تُفتح من الآن.</string>
     <string name="vapp_split">تقسيم الشاشة مع المتصفح</string>

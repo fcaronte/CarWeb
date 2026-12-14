@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.display.DisplayManager
 import android.os.BatteryManager
+import android.os.Build
 import android.os.Handler
 import android.os.PowerManager
 import android.os.Process
@@ -81,12 +82,13 @@ internal class DirectStats(
         val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val plugged = (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
         val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        val headroom = try { power.getThermalHeadroom(10) } catch (_: Exception) { Float.NaN }
+        val headroom = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) Float.NaN else try { power.getThermalHeadroom(10) } catch (_: Exception) { Float.NaN }
+        val thermal = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) power.currentThermalStatus.toString() else "n/a"
         Log.i(
             TAG,
             "video ${"%.1f".format(fps)} fps, ${"%.0f".format(kbits)} kbit/s; cpu ${"%.0f".format(cpuPercent)}% of one core; " +
                 "battery ${if (tenths == Int.MIN_VALUE) "?" else "%.1f".format(tenths / 10.0)} C, $level%${if (plugged) " charging" else ""}; " +
-                "thermal status ${power.currentThermalStatus}, headroom ${if (headroom.isNaN()) "n/a" else "%.2f".format(headroom)}"
+                "thermal status $thermal, headroom ${if (headroom.isNaN()) "n/a" else "%.2f".format(headroom)}"
         )
     }
 

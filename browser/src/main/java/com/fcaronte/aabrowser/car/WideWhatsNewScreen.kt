@@ -5,6 +5,7 @@ import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.model.Action
 import androidx.car.app.model.LongMessageTemplate
+import androidx.car.app.model.ParkedOnlyOnClickListener
 import androidx.car.app.model.Template
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AppLocale
@@ -47,7 +48,8 @@ class WideWhatsNewScreen(
                 Action.Builder()
                     .setTitle(strings.getString(R.string.ok_button))
                     .setFlags(Action.FLAG_PRIMARY)
-                    .setOnClickListener { close() }
+                    // Il messaggio lungo accetta solo tasti da fermi: senza, la libreria lancia un'eccezione e la Wide si chiude
+                    .setOnClickListener(ParkedOnlyOnClickListener.create { close() })
                     .build()
             )
             .build()

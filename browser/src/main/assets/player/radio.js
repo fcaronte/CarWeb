@@ -228,7 +228,7 @@
         clearTimeout(lyricsLookupTimer);
         const track = getLyricsTrack();
         lyricsLookupTimer = setTimeout(() => {
-            lyricsController?.autoLookup(track);
+            if (lyricsController) lyricsController.autoLookup(track);
         }, 800);
     }
 
@@ -243,7 +243,7 @@
     function resetLyricsLookup() {
         clearTimeout(lyricsLookupTimer);
         lyricsLookupTimer = null;
-        lyricsController?.autoLookup(getLyricsTrack());
+        if (lyricsController) lyricsController.autoLookup(getLyricsTrack());
     }
 
     function decodeId3Text(bytes, offset, end) {

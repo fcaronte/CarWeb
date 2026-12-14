@@ -6,6 +6,7 @@ import android.view.MotionEvent
 import android.view.Surface
 import android.view.TextureView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -688,7 +689,14 @@ internal fun sidebarTint(active: Boolean): Color = LocalSidebarColors.current.le
 private fun VirtualAppStatus(session: VirtualAppSession, onClose: () -> Unit, inCar: Boolean) {
     val problem = session.problem
     when {
-        session.phase == VirtualAppSession.Phase.RUNNING -> Unit
+        session.phase == VirtualAppSession.Phase.RUNNING -> if (session.onPhone) {
+            Box(
+                modifier = Modifier.fillMaxSize().background(Color.Black).clickable { session.bringToFront() }.padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = stringResource(R.string.vapp_on_phone), color = Color.White, textAlign = TextAlign.Center)
+            }
+        }
         problem == null -> Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,

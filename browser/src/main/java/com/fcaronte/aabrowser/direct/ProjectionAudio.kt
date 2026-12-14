@@ -10,6 +10,7 @@ import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
@@ -179,6 +180,8 @@ object ProjectionAudio {
      */
     @android.annotation.SuppressLint("MissingPermission") // RECORD_AUDIO: già chiesto per i comandi vocali; senza, il sistema rifiuta qui e si registra
     fun capture(kind: Int, rate: Int, channels: Int): ParcelFileDescriptor? {
+        // Catturare l'audio delle app esiste da Android 10
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
         val active = projection
         if (active == null) {
             Log.i(TAG, "no screen sharing: no audio")

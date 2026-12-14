@@ -522,6 +522,7 @@
     <string name="dock_more">További gombok</string>
     <string name="vapp_phone_asleep">A telefon alvó módba lépett. Érintse meg az autó képernyőjét az ébresztéshez.</string>
     <string name="vapp_black_notice">Ez az alkalmazás fekete marad. A banki alkalmazások és a védett videók elrejtik az ablakukat a többi képernyő elől, és a telefon nem engedi megjeleníteni őket az autóban.</string>
+    <string name="vapp_on_phone">Az alkalmazás a telefonon van megnyitva.\nKoppints, hogy visszakerüljön ide.</string>
     <string name="vapp_scale_label">Az alkalmazások mérete az autó képernyőjén</string>
     <string name="vapp_scale_desc">A nagyobb nagyobbá és könnyebben érinthetővé teszi az alkalmazásokat, a kisebb többet mutat belőlük. A mostantól megnyitott alkalmazásokra érvényes.</string>
     <string name="vapp_split">Osztott nézet a böngészővel</string>

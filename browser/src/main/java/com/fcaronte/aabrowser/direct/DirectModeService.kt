@@ -16,6 +16,7 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.IntentCompat
+import androidx.core.os.HandlerCompat
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.direct.wireless.HandshakeChoice
 import com.fcaronte.aabrowser.direct.wireless.WirelessConnector
@@ -526,7 +527,7 @@ class DirectModeService : Service() {
         fun scheduleReconnectAfterSettingChange(context: Context) {
             val app = context.applicationContext
             settingsReconnectHandler.removeCallbacksAndMessages(settingsReconnectToken)
-            settingsReconnectHandler.postDelayed({ reconnectNow(app) }, settingsReconnectToken, SETTINGS_RECONNECT_DEBOUNCE_MS)
+            HandlerCompat.postDelayed(settingsReconnectHandler, { reconnectNow(app) }, settingsReconnectToken, SETTINGS_RECONNECT_DEBOUNCE_MS)
         }
 
         /** Chiamata da [DirectUsbActivity]: l'autoradio ha portato il telefono in modalità accessorio. */

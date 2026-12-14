@@ -3,6 +3,7 @@ package com.fcaronte.aabrowser.direct
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.Surface
@@ -133,7 +134,10 @@ internal class DirectVideo(
             val list = android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).codecInfos.filter { it.isEncoder }
             listOf("H.264" to MediaFormat.MIMETYPE_VIDEO_AVC, "H.265" to MediaFormat.MIMETYPE_VIDEO_HEVC).mapNotNull { (name, mime) ->
                 val found = list.filter { info -> info.supportedTypes.any { it.equals(mime, true) } }
-                if (found.isEmpty()) null else "$name (${if (found.any { it.isHardwareAccelerated }) "hardware" else "software"})"
+                if (found.isEmpty()) null else "$name (${if (found.any {
+                    // Sotto Android 10 il sistema non lo dice: i codec software di Android si riconoscono dal nome
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) it.isHardwareAccelerated else !it.name.startsWith("OMX.google.")
+                }) "hardware" else "software"})"
             }.joinToString().ifEmpty { "none" }
         } catch (_: Exception) {
             "unknown"

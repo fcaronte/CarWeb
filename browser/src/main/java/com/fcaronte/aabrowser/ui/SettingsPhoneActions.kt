@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
@@ -70,6 +71,7 @@ private val M3U_TYPES = arrayOf(
  */
 @Composable
 internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -> Unit, refresh: () -> Unit) {
+    val resources = LocalResources.current
     val context = LocalContext.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
@@ -110,8 +112,8 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
         scope.launch {
             val added = withContext(Dispatchers.IO) { SaverFiles.add(context, uris) }
             val skipped = uris.size - added
-            val message = context.getString(R.string.saver_files_added, added) +
-                    if (skipped > 0) "\n" + context.getString(R.string.saver_files_skipped, skipped, SaverFiles.MAX_FILES) else ""
+            val message = resources.getString(R.string.saver_files_added, added) +
+                    if (skipped > 0) "\n" + resources.getString(R.string.saver_files_skipped, skipped, SaverFiles.MAX_FILES) else ""
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
             refresh()
             // Uno solo: si può dargli subito un nome, come a un indirizzo (tanti si rinominano dall'elenco)

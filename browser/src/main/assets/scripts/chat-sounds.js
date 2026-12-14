@@ -74,6 +74,6 @@
         }
     }
 
-    globalThis.AABChatSounds = { shouldMute: shouldMute, install: install };
+    (typeof window !== 'undefined' ? window : globalThis).AABChatSounds = { shouldMute: shouldMute, install: install };
     if (typeof window !== 'undefined') install(window);
 })();

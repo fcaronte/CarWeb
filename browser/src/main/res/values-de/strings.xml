@@ -522,6 +522,7 @@
     <string name="dock_more">Weitere Tasten</string>
     <string name="vapp_phone_asleep">Das Telefon ist in den Ruhezustand gegangen. Tippe auf den Autobildschirm, um es aufzuwecken.</string>
     <string name="vapp_black_notice">Diese App bleibt schwarz. Banking-Apps und geschützte Videos verbergen ihr Fenster vor anderen Bildschirmen, und das Telefon lässt sie nicht im Auto anzeigen.</string>
+    <string name="vapp_on_phone">Die App ist auf dem Telefon geöffnet.\nTippe, um sie hierher zurückzuholen.</string>
     <string name="vapp_scale_label">Größe der Apps auf dem Autobildschirm</string>
     <string name="vapp_scale_desc">Größer macht die Apps größer und leichter zu treffen, kleiner zeigt mehr davon. Gilt für Apps, die ab jetzt geöffnet werden.</string>
     <string name="vapp_split">Geteilte Ansicht mit dem Browser</string>

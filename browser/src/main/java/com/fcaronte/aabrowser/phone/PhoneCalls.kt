@@ -282,7 +282,7 @@ object PhoneCalls {
     /** Rifiuta la chiamata che squilla o chiude quella in corso. */
     @Suppress("DEPRECATION")
     fun hangUp(context: Context): Boolean = try {
-        if (!granted(context, Manifest.permission.ANSWER_PHONE_CALLS)) false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || !granted(context, Manifest.permission.ANSWER_PHONE_CALLS)) false
         else context.getSystemService(TelecomManager::class.java)?.endCall() == true
     } catch (_: SecurityException) {
         false

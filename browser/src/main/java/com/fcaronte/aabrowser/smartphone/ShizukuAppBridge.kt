@@ -94,6 +94,14 @@ object ShizukuAppBridge {
         }
     }
 
+    /** L'app del display è finita sul telefono? Se il servizio non risponde, no. */
+    fun movedToPhone(context: Context, displayId: Int, packageName: String, onResult: (Boolean) -> Unit) {
+        run(context.applicationContext, onFailure = { main.post { onResult(false) } }) { service ->
+            val moved = service.movedToPhone(displayId, packageName)
+            main.post { onResult(moved) }
+        }
+    }
+
     /** Accende o spegne il server dell'head unit di Android Auto (con Shizuku, sul telefono, senza mostrare niente). */
     fun setHeadUnitServer(context: Context, on: Boolean, onResult: (Boolean, String) -> Unit) {
         run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->

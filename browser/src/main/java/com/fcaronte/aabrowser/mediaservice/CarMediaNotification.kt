@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.mediaservice
 import android.app.Service
+import androidx.core.app.ServiceCompat
 import com.fcaronte.aabrowser.mediaservice.CarMediaService.Companion.NOTIFICATION_ID
 import com.fcaronte.aabrowser.mediaservice.CarMediaService.Companion.TAG
 import android.app.Notification
@@ -38,7 +39,7 @@ internal fun CarMediaService.updateNotification() {
 
 internal fun CarMediaService.startForegroundWith(notification: Notification): Boolean {
     return try {
-        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         true
     } catch (e: Exception) {
         AppLog.e(TAG, "Error in startForeground: ${e.message}", e)

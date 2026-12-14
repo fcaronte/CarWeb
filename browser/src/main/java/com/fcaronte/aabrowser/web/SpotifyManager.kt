@@ -232,8 +232,8 @@ object SpotifyManager {
                         .map(el => ({
                             text: el.textContent.trim(),
                             tag: el.tagName,
-                            testid: el.getAttribute('data-testid') || el.parentElement?.getAttribute('data-testid') || '',
-                            encore: el.getAttribute('data-encore-id') || el.parentElement?.getAttribute('data-encore-id') || '',
+                            testid: el.getAttribute('data-testid') || (el.parentElement && el.parentElement.getAttribute('data-testid')) || '',
+                            encore: el.getAttribute('data-encore-id') || (el.parentElement && el.parentElement.getAttribute('data-encore-id')) || '',
                             cls: (el.className || '').toString().substring(0, 35)
                         }));
 

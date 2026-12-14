@@ -4,6 +4,7 @@ package com.fcaronte.aabrowser.direct
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.os.Build
 import com.fcaronte.aabrowser.utils.DiagnosticLog as Log
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -55,7 +56,8 @@ internal class HeadUnitAudio(private val usage: Int) {
                 track = AudioTrack.Builder()
                     .setAudioAttributes(
                         AudioAttributes.Builder().setUsage(usage).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                            .setAllowedCapturePolicy(AudioAttributes.ALLOW_CAPTURE_BY_NONE).build()
+                            .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) setAllowedCapturePolicy(AudioAttributes.ALLOW_CAPTURE_BY_NONE) }
+                            .build()
                     )
                     .setAudioFormat(
                         AudioFormat.Builder().setSampleRate(output.rate).setChannelMask(mask)

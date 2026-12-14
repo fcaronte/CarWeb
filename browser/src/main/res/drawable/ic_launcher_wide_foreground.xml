@@ -1,0 +1,55 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <group android:scaleX="0.6769231"
+      android:scaleY="0.6769231"
+      android:translateX="17.446154"
+      android:translateY="17.446154">
+
+      <!-- Gruppo del globo inclinato -->
+      <group
+          android:pivotX="54"
+          android:pivotY="54"
+          android:rotation="-15">
+
+          <!-- Cerchio esterno del globo -->
+          <path
+              android:strokeColor="#EDEAE1"
+              android:strokeWidth="4.5"
+              android:pathData="M 54,18 A 36,36 0 1,0 90,54 A 36,36 0 0,0 54,18 Z" />
+
+          <!-- Ellissoide verticale centrale -->
+          <path
+              android:strokeColor="#EDEAE1"
+              android:strokeWidth="4.5"
+              android:pathData="M 54,18 C 32,18 32,90 54,90 C 76,90 76,18 54,18 Z" />
+
+          <!-- Equatore (linea orizzontale) -->
+          <path
+              android:strokeColor="#EDEAE1"
+              android:strokeWidth="4.5"
+              android:pathData="M 18,54 L 90,54" />
+
+          <!-- Latitudini (curve orizzontali) -->
+          <path
+              android:strokeColor="#EDEAE1"
+              android:strokeWidth="4.5"
+              android:pathData="M 22.5,35 Q 54,48 85.5,35" />
+          <path
+              android:strokeColor="#EDEAE1"
+              android:strokeWidth="4.5"
+              android:pathData="M 22.5,73 Q 54,60 85.5,73" />
+      </group>
+
+      <!-- Freccia ingrandita del 10% con stroke ridotto a 4 -->
+      <path
+          android:fillColor="#3B82F6"
+          android:strokeColor="#D9660B"
+          android:strokeWidth="4"
+          android:strokeLineJoin="round"
+          android:strokeLineCap="round"
+          android:pathData="M 86.7,19.0 L 45.6,37.9 L 61.0,44.8 L 67.9,61.9 Z" />
+  </group>
+</vector>

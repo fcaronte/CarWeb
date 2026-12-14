@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.input
 
+import android.os.Build
 import com.fcaronte.aabrowser.saver.SaverIdle
 import com.fcaronte.aabrowser.saver.SaverScreen
 import android.os.Handler
@@ -96,7 +97,7 @@ object BtInputRouter {
 
     private fun hasKeyboard(): Boolean = InputDevice.getDeviceIds().any { id ->
         val device = InputDevice.getDevice(id)
-        device != null && !device.isVirtual && device.isExternal &&
+        device != null && !device.isVirtual && (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || device.isExternal) &&
             device.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC
     }
 

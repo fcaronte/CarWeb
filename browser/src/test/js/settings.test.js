@@ -177,3 +177,11 @@ test('aggiungi un\'app: senza testo le app fuori dall\'elenco, cercando anche qu
     assert.deepEqual(ids('what'), ['a']);
     assert.deepEqual(ids('a'), ['a', 'b']);
 });
+
+test('lo stato davanti a una descrizione si chiude con il suo punto', () => {
+    const { splitStatus } = globalThis.AABSettings;
+    assert.deepEqual(splitStatus('Permesso non dato\nPermette ai tasti…'), ['Permesso non dato.', 'Permette ai tasti…']);
+    assert.deepEqual(splitStatus('Permessi concessi.\nCon due permessi'), ['Permessi concessi.', 'Con due permessi']);
+    assert.deepEqual(splitStatus('已授予权限\n说明'), ['已授予权限。', '说明']);
+    assert.equal(splitStatus('Una descrizione normale'), null);
+});

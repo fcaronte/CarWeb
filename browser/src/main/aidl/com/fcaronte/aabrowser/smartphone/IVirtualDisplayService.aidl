@@ -128,4 +128,10 @@ interface IVirtualDisplayService {
      * `appops set`. "OK" o "ERROR:<motivo>".
      */
     String allowAutoScreenShare() = 28;
+
+    /**
+     * Vero se sul display non c'è più nessun task e quello di [packageName] è sullo schermo del telefono: l'utente l'ha aperta
+     * lì (un'app sta in un posto solo) e sul display resta il nero.
+     */
+    boolean movedToPhone(int displayId, String packageName) = 29;
 }

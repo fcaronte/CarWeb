@@ -219,7 +219,7 @@ object DaznManager {
                     
                     let hrefLower = (href || '').toLowerCase();
                     let isEventOrWatch = (hrefLower.includes('/watch/') || hrefLower.includes('/event/') || hrefLower.includes('/video/') || hrefLower.includes('/fixture/')) ||
-                        (target.getAttribute && (target.getAttribute('data-testid')?.toLowerCase()?.includes('event') || target.getAttribute('data-testid')?.toLowerCase()?.includes('watch') || target.getAttribute('aria-label')?.toLowerCase()?.includes('watch') || target.getAttribute('aria-label')?.toLowerCase()?.includes('event')));
+                        (target.getAttribute && ((target.getAttribute('data-testid') || '').toLowerCase().includes('event') || (target.getAttribute('data-testid') || '').toLowerCase().includes('watch') || (target.getAttribute('aria-label') || '').toLowerCase().includes('watch') || (target.getAttribute('aria-label') || '').toLowerCase().includes('event')));
 
                     if (isEventOrWatch) {
                         if (window.AndroidBridge && window.AndroidBridge.onDaznEventClicked) {

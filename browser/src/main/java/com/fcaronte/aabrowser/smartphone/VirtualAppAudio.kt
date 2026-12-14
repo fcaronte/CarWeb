@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
 import android.media.MediaRecorder
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -40,6 +41,7 @@ object VirtualAppAudio {
             val manager = audioManager
             val app = appContext
             if (manager != null && app != null) {
+                logAudio(manager)
                 VirtualAppResume.tick(app, mediaPlayers(manager.activePlaybackConfigurations) > 0, CarMediaService.isBrowserPlaying(), now)
             }
             if (manager != null && voiceBusy(manager)) {
@@ -51,6 +53,23 @@ object VirtualAppAudio {
             }
             if (users > 0) handler.postDelayed(this, TICK_MS)
         }
+    }
+
+    private var lastAudio = ""
+    private var audioLogged = 0
+
+    // Con un'app aperta, a ogni cambio chi suona, chi registra e dove va la voce (solo numeri di Android): senza, di un'app che
+    // lascia la radio dell'auto abbassata nel registro non resta niente
+    private fun logAudio(manager: AudioManager) {
+        if (audioLogged >= AUDIO_LOG_LIMIT) return
+        val playing = manager.activePlaybackConfigurations.map { it.audioAttributes.usage }.sorted()
+        val recording = manager.activeRecordingConfigurations.map { it.clientAudioSource }.sorted()
+        val device = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) manager.communicationDevice?.type else null
+        val state = "mode=${manager.mode} playing=$playing recording=$recording communication=$device"
+        if (state == lastAudio) return
+        lastAudio = state
+        audioLogged++
+        DiagnosticLog.i(TAG, "app audio: $state")
     }
 
     private var lastBusy = ""
@@ -108,6 +127,7 @@ object VirtualAppAudio {
     private val VOICE_SOURCES = setOf(MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.VOICE_COMMUNICATION)
 
     private const val BUSY_LOG_LIMIT = 40
+    private const val AUDIO_LOG_LIMIT = 120
 
     /** Una sessione di app si apre: la prima accende l'osservazione. */
     fun acquire(context: Context) {

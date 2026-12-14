@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import com.fcaronte.aabrowser.utils.AppLog
 
 class ForegroundService : Service() {
@@ -71,7 +72,8 @@ class ForegroundService : Service() {
                 .setPriority(NotificationCompat.PRIORITY_MIN)
                 .setShowWhen(true)
 
-            startForeground(
+            ServiceCompat.startForeground(
+                this,
                 ONGOING_NOTIFICATION_ID,
                 builder.build(),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST

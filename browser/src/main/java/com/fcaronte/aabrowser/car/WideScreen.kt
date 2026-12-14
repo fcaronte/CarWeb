@@ -49,6 +49,7 @@ import androidx.car.app.navigation.model.NavigationTemplate
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.toColorInt
+import androidx.core.os.HandlerCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -785,7 +786,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     /** La Wide torna davanti: se non ha la superficie la richiede. */
     internal fun ensureSurface() {
-        if (surfaceReceived || handler.hasCallbacks(surfaceRetry)) return
+        if (surfaceReceived || HandlerCompat.hasCallbacks(handler, surfaceRetry)) return
         surfaceRequests = 0
         scheduleSurfaceRetry()
     }

@@ -720,12 +720,15 @@ class WideVirtualApp(
         val text = when {
             // Il telefono dorme (tasto di blocco): il display è fermo e l'auto resta nera. Lo si dice, e un tocco lo riaccende
             current != null && VirtualScreenPower.asleep -> s.getString(R.string.vapp_phone_asleep)
+            current?.onPhone == true -> s.getString(R.string.vapp_on_phone)
             current == null || current.phase == VirtualAppSession.Phase.RUNNING -> null
             problem != null -> VirtualApps.problemMessage(s, problem)
             // Il passo (n/3) dice dove si ferma l'apertura, se non parte: 1 vista pronta, 2 display, 3 app
             else -> s.getString(R.string.vapp_starting) + if (current.step > 0) " (${current.step}/3)" else ""
         }
         view.text = text
+        // Sotto resterebbe l'ultima immagine dell'app
+        view.setBackgroundColor(if (current?.onPhone == true) Color.BLACK else Color.TRANSPARENT)
         view.visibility = if (text == null) View.GONE else View.VISIBLE
     }
 
@@ -868,6 +871,8 @@ class WideVirtualApp(
                 lastClickAt = SystemClock.uptimeMillis()
                 lastClickPoint = px to py
             }
+        } else if (session?.onPhone == true) {
+            session?.bringToFront()
         } else {
             touch?.click(localX - appOffset, localY)
         }

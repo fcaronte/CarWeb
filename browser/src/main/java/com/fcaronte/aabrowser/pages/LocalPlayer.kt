@@ -11,7 +11,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.ImageDecoder
 import android.media.MediaCodecList
 import android.media.MediaExtractor
 import android.media.MediaFormat
@@ -28,10 +27,12 @@ import androidx.core.content.ContextCompat
 import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.ui.appColorScheme
+import com.fcaronte.aabrowser.utils.PhotoDecoder
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.FilterInputStream
 import java.io.InputStream
 import java.util.Locale
@@ -117,6 +118,7 @@ object LocalPlayer {
                 path == "/player.css" -> asset(context, "player/player.css", "text/css")
                 path == "/lyrics.js" -> asset(context, "player/lyrics.js", "application/javascript")
                 path == "/track-parser.js" -> asset(context, "player/track-parser.js", "application/javascript")
+                path == "/compat.js" -> asset(context, "player/compat.js", "application/javascript")
                 path == "/lists.js" -> asset(context, "player/lists.js", "application/javascript")
                 path == "/store.js" -> asset(context, "player/store.js", "application/javascript")
                 path == "/video-zoom.css" -> asset(context, "player/video-zoom.css", "text/css")
@@ -583,12 +585,7 @@ object LocalPlayer {
 
     // La WebView non legge HEIC e HEIF, il formato di alcune fotocamere: la foto arriva come JPEG
     private fun convertedPhoto(context: Context, uri: Uri): WebResourceResponse {
-        val source = ImageDecoder.createSource(context.contentResolver, uri)
-        val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-            val longest = maxOf(info.size.width, info.size.height)
-            if (longest > SHARED_PHOTO_SIZE) decoder.setTargetSampleSize(longest / SHARED_PHOTO_SIZE)
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-        }
+        val bitmap = PhotoDecoder.decode(context, uri, SHARED_PHOTO_SIZE) ?: throw IOException("photo not readable")
         val jpeg = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, 90, jpeg)
         bitmap.recycle()

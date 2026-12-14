@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package com.fcaronte.aabrowser.saver
 
+import com.fcaronte.aabrowser.utils.PhotoDecoder
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.ImageDecoder
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -69,9 +69,13 @@ object SaverFiles {
     // Il titolo scritto nel video, se c'è; altrimenti il nome del file senza estensione
     private fun title(context: Context, uri: Uri, video: Boolean): String {
         val written = if (!video) null else runCatching {
-            MediaMetadataRetriever().use {
-                it.setDataSource(context, uri)
-                it.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)
+            // Niente «use»: MediaMetadataRetriever si chiude così solo da Android 10
+            val retriever = MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(context, uri)
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)
+            } finally {
+                retriever.release()
             }
         }.getOrNull()?.trim()
         if (!written.isNullOrEmpty()) return written
@@ -132,18 +136,9 @@ object SaverFiles {
         return true
     }
 
-    // ImageDecoder applica da sé la rotazione scritta nella foto e legge anche le HEIC, che la WebView non mostra
+    // Raddrizza la foto e legge anche le HEIC, che la WebView non mostra
     private fun copyImage(context: Context, uri: Uri, target: File): Boolean {
-        val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
-            val edge = maxOf(info.size.width, info.size.height)
-            if (edge > MAX_EDGE) {
-                decoder.setTargetSize(
-                    (info.size.width.toLong() * MAX_EDGE / edge).toInt().coerceAtLeast(1),
-                    (info.size.height.toLong() * MAX_EDGE / edge).toInt().coerceAtLeast(1)
-                )
-            }
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-        }
+        val bitmap = PhotoDecoder.decode(context, uri, MAX_EDGE) ?: return false
         return target.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 88, it) }.also { bitmap.recycle() }
     }
 }

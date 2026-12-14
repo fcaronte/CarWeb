@@ -523,6 +523,7 @@
     <string name="dock_more">Plus de boutons</string>
     <string name="vapp_phone_asleep">Le téléphone s\'est mis en veille. Touchez l\'écran de la voiture pour le réveiller.</string>
     <string name="vapp_black_notice">Cette appli reste noire. Les applis bancaires et les vidéos protégées cachent leur fenêtre aux autres écrans, et le téléphone ne permet pas de les afficher dans la voiture.</string>
+    <string name="vapp_on_phone">L’appli est ouverte sur le téléphone.\nTouchez pour la ramener ici.</string>
     <string name="vapp_scale_label">Taille des applis sur l\'écran de la voiture</string>
     <string name="vapp_scale_desc">Plus grand agrandit les applis et les rend plus faciles à toucher, plus petit en montre davantage. S\'applique aux applis ouvertes à partir de maintenant.</string>
     <string name="vapp_split">Écran partagé avec le navigateur</string>

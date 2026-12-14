@@ -522,6 +522,7 @@
     <string name="dock_more">और बटन</string>
     <string name="vapp_phone_asleep">फ़ोन स्लीप मोड में चला गया है। उसे जगाने के लिए कार की स्क्रीन को छुएँ।</string>
     <string name="vapp_black_notice">यह ऐप काला ही रहता है। बैंक ऐप और सुरक्षित वीडियो अपनी विंडो दूसरी स्क्रीन से छिपा लेते हैं और फ़ोन उन्हें कार पर दिखाने नहीं देता।</string>
+    <string name="vapp_on_phone">ऐप फ़ोन पर खुला है।\nइसे यहाँ वापस लाने के लिए टैप करें।</string>
     <string name="vapp_scale_label">कार की स्क्रीन पर ऐप का आकार</string>
     <string name="vapp_scale_desc">बड़ा करने से ऐप बड़े और छूने में आसान होते हैं, छोटा करने से ज़्यादा दिखता है। अब से खोले जाने वाले ऐप पर लागू होता है।</string>
     <string name="vapp_split">ब्राउज़र के साथ स्प्लिट व्यू</string>

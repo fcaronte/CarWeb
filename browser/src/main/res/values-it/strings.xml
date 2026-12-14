@@ -481,6 +481,7 @@
     <string name="dock_more">Altri tasti</string>
     <string name="vapp_phone_asleep">Il telefono è andato in standby. Tocca lo schermo dell\'auto per riattivarlo.</string>
     <string name="vapp_black_notice">Questa app resta nera. Le app delle banche e i video protetti nascondono la finestra agli altri schermi e il telefono non permette di mostrarli sull\'auto.</string>
+    <string name="vapp_on_phone">L’app è aperta sul telefono.\nTocca per riportarla qui.</string>
     <string name="vapp_scale_label">Dimensione delle app sullo schermo dell\'auto</string>
     <string name="vapp_scale_desc">Più grande ingrandisce le app e le rende più facili da toccare, più piccola ne mostra di più. Vale per le app aperte da ora.</string>
     <string name="vapp_split">Schermo diviso con il browser</string>
