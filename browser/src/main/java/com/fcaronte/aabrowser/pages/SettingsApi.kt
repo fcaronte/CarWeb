@@ -261,7 +261,12 @@ object SettingsApi {
                 parseFlag(v)?.let { SaverSettings.setShuffle(c, screen, it); OK }
             })
             put("saver_${screen.key}_info", Setting({ SaverSettings.info(it, screen).key }) { c, v ->
-                SaverInfo.entries.firstOrNull { it.key == v }?.let { SaverSettings.setInfo(c, screen, it); OK }
+                SaverInfo.entries.firstOrNull { it.key == v }?.let {
+                    SaverSettings.setInfo(c, screen, it)
+                    // Il meteo vuole la posizione: senza il permesso si chiede (sul telefono) o si dice di darlo da lì
+                    val located = c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                    if (it == SaverInfo.WEATHER && !located) Outcome(permission = "weather") else OK
+                }
             })
         }
         number("audio_boost", 0..15, 1, { AppSettings.audioBoostDb.value.roundToInt() }) { c, n -> AppSettings.setAudioBoostDb(c, n.toFloat()) }

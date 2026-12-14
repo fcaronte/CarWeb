@@ -1,0 +1,9 @@
+• Screen saver for CarWeb and CarWebWide: photos and videos (all in turn or just one), a web address or a dark background, with time, date and weather. Turn it on in Settings, under "App Appearance" for CarWeb and under "CarWebWide" for the Wide. The first tap closes it.
+• Two apps side by side (with Shizuku), in CarWeb and in the Wide: with split view the first one stays on the side and the others open next to it. "Swap" exchanges them, and two web pages too.
+• The Wide has its own start page, separate from CarWeb's.
+• CarWebWide has an orange icon, to tell it apart.
+• When you disconnect from the car, music pauses and the phone is released.
+• In the Wide a border shows the active side of the split view, and the first tap on the other side only selects it.
+• If an app shown in the car is opened on the phone, the car says so: a tap brings it back.
+• Fixed: the Wide closed while showing What's New.
+• Android 8.1 (Android car stereos), as a test: it installs, but not everything works. Update "Android System WebView".

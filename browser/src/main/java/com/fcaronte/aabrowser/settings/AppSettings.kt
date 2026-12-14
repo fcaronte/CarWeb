@@ -529,6 +529,13 @@ object AppSettings {
         if (_forceEnglish.value) updateLocale()
     }
 
+    /** Il meteo è acceso (con il lettore multimediale) e il permesso della posizione c'è: si legge senza `init`. */
+    fun weatherReady(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean("weather_widget_enabled", false) && prefs.getBoolean("media_player_enabled", true) &&
+            context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    }
+
     fun enableWeatherByDefaultIfLocationGranted(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (

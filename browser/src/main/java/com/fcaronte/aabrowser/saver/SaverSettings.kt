@@ -4,6 +4,7 @@ package com.fcaronte.aabrowser.saver
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.fcaronte.aabrowser.settings.AppSettings
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -30,7 +31,11 @@ object SaverSettings {
         prefs(context).getInt("wait_${screen.key}", 120).takeIf { it in DELAYS } ?: 120
     fun setDelay(context: Context, screen: SaverScreen, seconds: Int) = prefs(context).edit { putInt("wait_${screen.key}", seconds) }
 
-    fun info(context: Context, screen: SaverScreen) = SaverInfo.of(prefs(context).getString("info_${screen.key}", null))
+    /** Le informazioni sopra il salvaschermo. Senza una scelta: con il meteo, se il meteo è già acceso e ha il permesso. */
+    fun info(context: Context, screen: SaverScreen): SaverInfo {
+        val chosen = prefs(context).getString("info_${screen.key}", null)
+        return if (chosen == null && AppSettings.weatherReady(context)) SaverInfo.WEATHER else SaverInfo.of(chosen)
+    }
     fun setInfo(context: Context, screen: SaverScreen, value: SaverInfo) = prefs(context).edit { putString("info_${screen.key}", value.key) }
 
     /** Gli indirizzi salvati: l'elenco è in comune, ogni schermata sceglie il suo. */

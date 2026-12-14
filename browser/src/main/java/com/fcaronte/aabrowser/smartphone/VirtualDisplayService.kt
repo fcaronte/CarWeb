@@ -541,6 +541,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     }
 
     /** I task aperti con il loro display, e il servizio da cui toglierli. [filter]: solo quel display (Android 13+), -1 tutti. */
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
     private fun runningTasks(filter: Int): Pair<Any, List<Pair<android.app.TaskInfo, Int>>> {
         val service = Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)!!
         val method = service.javaClass.methods.firstOrNull { it.name == "getTasks" } ?: error("no usable getTasks")

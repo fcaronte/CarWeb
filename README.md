@@ -40,6 +40,8 @@ from the misuse of this application. Use at your own risk.
   in the Android Auto menu, tapping the player opens CarWebWide: an option in Settings opens CarWeb instead.
   With several tabs the last started playback takes the player. Skip buttons on Spotify, YouTube Music,
   YouTube playlists and on every site that declares its tracks (Media Session).
+* **Screen saver** (new in 3.2) for CarWeb and CarWebWide: your photos and videos, a web address or a dark background,
+  with time, date and weather; the first tap closes it.
 * **CarWeb Media:** player for the audio and video files of a folder on the phone, with separate
   Audio and Video queues, search, shuffle, repeat, resume, crossfade between songs, animated visual effects (bars,
   wave, circle), lyrics from LRCLIB for local audio, and colors that follow the app theme (light, dark with
@@ -297,6 +299,10 @@ of those sessions.
   * **Xiaomi / POCO / Redmi:** Works fine. It is not certain whether it needs Shizuku in KingInstaller or not: try both ways.
   * **Vivo:** Reports say it does not work. Not tested by the author.
   * **Direct mode (beta):** it does not use KingInstaller or the Android Auto "unlocking", because it takes the place of Android Auto and talks to the car's head unit itself, so it should work on any phone, Vivo included (not yet tried on those brands), with the app installed the normal way. **Shizuku** makes the sound and the phone apps on the car screen work automatically; **without Shizuku** the sound still reaches the car through Android's own screen sharing (confirmed on the phone at each connection) — meant mainly for whoever has trouble with KingInstaller or Shizuku itself. Phone apps on the car screen still need Shizuku either way.
+* **Android 8.1 (Android car stereos), experimental:** from 3.2 the app installs on Android 8.1 too. It is offered as it
+  is: not everything works (on old WebViews, pop-up blocking, SponsorBlock and Fit / Fill / Stretch on sites are
+  missing), and the app will not be reshaped around it. Update **Android System WebView** first; a normal installation
+  is enough on a stereo.
 * **Important:** Remember to enable **"Unknown sources"** in the Android Auto developer options on your phone.
 * **Testing:** Primarily tested on a **Samsung S24 Ultra**.
 
@@ -380,6 +386,8 @@ proprio rischio e pericolo.
   suona. Con più schede il player va all'ultima riproduzione avviata. Tasti avanti/indietro su Spotify,
   YouTube Music, playlist di YouTube e su ogni sito che dichiara i suoi brani (Media Session). Con le due app nel
   menu di Android Auto il tocco sul player apre CarWebWide: un'opzione nelle Impostazioni apre invece CarWeb.
+* **Salvaschermo** (novità 3.2) per CarWeb e CarWebWide: le tue foto e i tuoi video, un indirizzo web o uno sfondo
+  scuro, con ora, data e meteo; il primo tocco lo chiude.
 * **CarWeb Media:** lettore per i file audio e video di una cartella del telefono, con code
   separate Audio e Video, ricerca, casuale, ripeti, ripresa, dissolvenza tra i brani, effetti animati (barre, onda,
   cerchio), testi da LRCLIB per l'audio locale e colori che seguono il tema dell'app (chiaro, scuro con i colori del
@@ -650,6 +658,10 @@ sono nati da quelle sessioni.
   * **Xiaomi / POCO / Redmi:** Funziona senza problemi. Non è certo se serva o no Shizuku in KingInstaller: provare entrambi i modi.
   * **Vivo:** Le segnalazioni dicono che non funziona. Non testato dall'autore.
   * **Modalità diretta (beta):** non usa KingInstaller né lo "sblocco" di Android Auto, perché prende il posto di Android Auto e parla da sola con l'autoradio: dovrebbe funzionare su qualunque telefono, Vivo compreso (non ancora provata su queste marche), con l'app installata nel modo normale. **Con Shizuku** il suono e le app del telefono sullo schermo dell'auto funzionano da soli; **senza Shizuku** il suono arriva comunque in auto con la condivisione dello schermo di Android (da confermare sul telefono a ogni collegamento) — pensato soprattutto per chi ha problemi con KingInstaller o con Shizuku stesso. Le app del telefono sullo schermo dell'auto restano comunque legate a Shizuku.
+* **Android 8.1 (stereo Android), sperimentale:** dalla 3.2 l'app si installa anche su Android 8.1. È offerto così com'è:
+  non tutto funziona (sulle WebView vecchie mancano il blocco dei popup, SponsorBlock e Adatta / Riempi / Allunga sui
+  siti), e l'app non verrà stravolta per supportarlo. Aggiorna prima **Android System WebView**; sullo stereo basta
+  l'installazione normale.
 * **Importante:** Ricordarsi di abilitare le **"Origini sconosciute"** nelle impostazioni sviluppatore di Android Auto sul telefono.
 * **Test:** Testata principalmente su **Samsung S24 Ultra**.
 

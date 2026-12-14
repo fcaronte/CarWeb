@@ -1,0 +1,9 @@
+• Salvaschermo per CarWeb e CarWebWide: foto e video (tutti a rotazione o uno solo), un indirizzo web o uno sfondo scuro, con ora, data e meteo. Si accende in Impostazioni, in «Estetica App» per CarWeb e in «CarWebWide» per la Wide. Il primo tocco lo chiude.
+• Due app affiancate (con Shizuku), in CarWeb e nella Wide: con lo schermo diviso la prima resta fissa di lato e le altre si aprono accanto. «Inverti» le scambia, e scambia anche due pagine web.
+• La Wide ha la sua pagina iniziale, separata da quella di CarWeb.
+• CarWebWide ha l'icona arancione, per distinguerla.
+• Scollegando l'auto la musica va in pausa e il telefono viene liberato.
+• Nella Wide un bordo mostra il lato attivo dello schermo diviso, e il primo tocco sull'altro lato lo seleziona soltanto.
+• Se un'app dell'auto viene aperta sul telefono, l'auto lo dice: un tocco la riporta.
+• Corretto: la Wide si chiudeva mostrando le Novità.
+• Android 8.1 (stereo Android), in prova: si può installare, ma non tutto funziona. Aggiorna «Android System WebView».

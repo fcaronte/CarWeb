@@ -9,11 +9,11 @@ android {
 
     defaultConfig {
         applicationId "com.fcaronte.aabrowser"
-        // Android 8.1 solo per prove su stereo Android: ./gradlew … -PminSdk=27
-        minSdk((project.findProperty("minSdk") ?: "29") as int)
+        // Android 8.1 (API 27) per gli stereo Android: in prova, senza adattare l'app apposta per loro
+        minSdk 27
         targetSdk 37
-        versionCode 23
-        versionName "3.1"
+        versionCode 24
+        versionName "3.2"
     }
 
     compileOptions {

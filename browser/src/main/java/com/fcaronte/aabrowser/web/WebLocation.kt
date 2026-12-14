@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 
 /**
  * Permessi del telefono per la posizione dei siti web (Main e Wide): la posizione precisa, che l'app chiede solo per
@@ -28,7 +29,8 @@ object WebLocation {
      * (CarAppService, "Accessing Location"): senza "Consenti sempre" la WebView non riceve posizioni.
      */
     fun hasBackgroundLocation(context: Context): Boolean =
-        isGranted(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        // Prima di Android 10 il permesso «in background» non esiste: basta quello della posizione
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || isGranted(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
 
     /** Posizione ai siti pronta anche per l'auto. */
     fun isReadyForCar(context: Context): Boolean = hasPreciseLocation(context) && hasBackgroundLocation(context)
