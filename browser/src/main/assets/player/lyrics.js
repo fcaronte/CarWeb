@@ -122,7 +122,7 @@
                         : Date.parse(retryAfter);
                     retryAfterUntil = Number.isFinite(retryAt) && retryAt > Date.now()
                         ? retryAt
-                        : Date.now() + 60_000;
+                        : Date.now() + 60000;
                 }
                 if (!response.ok) return { status: response.status, data: null };
                 return { status: response.status, data: await response.json() };

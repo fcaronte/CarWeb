@@ -85,7 +85,9 @@ class WebFileChooser internal constructor(
 
         val request = when {
             mode == FileChooserParams.MODE_OPEN_FOLDER -> Request.FOLDER
-            mode == FileChooserParams.MODE_OPEN_MULTIPLE && isFolderInput -> Request.FOLDER_FILES
+            // Le WebView vecchie (Chrome 69, stereo Android 8) dicono MODE_SAVE per un campo cartella
+            isFolderInput && (mode == FileChooserParams.MODE_OPEN_MULTIPLE || mode == FileChooserParams.MODE_SAVE) ->
+                Request.FOLDER_FILES
             else -> Request.FILES
         }
 

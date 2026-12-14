@@ -21,22 +21,22 @@ object YouTubeManager {
         }
         
         if (!ytTitle) {
-            ytTitle = document.querySelector('.ytp-title-link')?.innerText || 
-                     document.querySelector('ytmusic-player-bar .title')?.textContent ||
-                     document.querySelector('.ytmusic-player-bar .title')?.textContent ||
-                     document.querySelector('.video-title')?.textContent ||
-                     document.querySelector('h1.ytd-watch-metadata')?.textContent ||
-                     document.querySelector('h1.title.ytd-video-primary-info-renderer')?.textContent ||
-                     document.querySelector('yt-formatted-string.ytd-watch-metadata')?.textContent ||
+            ytTitle = (document.querySelector('.ytp-title-link') || {}).innerText || 
+                     (document.querySelector('ytmusic-player-bar .title') || {}).textContent ||
+                     (document.querySelector('.ytmusic-player-bar .title') || {}).textContent ||
+                     (document.querySelector('.video-title') || {}).textContent ||
+                     (document.querySelector('h1.ytd-watch-metadata') || {}).textContent ||
+                     (document.querySelector('h1.title.ytd-video-primary-info-renderer') || {}).textContent ||
+                     (document.querySelector('yt-formatted-string.ytd-watch-metadata') || {}).textContent ||
                      "";
         }
         if (!ytArtist) {
-            ytArtist = document.querySelector('.ytp-ce-channel-title')?.innerText || 
-                      document.querySelector('#upload-info #channel-name')?.innerText ||
-                      document.querySelector('ytmusic-player-bar .byline')?.textContent ||
-                      document.querySelector('.ytmusic-player-bar .byline')?.textContent ||
-                      document.querySelector('#owner #channel-name')?.innerText ||
-                      document.querySelector('.channel-name')?.textContent ||
+            ytArtist = (document.querySelector('.ytp-ce-channel-title') || {}).innerText || 
+                      (document.querySelector('#upload-info #channel-name') || {}).innerText ||
+                      (document.querySelector('ytmusic-player-bar .byline') || {}).textContent ||
+                      (document.querySelector('.ytmusic-player-bar .byline') || {}).textContent ||
+                      (document.querySelector('#owner #channel-name') || {}).innerText ||
+                      (document.querySelector('.channel-name') || {}).textContent ||
                       "";
         }
         
@@ -48,7 +48,7 @@ object YouTubeManager {
         if (v && !artUrl) artUrl = 'https://img.youtube.com/vi/' + v + '/hqdefault.jpg';
         
         if (window.location.host.includes('music.youtube.com')) {
-            const mArt = document.querySelector('ytmusic-player-bar img')?.src || document.querySelector('.ytmusic-player-bar img')?.src;
+            const mArt = (document.querySelector('ytmusic-player-bar img') || {}).src || (document.querySelector('.ytmusic-player-bar img') || {}).src;
             if (mArt) artUrl = mArt.replace(/=w\d+-h\d+/, '=w512-h512');
         }
         """.trimIndent()

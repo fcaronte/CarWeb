@@ -8,8 +8,8 @@
     const store = window.AABPageStore('radio', STORE_KEY, config);
     const ROW = 56;
     // Una stazione che non parte, o che a un certo punto smette di mandare audio, lo deve dire (vedi "Una stazione che non parte")
-    const START_TIMEOUT_MS = 20_000;   // dal tocco sulla stazione al primo suono
-    const STALL_MS = 8_000;            // a stazione partita: tempo di riproduzione fermo
+    const START_TIMEOUT_MS = 20000;   // dal tocco sulla stazione al primo suono
+    const STALL_MS = 8000;            // a stazione partita: tempo di riproduzione fermo
     // Una radio non finisce: se uno stream passato dal tramite dell'app finisce così presto, il tramite non lo regge
     const EARLY_END_S = 120;
     // Nel sessionStorage (resta dopo il ricaricamento, anche se la copia di stato nell'app non ha fatto in tempo ad aggiornarsi)
@@ -351,7 +351,7 @@
         stopMetadataPolling();
         if (!currentUrl || currentIsHls) return;
         pollIcyMetadata();
-        metadataTimer = setInterval(pollIcyMetadata, 15_000);
+        metadataTimer = setInterval(pollIcyMetadata, 15000);
     }
 
     // ------------------------------------------------------------------

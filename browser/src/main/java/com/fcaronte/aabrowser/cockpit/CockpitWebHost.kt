@@ -264,7 +264,7 @@ class CockpitWebHost(
     private fun run(command: CockpitSource.Command) {
         val view = webView ?: return
         when (command) {
-            CockpitSource.Command.TOGGLE -> view.evaluateJavascript("!!document.querySelector('video')?.paused") { paused ->
+            CockpitSource.Command.TOGGLE -> view.evaluateJavascript("!!(document.querySelector('video') || {}).paused") { paused ->
                 val script = if (paused == "true") MediaCommandScripts.PLAY_SCRIPT else MediaCommandScripts.PAUSE_SCRIPT
                 view.evaluateJavascript(script.trimIndent(), null)
             }
@@ -278,7 +278,7 @@ class CockpitWebHost(
     }
 
     private fun seekBy(view: WebView, seconds: Int) {
-        view.evaluateJavascript("document.querySelector('video')?.currentTime") { result ->
+        view.evaluateJavascript("(document.querySelector('video') || {}).currentTime") { result ->
             val now = result?.toDoubleOrNull() ?: return@evaluateJavascript
             val to = ((now + seconds).coerceAtLeast(0.0) * 1000).toLong()
             view.evaluateJavascript(MediaCommandScripts.getSeekScript(to), null)

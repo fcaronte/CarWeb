@@ -22,7 +22,13 @@
     const seek = byId('seek');
     const rows = new Map();
     const dates = new Intl.DateTimeFormat(config.locale || undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-    const minutes = new Intl.NumberFormat(config.locale || undefined, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
+    // Le unità di misura arrivano con Chrome 77: sulle WebView vecchie (stereo Android 8) la pagina si fermava qui
+    let minutes;
+    try {
+        minutes = new Intl.NumberFormat(config.locale || undefined, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
+    } catch (error) {
+        minutes = { format: (value) => value + ' min' };
+    }
 
     let shows = [];             // la lista scelta nel menu
     let found = null;           // risultati della ricerca; null = nessuna ricerca
