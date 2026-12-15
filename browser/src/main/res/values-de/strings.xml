@@ -541,6 +541,11 @@
     <string name="vapp_error_no_app">Diese App lässt sich nicht auf dem virtuellen Bildschirm öffnen.</string>
     <string name="vapp_error_failed">App kann nicht angezeigt werden: %1$s</string>
     <string name="vapp_retry">Erneut versuchen</string>
+    <string name="vapp_shizuku_notice_stopped">Shizuku läuft nicht: Starte es auf dem Telefon</string>
+    <string name="vapp_shizuku_notice_permission">Erlaube CarWeb in Shizuku</string>
+    <string name="vapp_shizuku_notice_hint">Nach einem Neustart des Telefons muss Shizuku neu gestartet werden. Die Spiegelung funktioniert auch ohne, zeigt aber den ganzen Bildschirm des Telefons, der eingeschaltet bleiben muss.</string>
+    <string name="vapp_use_mirroring">Spiegelung verwenden</string>
+    <string name="vapp_open_shizuku">Shizuku öffnen</string>
     <string name="vapp_keyboard_no_field">Tippe zuerst auf ein Textfeld</string>
     <string name="vapp_keyboard_old">Die Tastaturtaste benötigt Android 11 oder neuer</string>
     <string name="vapp_keyboard_error">Tastatur: %1$s</string>
@@ -566,7 +571,7 @@
     <string name="vapp_mirror_notification_stop">Mirroring beenden</string>
     <string name="vapp_mirror_view_only">Nur Ansicht: zum Steuern das Telefon berühren</string>
     <string name="vapp_mirror_nav_needs_accessibility">Zurück, Start und Zuletzt verwendet funktionieren nur mit aktivierter Bedienungshilfe von CarWeb</string>
-    <string name="vapp_mirror_waiting_consent">Geben Sie die Zustimmung zur Bildschirmfreigabe auf dem Telefon</string>
+    <string name="vapp_mirror_waiting_consent">Erlaube die Bildschirmfreigabe auf dem Telefon und lass den Bildschirm eingeschaltet</string>
     <string name="vapp_mirror_rotate">Drehen</string>
     <string name="vapp_mirror_recents">Letzte Apps</string>
     <string name="vapp_mirror_brightness_down">Helligkeit verringern</string>

@@ -542,6 +542,11 @@
     <string name="vapp_error_no_app">Cette appli ne peut pas s\'ouvrir sur l\'écran virtuel.</string>
     <string name="vapp_error_failed">Impossible d\'afficher l\'appli : %1$s</string>
     <string name="vapp_retry">Réessayer</string>
+    <string name="vapp_shizuku_notice_stopped">Shizuku est arrêté : démarrez-le sur le téléphone</string>
+    <string name="vapp_shizuku_notice_permission">Autorisez CarWeb dans Shizuku</string>
+    <string name="vapp_shizuku_notice_hint">Après un redémarrage du téléphone, Shizuku doit être relancé. La recopie d’écran fonctionne sans lui, mais montre tout l’écran du téléphone, qui doit rester allumé.</string>
+    <string name="vapp_use_mirroring">Utiliser la recopie d’écran</string>
+    <string name="vapp_open_shizuku">Ouvrir Shizuku</string>
     <string name="vapp_keyboard_no_field">Touchez d\'abord un champ de texte</string>
     <string name="vapp_keyboard_old">Le bouton du clavier nécessite Android 11 ou plus récent</string>
     <string name="vapp_keyboard_error">Clavier : %1$s</string>
@@ -567,7 +572,7 @@
     <string name="vapp_mirror_notification_stop">Arrêter le mirroring</string>
     <string name="vapp_mirror_view_only">Visuel seulement : touchez le téléphone pour le commander</string>
     <string name="vapp_mirror_nav_needs_accessibility">Retour, Accueil et Récents ne fonctionnent qu\'avec l\'Accessibilité de CarWeb activée</string>
-    <string name="vapp_mirror_waiting_consent">Donnez le consentement au partage d’écran sur le téléphone</string>
+    <string name="vapp_mirror_waiting_consent">Autorisez le partage d’écran sur le téléphone et gardez l’écran allumé</string>
     <string name="vapp_mirror_rotate">Pivoter</string>
     <string name="vapp_mirror_recents">Applications récentes</string>
     <string name="vapp_mirror_brightness_down">Baisser la luminosité</string>

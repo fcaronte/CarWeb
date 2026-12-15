@@ -541,6 +541,11 @@
     <string name="vapp_error_no_app">इस ऐप को वर्चुअल स्क्रीन पर नहीं खोला जा सकता।</string>
     <string name="vapp_error_failed">ऐप दिखा नहीं सकता: %1$s</string>
     <string name="vapp_retry">फिर कोशिश करें</string>
+    <string name="vapp_shizuku_notice_stopped">Shizuku बंद है: इसे फ़ोन पर चालू करें</string>
+    <string name="vapp_shizuku_notice_permission">Shizuku में CarWeb को अनुमति दें</string>
+    <string name="vapp_shizuku_notice_hint">फ़ोन रीस्टार्ट होने के बाद Shizuku को फिर से चालू करना पड़ता है। मिररिंग इसके बिना भी चलती है, पर फ़ोन की पूरी स्क्रीन दिखाती है, जिसे चालू रहना होगा।</string>
+    <string name="vapp_use_mirroring">मिररिंग इस्तेमाल करें</string>
+    <string name="vapp_open_shizuku">Shizuku खोलें</string>
     <string name="vapp_keyboard_no_field">पहले किसी टेक्स्ट फ़ील्ड को छुएँ</string>
     <string name="vapp_keyboard_old">कीबोर्ड बटन के लिए Android 11 या नया चाहिए</string>
     <string name="vapp_keyboard_error">कीबोर्ड: %1$s</string>
@@ -566,7 +571,7 @@
     <string name="vapp_mirror_notification_stop">मिररिंग रोकें</string>
     <string name="vapp_mirror_view_only">सिर्फ़ देखने के लिए: चलाने के लिए फ़ोन को छुएँ</string>
     <string name="vapp_mirror_nav_needs_accessibility">वापस, होम और हाल ही के ऐप्स तभी काम करते हैं जब CarWeb की Accessibility चालू हो</string>
-    <string name="vapp_mirror_waiting_consent">फ़ोन पर स्क्रीन शेयर करने की सहमति दें</string>
+    <string name="vapp_mirror_waiting_consent">फ़ोन पर स्क्रीन शेयर करने की अनुमति दें और स्क्रीन चालू रखें</string>
     <string name="vapp_mirror_rotate">घुमाएँ</string>
     <string name="vapp_mirror_recents">हाल की ऐप्स</string>
     <string name="vapp_mirror_brightness_down">चमक घटाएँ</string>

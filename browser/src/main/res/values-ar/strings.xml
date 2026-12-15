@@ -545,6 +545,11 @@
     <string name="vapp_error_no_app">لا يمكن فتح هذا التطبيق على الشاشة الافتراضية.</string>
     <string name="vapp_error_failed">تعذّر عرض التطبيق: %1$s</string>
     <string name="vapp_retry">أعد المحاولة</string>
+    <string name="vapp_shizuku_notice_stopped">تطبيق Shizuku متوقف: شغّله على الهاتف</string>
+    <string name="vapp_shizuku_notice_permission">امنح CarWeb الإذن في Shizuku</string>
+    <string name="vapp_shizuku_notice_hint">بعد إعادة تشغيل الهاتف يجب تشغيل Shizuku من جديد. يعمل عكس الشاشة من دونه، لكنه يعرض شاشة الهاتف كاملة، ويجب أن تبقى مضاءة.</string>
+    <string name="vapp_use_mirroring">استخدام عكس الشاشة</string>
+    <string name="vapp_open_shizuku">فتح Shizuku</string>
     <string name="vapp_keyboard_no_field">المس حقل نص أولاً</string>
     <string name="vapp_keyboard_old">يتطلب زر لوحة المفاتيح Android 11 أو أحدث</string>
     <string name="vapp_keyboard_error">لوحة المفاتيح: %1$s</string>
@@ -570,7 +575,7 @@
     <string name="vapp_mirror_notification_stop">إيقاف الاستنساخ</string>
     <string name="vapp_mirror_view_only">عرض فقط: المس الهاتف للتحكم فيه</string>
     <string name="vapp_mirror_nav_needs_accessibility">تعمل أزرار رجوع والصفحة الرئيسية والتطبيقات الحديثة فقط عند تفعيل خدمة إمكانية الوصول الخاصة بـ CarWeb</string>
-    <string name="vapp_mirror_waiting_consent">امنح موافقة مشاركة الشاشة على الهاتف</string>
+    <string name="vapp_mirror_waiting_consent">اسمح بمشاركة الشاشة على الهاتف وأبقِ الشاشة مضاءة</string>
     <string name="vapp_mirror_rotate">تدوير</string>
     <string name="vapp_mirror_recents">التطبيقات الأخيرة</string>
     <string name="vapp_mirror_brightness_down">خفض السطوع</string>

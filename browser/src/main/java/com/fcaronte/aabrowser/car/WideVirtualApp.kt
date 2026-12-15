@@ -15,6 +15,7 @@ import android.view.TextureView
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -132,6 +133,12 @@ class WideVirtualApp(
     // Shizuku che si accende o dà il permesso mentre si guarda l'errore: l'apertura riprova da sola (solo display virtuale)
     private var removeShizukuListeners: (() -> Unit)? = null
 
+    // Shizuku fermo o senza permesso: l'app che aspetta dietro l'avviso, e l'avviso con i suoi tasti
+    private var waitingPackage: String? = null
+    private var notice: LinearLayout? = null
+    private var noticeText: TextView? = null
+    private var noticeAuthorize: Button? = null
+
     // L'app è quella davanti (anche se le viste non ci sono ancora: la Presentation si può ricreare)
     private var wantShown = false
     private var sidebarVisible = true
@@ -158,7 +165,7 @@ class WideVirtualApp(
     private var viewOnlyNoticeDismissed = false
 
     val isShown: Boolean get() = wantShown && layer != null
-    val packageName: String? get() = if (mirroring) mirrorPackageName else session?.packageName
+    val packageName: String? get() = waitingPackage ?: if (mirroring) mirrorPackageName else session?.packageName
 
     /** Due app affiancate (WideAppPair): lo schermo è diviso anche con l'impostazione spenta. */
     var forcedSplit = false
@@ -226,6 +233,8 @@ class WideVirtualApp(
         }
         frame.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
 
+        installNotice(ctx, frame, sidebarWidthPx)
+
         val bar = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(colors.background)
@@ -276,6 +285,87 @@ class WideVirtualApp(
         return frame
     }
 
+    /** L'avviso di Shizuku fermo: i tocchi arrivano solo da Android Auto, quindi i tasti li preme [onClick]. */
+    private fun installNotice(ctx: Context, frame: FrameLayout, sidebarWidthPx: Int) {
+        val density = ctx.resources.displayMetrics.density
+        val pad = (12 * density).toInt()
+        val s = strings()
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.BLACK)
+            setPadding(pad + sidebarWidthPx, pad, pad, pad)
+            visibility = View.GONE
+        }
+        fun text(size: Float, color: Int) = TextView(ctx).apply {
+            gravity = Gravity.CENTER
+            textSize = size
+            setTextColor(color)
+            setPadding(0, 0, 0, pad)
+            box.addView(this)
+        }
+        fun button(label: Int, action: () -> Unit) = Button(ctx).apply {
+            this.text = s.getString(label)
+            setOnClickListener { action() }
+            minimumWidth = (NOTICE_BUTTON_DP * density).toInt()
+            box.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        noticeText = text(18f, Color.WHITE)
+        text(14f, Color.LTGRAY).text = s.getString(R.string.vapp_shizuku_notice_hint)
+        noticeAuthorize = button(R.string.apps_authorize) {
+            if (ShizukuManager.requestPermission()) callbacks.message(strings().getString(R.string.apps_hint_phone))
+        }
+        button(R.string.vapp_retry) { retryShizuku(tell = true) }
+        button(R.string.vapp_use_mirroring) {
+            val pkg = waitingPackage ?: return@button
+            ShizukuManager.useMirroring = true
+            open(pkg)
+        }
+        frame.addView(box, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        notice = box
+    }
+
+    /** Il tocco di Android Auto sull'avviso: il tasto più vicino in verticale, se il dito è abbastanza vicino. */
+    private fun clickNotice(localX: Float, localY: Float) {
+        val box = notice ?: return
+        var best: View? = null
+        var distance = Float.MAX_VALUE
+        for (i in 0 until box.childCount) {
+            val child = box.getChildAt(i)
+            if (child !is Button || child.visibility != View.VISIBLE) continue
+            if (localX < box.left + child.left || localX >= box.left + child.right) continue
+            val d = abs(localY - box.top - (child.top + child.bottom) / 2f)
+            if (d < distance && d < child.height) {
+                distance = d
+                best = child
+            }
+        }
+        best?.performClick()
+    }
+
+    /** Shizuku si è avviato o ha dato il permesso: l'app si apre. Con [tell], se non è cambiato niente lo si dice. */
+    private fun retryShizuku(tell: Boolean = false) {
+        val pkg = waitingPackage ?: return
+        val status = ShizukuManager.status(carContext)
+        if (status == ShizukuManager.Status.READY) {
+            open(pkg)
+            return
+        }
+        updateStatus()
+        if (!tell) return
+        val text = if (status == ShizukuManager.Status.NO_PERMISSION) R.string.apps_shizuku_permission else R.string.apps_shizuku_stopped
+        callbacks.message(strings().getString(text))
+    }
+
+    // Il permesso dato dall'app di Shizuku non avvisa nessuno: finché l'avviso è in vista si ricontrolla
+    private val shizukuCheck = object : Runnable {
+        override fun run() {
+            if (waitingPackage == null) return
+            if (wantShown) retryShizuku()
+            if (waitingPackage != null) handler.postDelayed(this, SHIZUKU_CHECK_MS)
+        }
+    }
+
     private fun addButton(ctx: Context, bar: LinearLayout, icon: Int, description: String, width: Int, action: () -> Unit): ImageButton {
         val button = ImageButton(ctx).apply {
             setImageResource(icon)
@@ -315,6 +405,9 @@ class WideVirtualApp(
         textureView = null
         sidebar = null
         statusView = null
+        notice = null
+        noticeText = null
+        noticeAuthorize = null
         splitButton = null
         swapButton = null
         homeButton = null
@@ -337,6 +430,7 @@ class WideVirtualApp(
             session = null
         }
         wantShown = false
+        stopWaiting()
         removeShizukuListeners?.invoke()
         removeShizukuListeners = null
     }
@@ -361,7 +455,14 @@ class WideVirtualApp(
 
     /** Apre l'app davanti (o la riporta davanti se è già quella): la vista si mostra e il display (o il mirroring) ci disegna. */
     fun open(packageName: String) {
-        val nowMirroring = ShizukuManager.status(carContext) != ShizukuManager.Status.READY
+        val status = ShizukuManager.status(carContext)
+        // Un mirroring già in corso per quest'app resta com'è: l'avviso serve prima di partire
+        if (ShizukuManager.needsNotice(status) && !(mirroring && mirrorPackageName == packageName)) {
+            waitForShizuku(packageName)
+            return
+        }
+        stopWaiting()
+        val nowMirroring = status != ShizukuManager.Status.READY
         if (nowMirroring != mirroring) {
             // Cambio di modalità da un'apertura all'altra (Shizuku si accende o si spegne fra due aperture): si chiude
             // quello che c'era dell'altra modalità prima di aprire con quella nuova
@@ -371,6 +472,34 @@ class WideVirtualApp(
             applyMirrorButtonVisibility()
         }
         if (mirroring) openMirror(packageName) else openSession(packageName)
+    }
+
+    private fun waitForShizuku(packageName: String) {
+        if (mirroring) closeMirror() else { session?.close(); session = null }
+        mirroring = false
+        applyMirrorButtonVisibility()
+        waitingPackage = packageName
+        listenToShizuku()
+        handler.removeCallbacks(shizukuCheck)
+        handler.postDelayed(shizukuCheck, SHIZUKU_CHECK_MS)
+        wantShown = true
+        focusOnApp = true
+        show()
+    }
+
+    private fun stopWaiting() {
+        waitingPackage = null
+        handler.removeCallbacks(shizukuCheck)
+        notice?.visibility = View.GONE
+    }
+
+    private fun listenToShizuku() {
+        if (removeShizukuListeners != null) return
+        val changed: () -> Unit = { handler.post { if (waitingPackage != null) retryShizuku() else session?.retry() } }
+        removeShizukuListeners = ShizukuManager.registerListeners(
+            onPermissionResult = { _, _ -> changed() },
+            onBinderReceived = changed
+        )
     }
 
     private fun openSession(packageName: String) {
@@ -388,12 +517,7 @@ class WideVirtualApp(
                 }
             }
         }
-        if (removeShizukuListeners == null) {
-            removeShizukuListeners = ShizukuManager.registerListeners(
-                onPermissionResult = { _, _ -> handler.post { session?.retry() } },
-                onBinderReceived = { handler.post { session?.retry() } }
-            )
-        }
+        listenToShizuku()
         wantShown = true
         focusOnApp = true
         show()
@@ -494,7 +618,7 @@ class WideVirtualApp(
      */
     fun reshowIfRunning() {
         if (wantShown || layer == null) return
-        if (mirroring) { if (mirrorPackageName == null) return } else if (session == null) return
+        if (packageName == null) return
         wantShown = true
         focusOnApp = true
         show()
@@ -520,6 +644,7 @@ class WideVirtualApp(
     /** Chiude l'app e il suo display (il tasto Chiudi della barra), o ferma il mirroring di questa scheda e torna alla home del telefono. */
     fun close() {
         hide()
+        stopWaiting()
         if (mirroring) {
             closeMirror()
             ScreenMirrorAccessibilityService.home()
@@ -710,6 +835,16 @@ class WideVirtualApp(
 
     private fun updateStatus() {
         val view = statusView ?: return
+        notice?.visibility = if (waitingPackage != null) View.VISIBLE else View.GONE
+        if (waitingPackage != null) {
+            view.visibility = View.GONE
+            val noPermission = ShizukuManager.status(carContext) == ShizukuManager.Status.NO_PERMISSION
+            noticeText?.text = strings().getString(
+                if (noPermission) R.string.vapp_shizuku_notice_permission else R.string.vapp_shizuku_notice_stopped
+            )
+            noticeAuthorize?.visibility = if (noPermission) View.VISIBLE else View.GONE
+            return
+        }
         if (mirroring) {
             updateMirrorStatus(view)
             return
@@ -865,6 +1000,10 @@ class WideVirtualApp(
             best?.performClick()
             return
         }
+        if (waitingPackage != null) {
+            clickNotice(localX, localY)
+            return
+        }
         if (mirroring) {
             mirrorTouchPoint(x, y)?.let { (px, py) ->
                 touch?.click(px, py)
@@ -960,6 +1099,8 @@ class WideVirtualApp(
     companion object {
         private const val TAG = "WideVirtualApp"
         private const val MIRROR_DIM_PERCENT = 1
+        private const val SHIZUKU_CHECK_MS = 2000L
+        private const val NOTICE_BUTTON_DP = 200
         private const val DOUBLE_TAP_ZOOM_MS = 350L
         private const val DOUBLE_TAP_ZOOM_END_MS = 200L
         private const val PINCH_BURST_THRESHOLD = 1.15f

@@ -48,6 +48,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -111,15 +113,26 @@ fun VirtualAppTab(
     // Senza Shizuku: mirroring invece del display virtuale per app (richiesta dell'utente, 29/11/2026 — stessa
     // scheda e stessa barra laterale di sempre, non una pagina a parte). Osservato, non letto una volta sola: Shizuku
     // può avviarsi o avere il permesso mentre la scheda è già aperta
-    var shizukuReady by remember { mutableStateOf(ShizukuManager.status(context) == ShizukuManager.Status.READY) }
+    var shizukuStatus by remember { mutableStateOf(ShizukuManager.status(context)) }
     DisposableEffect(Unit) {
         val remove = ShizukuManager.registerListeners(
-            onPermissionResult = { _, _ -> shizukuReady = ShizukuManager.status(context) == ShizukuManager.Status.READY },
-            onBinderReceived = { shizukuReady = ShizukuManager.status(context) == ShizukuManager.Status.READY }
+            onPermissionResult = { _, _ -> shizukuStatus = ShizukuManager.status(context) },
+            onBinderReceived = { shizukuStatus = ShizukuManager.status(context) }
         )
         onDispose(remove)
     }
-    if (!shizukuReady) {
+    if (ShizukuManager.needsNotice(shizukuStatus)) {
+        ShizukuNotice(
+            status = shizukuStatus,
+            isActive = isActive,
+            inCar = inCar,
+            refresh = { ShizukuManager.status(context).also { shizukuStatus = it } },
+            onClose = onClose,
+            onShowFeedback = onShowFeedback,
+        )
+        return
+    }
+    if (shizukuStatus != ShizukuManager.Status.READY) {
         MirrorAppContent(
             packageName = packageName,
             isActive = isActive,
@@ -344,6 +357,69 @@ fun VirtualAppTab(
  * mirroring si chiede (o si riusa, se una sessione diretta ce l'ha già) appena la scheda appare.
  */
 @SuppressLint("ClickableViewAccessibility")
+/**
+ * Shizuku installato ma fermo, o senza il permesso: lo si dice, con la scelta di usare il mirroring. Se intanto Shizuku si
+ * avvia o dà il permesso, l'app si apre da sola.
+ */
+@Composable
+private fun ShizukuNotice(
+    status: ShizukuManager.Status,
+    isActive: Boolean,
+    inCar: Boolean,
+    refresh: () -> ShizukuManager.Status,
+    onClose: () -> Unit,
+    onShowFeedback: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val currentRefresh by rememberUpdatedState(refresh)
+    // Il permesso dato dall'app di Shizuku non avvisa nessuno: finché l'avviso è in vista si ricontrolla
+    LaunchedEffect(isActive) {
+        while (isActive) {
+            kotlinx.coroutines.delay(SHIZUKU_CHECK_MS)
+            currentRefresh()
+        }
+    }
+    val stopped = status == ShizukuManager.Status.NOT_RUNNING
+    val stillStopped = stringResource(R.string.apps_shizuku_stopped)
+    val stillNoPermission = stringResource(R.string.apps_shizuku_permission)
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(if (stopped) R.string.vapp_shizuku_notice_stopped else R.string.vapp_shizuku_notice_permission),
+                color = Color.White,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.vapp_shizuku_notice_hint),
+                color = Color(0xFFBDC1C6),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+            if (!stopped) {
+                Button(onClick = { ShizukuManager.requestPermission() }) { Text(stringResource(R.string.apps_authorize)) }
+            } else if (!inCar) {
+                // Dall'auto l'app di Shizuku non si può aprire sul telefono
+                Button(onClick = { ShizukuManager.openApp(context) }) { Text(stringResource(R.string.vapp_open_shizuku)) }
+            }
+            Button(onClick = {
+                when (refresh()) {
+                    ShizukuManager.Status.NOT_RUNNING -> onShowFeedback(stillStopped)
+                    ShizukuManager.Status.NO_PERMISSION -> onShowFeedback(stillNoPermission)
+                    else -> Unit
+                }
+            }) { Text(stringResource(R.string.vapp_retry)) }
+            Button(onClick = { ShizukuManager.useMirroring = true }) { Text(stringResource(R.string.vapp_use_mirroring)) }
+            OutlinedButton(onClick = onClose) { Text(stringResource(R.string.vapp_close), color = Color.White) }
+        }
+    }
+}
+
+private const val SHIZUKU_CHECK_MS = 2000L
+
 @Composable
 private fun MirrorAppContent(
     packageName: String,

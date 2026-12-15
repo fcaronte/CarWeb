@@ -542,6 +542,11 @@
     <string name="vapp_error_no_app">Esta app no se puede abrir en la pantalla virtual.</string>
     <string name="vapp_error_failed">No puedo mostrar la app: %1$s</string>
     <string name="vapp_retry">Reintentar</string>
+    <string name="vapp_shizuku_notice_stopped">Shizuku está detenido: inícialo en el teléfono</string>
+    <string name="vapp_shizuku_notice_permission">Autoriza a CarWeb en Shizuku</string>
+    <string name="vapp_shizuku_notice_hint">Tras reiniciar el teléfono hay que volver a iniciar Shizuku. La duplicación funciona sin él, pero muestra toda la pantalla del teléfono, que debe permanecer encendida.</string>
+    <string name="vapp_use_mirroring">Usar la duplicación</string>
+    <string name="vapp_open_shizuku">Abrir Shizuku</string>
     <string name="vapp_keyboard_no_field">Toca primero un campo de texto</string>
     <string name="vapp_keyboard_old">El botón del teclado requiere Android 11 o posterior</string>
     <string name="vapp_keyboard_error">Teclado: %1$s</string>
@@ -567,7 +572,7 @@
     <string name="vapp_mirror_notification_stop">Detener el mirroring</string>
     <string name="vapp_mirror_view_only">Solo visión: toca el teléfono para controlarlo</string>
     <string name="vapp_mirror_nav_needs_accessibility">Atrás, Inicio y Recientes solo funcionan con la Accesibilidad de CarWeb activada</string>
-    <string name="vapp_mirror_waiting_consent">Da el consentimiento para compartir pantalla en el teléfono</string>
+    <string name="vapp_mirror_waiting_consent">Permite compartir la pantalla en el teléfono y deja la pantalla encendida</string>
     <string name="vapp_mirror_rotate">Girar</string>
     <string name="vapp_mirror_recents">Apps recientes</string>
     <string name="vapp_mirror_brightness_down">Bajar el brillo</string>

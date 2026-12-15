@@ -541,6 +541,11 @@
     <string name="vapp_error_no_app">Ez az alkalmazás nem nyitható meg a virtuális képernyőn.</string>
     <string name="vapp_error_failed">Nem tudom megjeleníteni az alkalmazást: %1$s</string>
     <string name="vapp_retry">Újra</string>
+    <string name="vapp_shizuku_notice_stopped">A Shizuku nem fut: indítsd el a telefonon</string>
+    <string name="vapp_shizuku_notice_permission">Engedélyezd a CarWebet a Shizukuban</string>
+    <string name="vapp_shizuku_notice_hint">A telefon újraindítása után a Shizukut újra el kell indítani. A tükrözés nélküle is működik, de a telefon teljes képernyőjét mutatja, amelynek bekapcsolva kell maradnia.</string>
+    <string name="vapp_use_mirroring">Tükrözés használata</string>
+    <string name="vapp_open_shizuku">Shizuku megnyitása</string>
     <string name="vapp_keyboard_no_field">Először érints meg egy szövegmezőt</string>
     <string name="vapp_keyboard_old">A billentyűzet gombhoz Android 11 vagy újabb kell</string>
     <string name="vapp_keyboard_error">Billentyűzet: %1$s</string>
@@ -566,7 +571,7 @@
     <string name="vapp_mirror_notification_stop">Mirroring leállítása</string>
     <string name="vapp_mirror_view_only">Csak megtekintés: érintse meg a telefont az irányításhoz</string>
     <string name="vapp_mirror_nav_needs_accessibility">A Vissza, Kezdőlap és Legutóbbiak csak a CarWeb Kisegítő lehetőségek bekapcsolásával működik</string>
-    <string name="vapp_mirror_waiting_consent">Adja meg a képernyőmegosztás engedélyét a telefonon</string>
+    <string name="vapp_mirror_waiting_consent">Engedélyezd a képernyőmegosztást a telefonon, és hagyd bekapcsolva a képernyőt</string>
     <string name="vapp_mirror_rotate">Forgatás</string>
     <string name="vapp_mirror_recents">Legutóbbi appok</string>
     <string name="vapp_mirror_brightness_down">Fényerő csökkentése</string>

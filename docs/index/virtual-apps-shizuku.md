@@ -40,6 +40,10 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
   Altre App), pagina `pages/AppsApi.kt` + `assets/player/apps.html|js|css` ("Altre App").
 
 ## Senza Shizuku: mirroring di tutto lo schermo (fallback, 29/11/2026)
+- **Quando si passa al mirroring** (14/12/2026): da solo solo se Shizuku non è installato. Installato ma fermo o senza
+  permesso: avviso con «Usa il mirroring» (`ShizukuManager.needsNotice` / `useMirroring`, vale fino al riavvio del processo),
+  «Riprova» e apertura automatica quando Shizuku parte. Main: `ShizukuNotice` in `ui/VirtualAppTab.kt`; Wide: `notice` in
+  `car/WideVirtualApp.kt` (i tasti li preme `clickNotice`, i tocchi arrivano solo dall'host).
 - `smartphone/ScreenMirror.kt` — permessi di sistema (Accessibilità per il tocco, "Modifica impostazioni di
   sistema" per ruota/luminosità); nessuno obbligatorio.
 - `smartphone/ScreenMirrorSession.kt` — il mirroring vero (`VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR`, riusa la proiezione

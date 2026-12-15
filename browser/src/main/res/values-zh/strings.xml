@@ -540,6 +540,11 @@
     <string name="vapp_error_no_app">此应用无法在虚拟屏幕上打开。</string>
     <string name="vapp_error_failed">无法显示应用：%1$s</string>
     <string name="vapp_retry">重试</string>
+    <string name="vapp_shizuku_notice_stopped">Shizuku 未运行：请在手机上启动</string>
+    <string name="vapp_shizuku_notice_permission">请在 Shizuku 中授权 CarWeb</string>
+    <string name="vapp_shizuku_notice_hint">手机重启后需要重新启动 Shizuku。没有它也可以使用屏幕镜像，但会显示整个手机屏幕，且屏幕必须保持开启。</string>
+    <string name="vapp_use_mirroring">使用屏幕镜像</string>
+    <string name="vapp_open_shizuku">打开 Shizuku</string>
     <string name="vapp_keyboard_no_field">请先点按一个文本框</string>
     <string name="vapp_keyboard_old">键盘按钮需要 Android 11 或更高版本</string>
     <string name="vapp_keyboard_error">键盘：%1$s</string>
@@ -565,7 +570,7 @@
     <string name="vapp_mirror_notification_stop">停止镜像</string>
     <string name="vapp_mirror_view_only">仅查看：触摸手机即可操作</string>
     <string name="vapp_mirror_nav_needs_accessibility">只有开启 CarWeb 的无障碍功能后，返回、主页和最近使用才能生效</string>
-    <string name="vapp_mirror_waiting_consent">请在手机上同意屏幕共享</string>
+    <string name="vapp_mirror_waiting_consent">请在手机上允许共享屏幕，并保持屏幕开启</string>
     <string name="vapp_mirror_rotate">旋转</string>
     <string name="vapp_mirror_recents">最近任务</string>
     <string name="vapp_mirror_brightness_down">降低亮度</string>

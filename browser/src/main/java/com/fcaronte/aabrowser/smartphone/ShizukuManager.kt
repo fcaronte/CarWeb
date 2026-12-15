@@ -5,6 +5,9 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.IBinder
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import rikka.shizuku.Shizuku
 
 object ShizukuManager {
@@ -86,6 +89,19 @@ object ShizukuManager {
         installed -> Status.NOT_RUNNING
         else -> Status.NOT_INSTALLED
     }
+
+    /**
+     * «Usa il mirroring» scelto dall'avviso di Shizuku fermo o senza permesso: vale finché il processo vive, non è
+     * un'impostazione (la volta dopo l'avviso torna, e Shizuku avviato ha comunque la precedenza).
+     */
+    var useMirroring by mutableStateOf(false)
+
+    /**
+     * Shizuku c'è ma non si può usare: invece di passare al mirroring senza dire niente (lo schermo restava nero e non si
+     * capiva perché, utente 14/12/2026) si mostra un avviso. Senza Shizuku installato si va dritti al mirroring.
+     */
+    fun needsNotice(status: Status): Boolean =
+        !useMirroring && (status == Status.NOT_RUNNING || status == Status.NO_PERMISSION)
 
     /**
      * Stato attuale. Se Shizuku gira basta una chiamata leggera; altrimenti si cerca se è installato e si prova ad

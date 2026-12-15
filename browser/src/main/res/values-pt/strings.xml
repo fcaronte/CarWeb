@@ -542,6 +542,11 @@
     <string name="vapp_error_no_app">Esta app não pode ser aberta no ecrã virtual.</string>
     <string name="vapp_error_failed">Não consigo mostrar a app: %1$s</string>
     <string name="vapp_retry">Tentar novamente</string>
+    <string name="vapp_shizuku_notice_stopped">O Shizuku está parado: inicie-o no telemóvel</string>
+    <string name="vapp_shizuku_notice_permission">Autorize a CarWeb no Shizuku</string>
+    <string name="vapp_shizuku_notice_hint">Depois de reiniciar o telemóvel, é preciso voltar a iniciar o Shizuku. O espelhamento funciona sem ele, mas mostra todo o ecrã do telemóvel, que tem de ficar ligado.</string>
+    <string name="vapp_use_mirroring">Usar o espelhamento</string>
+    <string name="vapp_open_shizuku">Abrir o Shizuku</string>
     <string name="vapp_keyboard_no_field">Toque primeiro num campo de texto</string>
     <string name="vapp_keyboard_old">O botão do teclado requer Android 11 ou superior</string>
     <string name="vapp_keyboard_error">Teclado: %1$s</string>
@@ -567,7 +572,7 @@
     <string name="vapp_mirror_notification_stop">Parar o mirroring</string>
     <string name="vapp_mirror_view_only">Só visão: toque no telemóvel para o controlar</string>
     <string name="vapp_mirror_nav_needs_accessibility">Voltar, Início e Recentes só funcionam com a Acessibilidade do CarWeb ativada</string>
-    <string name="vapp_mirror_waiting_consent">Dê o consentimento para partilhar o ecrã no telemóvel</string>
+    <string name="vapp_mirror_waiting_consent">Autorize a partilha de ecrã no telemóvel e mantenha o ecrã ligado</string>
     <string name="vapp_mirror_rotate">Rodar</string>
     <string name="vapp_mirror_recents">Apps recentes</string>
     <string name="vapp_mirror_brightness_down">Diminuir o brilho</string>
