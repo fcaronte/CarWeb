@@ -2,6 +2,7 @@ package com.fcaronte.aabrowser.car
 import com.fcaronte.aabrowser.utils.DiagnosticLog
 import com.fcaronte.aabrowser.car.WideScreen.Companion.LEFT_BUTTON_MAX_WIDTH
 import com.fcaronte.aabrowser.car.WideScreen.Companion.REAL_BOTTOM_PANEL_FRACTION
+import com.fcaronte.aabrowser.car.WideScreen.Companion.REAL_BOTTOM_PANEL_FRACTION_PORTRAIT
 import com.fcaronte.aabrowser.car.WideScreen.Companion.APP_HOST_BAND_MAX_HEIGHT
 import com.fcaronte.aabrowser.car.WideScreen.Companion.TAG
 import com.fcaronte.aabrowser.car.WideScreen.Companion.LEFT_BUTTON_MIN_WIDTH
@@ -171,7 +172,10 @@ internal fun WideScreen.applyPageFlags(force: Boolean = false) {
 internal fun WideScreen.bottomPanelPx(): Int {
     val bottom = (stableArea ?: visibleArea)?.takeUnless { it.isEmpty }?.bottom ?: return 0
     val inset = (surfaceHeight - bottom).coerceAtLeast(0)
-    return if (inset > surfaceHeight * REAL_BOTTOM_PANEL_FRACTION) inset else 0
+    // In verticale (grafica nuova di Android Auto) il widget in basso è sempre un pannello vero, anche stretto: la pagina non
+    // gli va sotto (utente, 15/12/2026). Il margine minuscolo del layout orizzontale resta ignorato
+    val fraction = if (surfaceHeight > surfaceWidth) REAL_BOTTOM_PANEL_FRACTION_PORTRAIT else REAL_BOTTOM_PANEL_FRACTION
+    return if (inset > surfaceHeight * fraction) inset else 0
 }
 
 internal fun WideScreen.layoutVisibleArea() {
@@ -272,7 +276,10 @@ internal fun WideScreen.layoutVisibleArea() {
     } else {
         // Sidebar nascosta: se tasto a sinistra per DPI bassi, WebView parte da 0 per evitare bordo nero
         // Non aggiungere sidebarWidthPx perché il sidebar è nascosto
-        lp.leftMargin = if (rtl) leftAreaM else leftBase
+        // Orizzontale con la colonna di Android Auto a sinistra (tasto obbligatorio, grafica nuova): la pagina sta anche sotto la
+        // colonna, altrimenti dietro il tasto si vede il bordo nero (utente, 15/12/2026)
+        val underHostColumn = hostButtonOnLeft && !portrait && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH
+        lp.leftMargin = if (rtl) leftAreaM else if (underHostColumn) 0 else leftBase
         lp.rightMargin = rightAreaM
     }
     lp.topMargin = 0
@@ -373,7 +380,8 @@ internal fun WideScreen.layoutVisibleArea() {
         Log.d(
             TAG,
             "WEBVIEW real left=${wv.left} right=${wv.right} width=${wv.width} " +
-                    "backdropWidth=${backdrop?.width} marginL=${lp.leftMargin} marginR=${lp.rightMargin}"
+                    "backdropWidth=${backdrop?.width} marginL=${lp.leftMargin} marginR=${lp.rightMargin} " +
+                    "top=${wv.top} bottom=${wv.bottom} height=${wv.height} backdropHeight=${backdrop?.height} marginT=${lp.topMargin} marginB=${lp.bottomMargin}"
         )
     }
     // Un video a schermo intero riempie solo il pannello della pagina attiva (con due pagine: la sua metà)

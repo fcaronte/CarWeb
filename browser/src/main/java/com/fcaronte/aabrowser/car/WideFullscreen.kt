@@ -3,6 +3,7 @@ import com.fcaronte.aabrowser.car.WideScreen.Companion.TAG
 import com.fcaronte.aabrowser.car.WideScreen.Companion.APP_HOST_BAND_MAX_HEIGHT
 import com.fcaronte.aabrowser.car.WideScreen.Companion.BUTTON_BAND_MAX_HEIGHT
 import com.fcaronte.aabrowser.car.WideScreen.Companion.BUTTON_BAND_MAX_WIDTH
+import com.fcaronte.aabrowser.car.WideScreen.Companion.REAL_BOTTOM_PANEL_FRACTION_PORTRAIT
 import android.graphics.Color
 import android.graphics.Rect
 import com.fcaronte.aabrowser.utils.DiagnosticLog
@@ -30,6 +31,13 @@ internal fun WideScreen.layoutCustomView(view: View, pageLp: FrameLayout.LayoutP
         if (isRtl) margins[2] = maxOf(margins[2], pageLp?.rightMargin ?: 0)
         else margins[0] = maxOf(margins[0], pageLp?.leftMargin ?: 0)
     }
+    // Dock nascosto con la colonna di Android Auto a sinistra (orizzontale): il video si ferma al suo bordo, non va sotto di lei
+    // (utente, 15/12/2026); la pagina invece va sotto, per non lasciare il bordo nero
+    // Non dipende da hostButtonOnLeft: a 201 dpi la colonna (121 px) è sotto la soglia in dp di quel controllo (log del
+    // 15/12/2026, 1560x720) e il video le andava sotto
+    if (!dockVisible && !isRtl && surfaceWidth > surfaceHeight &&
+        leftInsetPx() >= surfaceWidth * WideScreen.LEFT_BUTTON_MIN_WIDTH
+    ) margins[0] = maxOf(margins[0], leftInsetPx())
     // Schermo diviso: il video riempie il pannello del browser e non copre l'app, che resta dov'è e si usa (utente,
     // 15/11/2026: «non deve coprire la split view»)
     if (virtualApp.isSplit) {
@@ -80,7 +88,7 @@ internal fun WideScreen.fullscreenMargins(area: Rect): IntArray {
         if (left <= sideBand) 0 else left,
         if (top <= surfaceHeight * APP_HOST_BAND_MAX_HEIGHT) 0 else top,
         if (right <= sideBand) 0 else right,
-        if (bottom <= edgeBand && area.bottom >= usualBottom) 0 else bottom,
+        if (bottom <= edgeBand && area.bottom >= usualBottom && !(surfaceHeight > surfaceWidth && bottom > surfaceHeight * REAL_BOTTOM_PANEL_FRACTION_PORTRAIT)) 0 else bottom,
     )
 }
 

@@ -140,6 +140,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // La sidebar non scende mai sotto questo margine dal bordo alto e basso dello schermo
         const val SIDEBAR_MIN_EDGE_PX = 8
         const val REAL_BOTTOM_PANEL_FRACTION = 0.05f
+        const val REAL_BOTTOM_PANEL_FRACTION_PORTRAIT = 0.015f
 
         // Il tasto in alto a destra dell'host sta sopra la pagina solo se questa arriva fino a meno di tanti pixel dal bordo
         const val HOST_BUTTON_ZONE_PX = 140
