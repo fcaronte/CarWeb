@@ -971,6 +971,13 @@
     <string name="saver_url_count">Adressen: %1$s</string>
     <string name="saver_interval_label">Foto wechseln alle</string>
     <string name="saver_shuffle_label">Zufällige Reihenfolge</string>
+    <string name="saver_home_only_label">Nur auf der Startseite</string>
+    <string name="saver_home_only_desc">Startet nur auf der Startseite, nicht über einer Website</string>
+    <string name="saver_test">Bildschirmschoner testen</string>
+    <string name="saver_test_off">Wähle zuerst eine Art von Bildschirmschoner</string>
+    <string name="saver_test_closed">Dieser Bildschirm ist nicht geöffnet: teste ihn dort</string>
+    <string name="saver_sound_label">Ton der Videos</string>
+    <string name="saver_sound_desc">Spielt auch den Ton von Videos und Seiten ab.</string>
     <string name="saver_url_add">Adresse hinzufügen</string>
     <string name="saver_url_list">Gespeicherte Adressen</string>
     <string name="saver_url_name">Name (optional)</string>

@@ -970,6 +970,13 @@
     <string name="saver_url_count">地址：%1$s</string>
     <string name="saver_interval_label">照片切换间隔</string>
     <string name="saver_shuffle_label">随机顺序</string>
+    <string name="saver_home_only_label">仅在主页</string>
+    <string name="saver_home_only_desc">仅在主页启动，不会覆盖网站</string>
+    <string name="saver_test">试用屏保</string>
+    <string name="saver_test_off">请先选择屏保类型</string>
+    <string name="saver_test_closed">该屏幕未打开：请在那里试用</string>
+    <string name="saver_sound_label">视频声音</string>
+    <string name="saver_sound_desc">同时播放视频和网页的声音。</string>
     <string name="saver_url_add">添加网址</string>
     <string name="saver_url_list">已保存的网址</string>
     <string name="saver_url_name">名称（可选）</string>

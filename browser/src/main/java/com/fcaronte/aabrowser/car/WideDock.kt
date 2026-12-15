@@ -141,7 +141,7 @@ internal fun WideScreen.setDockEnabled(button: ImageButton, enabled: Boolean) {
 
 internal fun WideScreen.performDockAction(action: SidebarAction) {
     when (action) {
-        SidebarAction.HOME -> showHome()
+        SidebarAction.HOME -> goHome()
         SidebarAction.BACK -> goBack()
         SidebarAction.FORWARD -> goForward()
         SidebarAction.RELOAD -> webView?.reload()

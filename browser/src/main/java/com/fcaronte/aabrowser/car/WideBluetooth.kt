@@ -182,7 +182,7 @@ internal fun WideScreen.btShortcut(shortcut: BtInput.Shortcut): Boolean {
 
         BtInput.Shortcut.FORWARD -> goForward()
         BtInput.Shortcut.RELOAD -> if (!isHome()) webView?.reload()
-        BtInput.Shortcut.HOME -> showHome()
+        BtInput.Shortcut.HOME -> goHome()
         BtInput.Shortcut.SEARCH -> openSearch()
         // La Wide ha una pagina sola: niente schede
         BtInput.Shortcut.NEXT_TAB, BtInput.Shortcut.PREVIOUS_TAB,

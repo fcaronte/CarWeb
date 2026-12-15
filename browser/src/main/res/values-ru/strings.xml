@@ -975,6 +975,13 @@
     <string name="saver_url_count">Адреса: %1$s</string>
     <string name="saver_interval_label">Менять фото каждые</string>
     <string name="saver_shuffle_label">Случайный порядок</string>
+    <string name="saver_home_only_label">Только на главной</string>
+    <string name="saver_home_only_desc">Включается только на главной странице, не поверх сайта</string>
+    <string name="saver_test">Проверить заставку</string>
+    <string name="saver_test_off">Сначала выберите тип заставки</string>
+    <string name="saver_test_closed">Этот экран не открыт: проверьте на нём</string>
+    <string name="saver_sound_label">Звук видео</string>
+    <string name="saver_sound_desc">Воспроизводит и звук видео и страниц.</string>
     <string name="saver_url_add">Добавить адрес</string>
     <string name="saver_url_list">Сохранённые адреса</string>
     <string name="saver_url_name">Название (необязательно)</string>

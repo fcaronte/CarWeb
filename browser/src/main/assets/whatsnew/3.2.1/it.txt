@@ -1,0 +1,9 @@
+• Salvaschermo: tasto «Prova il salvaschermo» nelle Impostazioni (funziona anche dal telefono) e opzione «Solo nella home».
+• Salvaschermo: audio dei video, spento di serie. Se un'altra scheda sta suonando, il salvaschermo parte muto.
+• Salvaschermo con un indirizzo web: «Tutti a rotazione» tra gli indirizzi salvati, con intervallo e ordine casuale.
+• Salvaschermo: l'inizio dei video diretti resta nella cache dell'app, così alla riaccensione non si riscarica (si svuota da «Cache» nelle Impostazioni).
+• Salvaschermo con YouTube: senza titolo, canale, pulsanti e suggerimenti, solo il video.
+• Corretto: il salvaschermo di CarWeb non partiva a volte, perché l'app sul telefono azzerava l'attesa.
+• Corretto: nella Wide, tornando alla home dopo un video, alla riapertura successiva il video non riparte più da solo.
+• Wide con la colonna di Android Auto a sinistra: la pagina e il video a schermo intero stanno al posto giusto.
+• Con Shizuku fermo, un avviso invece del passaggio silenzioso al mirroring: «Riprova», «Usa il mirroring» e, sul telefono, «Apri Shizuku».

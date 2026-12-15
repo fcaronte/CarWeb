@@ -979,6 +979,13 @@
     <string name="saver_url_count">العناوين: %1$s</string>
     <string name="saver_interval_label">تغيير الصورة كل</string>
     <string name="saver_shuffle_label">ترتيب عشوائي</string>
+    <string name="saver_home_only_label">في الصفحة الرئيسية فقط</string>
+    <string name="saver_home_only_desc">يبدأ في الصفحة الرئيسية فقط وليس فوق موقع</string>
+    <string name="saver_test">جرّب شاشة التوقف</string>
+    <string name="saver_test_off">اختر نوع شاشة التوقف أولًا</string>
+    <string name="saver_test_closed">هذه الشاشة غير مفتوحة: جرّبها من هناك</string>
+    <string name="saver_sound_label">صوت الفيديو</string>
+    <string name="saver_sound_desc">يشغّل صوت الفيديوهات والصفحات أيضًا.</string>
     <string name="saver_url_add">إضافة عنوان</string>
     <string name="saver_url_list">العناوين المحفوظة</string>
     <string name="saver_url_name">الاسم (اختياري)</string>

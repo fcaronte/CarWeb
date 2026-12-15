@@ -982,6 +982,13 @@
     <string name="saver_summary" translatable="false">%1$s</string>
     <string name="saver_interval_label">Change photo every</string>
     <string name="saver_shuffle_label">Random order</string>
+    <string name="saver_home_only_label">Only on the home screen</string>
+    <string name="saver_home_only_desc">Starts only on the home page, not over a site</string>
+    <string name="saver_test">Try the screen saver</string>
+    <string name="saver_test_off">Choose a screen saver type first</string>
+    <string name="saver_test_closed">That screen is not open: try it from there</string>
+    <string name="saver_sound_label">Sound of videos</string>
+    <string name="saver_sound_desc">Plays the sound of videos and pages too.</string>
     <string name="saver_url_add">Add address</string>
     <string name="saver_url_list">Saved addresses</string>
     <string name="saver_url_name">Name (optional)</string>

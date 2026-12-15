@@ -41,7 +41,9 @@ from the misuse of this application. Use at your own risk.
   With several tabs the last started playback takes the player. Skip buttons on Spotify, YouTube Music,
   YouTube playlists and on every site that declares its tracks (Media Session).
 * **Screen saver** (new in 3.2) for CarWeb and CarWebWide: your photos and videos, a web address or a dark background,
-  with time, date and weather; the first tap closes it.
+  with time, date and weather; the first tap closes it. Since 3.2.1: optional sound, all saved addresses in turn, a
+  "Try" button in Settings (also from the phone), "only on the home screen", and the start of direct videos kept in the
+  app cache.
 * **CarWeb Media:** player for the audio and video files of a folder on the phone, with separate
   Audio and Video queues, search, shuffle, repeat, resume, crossfade between songs, animated visual effects (bars,
   wave, circle), lyrics from LRCLIB for local audio, and colors that follow the app theme (light, dark with
@@ -387,7 +389,9 @@ proprio rischio e pericolo.
   YouTube Music, playlist di YouTube e su ogni sito che dichiara i suoi brani (Media Session). Con le due app nel
   menu di Android Auto il tocco sul player apre CarWebWide: un'opzione nelle Impostazioni apre invece CarWeb.
 * **Salvaschermo** (novità 3.2) per CarWeb e CarWebWide: le tue foto e i tuoi video, un indirizzo web o uno sfondo
-  scuro, con ora, data e meteo; il primo tocco lo chiude.
+  scuro, con ora, data e meteo; il primo tocco lo chiude. Dalla 3.2.1: audio facoltativo, tutti gli indirizzi salvati a
+  rotazione, tasto «Prova» nelle Impostazioni (anche dal telefono), «solo nella home» e l'inizio dei video diretti
+  tenuto nella cache dell'app.
 * **CarWeb Media:** lettore per i file audio e video di una cartella del telefono, con code
   separate Audio e Video, ricerca, casuale, ripeti, ripresa, dissolvenza tra i brani, effetti animati (barre, onda,
   cerchio), testi da LRCLIB per l'audio locale e colori che seguono il tema dell'app (chiaro, scuro con i colori del

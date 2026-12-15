@@ -58,12 +58,27 @@ object SaverSettings {
 
     fun removeLink(context: Context, url: String) = saveLinks(context, links(context).filter { it.url != url })
 
-    /** L'indirizzo di questa schermata: quello scelto, altrimenti il primo dell'elenco. */
+    /** L'indirizzo di questa schermata: quello scelto, [ALL_FILES] (tutti a rotazione), altrimenti il primo dell'elenco. */
     fun url(context: Context, screen: SaverScreen): String {
         val links = links(context)
         val chosen = prefs(context).getString("url_${screen.key}", null)
+        if (chosen == ALL_FILES && links.size > 1) return ALL_FILES
         return links.firstOrNull { it.url == chosen }?.url ?: links.firstOrNull()?.url.orEmpty()
     }
+
+    /** Gli indirizzi da mostrare: uno solo, o tutti quelli salvati se la scelta è «tutti a rotazione». */
+    fun urls(context: Context, screen: SaverScreen): List<String> {
+        val chosen = url(context, screen)
+        return if (chosen == ALL_FILES) links(context).map { it.url } else listOfNotNull(chosen.takeIf { it.isNotEmpty() })
+    }
+
+    /** Parte solo nella home di quella schermata (spento di serie: parte ovunque). */
+    fun homeOnly(context: Context, screen: SaverScreen) = prefs(context).getBoolean("home_only_${screen.key}", false)
+    fun setHomeOnly(context: Context, screen: SaverScreen, value: Boolean) = prefs(context).edit { putBoolean("home_only_${screen.key}", value) }
+
+    /** Con l'audio dei video (foto e video dell'utente, indirizzi): spento di serie. */
+    fun sound(context: Context, screen: SaverScreen) = prefs(context).getBoolean("sound_${screen.key}", false)
+    fun setSound(context: Context, screen: SaverScreen, value: Boolean) = prefs(context).edit { putBoolean("sound_${screen.key}", value) }
 
     fun setUrl(context: Context, screen: SaverScreen, value: String) = prefs(context).edit { putString("url_${screen.key}", value) }
 

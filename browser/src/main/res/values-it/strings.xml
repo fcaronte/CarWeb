@@ -930,6 +930,13 @@
     <string name="saver_url_count">Indirizzi: %1$s</string>
     <string name="saver_interval_label">Cambia foto ogni</string>
     <string name="saver_shuffle_label">Ordine casuale</string>
+    <string name="saver_home_only_label">Solo nella home</string>
+    <string name="saver_home_only_desc">Parte solo nella pagina iniziale, non sopra un sito</string>
+    <string name="saver_test">Prova il salvaschermo</string>
+    <string name="saver_test_off">Scegli prima un tipo di salvaschermo</string>
+    <string name="saver_test_closed">Quella schermata non è aperta: provalo da lì</string>
+    <string name="saver_sound_label">Audio dei video</string>
+    <string name="saver_sound_desc">Fa sentire anche l\'audio dei video e delle pagine.</string>
     <string name="saver_url_add">Aggiungi indirizzo</string>
     <string name="saver_url_list">Indirizzi salvati</string>
     <string name="saver_url_name">Nome (facoltativo)</string>

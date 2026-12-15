@@ -148,7 +148,7 @@ internal fun WideScreen.runVoiceCommand(command: VoiceCommands.Command) {
         }
         VoiceCommands.Plan.Back -> goBack()
         VoiceCommands.Plan.Reload -> webView?.reload()
-        VoiceCommands.Plan.Home -> showHome()
+        VoiceCommands.Plan.Home -> goHome()
         is VoiceCommands.Plan.Player -> CarMediaService.sendPlayerCommand(plan.action)
     }
 }

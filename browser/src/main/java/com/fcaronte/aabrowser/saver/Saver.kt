@@ -46,8 +46,8 @@ object SaverAddress {
     private val YOUTUBE_ID = Regex("[A-Za-z0-9_-]{11}")
 
     /** Coppia (tipo: "image", "video" o "page"; indirizzo da caricare). Un video di YouTube diventa il lettore incorporato, muto. */
-    fun resolve(address: String): Pair<String, String> {
-        youTubeEmbed(address)?.let { return "page" to it }
+    fun resolve(address: String, sound: Boolean = false): Pair<String, String> {
+        youTubeEmbed(address, sound)?.let { return "page" to it }
         val extension = address.substringBefore('#').substringBefore('?').substringAfterLast('/').substringAfterLast('.', "").lowercase()
         return when (extension) {
             in IMAGES -> "image" to address
@@ -56,7 +56,7 @@ object SaverAddress {
         }
     }
 
-    fun youTubeEmbed(address: String): String? {
+    fun youTubeEmbed(address: String, sound: Boolean = false): String? {
         val uri = runCatching { java.net.URI(address.trim()) }.getOrNull() ?: return null
         val host = uri.host?.lowercase()?.removePrefix("www.")?.removePrefix("m.") ?: return null
         val path = uri.path.orEmpty()
@@ -70,6 +70,6 @@ object SaverAddress {
             else -> null
         }?.trimEnd('/') ?: return null
         if (!YOUTUBE_ID.matches(id)) return null
-        return "https://www.youtube.com/embed/$id?autoplay=1&mute=1&controls=0&loop=1&playlist=$id&playsinline=1&rel=0"
+        return "https://www.youtube.com/embed/$id?autoplay=1&mute=${if (sound) 0 else 1}&controls=0&loop=1&playlist=$id&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0"
     }
 }

@@ -972,6 +972,13 @@
     <string name="saver_url_count">Adresses : %1$s</string>
     <string name="saver_interval_label">Changer de photo toutes les</string>
     <string name="saver_shuffle_label">Ordre aléatoire</string>
+    <string name="saver_home_only_label">Seulement sur l\'accueil</string>
+    <string name="saver_home_only_desc">Ne démarre que sur la page d\'accueil, pas sur un site</string>
+    <string name="saver_test">Essayer l\'économiseur d\'écran</string>
+    <string name="saver_test_off">Choisissez d\'abord un type d\'économiseur</string>
+    <string name="saver_test_closed">Cet écran n\'est pas ouvert : essayez-le depuis celui-ci</string>
+    <string name="saver_sound_label">Son des vidéos</string>
+    <string name="saver_sound_desc">Joue aussi le son des vidéos et des pages.</string>
     <string name="saver_url_add">Ajouter une adresse</string>
     <string name="saver_url_list">Adresses enregistrées</string>
     <string name="saver_url_name">Nom (facultatif)</string>

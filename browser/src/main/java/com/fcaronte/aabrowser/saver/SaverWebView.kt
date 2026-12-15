@@ -14,11 +14,15 @@ import androidx.webkit.WebViewFeature
 import com.fcaronte.aabrowser.adblock.AdBlockHost
 import com.fcaronte.aabrowser.adblock.AdBlockJavascript
 import com.fcaronte.aabrowser.pages.LocalPlayer
+import com.fcaronte.aabrowser.mediaservice.CarMediaService
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 
 /** La pagina ha un video visibile in riproduzione con l'audio: il salvaschermo non lo copre (le anteprime mute non contano). */
 const val VIDEO_PLAYING_SCRIPT =
     "[...document.querySelectorAll('video')].some(v => !v.paused && !v.ended && !v.muted && v.videoWidth > 0 && v.getClientRects().length > 0)"
+
+/** Un'altra scheda suona (in secondo piano): il salvaschermo parte lo stesso, ma senza il suo audio. */
+fun mediaPlaying() = CarMediaService.isBrowserPlaying()
 
 /**
  * Nel lettore incorporato di YouTube. Il video si ripete con `loop` dell'elemento: resta in memoria e non si riscarica (il
@@ -30,7 +34,13 @@ const val VIDEO_PLAYING_SCRIPT =
 private fun youTubeScript(fit: String) = """
     if (location.pathname.startsWith('/embed/')) {
         const sheet = new CSSStyleSheet();
-        sheet.replaceSync('.html5-video-container { width: 100% !important; height: 100% !important; }' +
+        // Niente titolo, intestazione, logo, tasti, suggerimenti e schede finali: resta solo il video
+        // (il lettore nuovo, anche del telefono: titolo, canale, condividi, «More videos», logo, pausa: tutto in #player-controls)
+        sheet.replaceSync('#player-controls, .ytPlayerControlsContainerHost, .ytp-caption-window-container, .ytp-chrome-top, .ytp-chrome-bottom, .ytp-gradient-top, .ytp-gradient-bottom, .ytp-title, .ytp-watermark,' +
+            ' .ytp-pause-overlay, .ytp-ce-element, .ytp-endscreen-content, .ytp-videowall-still, .ytp-impression-link,' +
+            ' .ytp-large-play-button, .ytp-spinner, .ytp-cued-thumbnail-overlay, .ytp-show-cards-title, .ytp-iv-video-content,' +
+            ' .ytp-contextmenu, .ytp-popup { display: none !important; }' +
+            '.html5-video-container { width: 100% !important; height: 100% !important; }' +
             'video.html5-main-video { width: 100% !important; height: 100% !important; left: 0 !important; top: 0 !important;' +
             ' object-fit: var(--aab-fit, contain) !important; }');
         document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];

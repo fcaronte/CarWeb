@@ -54,6 +54,7 @@ import com.fcaronte.aabrowser.saver.SaverFiles
 import com.fcaronte.aabrowser.saver.SaverInfo
 import com.fcaronte.aabrowser.saver.SaverScreen
 import com.fcaronte.aabrowser.saver.SaverSettings
+import com.fcaronte.aabrowser.saver.SaverTest
 import com.fcaronte.aabrowser.saver.SaverType
 import com.fcaronte.aabrowser.input.BtInput
 import com.fcaronte.aabrowser.settings.CacheSize
@@ -246,7 +247,7 @@ object SettingsApi {
                 v.toIntOrNull()?.takeIf { it in SaverSettings.DELAYS }?.let { SaverSettings.setDelay(c, screen, it); OK }
             })
             put("saver_${screen.key}_url", Setting({ SaverSettings.url(it, screen) }) { c, v ->
-                if (SaverSettings.links(c).any { it.url == v }) { SaverSettings.setUrl(c, screen, v); OK } else null
+                if (v == SaverSettings.ALL_FILES || SaverSettings.links(c).any { it.url == v }) { SaverSettings.setUrl(c, screen, v); OK } else null
             })
             put("saver_${screen.key}_file", Setting({ SaverSettings.file(it, screen) }) { c, v ->
                 if (v == SaverSettings.ALL_FILES || SaverFiles.list(c).any { it.name == v }) { SaverSettings.setFile(c, screen, v); OK } else null
@@ -256,6 +257,12 @@ object SettingsApi {
             })
             put("saver_${screen.key}_interval", Setting({ SaverSettings.interval(it, screen).toString() }) { c, v ->
                 v.toIntOrNull()?.takeIf { it in SaverSettings.INTERVALS }?.let { SaverSettings.setInterval(c, screen, it); OK }
+            })
+            put("saver_${screen.key}_home_only", Setting({ flagText(SaverSettings.homeOnly(it, screen)) }) { c, v ->
+                parseFlag(v)?.let { SaverSettings.setHomeOnly(c, screen, it); OK }
+            })
+            put("saver_${screen.key}_sound", Setting({ flagText(SaverSettings.sound(it, screen)) }) { c, v ->
+                parseFlag(v)?.let { SaverSettings.setSound(c, screen, it); OK }
             })
             put("saver_${screen.key}_shuffle", Setting({ flagText(SaverSettings.shuffle(it, screen)) }) { c, v ->
                 parseFlag(v)?.let { SaverSettings.setShuffle(c, screen, it); OK }
@@ -553,6 +560,14 @@ object SettingsApi {
                 SaverFiles.remove(context, arg.substringAfter('|'))
                 OK
             }
+            "saver_test_main", "saver_test_wide" -> {
+                val screen = if (name.endsWith("main")) SaverScreen.MAIN else SaverScreen.WIDE
+                when {
+                    SaverSettings.type(context, screen) == SaverType.OFF -> Outcome(notice = app.getString(R.string.saver_test_off))
+                    !SaverTest.start(screen) -> Outcome(notice = app.getString(R.string.saver_test_closed))
+                    else -> OK
+                }
+            }
             "saver_clear" -> {
                 SaverFiles.clear(context)
                 OK
@@ -848,6 +863,9 @@ object SettingsApi {
         "saver_wide_summary" to { c, app -> saverSummary(c, app, SaverScreen.WIDE) },
         "saver_urls_count" to { c, _ -> SaverSettings.links(c).size.toString() },
         "saver_has_urls" to { c, _ -> flagText(SaverSettings.links(c).isNotEmpty()) },
+        "saver_has_url_choice" to { c, _ -> flagText(SaverSettings.links(c).size > 1) },
+        "saver_main_rotating" to { c, _ -> flagText(saverRotates(c, SaverScreen.MAIN)) },
+        "saver_wide_rotating" to { c, _ -> flagText(saverRotates(c, SaverScreen.WIDE)) },
         "adblock_custom_url" to { _, _ -> AdBlockSettings.customListUrl.value },
         "adblock_custom_set" to { _, _ -> flagText(AdBlockSettings.customListUrl.value.isNotBlank()) },
         "adblock_list_info" to { _, app -> adBlockInfo(app, AdBlockLists.info.value) },
@@ -940,6 +958,13 @@ object SettingsApi {
     }
 
     // Il gruppo chiuso del salvaschermo dice solo quale tipo è scelto
+    /** Il salvaschermo cambia da solo: tutti i file, o tutti gli indirizzi, a rotazione. */
+    private fun saverRotates(c: Context, screen: SaverScreen) = when (SaverSettings.type(c, screen)) {
+        SaverType.MEDIA -> SaverSettings.file(c, screen) == SaverSettings.ALL_FILES
+        SaverType.URL -> SaverSettings.url(c, screen) == SaverSettings.ALL_FILES
+        else -> false
+    }
+
     private fun saverSummary(context: Context, app: Context, screen: SaverScreen) = app.getString(
         when (SaverSettings.type(context, screen)) {
             SaverType.OFF -> R.string.saver_type_off
@@ -985,7 +1010,9 @@ object SettingsApi {
     private val datasets: Map<String, (Context, Context, Boolean) -> JSONArray> = mapOf(
         "split_start_options" to { c, _, _ -> options(AutoOpenFavorite.splitOptions(c)) },
         "auto_open_options" to { c, _, _ -> options(autoOpenOptions(c)) },
-        "saver_url_options" to { c, _, _ -> options(SaverSettings.links(c).map { it.url to it.name }) },
+        "saver_url_options" to { c, app, _ ->
+            options(listOf(SaverSettings.ALL_FILES to app.getString(R.string.saver_file_all)) + SaverSettings.links(c).map { it.url to it.name })
+        },
         "saver_file_options" to { _, app, _ ->
             options(listOf(SaverSettings.ALL_FILES to app.getString(R.string.saver_file_all)) + SaverFiles.labels(app))
         },

@@ -971,6 +971,13 @@
     <string name="saver_url_count">पते: %1$s</string>
     <string name="saver_interval_label">हर इतनी देर में फ़ोटो बदलें</string>
     <string name="saver_shuffle_label">बेतरतीब क्रम</string>
+    <string name="saver_home_only_label">सिर्फ़ होम पर</string>
+    <string name="saver_home_only_desc">सिर्फ़ होम पेज पर शुरू होता है, किसी साइट के ऊपर नहीं</string>
+    <string name="saver_test">स्क्रीन सेवर आज़माएँ</string>
+    <string name="saver_test_off">पहले स्क्रीन सेवर का प्रकार चुनें</string>
+    <string name="saver_test_closed">वह स्क्रीन खुली नहीं है: वहीं से आज़माएँ</string>
+    <string name="saver_sound_label">वीडियो की आवाज़</string>
+    <string name="saver_sound_desc">वीडियो और पेजों की आवाज़ भी चलती है।</string>
     <string name="saver_url_add">पता जोड़ें</string>
     <string name="saver_url_list">सहेजे गए पते</string>
     <string name="saver_url_name">नाम (वैकल्पिक)</string>

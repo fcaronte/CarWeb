@@ -12,6 +12,7 @@ import com.fcaronte.aabrowser.saver.SaverScreen
 import com.fcaronte.aabrowser.saver.SaverSettings
 import com.fcaronte.aabrowser.saver.SaverType
 import com.fcaronte.aabrowser.saver.VIDEO_PLAYING_SCRIPT
+import com.fcaronte.aabrowser.saver.SaverTest
 import com.fcaronte.aabrowser.saver.createSaverWebView
 import com.fcaronte.aabrowser.utils.DiagnosticLog
 
@@ -23,6 +24,9 @@ internal class WideSaver(private val screen: WideScreen) {
     private var layer: FrameLayout? = null
     private var web: WebView? = null
     private var dismissedByGestureAt = 0L
+    /** Acceso dal tasto «Prova»: resta anche dove l'avviso lo coprirebbe (le Impostazioni), fino al primo gesto. */
+    private var forced = false
+    private val testStart: () -> Boolean = { screen.handler.post { forced = true; show() }; true }
     private val margins = IntArray(4)
 
     /** L'area che il salvaschermo può coprire (sinistra, alto, destra, basso), la calcola la disposizione della Wide. */
@@ -53,11 +57,14 @@ internal class WideSaver(private val screen: WideScreen) {
         applyMargins(view)
         layer = view
         screen.handler.postDelayed(tick, IDLE_TICK_MS)
+        SaverTest.register(SaverScreen.WIDE, testStart)
         return view
     }
 
     fun release() {
         screen.handler.removeCallbacks(tick)
+        SaverTest.unregister(SaverScreen.WIDE, testStart)
+        forced = false
         web?.destroy()
         web = null
         layer = null
@@ -86,6 +93,7 @@ internal class WideSaver(private val screen: WideScreen) {
     fun dismiss() {
         val view = web ?: return
         web = null
+        forced = false
         SaverIdle.touched(SaverScreen.WIDE, SystemClock.uptimeMillis())
         val holder = layer
         view.animate().alpha(0f).setDuration(FADE_OUT_MS).withEndAction {
@@ -101,12 +109,13 @@ internal class WideSaver(private val screen: WideScreen) {
                 screen.virtualApp.isShown || screen.otherApp.isShown || screen.pairMode || screen.isInputPopupVisible ||
                 screen.passengerKeyboard?.isVisible == true || screen.qrOverlayReference?.visibility == View.VISIBLE ||
                 screen.voiceCardReference?.visibility == View.VISIBLE || screen.isBtSearchOpen ||
-                url.startsWith(LocalPlayer.SETTINGS_URL)
+                url.startsWith(LocalPlayer.SETTINGS_URL) ||
+                (SaverSettings.homeOnly(screen.carContext, SaverScreen.WIDE) && !url.startsWith(HomePage.BASE_URL))
     }
 
     private fun check() {
         val now = SystemClock.uptimeMillis()
-        if (blocked()) {
+        if (blocked() && !forced) {
             dismiss()
             SaverIdle.touched(SaverScreen.WIDE, now)
             return

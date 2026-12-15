@@ -972,6 +972,13 @@
     <string name="saver_url_count">Direcciones: %1$s</string>
     <string name="saver_interval_label">Cambiar foto cada</string>
     <string name="saver_shuffle_label">Orden aleatorio</string>
+    <string name="saver_home_only_label">Solo en el inicio</string>
+    <string name="saver_home_only_desc">Solo arranca en la página de inicio, no sobre un sitio</string>
+    <string name="saver_test">Probar el salvapantallas</string>
+    <string name="saver_test_off">Elige primero un tipo de salvapantallas</string>
+    <string name="saver_test_closed">Esa pantalla no está abierta: pruébalo desde ella</string>
+    <string name="saver_sound_label">Sonido de los vídeos</string>
+    <string name="saver_sound_desc">Reproduce también el sonido de vídeos y páginas.</string>
     <string name="saver_url_add">Añadir dirección</string>
     <string name="saver_url_list">Direcciones guardadas</string>
     <string name="saver_url_name">Nombre (opcional)</string>

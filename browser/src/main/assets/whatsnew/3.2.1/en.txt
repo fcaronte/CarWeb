@@ -1,0 +1,9 @@
+• Screen saver: "Try the screen saver" button in Settings (it works from the phone too) and a "Only on the home screen" option.
+• Screen saver: sound of videos, off by default. If another tab is playing, the screen saver starts muted.
+• Screen saver with a web address: "All in turn" across the saved addresses, with interval and random order.
+• Screen saver: the start of direct videos stays in the app cache, so it is not downloaded again each time (clear it from "Cache" in Settings).
+• Screen saver with YouTube: no title, channel, buttons or suggestions, just the video.
+• Fixed: the CarWeb screen saver sometimes did not start, because the app on the phone kept resetting the wait.
+• Fixed: in the Wide, going back to the home after a video no longer makes that video start again by itself at the next opening.
+• Wide with the Android Auto column on the left: the page and the fullscreen video sit in the right place.
+• With Shizuku stopped, a notice instead of a silent switch to mirroring: "Try again", "Use mirroring" and, on the phone, "Open Shizuku".

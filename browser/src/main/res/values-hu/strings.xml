@@ -971,6 +971,13 @@
     <string name="saver_url_count">Címek: %1$s</string>
     <string name="saver_interval_label">Fotóváltás ennyi időnként</string>
     <string name="saver_shuffle_label">Véletlen sorrend</string>
+    <string name="saver_home_only_label">Csak a kezdőlapon</string>
+    <string name="saver_home_only_desc">Csak a kezdőlapon indul el, weboldal fölött nem</string>
+    <string name="saver_test">Képernyővédő kipróbálása</string>
+    <string name="saver_test_off">Előbb válassz képernyővédő-típust</string>
+    <string name="saver_test_closed">Az a képernyő nincs megnyitva: onnan próbáld ki</string>
+    <string name="saver_sound_label">Videók hangja</string>
+    <string name="saver_sound_desc">A videók és oldalak hangját is lejátssza.</string>
     <string name="saver_url_add">Cím hozzáadása</string>
     <string name="saver_url_list">Mentett címek</string>
     <string name="saver_url_name">Név (nem kötelező)</string>

@@ -56,7 +56,7 @@
             return;
         }
         const video = document.createElement('video');
-        video.muted = true;
+        video.muted = !config.sound;
         video.autoplay = true;
         video.playsInline = true;
         video.loop = loop;
@@ -73,10 +73,18 @@
         shown = queue.shift();
         const item = items[shown];
         const alone = items.length === 1;
-        create(item.video ? 'video' : 'image', item.src, (element, width, height) => {
+        if (item.kind === 'page') {
+            // Una pagina in un riquadro: non si sa quando finisce, cambia a tempo
+            failures = 0;
+            showPage(item.src);
+            if (!alone) timer = setTimeout(next, interval);
+            return;
+        }
+        const isVideo = item.kind === 'video';
+        const start = (src, retry) => create(item.kind, src, (element, width, height) => {
             failures = 0;
             element.style.objectFit = objectFit(config.fit, width, height, innerWidth, innerHeight);
-            if (!item.video) {
+            if (!isVideo) {
                 element.style.setProperty('--zoom-time', (interval + 2000) + 'ms');
                 if (alone) element.classList.add('alone');
                 else if (zoomOut) element.classList.add('out');
@@ -86,29 +94,23 @@
                 element.addEventListener('ended', next, { once: true });
             }
             place(element);
-            if (item.video) element.play().catch(() => {});
+            if (isVideo) element.play().catch(() => {});
         }, () => {
+            // La copia su disco non parte (solo l'inizio del file): si prova l'indirizzo vero
+            if (retry) { retry(); return; }
             // Un file rovinato si salta; se non ne va nessuno resta lo sfondo scuro
             if (++failures < items.length) timer = setTimeout(next, 500);
         }, alone);
+        start(item.src, item.fallback ? () => start(item.fallback, null) : null);
     }
 
-    function showLink(link) {
-        if (link.kind === 'page') {
-            const frame = document.createElement('iframe');
-            // Niente finestre né cambio della pagina del salvaschermo
-            frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
-            frame.setAttribute('allow', 'autoplay; encrypted-media');
-            frame.src = link.src;
-            place(frame);
-            return;
-        }
-        create(link.kind, link.src, (element, width, height) => {
-            element.style.objectFit = objectFit(config.fit, width, height, innerWidth, innerHeight);
-            if (link.kind === 'image') element.classList.add('alone');
-            place(element);
-            if (link.kind === 'video') element.play().catch(() => {});
-        }, () => {}, true);
+    function showPage(src) {
+        const frame = document.createElement('iframe');
+        // Niente finestre né cambio della pagina del salvaschermo
+        frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+        frame.setAttribute('allow', 'autoplay; encrypted-media');
+        frame.src = src;
+        place(frame);
     }
 
     const info = byId('info');
@@ -133,7 +135,7 @@
         info.hidden = false;
         byId('date').hidden = config.info === 'time';
         // Sullo sfondo scuro l'orologio sta al centro
-        if (!config.items.length && !config.link) info.classList.add('center');
+        if (!config.items.length) info.classList.add('center');
         tick();
         setInterval(tick, 5000);
         // Si sposta di poco ogni minuto: sugli schermi OLED una scritta ferma per ore lascia l'ombra
@@ -150,5 +152,4 @@
     }
 
     if (config.items.length) next();
-    else if (config.link) showLink(config.link);
 })();

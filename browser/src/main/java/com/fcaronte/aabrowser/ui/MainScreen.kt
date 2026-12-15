@@ -63,6 +63,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fcaronte.aabrowser.saver.SaverScreen
+import com.fcaronte.aabrowser.saver.SaverSettings
 import com.fcaronte.aabrowser.CarInputManager
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.mediaservice.CarMediaService
@@ -1145,13 +1147,16 @@ fun MainScreen(
                     }
                 }
 
-                // Il salvaschermo (solo sugli schermi dell'auto): sotto la copertura in movimento, le chiamate e i messaggi
-                if (isAutomotive && !resumeOnly) {
+                // Il salvaschermo parte da solo solo sugli schermi dell'auto (sul telefono solo con «Prova» delle Impostazioni):
+                // sotto la copertura in movimento, le chiamate e i messaggi
+                run {
                     val tabUrl = TabManager.activeTab?.url
                     val appOnScreen = VirtualApps.isAppUrl(tabUrl) || tabUrl == HeadUnitState.URL || TabManager.isSideBySideOn() ||
                             (AppSettings.virtualSplitEnabled.value && TabManager.tabs.any { VirtualApps.isAppUrl(it.url) })
                     ScreenSaverOverlay(
+                        automatic = isAutomotive && !resumeOnly,
                         blocked = (currentScreen != Screen.Dashboard && currentScreen != Screen.Browser) ||
+                                (currentScreen != Screen.Dashboard && SaverSettings.homeOnly(context, SaverScreen.MAIN)) ||
                                 (currentScreen == Screen.Browser && (isFullScreen || appOnScreen)) ||
                                 voiceInput.isListening || isKeyboardActiveManual ||
                                 (DrivingState.moving.value == true && !AppSettings.passengerMode.value),

@@ -13,6 +13,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +31,8 @@ import com.fcaronte.aabrowser.saver.SaverIdle
 import com.fcaronte.aabrowser.saver.SaverScreen
 import com.fcaronte.aabrowser.saver.SaverSettings
 import com.fcaronte.aabrowser.saver.VIDEO_PLAYING_SCRIPT
+import com.fcaronte.aabrowser.saver.SaverTest
+import com.fcaronte.aabrowser.saver.SaverType
 import com.fcaronte.aabrowser.saver.createSaverWebView
 import com.fcaronte.aabrowser.utils.DiagnosticLog
 import kotlinx.coroutines.delay
@@ -50,40 +53,83 @@ internal fun Modifier.saverTouches(): Modifier = pointerInput(Unit) {
  * vocale, Impostazioni, movimento). [page]: la pagina in vista, per non coprire un video che suona.
  */
 @Composable
-internal fun ScreenSaverOverlay(blocked: Boolean, opened: Any?, page: () -> WebView?, modifier: Modifier = Modifier) {
+internal fun ScreenSaverOverlay(automatic: Boolean, blocked: Boolean, opened: Any?, page: () -> WebView?, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var shown by remember { mutableStateOf(false) }
+    // Acceso dal tasto «Prova» delle Impostazioni: resta anche dove l'avviso lo coprirebbe, fino al primo tocco
+    var forced by remember { mutableStateOf(false) }
+    val shownAtMs = remember { longArrayOf(0L) }
+    val isAutomatic by rememberUpdatedState(automatic)
+    DisposableEffect(Unit) {
+        // Solo la copia in vista risponde (la Main del telefono e quella dell'auto possono esserci insieme)
+        val start: () -> Boolean = start@{
+            if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return@start false
+            shownAtMs[0] = SystemClock.uptimeMillis()
+            forced = true
+            shown = true
+            true
+        }
+        SaverTest.register(SaverScreen.MAIN, start)
+        onDispose { SaverTest.unregister(SaverScreen.MAIN, start) }
+    }
+    PhoneBackHandler(enabled = shown) { shown = false; forced = false }
     val isBlocked by rememberUpdatedState(blocked)
     val currentPage by rememberUpdatedState(page)
 
-    LaunchedEffect(blocked, opened) { shown = false }
+    LaunchedEffect(blocked, opened) { if (!forced) shown = false }
     LaunchedEffect(Unit) {
         SaverIdle.touched(SaverScreen.MAIN, SystemClock.uptimeMillis())
-        var shownAt = 0L
         fun due() = SaverIdle.due(
             SaverSettings.type(context, SaverScreen.MAIN), SaverSettings.delay(context, SaverScreen.MAIN),
             SaverIdle.idle(SaverScreen.MAIN, SystemClock.uptimeMillis())
         )
         fun show() {
             shown = true
-            shownAt = SystemClock.uptimeMillis()
+            shownAtMs[0] = SystemClock.uptimeMillis()
             DiagnosticLog.i("Saver", "shown on the Main: ${SaverSettings.type(context, SaverScreen.MAIN).key}")
+        }
+        // Perché non parte (una riga a ogni cambio, senza indirizzi): nel registro dell'utente non c'era nessuna traccia
+        var why = ""
+        var ticks = 0
+        fun note(reason: String) {
+            if (reason != why) {
+                why = reason
+                DiagnosticLog.i("Saver", "Main: not shown: $reason (type=${SaverSettings.type(context, SaverScreen.MAIN).key}, " +
+                        "wait=${SaverSettings.delay(context, SaverScreen.MAIN)}s, homeOnly=${SaverSettings.homeOnly(context, SaverScreen.MAIN)})")
+            }
         }
         while (true) {
             // A salvaschermo acceso si guarda spesso: i tasti dell'auto e il mouse non sono tocchi sulla vista
             delay(if (shown) 500L else 5_000L)
             val now = SystemClock.uptimeMillis()
-            if (isBlocked || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+            if (!shown && ++ticks % 6 == 0) {
+                DiagnosticLog.i("Saver", "Main: waiting: idle=${SaverIdle.idle(SaverScreen.MAIN, now) / 1000}s " +
+                        "wait=${SaverSettings.delay(context, SaverScreen.MAIN)}s blocked=$isBlocked automatic=$isAutomatic " +
+                        "type=${SaverSettings.type(context, SaverScreen.MAIN).key}")
+            }
+            if (!shown) forced = false
+            // La copia sul telefono non decide niente da sola: e non deve azzerare l'attesa dell'auto (l'attesa è una sola)
+            if (!isAutomatic && !forced) {
+                shown = false
+            } else if ((isBlocked && !forced) || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                if (isAutomatic && SaverSettings.type(context, SaverScreen.MAIN) != SaverType.OFF) {
+                    note(if (isBlocked) "blocked by the screen or the state" else "Main not started")
+                }
                 shown = false
                 SaverIdle.touched(SaverScreen.MAIN, now)
             } else if (shown) {
-                if (SaverIdle.idle(SaverScreen.MAIN, now) < now - shownAt) shown = false
+                if (SaverIdle.idle(SaverScreen.MAIN, now) < now - shownAtMs[0]) shown = false
+            } else if (!isAutomatic) {
+                note("not an automatic screen (phone)")
             } else if (due()) {
                 val view = currentPage()
+                DiagnosticLog.i("Saver", "Main: due, checking the page (page=${view != null})")
                 if (view == null) show() else view.evaluateJavascript(VIDEO_PLAYING_SCRIPT) { playing ->
-                    if (playing == "true") SaverIdle.touched(SaverScreen.MAIN, SystemClock.uptimeMillis())
-                    else if (due() && !isBlocked && !shown) show()
+                    if (playing == "true") {
+                        note("a video with sound is playing")
+                        SaverIdle.touched(SaverScreen.MAIN, SystemClock.uptimeMillis())
+                    } else if (due() && !isBlocked && !shown) show()
                 }
             }
         }

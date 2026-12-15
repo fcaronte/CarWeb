@@ -972,6 +972,13 @@
     <string name="saver_url_count">Endereços: %1$s</string>
     <string name="saver_interval_label">Trocar foto a cada</string>
     <string name="saver_shuffle_label">Ordem aleatória</string>
+    <string name="saver_home_only_label">Só na página inicial</string>
+    <string name="saver_home_only_desc">Só inicia na página inicial, não sobre um site</string>
+    <string name="saver_test">Testar o protetor de tela</string>
+    <string name="saver_test_off">Escolha primeiro um tipo de protetor de tela</string>
+    <string name="saver_test_closed">Essa tela não está aberta: teste a partir dela</string>
+    <string name="saver_sound_label">Som dos vídeos</string>
+    <string name="saver_sound_desc">Toca também o som de vídeos e páginas.</string>
     <string name="saver_url_add">Adicionar endereço</string>
     <string name="saver_url_list">Endereços salvos</string>
     <string name="saver_url_name">Nome (opcional)</string>

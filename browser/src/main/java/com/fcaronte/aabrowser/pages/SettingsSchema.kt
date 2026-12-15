@@ -545,7 +545,8 @@ internal object SettingsSchema {
         val file = "saver_${screen}_file"
         val active = listOf(Cond(type, ne = "off"))
         val media = listOf(eq(type, "media"))
-        val rotating = media + eq(file, SaverSettings.ALL_FILES)
+        // Gira da solo: tutti i file, o tutti gli indirizzi (una condizione a parte: le condizioni di una riga sono in «e»)
+        val rotating = listOf(on("saver_${screen}_rotating"))
         val rows = listOf(
             Choice(
                 type, R.string.saver_type_label,
@@ -555,8 +556,8 @@ internal object SettingsSchema {
                 )
             ),
             Choice(
-                "saver_${screen}_url", R.string.saver_type_url, optionsData = "saver_url_options",
-                showIf = listOf(eq(type, "url"), on("saver_has_urls"))
+                "saver_${screen}_url", R.string.saver_file_label, optionsData = "saver_url_options",
+                showIf = listOf(eq(type, "url"), on("saver_has_url_choice"))
             ),
             Group(
                 "saver_${screen}_urls", R.string.saver_url_list, R.string.saver_url_desc,
@@ -588,6 +589,9 @@ internal object SettingsSchema {
                 buttons = true, showIf = rotating
             ),
             Switch("saver_${screen}_shuffle", R.string.saver_shuffle_label, showIf = rotating),
+            Switch("saver_${screen}_home_only", R.string.saver_home_only_label, R.string.saver_home_only_desc, showIf = active),
+            Buttons(buttons = listOf(Btn(R.string.saver_test, act = "saver_test_$screen")), showIf = active),
+            Switch("saver_${screen}_sound", R.string.saver_sound_label, R.string.saver_sound_desc, showIf = listOf(Cond(type, ne = "off"), Cond(type, ne = "dark"))),
             Choice(
                 "saver_${screen}_delay", R.string.saver_delay_label,
                 options = SaverSettings.DELAYS.map { Option(it.toString(), text = if (it < 60) "$it s" else "${it / 60} min") },

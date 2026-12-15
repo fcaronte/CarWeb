@@ -96,6 +96,19 @@ internal fun WideScreen.showHome() {
     if (wv.url == HomePage.BASE_URL) wv.reload() else wv.loadUrl(HomePage.BASE_URL)
 }
 
+/**
+ * L'utente va alla home (tasto, voce, tastiera): la pagina che suonava si chiude, quindi non è più da riprendere alla prossima
+ * apertura (prima restava salvata: la pagina che parte dalla home non segnala nessuna pausa, e il video ripartiva).
+ */
+internal fun WideScreen.goHome() {
+    if (AppSettings.wideResumeUrl.value.isNotEmpty()) {
+        AppSettings.setWideResumeUrl(carContext, "")
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i("ResumePoint", "wide: the user went home: resume forgotten")
+    }
+    com.fcaronte.aabrowser.voice.ResumeForget.cancel()
+    showHome()
+}
+
 internal fun WideScreen.isHome(): Boolean =
     lastUrl == HOME || webView?.url?.startsWith(HomePage.BASE_URL) == true
 

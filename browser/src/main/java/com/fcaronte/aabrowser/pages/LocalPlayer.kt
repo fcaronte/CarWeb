@@ -183,6 +183,7 @@ object LocalPlayer {
                 path.startsWith("/api/touchtest/") -> TouchTestApi.handle(context, path, url) ?: status(404, "Not Found")
                 path.startsWith("/api/settings/") -> SettingsApi.handle(context, path, url) ?: status(404, "Not Found")
                 // Comandi vocali: quello in attesa per la pagina che chiede, e cosa fare se non ha trovato niente
+                path.startsWith(SaverApi.CACHE_PATH) -> saverCached(context, path.removePrefix(SaverApi.CACHE_PATH), request)
                 path.startsWith(SaverApi.FILE_PATH) -> saverFile(context, path.removePrefix(SaverApi.FILE_PATH), request)
                 path == "/api/saver/weather" -> json(HomeApi.weather(context))
                 path == "/api/voice" -> json(MediaVoice.take(url.getQueryParameter("section")))
@@ -437,6 +438,14 @@ object LocalPlayer {
             else -> "image/jpeg"
         }
         return serveFile(context, Uri.fromFile(file), request, mime)
+    }
+
+    private fun saverCached(context: Context, name: String, request: WebResourceRequest): WebResourceResponse {
+        // Solo i nomi che fa la cache (esadecimale + estensione): niente percorsi
+        if (!Regex("[0-9a-f]{24}\\.(mp4|webm)").matches(name)) return status(404, "Not Found")
+        val file = java.io.File(java.io.File(context.cacheDir, "saver_video"), name)
+        if (!file.isFile) return status(404, "Not Found")
+        return serveFile(context, Uri.fromFile(file), request, if (name.endsWith("webm")) "video/webm" else "video/mp4")
     }
 
     private fun asset(context: Context, name: String, mime: String): WebResourceResponse =
