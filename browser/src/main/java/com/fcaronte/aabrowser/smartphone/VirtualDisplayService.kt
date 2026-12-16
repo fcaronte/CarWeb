@@ -15,6 +15,7 @@ import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
 import android.os.ParcelFileDescriptor
 import android.os.HandlerThread
 import android.os.IBinder
@@ -22,6 +23,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
+import android.system.Os
 import android.util.Log
 import android.view.Display
 import android.view.InputDevice
@@ -34,6 +36,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.Keep
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * Servizio nel processo di Shizuku, con i diritti dell'utente shell (uid 2000): quelli di "adb shell" e la tecnica
@@ -56,6 +60,36 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     constructor() : this(null)
 
     internal val context: Context = ShellContext(base ?: systemContext())
+
+    // Shizuku avviato con il root: il servizio nasce con uid 0, a cui com.android.shell non appartiene ("packageName must
+    // match the calling uid"). Binder dà come chiamante l'utente del thread principale, e setuid su Android cambia solo il
+    // thread che lo chiama: va fatto lì. In coda, così parte dopo che Shizuku ha ricevuto il servizio
+    private val userReady = CountDownLatch(1)
+
+    @Volatile
+    private var userNote = "pending"
+
+    init {
+        Handler(Looper.getMainLooper()).post {
+            userNote = dropRoot()
+            userReady.countDown()
+        }
+    }
+
+    @SuppressLint("DiscouragedPrivateApi")
+    private fun dropRoot(): String {
+        if (Process.myUid() != 0) return "uid ${Process.myUid()}"
+        return try {
+            val int = Int::class.javaPrimitiveType
+            // Prima il gruppo: senza root non si potrebbe più cambiare
+            Os::class.java.getMethod("setgid", int).invoke(null, SHELL_UID)
+            Os::class.java.getMethod("setuid", int).invoke(null, SHELL_UID)
+            "root->${Process.myUid()}"
+        } catch (error: Throwable) {
+            Log.w(TAG, "cannot leave root: ${describe(error)}")
+            "root (${refusal(error)})"
+        }
+    }
 
     internal class Entry(
         val display: VirtualDisplay,
@@ -108,6 +142,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         val decorations = nextDecorations
         nextDecorations = false
         if (width !in 1..MAX_SIDE || height !in 1..MAX_SIDE || dpi !in 60..1000) return "ERROR:invalid display size"
+        userReady.await(2, TimeUnit.SECONDS)
         return try {
             val sdk = Build.VERSION.SDK_INT
             // Prima l'insieme completo, poi si tolgono un passo alla volta i flag nuovi o che chiedono permessi
@@ -146,7 +181,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
                             extra != 0 -> "granted"
                             else -> "refused(${failure?.let { refusal(it) } ?: "unknown"})"
                         }
-                        val details = "flags=0x${flags.toString(16)} decorations=${if (decorations) "on" else "off"} secure=$secureNote orientation=[$orientation] keyboard=$keyboard"
+                        val details = "user=$userNote flags=0x${flags.toString(16)} decorations=${if (decorations) "on" else "off"} secure=$secureNote orientation=[$orientation] keyboard=$keyboard"
                         Log.i(TAG, "display $id ${width}x$height@$dpi $details")
                         // L'app mette i dettagli nel suo registro (questo processo non è nel registro che si condivide)
                         return "OK:$id;$details"
@@ -159,7 +194,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
                     }
                 }
             }
-            "ERROR:${failure?.let(::describe) ?: "createVirtualDisplay returned null"}"
+            "ERROR:${failure?.let(::describe) ?: "createVirtualDisplay returned null"} [$userNote]"
         } catch (error: Throwable) {
             Log.w(TAG, "createDisplay failed", error)
             "ERROR:${describe(error)}"
@@ -803,7 +838,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
 
         @SuppressLint("NewApi")
         override fun getAttributionSource(): AttributionSource =
-            AttributionSource.Builder(Process.myUid()).setPackageName(SHELL).build()
+            AttributionSource.Builder(SHELL_UID).setPackageName(SHELL).build()
 
         override fun getApplicationContext(): Context = this
     }
@@ -811,6 +846,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     companion object {
         const val TAG = "CarWebDisplayService"
         private const val SHELL = "com.android.shell"
+        const val SHELL_UID = 2000
         private const val ANDROID_AUTO = "com.google.android.projection.gearhead"
         private const val MAX_SIDE = 8192
 

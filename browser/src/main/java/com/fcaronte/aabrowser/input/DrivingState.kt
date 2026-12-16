@@ -6,12 +6,14 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.support.car.Car
 import android.support.car.CarConnectionCallback
+import android.support.car.CarInfoManager
 import android.support.car.hardware.CarSensorEvent
 import android.support.car.hardware.CarSensorManager
 import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.utils.DiagnosticLog
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
@@ -56,8 +58,36 @@ object DrivingState {
         event?.let(::onEvent)
     }
 
+    /** Il lato di guida che dichiara l'auto: true a destra, false a sinistra, null se non lo dice (centro, sconosciuto). */
+    @Volatile
+    var driverOnRight: Boolean? = null
+        private set
+
+    private fun readDriverSide(connectedCar: Car) {
+        var raw = "unavailable"
+        val side = try {
+            val position = connectedCar.getCarManager(CarInfoManager::class.java).driverPosition
+            raw = position.toString()
+            when (position) {
+                CarInfoManager.DRIVER_SIDE_LEFT -> false
+                CarInfoManager.DRIVER_SIDE_RIGHT -> true
+                else -> null
+            }
+        } catch (e: Exception) {
+            raw = e.javaClass.simpleName
+            null
+        } catch (e: LinkageError) {
+            raw = e.javaClass.simpleName
+            null
+        }
+        DiagnosticLog.i(TAG, "driver side: ${when (side) { true -> "right"; false -> "left"; null -> "unknown" }} (car says $raw)")
+        driverOnRight = side
+        notifyChanged()
+    }
+
     private val connectionCallback = object : CarConnectionCallback() {
         override fun onConnected(connectedCar: Car) {
+            readDriverSide(connectedCar)
             try {
                 val manager = connectedCar.getCarManager(CarSensorManager::class.java) ?: return
                 sensors = manager

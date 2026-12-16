@@ -28,16 +28,20 @@ internal fun WideScreen.layoutCustomView(view: View, pageLp: FrameLayout.LayoutP
     // toglie il dock con il tasto in alto a destra. La scelta «Sidebar al tocco» (il video sotto il dock) è stata tolta il
     // 15/11/2026: utente, «non ha più senso»
     if (dockVisible) {
-        if (isRtl) margins[2] = maxOf(margins[2], pageLp?.rightMargin ?: 0)
+        if (sidebarOnRight) margins[2] = maxOf(margins[2], pageLp?.rightMargin ?: 0)
         else margins[0] = maxOf(margins[0], pageLp?.leftMargin ?: 0)
     }
-    // Dock nascosto con la colonna di Android Auto a sinistra (orizzontale): il video si ferma al suo bordo, non va sotto di lei
-    // (utente, 15/12/2026); la pagina invece va sotto, per non lasciare il bordo nero
-    // Non dipende da hostButtonOnLeft: a 201 dpi la colonna (121 px) è sotto la soglia in dp di quel controllo (log del
-    // 15/12/2026, 1560x720) e il video le andava sotto
-    if (!dockVisible && !isRtl && surfaceWidth > surfaceHeight &&
-        leftInsetPx() >= surfaceWidth * WideScreen.LEFT_BUTTON_MIN_WIDTH
-    ) margins[0] = maxOf(margins[0], leftInsetPx())
+    // Barra di Android Auto a fianco (orizzontale): il video non le va mai sotto (utente, 15/12/2026). Dal lato del guidatore, a
+    // dock nascosto, si ferma dove si ferma la pagina (hostEdgePx): sotto il solo tasto (utente, 16/12/2026)
+    if (surfaceWidth >= surfaceHeight) {
+        for (right in listOf(false, true)) {
+            val inset = if (right) rightInsetPx() else leftInsetPx()
+            val driverSide = right == sidebarOnRight
+            if (!isHostBar(inset) || driverSide && dockVisible) continue
+            val index = if (right) 2 else 0
+            margins[index] = maxOf(margins[index], if (driverSide) hostEdgePx(inset) else inset)
+        }
+    }
     // Schermo diviso: il video riempie il pannello del browser e non copre l'app, che resta dov'è e si usa (utente,
     // 15/11/2026: «non deve coprire la split view»)
     if (virtualApp.isSplit) {
@@ -88,9 +92,15 @@ internal fun WideScreen.fullscreenMargins(area: Rect): IntArray {
         if (left <= sideBand) 0 else left,
         if (top <= surfaceHeight * APP_HOST_BAND_MAX_HEIGHT) 0 else top,
         if (right <= sideBand) 0 else right,
-        if (bottom <= edgeBand && area.bottom >= usualBottom && !(surfaceHeight > surfaceWidth && bottom > surfaceHeight * REAL_BOTTOM_PANEL_FRACTION_PORTRAIT)) 0 else bottom,
+        if (bottom <= edgeBand && !isHostBar(bottom) && area.bottom >= usualBottom && !(surfaceHeight > surfaceWidth && bottom > surfaceHeight * REAL_BOTTOM_PANEL_FRACTION_PORTRAIT)) 0 else bottom,
     )
 }
+
+/**
+ * La barra di Android Auto in basso (schermi quasi quadrati: 96 dp, come quella a sinistra): video e app si fermano lì,
+ * non è una fascia dei tasti (utente, 16/12/2026, 720x720). Il margine di 4 dp assorbe gli arrotondamenti ai vari DPI.
+ */
+internal fun WideScreen.isHostBar(px: Int): Boolean = px >= (WideScreen.HOST_RAIL_DP - 4) * surfaceScale()
 
 internal fun WideScreen.usualAreaKey(area: Rect): String = "${surfaceWidth}x$surfaceHeight ${area.left}-${area.right}"
 

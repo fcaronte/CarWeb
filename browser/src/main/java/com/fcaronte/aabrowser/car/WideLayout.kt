@@ -7,6 +7,7 @@ import com.fcaronte.aabrowser.car.WideScreen.Companion.APP_HOST_BAND_MAX_HEIGHT
 import com.fcaronte.aabrowser.car.WideScreen.Companion.TAG
 import com.fcaronte.aabrowser.car.WideScreen.Companion.LEFT_BUTTON_MIN_WIDTH
 import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_COLUMN_MIN_DP
+import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_RAIL_DP
 import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_BUTTON_CENTER
 import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_BUTTON_BOTTOM
 import com.fcaronte.aabrowser.car.WideScreen.Companion.BUTTON_BAND_MAX_WIDTH
@@ -178,6 +179,20 @@ internal fun WideScreen.bottomPanelPx(): Int {
     return if (inset > surfaceHeight * fraction) inset else 0
 }
 
+/**
+ * Da dove partono pagina, app e video a schermo intero con la sidebar nascosta, su uno schermo orizzontale con un margine di
+ * Android Auto dal lato del guidatore. Se è la colonna larga (barra più tasto obbligatorio) si parte dove finisce la barra e si passa sotto
+ * il solo tasto: da 0 si finiva sotto la barra (utente, 16/12/2026, DPI 100), dal bordo della colonna il tasto faceva da
+ * confine (stesso giorno). La barra è larga 96 dp a ogni DPI (registri: 60 px a 100, 84 a 140, 96 a 160, 121 a 201), la
+ * colonna col tasto circa 181. Se il margine è solo la barra si parte dal suo bordo.
+ */
+internal fun WideScreen.hostEdgePx(inset: Int): Int =
+    if (isHostColumn(inset)) (HOST_RAIL_DP * surfaceScale()).toInt() else inset
+
+/** Il margine è la colonna larga di Android Auto: barra più tasto obbligatorio. */
+internal fun WideScreen.isHostColumn(inset: Int): Boolean =
+    inset >= HOST_COLUMN_MIN_DP * surfaceScale() && inset <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH
+
 internal fun WideScreen.layoutVisibleArea() {
     val wv = webView ?: return
     val sb = sidebarContainerReference ?: return
@@ -191,7 +206,9 @@ internal fun WideScreen.layoutVisibleArea() {
 
     // Il dock in vista: la pagina parte dal suo bordo; nascosto, la pagina prende tutta l'area libera
     val fixed = dockVisible
-    val rtl = isRtl
+    val rtl = sidebarOnRight
+    // Il margine dal lato del guidatore (quello di barra e tasto di Android Auto, e della sidebar) e quello dall'altro lato
+    val nearAreaM = if (rtl) rightAreaM else leftAreaM
 
     // Debug DPI: con DPI bassi su Android Auto, il tasto obbligatorio può finire a sinistra
     // (leftAreaM > rightAreaM) anche se la lingua non è RTL. Ma la sidebar NON si sposta:
@@ -214,19 +231,15 @@ internal fun WideScreen.layoutVisibleArea() {
     // Quando buttonOnLeft=true, il sidebar inizia a 0 per coprire l'area del tasto
     // Con il tasto a sinistra e senza un pannello vero a fianco (solo la fascia stretta) tutto parte da 0: il tasto sta sopra
     // la UI. Con un pannello (la Wide accanto al player di Android Auto) si parte dal suo bordo
-    val leftBase = if (buttonOnLeft && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH) 0 else leftAreaM
+    val nearBase = if (buttonOnLeft && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH) 0 else nearAreaM
     // Barra flottante e tasto di Android Auto nello stesso margine: la sidebar, della sua misura, sta sotto il tasto
-    val underHostButton = fixed && !rtl && !portrait && leftAreaM >= HOST_COLUMN_MIN_DP * surfaceScale() &&
-        leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH
+    val underColumn = !portrait && isHostColumn(nearAreaM)
+    val underHostButton = fixed && underColumn
     // A sinistra: in verticale come sopra; in orizzontale nella colonna della barra flottante, anche a dock nascosto
-    hostButtonOnLeft = buttonOnLeft || (!rtl && !portrait && leftAreaM >= HOST_COLUMN_MIN_DP * surfaceScale() &&
-        leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH)
-    val hostButtonBottom = if (underHostButton) (leftAreaM * HOST_BUTTON_BOTTOM).toInt() else 0
-    val sidebarEdge = when {
-        rtl -> rightAreaM
-        underHostButton -> ((leftAreaM * HOST_BUTTON_CENTER).toInt() - sidebarWidthPx / 2).coerceAtLeast(0)
-        else -> leftBase
-    }
+    hostButtonOnLeft = buttonOnLeft || (!rtl && underColumn)
+    val hostButtonBottom = if (underHostButton) (nearAreaM * HOST_BUTTON_BOTTOM).toInt() else 0
+    val sidebarEdge =
+        if (underHostButton) ((nearAreaM * HOST_BUTTON_CENTER).toInt() - sidebarWidthPx / 2).coerceAtLeast(0) else nearBase
 
     val layoutLine = "layout raw=$visibleArea surface=${surfaceWidth}x$surfaceHeight " +
             "stable=$stableArea rawRight=${rawRightInsetPx()} reserveL=${buttonsReserveLeft()} reserveR=${buttonsReserveRight()} -> left=$leftAreaM right=$rightAreaM " +
@@ -274,13 +287,11 @@ internal fun WideScreen.layoutVisibleArea() {
             lp.rightMargin = rightAreaM
         }
     } else {
-        // Sidebar nascosta: se tasto a sinistra per DPI bassi, WebView parte da 0 per evitare bordo nero
-        // Non aggiungere sidebarWidthPx perché il sidebar è nascosto
-        // Orizzontale con la colonna di Android Auto a sinistra (tasto obbligatorio, grafica nuova): la pagina sta anche sotto la
-        // colonna, altrimenti dietro il tasto si vede il bordo nero (utente, 15/12/2026)
-        val underHostColumn = hostButtonOnLeft && !portrait && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH
-        lp.leftMargin = if (rtl) leftAreaM else if (underHostColumn) 0 else leftBase
-        lp.rightMargin = rightAreaM
+        // Sidebar nascosta: con la colonna di Android Auto la pagina passa sotto il solo tasto (hostEdgePx); in verticale con il
+        // tasto a sinistra parte da 0, per non lasciare il bordo nero
+        val nearMargin = if (underColumn) hostEdgePx(nearAreaM) else nearBase
+        lp.leftMargin = if (rtl) leftAreaM else nearMargin
+        lp.rightMargin = if (rtl) nearMargin else rightAreaM
     }
     lp.topMargin = 0
     // La parte bassa che l'host usa per altro (layout verticale di Android Auto): la pagina finisce dove inizia
@@ -294,11 +305,12 @@ internal fun WideScreen.layoutVisibleArea() {
     // di quella dei tasti (una chiamata in corso), come per il video a schermo intero
     val rawMargins = visibleArea?.takeUnless { it.isEmpty }?.let { fullscreenMargins(it) } ?: IntArray(4)
     val bigBandV = surfaceHeight * APP_HOST_BAND_MAX_HEIGHT
+    val nearApp = if (underHostButton) sidebarEdge else if (!fixed && underColumn) hostEdgePx(nearAreaM) else nearBase
     val appMargins = intArrayOf(
-        if (rtl) leftAreaM else if (underHostButton) sidebarEdge else leftBase,
+        if (rtl) leftAreaM else nearApp,
         if (rawMargins[1] > bigBandV) rawMargins[1] else 0,
-        rightAreaM,
-        if (rawMargins[3] > bigBandV) rawMargins[3] else 0,
+        if (rtl) nearApp else rightAreaM,
+        if (rawMargins[3] > bigBandV || isHostBar(rawMargins[3])) rawMargins[3] else 0,
     )
     // Il salvaschermo copre l'area di CarWeb (sidebar compresa), mai i pannelli di Android Auto a fianco o sotto
     saver.setMargins(appMargins[0], appMargins[1], appMargins[2], maxOf(appMargins[3], bottomPanelPx()))
@@ -366,8 +378,17 @@ internal fun WideScreen.layoutVisibleArea() {
     val barIcon = minOf((SIDEBAR_ICON_DP * sidebarSizeScale() * surfaceScale()).toInt(), sidebarWidthPx)
     fun place(app: WideVirtualApp, margins: IntArray) {
         val barUnderHostButton = buttonOnLeft && !rtl && margins[0] < surfaceWidth * BUTTON_BAND_MAX_WIDTH ||
-            underHostButton && margins[0] < leftAreaM
-        app.setTopOffset(if (!barUnderHostButton) 0 else if (underHostButton) hostButtonBottom else barIcon + 24)
+            underHostButton && margins[if (rtl) 2 else 0] < nearAreaM
+        // Guida a destra, barra dell'app sul bordo destro (dock nascosto): parte sotto il tasto in alto a destra
+        val barUnderTopButton = rtl && !underHostButton && margins[2] <= nearAreaM
+        app.setTopOffset(
+            when {
+                barUnderTopButton -> (hostTopStripPx() - margins[1]).coerceAtLeast(0)
+                !barUnderHostButton -> 0
+                underHostButton -> hostButtonBottom
+                else -> barIcon + 24
+            }
+        )
         app.layout(leftPx = margins[0], topPx = margins[1], rightPx = margins[2], bottomPx = margins[3])
     }
     virtualApp.fillsPane = false

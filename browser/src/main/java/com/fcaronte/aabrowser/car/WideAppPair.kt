@@ -86,7 +86,7 @@ internal fun WideScreen.createVirtualApp(): WideVirtualApp {
             handler.post { CarToast.makeText(carContext, text, CarToast.LENGTH_LONG).show() }
         }
 
-        override fun isRtl(): Boolean = this@createVirtualApp.isRtl
+        override fun barOnRight(): Boolean = this@createVirtualApp.sidebarOnRight
 
         override fun onFocusChanged() {
             handler.post { updateFocusMark() }

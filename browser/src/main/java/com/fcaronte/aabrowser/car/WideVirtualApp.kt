@@ -89,7 +89,7 @@ class WideVirtualApp(
         fun message(text: String)
 
         /** Lingua scritta da destra a sinistra: la barra sta a destra e l'app comincia prima. */
-        fun isRtl(): Boolean
+        fun barOnRight(): Boolean
 
         /** Nello schermo diviso cambia il pannello che riceve scorrimenti e Indietro: il segno sul pannello si sposta. */
         fun onFocusChanged()
@@ -228,7 +228,8 @@ class WideVirtualApp(
             gravity = Gravity.CENTER
             textSize = 20f
             setTextColor(Color.WHITE)
-            setPadding(pad + sidebarWidthPx, pad, pad, pad)
+            val right = callbacks.barOnRight()
+            setPadding(if (right) pad else pad + sidebarWidthPx, pad, if (right) pad + sidebarWidthPx else pad, pad)
             visibility = View.GONE
         }
         frame.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
@@ -264,7 +265,7 @@ class WideVirtualApp(
             close()
             callbacks.onClosedByUser()
         }
-        frame.addView(bar, FrameLayout.LayoutParams(sidebarWidthPx, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.START))
+        frame.addView(bar, FrameLayout.LayoutParams(sidebarWidthPx, ViewGroup.LayoutParams.MATCH_PARENT, barGravity()))
 
         layer = frame
         textureView = texture
@@ -294,7 +295,8 @@ class WideVirtualApp(
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(Color.BLACK)
-            setPadding(pad + sidebarWidthPx, pad, pad, pad)
+            val right = callbacks.barOnRight()
+            setPadding(if (right) pad else pad + sidebarWidthPx, pad, if (right) pad + sidebarWidthPx else pad, pad)
             visibility = View.GONE
         }
         fun text(size: Float, color: Int) = TextView(ctx).apply {
@@ -717,20 +719,41 @@ class WideVirtualApp(
         val split = splitWanted && !fillsPane
         val width = if (split && !stacked && available > 0 && height > 0) VirtualSplit.displayWidth(available, height) else ViewGroup.LayoutParams.MATCH_PARENT
         // Il display sta attaccato alla barra: l'eventuale banda nera resta sul bordo dello schermo e non in mezzo (utente, foto dello
-        // schermo diviso, 15/11/2026). In RTL resta al centro come prima
-        val rtl = callbacks.isRtl()
+        // schermo diviso, 15/11/2026). Con la barra a destra, a specchio
+        val right = callbacks.barOnRight()
+        placeBar()
         val gravity = if (width == ViewGroup.LayoutParams.MATCH_PARENT) FrameLayout.LayoutParams.UNSPECIFIED_GRAVITY
-        else if (rtl) Gravity.CENTER_HORIZONTAL else Gravity.START
-        if (params.marginStart != offset || params.width != width || params.height != ViewGroup.LayoutParams.MATCH_PARENT || params.gravity != gravity) {
-            params.marginStart = offset
+        else if (right) Gravity.RIGHT else Gravity.LEFT
+        if (params.sideMargin(right) != offset || params.width != width || params.height != ViewGroup.LayoutParams.MATCH_PARENT || params.gravity != gravity) {
+            params.setSideMargin(right, offset)
             params.width = width
             params.height = ViewGroup.LayoutParams.MATCH_PARENT
             params.gravity = gravity
             texture.layoutParams = params
         }
         // Nei tocchi: l'app comincia dopo la barra solo se la barra sta a sinistra, e dopo la banda nera che la centra
-        val shift = if (width == ViewGroup.LayoutParams.MATCH_PARENT || !rtl) 0 else (available - width) / 2
-        appOffset = (if (callbacks.isRtl()) 0 else offset) + shift
+        val shift = if (width == ViewGroup.LayoutParams.MATCH_PARENT || !right) 0 else available - width
+        appOffset = (if (right) 0 else offset) + shift
+    }
+
+    private fun barGravity(): Int = if (callbacks.barOnRight()) Gravity.RIGHT else Gravity.LEFT
+
+    /** La barra dell'app dal lato della sidebar (il lato di guida può arrivare dopo che la vista è nata). */
+    private fun placeBar() {
+        val bar = sidebar ?: return
+        val params = bar.layoutParams as? FrameLayout.LayoutParams ?: return
+        if (params.gravity != barGravity()) {
+            params.gravity = barGravity()
+            bar.layoutParams = params
+        }
+    }
+
+    private fun FrameLayout.LayoutParams.sideMargin(right: Boolean): Int = if (right) rightMargin else leftMargin
+
+    // Assoluti (mai marginStart, che segue la lingua): il margine va dal lato della barra, l'altro si azzera
+    private fun FrameLayout.LayoutParams.setSideMargin(right: Boolean, margin: Int) {
+        leftMargin = if (right) 0 else margin
+        rightMargin = if (right) margin else 0
     }
 
     /**
@@ -742,16 +765,17 @@ class WideVirtualApp(
     private fun applyMirrorDock() {
         val texture = textureView ?: return
         val params = texture.layoutParams as? FrameLayout.LayoutParams ?: return
-        // marginStart si gira da sola sul lato giusto in RTL (come applySessionDock): niente calcolo manuale qui
+        val right = callbacks.barOnRight()
+        placeBar()
         val offset = if (sidebarVisible) barWidth else 0
         val availableW = ((layer?.width ?: 0) - offset).coerceAtLeast(0)
         val availableH = (layer?.height ?: 0).coerceAtLeast(0)
         if (availableW <= 0 || availableH <= 0) {
-            if (params.marginStart != offset || params.width != ViewGroup.LayoutParams.MATCH_PARENT || params.height != ViewGroup.LayoutParams.MATCH_PARENT) {
-                params.marginStart = offset
+            if (params.sideMargin(right) != offset || params.width != ViewGroup.LayoutParams.MATCH_PARENT || params.height != ViewGroup.LayoutParams.MATCH_PARENT) {
+                params.setSideMargin(right, offset)
                 params.width = ViewGroup.LayoutParams.MATCH_PARENT
                 params.height = ViewGroup.LayoutParams.MATCH_PARENT
-                params.gravity = Gravity.TOP or Gravity.START
+                params.gravity = Gravity.TOP or Gravity.LEFT
                 texture.layoutParams = params
             }
             return
@@ -760,8 +784,8 @@ class WideVirtualApp(
         val scale = if (targetW > 0 && targetH > 0) minOf(availableW.toFloat() / targetW, availableH.toFloat() / targetH) else 1f
         val width = (targetW * scale).toInt().coerceAtLeast(1).coerceAtMost(availableW)
         val height = (targetH * scale).toInt().coerceAtLeast(1).coerceAtMost(availableH)
-        if (params.marginStart != offset || params.width != width || params.height != height || params.gravity != Gravity.CENTER) {
-            params.marginStart = offset
+        if (params.sideMargin(right) != offset || params.width != width || params.height != height || params.gravity != Gravity.CENTER) {
+            params.setSideMargin(right, offset)
             params.width = width
             params.height = height
             params.gravity = Gravity.CENTER

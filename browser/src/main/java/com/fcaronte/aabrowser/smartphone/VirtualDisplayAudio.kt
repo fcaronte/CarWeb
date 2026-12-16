@@ -17,7 +17,7 @@ internal fun VirtualDisplayService.startSubmixCapture(sampleRate: Int, channels:
         override fun getPackageName() = "com.android.shell"
         override fun getOpPackageName() = "com.android.shell"
         override fun getAttributionSource(): android.content.AttributionSource =
-            android.content.AttributionSource.Builder(android.os.Process.myUid()).setPackageName("com.android.shell").build()
+            android.content.AttributionSource.Builder(VirtualDisplayService.SHELL_UID).setPackageName("com.android.shell").build()
     }
     val format = android.media.AudioFormat.Builder()
         .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)

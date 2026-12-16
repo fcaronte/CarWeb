@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.car
 import com.fcaronte.aabrowser.car.WideScreen.ButtonsReserve
+import com.fcaronte.aabrowser.car.WideScreen.Companion.APP_HOST_BAND_MAX_HEIGHT
 import com.fcaronte.aabrowser.car.WideScreen.Companion.SIDEBAR_MIN_EDGE_PX
 import com.fcaronte.aabrowser.car.WideScreen.Companion.SIDEBAR_MIN_GAP_PX
 import com.fcaronte.aabrowser.car.WideScreen.Companion.TAG
@@ -43,8 +44,8 @@ internal fun WideScreen.layoutSidebar(
     sb.layoutParams = FrameLayout.LayoutParams(
         painted + width, surfaceHeight.coerceAtLeast(1)
     ).apply {
-        gravity = Gravity.TOP or (if (rtl) Gravity.END else Gravity.START)
-        if (underHostButton) leftMargin = edgeInset
+        gravity = Gravity.TOP or (if (rtl) Gravity.RIGHT else Gravity.LEFT)
+        if (underHostButton) { if (rtl) rightMargin = edgeInset else leftMargin = edgeInset }
     }
     if (rtl) sb.setPadding(0, 0, painted, 0) else sb.setPadding(painted, 0, 0, 0)
 
@@ -65,9 +66,13 @@ internal fun WideScreen.layoutSidebar(
     val buttonOffset = when {
         underHostButton -> (hostButtonBottom - edge).coerceAtLeast(0)
         buttonOnLeft && !rtl -> icon + 24
+        // Sidebar a destra (guida a destra): il tasto in alto a destra le sta sopra, i tasti partono sotto la sua fascia
+        // (utente, 16/12/2026)
+        rtl -> (hostTopStripPx() - edge).coerceAtLeast(0)
         else -> 0
     }
-    val bottomOffset = if (underHostButton) 0 else buttonOffset
+    // Solo a sinistra la colonna resta centrata (stesso spazio anche in basso): a destra si toglie solo quello in alto
+    val bottomOffset = if (underHostButton || rtl) 0 else buttonOffset
     // I tasti restano della loro misura (si stringe solo lo spazio, fino a un quarto): quelli che non ci stanno vanno
     // nella seconda colonna del ⋯
     val tightGap = (gap / 4).coerceAtLeast(SIDEBAR_MIN_GAP_PX)
@@ -114,6 +119,12 @@ internal fun WideScreen.layoutSidebar(
  * no. Prima valeva per tutte e partiva da 76 px: in split la pagina finiva 76 px sotto il player.
  * Disposizione mai vista: nessuna fascia, la pagina non va mai sotto la UI dell'host.
  */
+/** La fascia alta dell'host, dove sta il tasto obbligatorio in alto a destra; 0 se non c'è (o è un pannello, non una fascia). */
+internal fun WideScreen.hostTopStripPx(): Int {
+    val top = (stableArea ?: visibleArea)?.takeUnless { it.isEmpty }?.top ?: return 0
+    return if (top <= surfaceHeight * APP_HOST_BAND_MAX_HEIGHT) top.coerceAtLeast(0) else 0
+}
+
 internal fun WideScreen.learnButtonsReserve() {
     val v = visibleArea ?: return
     val st = stableArea ?: return

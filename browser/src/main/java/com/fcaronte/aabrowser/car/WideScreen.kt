@@ -197,6 +197,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // contiene la barra flottante e accanto il tasto obbligatorio. La sidebar va nella colonna del tasto, sotto di lui:
         // centrata a questa frazione del margine, con i tasti che partono da quest'altra (in proporzione al margine)
         const val HOST_COLUMN_MIN_DP = 120
+        const val HOST_RAIL_DP = 96
         const val HOST_BUTTON_CENTER = 0.72f
         const val HOST_BUTTON_BOTTOM = 0.5f
 
@@ -228,8 +229,12 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // Il dock (la sidebar a sinistra): una sola modalità, sempre presente. L'unico tasto che Android Auto vuole in alto a
     // destra lo mostra o lo nasconde, insieme alla barra dell'app del telefono se ce n'è una aperta. Vale per questa apertura
     internal var dockVisible = true
-    internal val isRtl: Boolean
-        get() = carContext.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+    // La sidebar sta dal lato del guidatore detto dall'auto (dove Android Auto mette la sua barra); se l'auto non lo dice,
+    // decide il verso della lingua, come prima
+    internal val sidebarOnRight: Boolean
+        get() = DrivingState.driverOnRight
+            ?: (carContext.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL)
+    private var placedSidebarOnRight: Boolean? = null
 
     // Testi nella lingua dell'app: Android Auto passa alla Wide la configurazione dell'auto, con la lingua del telefono
     private var stringsCache: Pair<Configuration, Context>? = null
@@ -319,7 +324,15 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     internal var passengerKeyboard: WidePassengerKeyboard? = null
     internal var driveLockReference: FrameLayout? = null
     internal var driveLockCardReference: LinearLayout? = null
-    private val driveStateListener: () -> Unit = { applyDriveLock() }
+    private val driveStateListener: () -> Unit = {
+        applyDriveLock()
+        // Il lato di guida arriva dopo il collegamento: la disposizione si rifà solo se cambia
+        val right = sidebarOnRight
+        if (placedSidebarOnRight != right) {
+            placedSidebarOnRight = right
+            applyVisibleArea()
+        }
+    }
 
     // Indietro dell'auto con la tastiera passeggero aperta: la chiude, come quella di Android Auto
     internal val closeKeyboardOnBack = object : OnBackPressedCallback(false) {
@@ -995,7 +1008,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         webView?.evaluateJavascript("window.__lastTouchX = $x; window.__lastTouchY = $y;", null)
 
         val fixed = dockVisible
-        val rtl = isRtl
+        val rtl = sidebarOnRight
         val sb = sidebarContainerReference
 
         if (fixed && sb != null && sb.isVisible && sb.width > 0) {
