@@ -1,0 +1,7 @@
+• Preferiti: «Nascondi indirizzo»: nel modulo di un preferito, la home mostra l'indirizzo sfocato (per esempio quello di casa). Nel modulo resta visibile.
+• YouTube: AdBlock acceso di serie: salta le pubblicità; chi l'aveva già acceso o spento ritrova la sua scelta.
+• Wide, tasto di Android Auto a sinistra: niente più bordo nero accanto al tasto, e titoli e icone delle pagine di CarWeb non ci finiscono più sotto. Sistemato anche con il layout vecchio di Android Auto.
+• Wide, DPI bassi e schermi quadrati: pagine, video a schermo intero e app non vanno più sotto la barra di Android Auto, di lato o in basso.
+• Guida a destra: la Wide si mette a specchio, seguendo il lato di guida indicato dall'auto.
+• Corretto: le pagine di CarWeb nella Wide a volte si aprivano ingrandite la prima volta.
+• Corretto: con Shizuku avviato con il root, le app del telefono non si aprivano.

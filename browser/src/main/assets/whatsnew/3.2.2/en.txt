@@ -1,0 +1,7 @@
+• Favorites: "Hide address": in a favorite's form, the home shows the address blurred (your home server's, for example). The form still shows it.
+• YouTube: AdBlock on by default: it skips the ads; if you had already turned it on or off, your choice stays.
+• Wide, Android Auto button on the left: no more black border next to the button, and the titles and icons of CarWeb pages no longer end up under it. Fixed with the old Android Auto layout too.
+• Wide, low DPI and square screens: pages, fullscreen video and apps no longer go under the Android Auto bar, at the side or at the bottom.
+• Right-hand drive: the Wide is mirrored, following the driving side reported by the car.
+• Fixed: CarWeb pages in the Wide sometimes opened zoomed in the first time.
+• Fixed: with Shizuku started with root, phone apps did not open.
