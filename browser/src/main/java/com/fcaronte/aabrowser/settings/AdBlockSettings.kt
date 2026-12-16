@@ -19,7 +19,7 @@ object AdBlockSettings {
     private val _isEnabled = mutableStateOf(true)
     val isEnabled: State<Boolean> = _isEnabled
 
-    private val _isYouTubeEnabled = mutableStateOf(false)
+    private val _isYouTubeEnabled = mutableStateOf(true)
     val isYouTubeEnabled: State<Boolean> = _isYouTubeEnabled
 
     // Rimozione anticipata (dati del player, AdBlockJavascript.getYouTubeAdPruneScript). Spenta di serie: con le
@@ -37,7 +37,7 @@ object AdBlockSettings {
     fun init(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         _isEnabled.value = prefs.getBoolean(KEY_ENABLED, true)
-        _isYouTubeEnabled.value = prefs.getBoolean(KEY_YOUTUBE_ENABLED, false)
+        _isYouTubeEnabled.value = prefs.getBoolean(KEY_YOUTUBE_ENABLED, true)
         _isYouTubePruneEnabled.value = prefs.getBoolean(KEY_YOUTUBE_PRUNE, false)
         _listKey.value = prefs.getString(KEY_LIST, null) ?: AdBlockLists.DEFAULT_KEY
         _customListUrl.value = prefs.getString(KEY_LIST_URL, null).orEmpty()

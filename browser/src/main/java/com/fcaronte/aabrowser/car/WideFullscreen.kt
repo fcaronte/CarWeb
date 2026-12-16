@@ -37,7 +37,7 @@ internal fun WideScreen.layoutCustomView(view: View, pageLp: FrameLayout.LayoutP
         for (right in listOf(false, true)) {
             val inset = if (right) rightInsetPx() else leftInsetPx()
             val driverSide = right == sidebarOnRight
-            if (!isHostBar(inset) || driverSide && dockVisible) continue
+            if (!isHostBar(inset) && !(driverSide && isOldLayoutButtonColumn(inset)) || driverSide && dockVisible) continue
             val index = if (right) 2 else 0
             margins[index] = maxOf(margins[index], if (driverSide) hostEdgePx(inset) else inset)
         }

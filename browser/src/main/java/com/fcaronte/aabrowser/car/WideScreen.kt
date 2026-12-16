@@ -200,6 +200,9 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         const val HOST_RAIL_DP = 96
         const val HOST_BUTTON_CENTER = 0.72f
         const val HOST_BUTTON_BOTTOM = 0.5f
+        // La colonna del solo tasto (layout vecchio): bordo destro e fondo del tasto, in frazione della sua larghezza
+        const val LONE_BUTTON_RIGHT = 0.85f
+        const val LONE_BUTTON_BOTTOM = 0.85f
 
         // Sidebar fissa alla dimensione 100% (AppSettings.wideSidebarSize)
         const val SIDEBAR_WIDTH_DP = 52

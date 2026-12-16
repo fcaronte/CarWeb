@@ -12,6 +12,8 @@ import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_BUTTON_CENTER
 import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_BUTTON_BOTTOM
 import com.fcaronte.aabrowser.car.WideScreen.Companion.BUTTON_BAND_MAX_WIDTH
 import com.fcaronte.aabrowser.car.WideScreen.Companion.HOST_BUTTON_ZONE_PX
+import com.fcaronte.aabrowser.car.WideScreen.Companion.LONE_BUTTON_BOTTOM
+import com.fcaronte.aabrowser.car.WideScreen.Companion.LONE_BUTTON_RIGHT
 import com.fcaronte.aabrowser.car.WideScreen.Companion.SIDEBAR_ICON_DP
 import android.graphics.Rect
 import android.util.Log
@@ -186,8 +188,36 @@ internal fun WideScreen.bottomPanelPx(): Int {
  * confine (stesso giorno). La barra è larga 96 dp a ogni DPI (registri: 60 px a 100, 84 a 140, 96 a 160, 121 a 201), la
  * colonna col tasto circa 181. Se il margine è solo la barra si parte dal suo bordo.
  */
-internal fun WideScreen.hostEdgePx(inset: Int): Int =
-    if (isHostColumn(inset)) (HOST_RAIL_DP * surfaceScale()).toInt() else inset
+internal fun WideScreen.hostEdgePx(inset: Int): Int = when {
+    isOldLayoutButtonColumn(inset) -> 0
+    isHostColumn(inset) -> (HOST_RAIL_DP * surfaceScale()).toInt()
+    else -> inset
+}
+
+/**
+ * Il margine a fianco è la colonna del solo tasto del layout vecchio di Android Auto (la sua barra è fuori dalla superficie)?
+ * La sidebar ci sta dentro sotto il tasto, e a sidebar nascosta ci si passa sotto. Sul layout nuovo è sempre falso.
+ */
+internal fun WideScreen.isOldLayoutButtonColumn(inset: Int): Boolean {
+    if (surfaceWidth < surfaceHeight) return false
+    if (inset < surfaceWidth * LEFT_BUTTON_MIN_WIDTH || inset > surfaceWidth * LEFT_BUTTON_MAX_WIDTH) return false
+    val area = (stableArea ?: visibleArea)?.takeUnless { it.isEmpty } ?: return false
+    val scale = surfaceScale()
+    return isOldLayoutFrame((surfaceWidth - area.right) / scale, (surfaceHeight - area.bottom) / scale) &&
+        isLoneButtonColumn(inset / scale, area.top / scale)
+}
+
+/**
+ * La cornice che Android Auto lascia a destra e in basso dice quale layout è (registri di un utente, 16/12/2026): nel nuovo è
+ * di 7-9 dp a ogni DPI, nel vecchio di 11-20 dp. Si prende la più piccola delle due: l'altra può essere un pannello.
+ */
+internal fun isOldLayoutFrame(rightDp: Float, bottomDp: Float): Boolean = minOf(rightDp, bottomDp) in 10.5f..24f
+
+/**
+ * Nel layout vecchio: oltre 40 dp in alto c'è la fascia del tasto (il tasto è lì e a fianco c'è solo la cornice); altrimenti il
+ * margine a fianco, fino a 150 dp (101-120 nei registri), è la colonna del tasto.
+ */
+internal fun isLoneButtonColumn(widthDp: Float, topDp: Float): Boolean = topDp < 40f && widthDp < 150f
 
 /** Il margine è la colonna larga di Android Auto: barra più tasto obbligatorio. */
 internal fun WideScreen.isHostColumn(inset: Int): Boolean =
@@ -253,7 +283,9 @@ internal fun WideScreen.layoutVisibleArea() {
     val portrait = surfaceHeight > surfaceWidth
     // In orizzontale con il layout vecchio di Android Auto (la sua barra fuori dalla superficie) a sinistra resta a volte la
     // colonna del solo tasto, più stretta della barra flottante (utente, 16/12/2026): a sidebar nascosta vale come in verticale
-    val loneButton = !portrait && !fixed && !isHostBar(leftAreaM) &&
+    // Layout vecchio di Android Auto: la colonna del solo tasto (più sotto le misure per la sidebar)
+    val loneColumn = isOldLayoutButtonColumn(nearAreaM)
+    val loneButton = loneColumn && !fixed || !portrait && !fixed && !isHostBar(leftAreaM) &&
         leftAreaM >= surfaceWidth * LEFT_BUTTON_MIN_WIDTH && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH
     val buttonOnLeft = !rtl && (loneButton || portrait && (
         // La fascia dei tasti (imparata o ricordata) sta a sinistra...
@@ -270,12 +302,18 @@ internal fun WideScreen.layoutVisibleArea() {
     val nearBase = if (buttonOnLeft && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH) 0 else nearAreaM
     // Barra flottante e tasto di Android Auto nello stesso margine: la sidebar, della sua misura, sta sotto il tasto
     val underColumn = !portrait && isHostColumn(nearAreaM)
-    val underHostButton = fixed && underColumn
+    val underHostButton = fixed && (underColumn || loneColumn)
     // A sinistra: in verticale come sopra; in orizzontale nella colonna della barra flottante, anche a dock nascosto
-    hostButtonOnLeft = buttonOnLeft || (!rtl && underColumn)
-    val hostButtonBottom = if (underHostButton) (nearAreaM * HOST_BUTTON_BOTTOM).toInt() else 0
-    val sidebarEdge =
-        if (underHostButton) ((nearAreaM * HOST_BUTTON_CENTER).toInt() - sidebarWidthPx / 2).coerceAtLeast(0) else nearBase
+    hostButtonOnLeft = buttonOnLeft || (!rtl && (underColumn || loneColumn))
+    // Il tasto di Android Auto non fa mai da barra (utente, 16/12/2026): nel layout vecchio la sidebar sta attaccata alla barra di
+    // Android Auto (bordo della superficie) e la pagina alla sidebar, il tasto sta sopra a entrambe; si spostano solo i comandi
+    val buttonBottom = if (loneColumn) LONE_BUTTON_BOTTOM else HOST_BUTTON_BOTTOM
+    val hostButtonBottom = if (underHostButton) (nearAreaM * buttonBottom).toInt() else 0
+    val sidebarEdge = when {
+        underHostButton && loneColumn -> 0
+        underHostButton -> ((nearAreaM * HOST_BUTTON_CENTER).toInt() - sidebarWidthPx / 2).coerceAtLeast(0)
+        else -> nearBase
+    }
 
     val layoutLine = "layout raw=$visibleArea surface=${surfaceWidth}x$surfaceHeight " +
             "stable=$stableArea rawRight=${rawRightInsetPx()} reserveL=${buttonsReserveLeft()} reserveR=${buttonsReserveRight()} -> left=$leftAreaM right=$rightAreaM " +
@@ -314,7 +352,7 @@ internal fun WideScreen.layoutVisibleArea() {
     } else {
         // Sidebar nascosta: con la colonna di Android Auto la pagina passa sotto il solo tasto (hostEdgePx); in verticale con il
         // tasto a sinistra parte da 0, per non lasciare il bordo nero
-        val nearMargin = if (underColumn) hostEdgePx(nearAreaM) else nearBase
+        val nearMargin = if (underColumn || loneColumn) hostEdgePx(nearAreaM) else nearBase
         lp.leftMargin = if (rtl) leftAreaM else nearMargin
         lp.rightMargin = if (rtl) nearMargin else rightAreaM
     }
@@ -324,7 +362,9 @@ internal fun WideScreen.layoutVisibleArea() {
     wv.layoutParams = lp
     wv.requestLayout()
     // La pagina sa quanto il tasto di Android Auto le copre a sinistra e si scosta (utente, 16/12/2026)
-    hostButtonCoverPx = if (!rtl && !fixed && hostButtonOnLeft) (nearAreaM - lp.leftMargin).coerceAtLeast(0) else 0
+    // Con la sidebar in vista conta solo nel layout vecchio: lì il tasto sporge sulla pagina accanto alla sidebar
+    val buttonEnd = if (loneColumn && fixed) (nearAreaM * LONE_BUTTON_RIGHT).toInt() else nearAreaM
+    hostButtonCoverPx = if (!rtl && hostButtonOnLeft && (!fixed || loneColumn)) (buttonEnd - lp.leftMargin).coerceAtLeast(0) else 0
     pageButtonOnLeft = buttonOnLeft
     publishPageLayout()
     if (pairMode) layoutPair(lp.leftMargin, lp.rightMargin, lp.topMargin, lp.bottomMargin)
@@ -334,7 +374,7 @@ internal fun WideScreen.layoutVisibleArea() {
     // di quella dei tasti (una chiamata in corso), come per il video a schermo intero
     val rawMargins = visibleArea?.takeUnless { it.isEmpty }?.let { fullscreenMargins(it) } ?: IntArray(4)
     val bigBandV = surfaceHeight * APP_HOST_BAND_MAX_HEIGHT
-    val nearApp = if (underHostButton) sidebarEdge else if (!fixed && underColumn) hostEdgePx(nearAreaM) else nearBase
+    val nearApp = if (underHostButton) sidebarEdge else if (!fixed && (underColumn || loneColumn)) hostEdgePx(nearAreaM) else nearBase
     val appMargins = intArrayOf(
         if (rtl) leftAreaM else nearApp,
         if (rawMargins[1] > bigBandV) rawMargins[1] else 0,
