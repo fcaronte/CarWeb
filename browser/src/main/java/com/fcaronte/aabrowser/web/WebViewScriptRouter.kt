@@ -14,6 +14,7 @@ import com.fcaronte.aabrowser.adblock.AdBlockHost
 import com.fcaronte.aabrowser.adblock.AdBlockJavascript
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.player.AudioBoost
+import com.fcaronte.aabrowser.car.HomePage
 import com.fcaronte.aabrowser.pages.LocalPlayer
 
 object WebViewScriptRouter {
@@ -296,7 +297,12 @@ object WebViewScriptRouter {
 
                 val needsDesktop = isDesktopMode || isDesktopRequired(urlString)
                 val targetScale = if (needsDesktop) desktopScale else displayScale
-                webView.evaluateJavascript(BrowserJavascript.getViewportScript(targetScale, needsDesktop), null)
+                // Le pagine dell'app hanno già il loro viewport: riscriverlo a pagina caricata, senza uno zoom da applicare, alla
+                // prima apertura le lasciava ingrandite (utente, 16/12/2026)
+                val ownPage = LocalPlayer.isPlayerUrl(urlString) || urlString.startsWith(HomePage.BASE_URL)
+                if (!ownPage || needsDesktop || targetScale != 1.0f) {
+                    webView.evaluateJavascript(BrowserJavascript.getViewportScript(targetScale, needsDesktop), null)
+                }
 
                 if (needsDesktop) {
                     val ua = webView.settings.userAgentString.orEmpty()

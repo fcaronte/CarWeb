@@ -458,6 +458,8 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             refreshDockStates()
 
             view?.evaluateJavascript(PageGestureScripts.getDisableDoubleTapScript(), null)
+            // Un documento nuovo non ha le classi del layout (barre spostate quando il tasto di Android Auto è a sinistra)
+            publishPageLayout()
 
             if (url.startsWith(HomePage.BASE_URL)) {
                 lastUrl = HOME

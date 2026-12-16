@@ -65,6 +65,11 @@ svg {
     border-bottom: 1px solid var(--line);
 }
 
+/* Nella Wide il tasto di Android Auto può stare sopra l'angolo in alto a sinistra: l'app dichiara quanto (--host-start) */
+.host-start .bar {
+    padding-left: var(--host-start);
+}
+
 .bar-spacer {
     flex: 1;
     min-width: 0;

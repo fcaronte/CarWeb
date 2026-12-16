@@ -758,11 +758,9 @@ svg {
 }
 
 /* Spostamento di brand (CarWebWide + versione) e sottotitolo quando il tasto obbligatorio è a sinistra (DPI bassi) */
-/* ~1.5cm = ~72px quando sidebar nascosta, ~0.5cm = ~24px quando sidebar visibile */
-.button-on-left:not(.sidebar-visible) .brand,
-.button-on-left:not(.sidebar-visible) .subtitle {
-    transform: translateX(72px);
-    transition: transform 0.2s ease;
+/* Sidebar nascosta: la misura la dichiara l'app (--host-start). ~0.5cm = ~24px quando sidebar visibile */
+.host-start .brand-col {
+    padding-left: var(--host-start);
 }
 
 .button-on-left.sidebar-visible .brand,

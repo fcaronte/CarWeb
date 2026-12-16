@@ -313,6 +313,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     /** Il tasto obbligatorio di Android Auto sta a sinistra: in alto a destra le pagine non devono lasciargli posto. */
     internal var hostButtonOnLeft = false
+    // Quello che publishPageLayout dichiara alle pagine
+    internal var pageButtonOnLeft = false
+    internal var hostButtonCoverPx = 0
+    internal var lastPageLayoutLine: String? = null
     internal var splitBrowserX = IntArray(2)
     internal var splitAppX = IntArray(2)
     internal var splitBrowserY = IntArray(2)
@@ -518,14 +522,20 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         val own = url.startsWith("https://player.local/") || url.startsWith(HomePage.BASE_URL)
         if (!own || url == layoutCheckedUrl || customView != null || wv.width <= 0) return
         val width = wv.width
+        // Lo zoom che la pagina deve avere: 1, o quello scelto nel preferito
+        val expectedScale = favoriteFor(url)?.mobileZoom ?: WIDE_DISPLAY_SCALE
         wv.evaluateJavascript(
             "(function(){var r=window.devicePixelRatio||1;return Math.round(window.innerWidth*r)+','+" +
-                "Math.round(document.documentElement.scrollWidth*r);})()"
+                "Math.round(document.documentElement.scrollWidth*r)+','+" +
+                "Math.round((window.visualViewport?window.visualViewport.scale:1)*100)+','+Math.round(r*100);})()"
         ) { value ->
             val parts = value?.trim('"')?.split(',')?.mapNotNull { it.toIntOrNull() }
-            if (parts == null || parts.size != 2) return@evaluateJavascript
+            if (parts == null || parts.size != 4) return@evaluateJavascript
+            // Ingrandita alla prima apertura (utente, 16/12/2026): la ricarica conserva lo zoom, lo si toglie come con due dita
+            val zoomed = parts[2] - (expectedScale * 100).toInt() > 5
             val stale = abs(parts[0] - width) > LAYOUT_CHECK_TOLERANCE_PX || parts[1] - width > LAYOUT_CHECK_TOLERANCE_PX
-            Log.d(TAG, "layout check: view=$width inner=${parts[0]} scroll=${parts[1]} stale=$stale")
+            DiagnosticLog.i(TAG, "layout check: view=$width inner=${parts[0]} scroll=${parts[1]} scale=${parts[2]}% dpr=${parts[3]}% stale=$stale zoomed=$zoomed")
+            if (zoomed && webView === wv && wv.url == url) wv.zoomBy(expectedScale * 100 / parts[2])
             if (stale && webView === wv && wv.url == url) {
                 layoutCheckedUrl = url
                 wv.reload()

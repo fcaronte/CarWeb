@@ -193,6 +193,38 @@ internal fun WideScreen.hostEdgePx(inset: Int): Int =
 internal fun WideScreen.isHostColumn(inset: Int): Boolean =
     inset >= HOST_COLUMN_MIN_DP * surfaceScale() && inset <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH
 
+/** Dichiara alla pagina aperta il layout di ora: va ripetuto a ogni documento nuovo (onPageFinished). */
+internal fun WideScreen.publishPageLayout() {
+    webView?.evaluateJavascript(pageLayoutScript(pageButtonOnLeft, dockVisible, hostButtonCoverPx)) { values ->
+        // Solo quando il tasto copre la pagina e solo quando cambia: con che scala è stato calcolato lo spazio
+        val line = "page layout: cover=$hostButtonCoverPx page=$values"
+        if (hostButtonCoverPx > 0 && line != lastPageLayoutLine) {
+            lastPageLayoutLine = line
+            DiagnosticLog.i(TAG, line)
+        }
+    }
+}
+
+/**
+ * Lo script di [publishPageLayout]. [coverPx] sono i pixel della pagina, da sinistra, sotto il tasto di Android Auto: le pagine
+ * di CarWeb li ricevono in `--host-start` (pixel CSS) con la classe `host-start`, e le loro barre in alto partono da lì.
+ */
+internal fun pageLayoutScript(buttonOnLeft: Boolean, sidebarVisible: Boolean, coverPx: Int): String =
+    // Prima che la pagina abbia il suo elemento radice non c'è niente da fare (dava «Cannot read properties of null»)
+    "(function(){var r=document.documentElement;if(!r)return;" +
+        "r.classList.toggle('button-on-left',$buttonOnLeft);" +
+        "r.classList.toggle('sidebar-visible',$sidebarVisible);" +
+        "r.classList.toggle('host-start',${coverPx > 0});" +
+        // La scala di una pagina appena aperta può non essere ancora quella definitiva: si rifà a ogni ridimensionamento
+        "window.__aabCover=$coverPx;" +
+        "var f=function(){var v=window.visualViewport,s=window.devicePixelRatio*(v?v.scale:1);" +
+        "r.style.setProperty('--host-start',Math.ceil(window.__aabCover/(s||1))+'px');};" +
+        "f();" +
+        "if(!window.__aabCoverWatch){window.__aabCoverWatch=true;window.addEventListener('resize',f);" +
+        "if(window.visualViewport)window.visualViewport.addEventListener('resize',f);}" +
+        "return window.devicePixelRatio+'/'+(window.visualViewport?window.visualViewport.scale:1)+'/'+window.innerWidth;" +
+        "})()"
+
 internal fun WideScreen.layoutVisibleArea() {
     val wv = webView ?: return
     val sb = sidebarContainerReference ?: return
@@ -219,14 +251,18 @@ internal fun WideScreen.layoutVisibleArea() {
     // Solo sugli schermi verticali: su quelli orizzontali il margine a sinistra è la barra di Android Auto che galleggia sopra
     // la superficie (grafica nuova di Android Auto, utente, 12/12/2026), e la Wide deve partire accanto a lei, non sotto
     val portrait = surfaceHeight > surfaceWidth
-    val buttonOnLeft = !rtl && portrait && (
+    // In orizzontale con il layout vecchio di Android Auto (la sua barra fuori dalla superficie) a sinistra resta a volte la
+    // colonna del solo tasto, più stretta della barra flottante (utente, 16/12/2026): a sidebar nascosta vale come in verticale
+    val loneButton = !portrait && !fixed && !isHostBar(leftAreaM) &&
+        leftAreaM >= surfaceWidth * LEFT_BUTTON_MIN_WIDTH && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH
+    val buttonOnLeft = !rtl && (loneButton || portrait && (
         // La fascia dei tasti (imparata o ricordata) sta a sinistra...
         buttonsReserveLeft() > buttonsReserveRight() ||
             // ...oppure un inset sinistro stretto (3-15% della larghezza) è il tasto, qualunque cosa ci sia a destra: nel log di
             // 26/11/2026 (1494x704, DPI estremi) l'inset era 68 px sia a tutto schermo sia accanto al player di Android Auto
             // (514 px a destra): la regola «sinistra maggiore di destra» non scattava accanto al player e restava un bordo nero
             (leftAreaM >= surfaceWidth * LEFT_BUTTON_MIN_WIDTH && leftAreaM <= surfaceWidth * LEFT_BUTTON_MAX_WIDTH)
-        )
+        ))
     // sidebarEdge = margine dove inizia la sidebar (sinistra per LTR, destra per RTL)
     // Quando buttonOnLeft=true, il sidebar inizia a 0 per coprire l'area del tasto
     // Con il tasto a sinistra e senza un pannello vero a fianco (solo la fascia stretta) tutto parte da 0: il tasto sta sopra
@@ -249,17 +285,6 @@ internal fun WideScreen.layoutVisibleArea() {
         lastLayoutLine = layoutLine
         DiagnosticLog.i(TAG, layoutLine)
     }
-
-    // Applica classi CSS per spostare brand e grid quando tasto a sinistra
-    wv.evaluateJavascript(
-        // Prima che la pagina abbia il suo elemento radice non c'è niente da fare (dava «Cannot read properties of null»)
-        "(function(){var r=document.documentElement;if(!r)return;" +
-        "r.classList.toggle('button-on-left', $buttonOnLeft);" +
-        "r.classList.toggle('sidebar-visible', $fixed);" +
-        "})()".replace("\$buttonOnLeft", buttonOnLeft.toString())
-            .replace("\$fixed", fixed.toString()),
-        null
-    )
 
     if (fixed) {
         sb.visibility = View.VISIBLE
@@ -298,6 +323,10 @@ internal fun WideScreen.layoutVisibleArea() {
     lp.bottomMargin = bottomPanelPx()
     wv.layoutParams = lp
     wv.requestLayout()
+    // La pagina sa quanto il tasto di Android Auto le copre a sinistra e si scosta (utente, 16/12/2026)
+    hostButtonCoverPx = if (!rtl && !fixed && hostButtonOnLeft) (nearAreaM - lp.leftMargin).coerceAtLeast(0) else 0
+    pageButtonOnLeft = buttonOnLeft
+    publishPageLayout()
     if (pairMode) layoutPair(lp.leftMargin, lp.rightMargin, lp.topMargin, lp.bottomMargin)
     // L'app del telefono usa tutto lo schermo: il tasto obbligatorio di Android Auto le sta sopra e non le toglie spazio, a
     // qualunque DPI e da qualunque lato (utente, 25/11/2026: bordi a sinistra e in alto che comparivano a certi DPI). Restano
