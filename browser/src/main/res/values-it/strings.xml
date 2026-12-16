@@ -42,6 +42,8 @@
     <string name="site_info_title">Informazioni Sito</string>
     <string name="display_settings_title">Impostazioni Visualizzazione</string>
     <string name="desktop_mode_desc_site">Usa modalità desktop per questo sito</string>
+    <string name="hide_url_label">Nascondi indirizzo</string>
+    <string name="hide_url_desc">Sfoca l\'indirizzo sotto il nome nella home</string>
     <string name="confirm_button">Conferma</string>
     <string name="cancel_button">Annulla</string>
 

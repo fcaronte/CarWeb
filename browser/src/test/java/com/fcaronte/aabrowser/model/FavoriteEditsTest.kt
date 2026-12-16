@@ -50,6 +50,17 @@ class FavoriteEditsTest {
         assertEquals(true, added.isDesktopMode)
         assertEquals(0.8f, added.mobileZoom)
         assertEquals(1.2f, added.desktopZoom)
+        assertEquals(false, added.hideUrl)
+    }
+
+    @Test
+    fun hidingTheAddressIsKeptAndCanBeUndone() {
+        val favorites = list()
+        FavoriteEdits.add(favorites, Input("Casa", "http://casa.local:8123", hideUrl = true)) { "new" }
+        assertEquals(true, favorites.last().hideUrl)
+
+        FavoriteEdits.update(favorites, "new", Input("Casa", "http://casa.local:8123"))
+        assertEquals(false, favorites.last().hideUrl)
     }
 
     @Test

@@ -41,6 +41,8 @@
     <string name="site_info_title">साइट जानकारी</string>
     <string name="display_settings_title">प्रदर्शन सेटिंग्स</string>
     <string name="desktop_mode_desc_site">इस साइट के लिए डेस्कटॉप मोड का उपयोग करें</string>
+    <string name="hide_url_label">पता छिपाएँ</string>
+    <string name="hide_url_desc">होम पर नाम के नीचे पता धुंधला करें</string>
     <string name="confirm_button">पुष्टि करें</string>
     <string name="cancel_button">रद्द करें</string>
 

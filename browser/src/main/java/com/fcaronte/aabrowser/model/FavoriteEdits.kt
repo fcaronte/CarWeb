@@ -18,6 +18,7 @@ object FavoriteEdits {
         val desktop: Boolean? = null,
         val mobileZoom: Float? = null,
         val desktopZoom: Float? = null,
+        val hideUrl: Boolean = false,
     )
 
     enum class Result { OK, NOT_ALLOWED, NOT_FOUND, INVALID }
@@ -85,6 +86,7 @@ object FavoriteEdits {
                 isDesktopMode = input.desktop,
                 mobileZoom = clampZoom(input.mobileZoom),
                 desktopZoom = clampZoom(input.desktopZoom),
+                hideUrl = input.hideUrl,
             )
         )
         return Result.OK
@@ -105,6 +107,7 @@ object FavoriteEdits {
             isDesktopMode = input.desktop,
             mobileZoom = clampZoom(input.mobileZoom),
             desktopZoom = clampZoom(input.desktopZoom),
+            hideUrl = input.hideUrl,
         )
         return Result.OK
     }

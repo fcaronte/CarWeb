@@ -41,6 +41,8 @@
     <string name="site_info_title">Информация о сайте</string>
     <string name="display_settings_title">Настройки отображения</string>
     <string name="desktop_mode_desc_site">Использовать режим ПК для этого сайта</string>
+    <string name="hide_url_label">Скрыть адрес</string>
+    <string name="hide_url_desc">Размывать адрес под названием на главном экране</string>
     <string name="confirm_button">Подтвердить</string>
     <string name="cancel_button">Отмена</string>
 

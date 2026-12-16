@@ -63,7 +63,7 @@ fun EditFavoriteScreen(
     carInputManager: CarInputManager? = null,
     inputHostView: View? = null, // Parametro originale corretto
     onBack: () -> Unit,
-    onConfirm: (String, String, Long, String?, Boolean?, Float?, Float?) -> Unit,
+    onConfirm: (String, String, Long, String?, Boolean?, Float?, Float?, Boolean) -> Unit,
     // Una pagina di CarWeb di serie: l'indirizzo non si cambia
     urlLocked: Boolean = false,
 ) {
@@ -75,6 +75,7 @@ fun EditFavoriteScreen(
     var isDesktopOverride by remember { mutableStateOf(site?.isDesktopMode) }
     var mobileZoomOverride by remember { mutableStateOf(site?.mobileZoom) }
     var desktopZoomOverride by remember { mutableStateOf(site?.desktopZoom) }
+    var hideUrl by remember { mutableStateOf(site?.hideUrl ?: false) }
     var siteDataExpanded by remember { mutableStateOf(site == null) }
     var displaySettingsExpanded by remember { mutableStateOf(site != null) }
 
@@ -350,6 +351,13 @@ fun EditFavoriteScreen(
                                     onCheckedChange = { isDesktopOverride = it }
                                 )
 
+                                SettingsSwitchItem(
+                                    label = stringResource(R.string.hide_url_label),
+                                    description = stringResource(R.string.hide_url_desc),
+                                    checked = hideUrl,
+                                    onCheckedChange = { hideUrl = it }
+                                )
+
                                 Column {
                                     val currentZoom =
                                         if (isDesktop) (desktopZoomOverride ?: AppSettings.desktopScale.value)
@@ -398,7 +406,8 @@ fun EditFavoriteScreen(
                                     extracted ?: fallback,
                                     isDesktopOverride,
                                     mobileZoomOverride,
-                                    desktopZoomOverride
+                                    desktopZoomOverride,
+                                    hideUrl
                                 )
                             }
                         } else {
@@ -410,7 +419,8 @@ fun EditFavoriteScreen(
                                 fallback,
                                 isDesktopOverride,
                                 mobileZoomOverride,
-                                desktopZoomOverride
+                                desktopZoomOverride,
+                                hideUrl
                             )
                         }
                     } else {
@@ -421,7 +431,8 @@ fun EditFavoriteScreen(
                             faviconValue.text,
                             isDesktopOverride,
                             mobileZoomOverride,
-                            desktopZoomOverride
+                            desktopZoomOverride,
+                            hideUrl
                         )
                     }
                 },

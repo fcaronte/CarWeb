@@ -107,6 +107,8 @@ object HomeApi {
         .put("color", app.getString(R.string.field_color))
         .put("desktop", app.getString(R.string.desktop_mode_label))
         .put("desktopDesc", app.getString(R.string.desktop_mode_desc_site))
+        .put("hideUrl", app.getString(R.string.hide_url_label))
+        .put("hideUrlDesc", app.getString(R.string.hide_url_desc))
         .put("mobileZoom", app.getString(R.string.mobile_zoom_label))
         .put("desktopZoom", app.getString(R.string.desktop_zoom_label))
         .put("confirm", app.getString(R.string.confirm_button))
@@ -224,6 +226,7 @@ object HomeApi {
         .put("desktop", site.isDesktopMode ?: JSONObject.NULL)
         .put("mobileZoom", site.mobileZoom?.toDouble() ?: JSONObject.NULL)
         .put("desktopZoom", site.desktopZoom?.toDouble() ?: JSONObject.NULL)
+        .put("hideUrl", site.hideUrl)
 
     /** Il colore come #RRGGBB (senza la trasparenza). */
     internal fun colorHex(color: Long): String = String.format(Locale.ROOT, "#%06X", color and 0xFFFFFF)
@@ -316,6 +319,7 @@ object HomeApi {
             },
             mobileZoom = text("mz").toFloatOrNull(),
             desktopZoom = text("dz").toFloatOrNull(),
+            hideUrl = text("hu") == "1",
         )
     }
 

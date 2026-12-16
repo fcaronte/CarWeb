@@ -270,6 +270,10 @@ svg {
 }
 
 /* In modifica: il nome accanto all'icona e, sotto, i comandi (spostare, cambiare, eliminare) */
+.tile .domain.blurred {
+    filter: blur(4px);
+}
+
 .tile.editing .label {
     top: 14px;
     bottom: auto;

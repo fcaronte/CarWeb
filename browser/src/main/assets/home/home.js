@@ -71,7 +71,8 @@
             icon: String(form.icon).trim(),
             desktop: form.desktop === null ? '' : (form.desktop ? '1' : '0'),
             mz: form.mobileZoom === null ? '' : String(form.mobileZoom),
-            dz: form.desktopZoom === null ? '' : String(form.desktopZoom)
+            dz: form.desktopZoom === null ? '' : String(form.desktopZoom),
+            hu: form.hideUrl ? '1' : ''
         };
     }
 
@@ -173,10 +174,11 @@
         return box;
     }
 
-    function labelNode(name, second) {
+    function labelNode(name, second, hidden) {
         const label = el('div', 'label');
         label.appendChild(el('div', 'name', name));
-        label.appendChild(el('div', 'domain', second));
+        // Indirizzo nascosto: la riga resta, sfocata, con un testo finto (da una schermata non si ricava niente)
+        label.appendChild(el('div', hidden ? 'domain blurred' : 'domain', hidden ? 'indirizzo.nascosto:0000' : second));
         return label;
     }
 
@@ -199,12 +201,12 @@
             const tile = el('a', 'tile');
             tile.href = fav.url;
             tile.appendChild(iconNode(fav.icons, fav.color, fav.name));
-            tile.appendChild(labelNode(fav.name, fav.domain));
+            tile.appendChild(labelNode(fav.name, fav.domain, fav.hideUrl));
             return tile;
         }
         const tile = el('div', 'tile editing');
         tile.appendChild(iconNode(fav.icons, fav.color, fav.name));
-        tile.appendChild(labelNode(fav.name, fav.domain));
+        tile.appendChild(labelNode(fav.name, fav.domain, fav.hideUrl));
         const controls = el('div', 'controls');
         controls.appendChild(control(ICON.back, S.moveBack, 'flip', () => move(fav, -1)));
         controls.appendChild(control(ICON.edit, S.editFavorite, '', () => openForm(fav)));
@@ -385,6 +387,7 @@
             url: fav ? fav.url : '',
             icon: fav ? fav.favicon : '',
             color: fav ? fav.color : accentHex(),
+            hideUrl: !!(fav && fav.hideUrl),
             desktop: fav ? fav.desktop : null,
             mobileZoom: fav ? fav.mobileZoom : null,
             desktopZoom: fav ? fav.desktopZoom : null
@@ -475,24 +478,11 @@
         colors.appendChild(swatches);
         body.appendChild(colors);
 
+        // Niente indirizzo sotto il nome nella home (un server di casa, nelle schermate condivise)
+        body.appendChild(switchRow(S.hideUrl, S.hideUrlDesc, form.hideUrl, () => { form.hideUrl = !form.hideUrl; }));
+
         // Desktop o mobile per questo sito, e lo zoom della modalità scelta (− e +: nella Wide non si trascina)
-        const desktop = el('div', 'row');
-        const text = el('div', 'row-text');
-        text.appendChild(el('div', 'row-title', S.desktop));
-        text.appendChild(el('div', 'row-desc', S.desktopDesc));
-        desktop.appendChild(text);
-        const toggle = el('button', 'switch' + (form.desktop === true ? ' on' : ''));
-        toggle.type = 'button';
-        toggle.setAttribute('role', 'switch');
-        toggle.setAttribute('aria-checked', form.desktop === true ? 'true' : 'false');
-        toggle.appendChild(el('span', 'knob'));
-        toggle.addEventListener('click', () => {
-            readForm();
-            form.desktop = !(form.desktop === true);
-            renderForm();
-        });
-        desktop.appendChild(toggle);
-        body.appendChild(desktop);
+        body.appendChild(switchRow(S.desktop, S.desktopDesc, form.desktop === true, () => { form.desktop = !(form.desktop === true); }));
 
         const zoom = el('div', 'row');
         const minus = el('button', null, '−');
@@ -528,6 +518,26 @@
         sheet.appendChild(foot);
 
         modal.appendChild(sheet);
+    }
+
+    function switchRow(title, description, on, flip) {
+        const row = el('div', 'row');
+        const text = el('div', 'row-text');
+        text.appendChild(el('div', 'row-title', title));
+        text.appendChild(el('div', 'row-desc', description));
+        row.appendChild(text);
+        const toggle = el('button', 'switch' + (on ? ' on' : ''));
+        toggle.type = 'button';
+        toggle.setAttribute('role', 'switch');
+        toggle.setAttribute('aria-checked', on ? 'true' : 'false');
+        toggle.appendChild(el('span', 'knob'));
+        toggle.addEventListener('click', () => {
+            readForm();
+            flip();
+            renderForm();
+        });
+        row.appendChild(toggle);
+        return row;
     }
 
     // Quello che c'è nei campi adesso (il testo arriva anche dalla tastiera di Android Auto, che scrive nel campo da fuori)

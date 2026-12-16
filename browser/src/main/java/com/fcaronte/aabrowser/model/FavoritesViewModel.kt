@@ -39,12 +39,13 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
         faviconUrl: String? = null,
         isDesktopMode: Boolean? = null,
         mobileZoom: Float? = null,
-        desktopZoom: Float? = null
+        desktopZoom: Float? = null,
+        hideUrl: Boolean = false
     ): Boolean {
         // Le stesse regole della home della Wide (FavoriteEdits): né pagine di CarWeb né app, niente doppioni
         val result = FavoriteEdits.add(
             favorites,
-            FavoriteEdits.Input(name, url, color, faviconUrl, isDesktopMode, mobileZoom, desktopZoom)
+            FavoriteEdits.Input(name, url, color, faviconUrl, isDesktopMode, mobileZoom, desktopZoom, hideUrl)
         )
         if (result == FavoriteEdits.Result.OK) repository.saveFavorites(favorites)
         return result == FavoriteEdits.Result.OK
@@ -63,13 +64,14 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
         faviconUrl: String? = site.faviconUrl,
         isDesktopMode: Boolean? = site.isDesktopMode,
         mobileZoom: Float? = site.mobileZoom,
-        desktopZoom: Float? = site.desktopZoom
+        desktopZoom: Float? = site.desktopZoom,
+        hideUrl: Boolean = site.hideUrl
     ): Boolean {
         // Un preferito fisso resta sul suo indirizzo (FavoriteEdits.update)
         val result = FavoriteEdits.update(
             favorites,
             site.id,
-            FavoriteEdits.Input(name, url, color, faviconUrl, isDesktopMode, mobileZoom, desktopZoom)
+            FavoriteEdits.Input(name, url, color, faviconUrl, isDesktopMode, mobileZoom, desktopZoom, hideUrl)
         )
         if (result == FavoriteEdits.Result.OK) repository.saveFavorites(favorites)
         return result == FavoriteEdits.Result.OK

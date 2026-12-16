@@ -41,6 +41,8 @@
     <string name="site_info_title">网站信息</string>
     <string name="display_settings_title">显示设置</string>
     <string name="desktop_mode_desc_site">在此网站使用桌面模式</string>
+    <string name="hide_url_label">隐藏网址</string>
+    <string name="hide_url_desc">在主页上将名称下方的网址模糊显示</string>
     <string name="confirm_button">确定</string>
     <string name="cancel_button">取消</string>
 

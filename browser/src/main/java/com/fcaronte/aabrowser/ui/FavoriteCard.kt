@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.ui
 
+import android.os.Build
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -31,6 +32,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -48,6 +51,8 @@ import com.fcaronte.aabrowser.smartphone.VirtualApps
 import java.net.URI
 
 @OptIn(ExperimentalFoundationApi::class)
+private const val HIDDEN_DOMAIN = "indirizzo.nascosto:0000"
+
 @Composable
 fun FavoriteCard(
     site: FavoriteSite,
@@ -169,8 +174,16 @@ fun FavoriteCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                // Indirizzo nascosto: la riga resta, sfocata. Sotto c'è un testo finto, non l'indirizzo, così da una schermata
+                // non si ricava niente; prima di Android 12 la sfocatura non c'è e restano dei punti
+                val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 Text(
-                    text = domain,
+                    text = when {
+                        !site.hideUrl -> domain
+                        canBlur -> HIDDEN_DOMAIN
+                        else -> "••••••••••••"
+                    },
+                    modifier = if (site.hideUrl && canBlur) Modifier.blur(4.dp, BlurredEdgeTreatment.Unbounded) else Modifier,
                     // Usiamo onSurfaceVariant con peso e opacità piena o quasi per la massima leggibilità
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,

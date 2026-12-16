@@ -41,6 +41,8 @@
     <string name="site_info_title">Webhely információ</string>
     <string name="display_settings_title">Megjelenítési beállítások</string>
     <string name="desktop_mode_desc_site">Asztali mód használata ehhez a webhelyhez</string>
+    <string name="hide_url_label">Cím elrejtése</string>
+    <string name="hide_url_desc">A név alatti cím elhomályosítása a kezdőképernyőn</string>
     <string name="confirm_button">Megerősítés</string>
     <string name="cancel_button">Mégse</string>
 

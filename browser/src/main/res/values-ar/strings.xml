@@ -41,6 +41,8 @@
     <string name="site_info_title">معلومات الموقع</string>
     <string name="display_settings_title">إعدادات العرض</string>
     <string name="desktop_mode_desc_site">استخدام وضع سطح المكتب لهذا الموقع</string>
+    <string name="hide_url_label">إخفاء العنوان</string>
+    <string name="hide_url_desc">تمويه العنوان تحت الاسم في الشاشة الرئيسية</string>
     <string name="confirm_button">تأكيد</string>
     <string name="cancel_button">إلغاء</string>
 

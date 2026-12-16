@@ -41,6 +41,8 @@
     <string name="site_info_title">Website-Informationen</string>
     <string name="display_settings_title">Anzeigeeinstellungen</string>
     <string name="desktop_mode_desc_site">Desktop-Modus für diese Website verwenden</string>
+    <string name="hide_url_label">Adresse ausblenden</string>
+    <string name="hide_url_desc">Adresse unter dem Namen auf der Startseite unscharf anzeigen</string>
     <string name="confirm_button">Bestätigen</string>
     <string name="cancel_button">Abbrechen</string>
 

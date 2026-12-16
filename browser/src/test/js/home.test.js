@@ -60,11 +60,11 @@ test('lo zoom del modulo è quello scelto per il sito, o quello di base della mo
 test('il modulo per l\'API: vuoto dove non c\'è una scelta', () => {
     assert.deepEqual(
         formParams({ name: ' Sito ', url: ' example.com ', color: '#8AB4F8', icon: '', desktop: null, mobileZoom: null, desktopZoom: null }),
-        { name: 'Sito', url: 'example.com', color: '8AB4F8', icon: '', desktop: '', mz: '', dz: '' }
+        { name: 'Sito', url: 'example.com', color: '8AB4F8', icon: '', desktop: '', mz: '', dz: '', hu: '' }
     );
     assert.deepEqual(
-        formParams({ name: 'A', url: 'https://a.b', color: '#FF0000', icon: ' https://i/x.png ', desktop: true, mobileZoom: 0.9, desktopZoom: 1.25 }),
-        { name: 'A', url: 'https://a.b', color: 'FF0000', icon: 'https://i/x.png', desktop: '1', mz: '0.9', dz: '1.25' }
+        formParams({ name: 'A', url: 'https://a.b', color: '#FF0000', icon: ' https://i/x.png ', desktop: true, mobileZoom: 0.9, desktopZoom: 1.25, hideUrl: true }),
+        { name: 'A', url: 'https://a.b', color: 'FF0000', icon: 'https://i/x.png', desktop: '1', mz: '0.9', dz: '1.25', hu: '1' }
     );
     assert.equal(formParams({ name: '', url: '', color: '#000', icon: '', desktop: false, mobileZoom: null, desktopZoom: null }).desktop, '0');
 });

@@ -41,6 +41,8 @@
     <string name="site_info_title">Informações do site</string>
     <string name="display_settings_title">Definições de visualização</string>
     <string name="desktop_mode_desc_site">Utilizar modo de ambiente de trabalho para este site</string>
+    <string name="hide_url_label">Ocultar endereço</string>
+    <string name="hide_url_desc">Desfocar o endereço por baixo do nome no ecrã inicial</string>
     <string name="confirm_button">Confirmar</string>
     <string name="cancel_button">Cancelar</string>
 

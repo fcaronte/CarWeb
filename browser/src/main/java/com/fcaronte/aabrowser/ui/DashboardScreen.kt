@@ -139,8 +139,8 @@ fun DashboardScreen(
             carInputManager = carInputManager,
             inputHostView = inputHostView,
             onBack = { showAddDialog = false },
-            onConfirm = { name, url, color, favicon, isDesktop, mobileZoom, desktopZoom ->
-                val added = viewModel.addFavorite(name, url, color, favicon, isDesktop, mobileZoom, desktopZoom)
+            onConfirm = { name, url, color, favicon, isDesktop, mobileZoom, desktopZoom, hideUrl ->
+                val added = viewModel.addFavorite(name, url, color, favicon, isDesktop, mobileZoom, desktopZoom, hideUrl)
                 showAddDialog = false
                 onShowFeedback(if (added) feedbackMsg else notAllowedMsg)
             }
@@ -158,8 +158,8 @@ fun DashboardScreen(
             inputHostView = inputHostView,
             onBack = { siteToEdit = null },
             urlLocked = viewModel.isFixed(site),
-            onConfirm = { name, url, color, favicon, isDesktop, mobileZoom, desktopZoom ->
-                val updated = viewModel.updateFavorite(site, name, url, color, favicon, isDesktop, mobileZoom, desktopZoom)
+            onConfirm = { name, url, color, favicon, isDesktop, mobileZoom, desktopZoom, hideUrl ->
+                val updated = viewModel.updateFavorite(site, name, url, color, favicon, isDesktop, mobileZoom, desktopZoom, hideUrl)
                 siteToEdit = null
                 onShowFeedback(if (updated) feedbackMsg else notAllowedMsg)
             }

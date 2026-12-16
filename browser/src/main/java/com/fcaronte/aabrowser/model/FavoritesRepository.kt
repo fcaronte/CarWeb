@@ -60,7 +60,9 @@ class FavoritesRepository(private val context: Context) {
             val mobileZoom = readZoom("BookmarkMobileZoom$i")
             val desktopZoom = readZoom("BookmarkDesktopZoom$i")
 
-            list.add(FavoriteSite(id, name, url, color, faviconUrl, isDesktopMode, mobileZoom, desktopZoom))
+            val hideUrl = prefs.getBoolean("BookmarkHideUrl$i", false)
+
+            list.add(FavoriteSite(id, name, url, color, faviconUrl, isDesktopMode, mobileZoom, desktopZoom, hideUrl))
         }
 
         // If empty, provide defaults
@@ -180,6 +182,7 @@ class FavoritesRepository(private val context: Context) {
                 site.isDesktopMode?.let { putBoolean("BookmarkDesktop$i", it) }
                 site.mobileZoom?.let { putFloat("BookmarkMobileZoom$i", it) }
                 site.desktopZoom?.let { putFloat("BookmarkDesktopZoom$i", it) }
+                if (site.hideUrl) putBoolean("BookmarkHideUrl$i", true)
             }
             apply()
         }
