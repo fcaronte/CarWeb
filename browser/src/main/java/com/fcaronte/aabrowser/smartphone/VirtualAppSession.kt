@@ -87,6 +87,9 @@ class VirtualAppSession(
      */
     var splitMode = false
 
+    /** Indirizzo di Maps da aprire al posto dell'icona dell'app, al prossimo avvio o ritorno davanti; vale una volta. */
+    var pendingLink: String? = null
+
     /** Chiamato quando l'app comincia o smette di essere davanti sull'auto. */
     var inUseListener: ((Boolean) -> Unit)? = null
 
@@ -144,6 +147,7 @@ class VirtualAppSession(
                 else fail(Problem(Kind.FAILED, message))
             }
             updateInUse()
+            if (pendingLink != null && phase == Phase.RUNNING) launchApp()
             return
         }
         if (creating) return
@@ -310,8 +314,8 @@ class VirtualAppSession(
             fail(Problem(Kind.NO_APP))
             return
         }
-        ShizukuAppBridge.launch(appContext, id, component) { ok, message ->
-            if (closed || displayId != id) return@launch
+        val onLaunched = onLaunched@{ ok: Boolean, message: String ->
+            if (closed || displayId != id) return@onLaunched
             if (ok) {
                 phase = Phase.RUNNING
                 problem = null
@@ -325,6 +329,10 @@ class VirtualAppSession(
                 fail(Problem(Kind.FAILED, message))
             }
         }
+        val link = pendingLink
+        pendingLink = null
+        if (link != null) ShizukuAppBridge.openMapsLink(appContext, id, link, onLaunched)
+        else ShizukuAppBridge.launch(appContext, id, component, onLaunched)
     }
 
     private fun launchHome() {

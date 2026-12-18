@@ -1,4 +1,5 @@
 package com.fcaronte.aabrowser.car
+import com.fcaronte.aabrowser.smartphone.ShizukuManager
 import com.fcaronte.aabrowser.car.WideScreen.Companion.MAX_USER_AGENT_RELOADS
 import com.fcaronte.aabrowser.car.WideScreen.Companion.IN_WIDE_SCRIPT
 import com.fcaronte.aabrowser.car.WideScreen.Companion.WIDE_DESKTOP_SCALE
@@ -361,6 +362,12 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             // ripiego "javascript:" faceva eseguire il suo codice nella pagina
             if (url.startsWith("intent://")) {
                 if (request?.isForMainFrame != true) return true
+                // «Apri app» o «Avvia» del sito di Google Maps: con Shizuku si apre l'app del telefono
+                val maps = if (request.hasGesture()) UrlUtils.intentMapsLink(url) else null
+                if (maps != null) {
+                    handler.post { openMapsApp(maps, split = false) }
+                    if (ShizukuManager.status(carContext) == ShizukuManager.Status.READY) return true
+                }
                 UrlUtils.intentFallbackUrl(url)?.let { target ->
                     if (isDazn(target)) daznDesktopForced = true
                     this@buildPageWebView.loadUrl(target)
@@ -402,8 +409,8 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
                 return true
             }
 
-            // Blocca market:// e ogni altro schema non web
-            return !isWeb
+            // Blocca il Play Store, market:// e ogni altro schema non web
+            return !isWeb || UrlUtils.isStoreUrl(url)
         }
 
         override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {

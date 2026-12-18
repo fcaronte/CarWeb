@@ -85,6 +85,14 @@ object ShizukuAppBridge {
         }
     }
 
+    fun openMapsLink(context: Context, displayId: Int, link: String, onResult: (Boolean, String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
+            val reply = service.openMapsLink(displayId, link)
+            Log.i(TAG, "openMapsLink display=$displayId -> ${reply.take(160)}")
+            main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
+        }
+    }
+
     /** La schermata Home (il launcher) sul display, che deve essere nato con le decorazioni di sistema. */
     fun launchHome(context: Context, displayId: Int, onResult: ((Boolean, String) -> Unit)? = null) {
         run(context.applicationContext, onFailure = { message -> onResult?.let { main.post { it(false, message) } } }) { service ->

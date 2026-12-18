@@ -102,6 +102,9 @@ interface IVirtualDisplayService {
 
     String info() = 11;
 
+    /** Apre in Google Maps sul display una navigazione o un indirizzo di Maps (VirtualApps.isMapsLink), nient'altro. */
+    String openMapsLink(int displayId, String link) = 30;
+
     /**
      * Riconnette i profili vivavoce e musica di un dispositivo Bluetooth già accoppiato (indirizzo MAC): usato dopo
      * che la modalità diretta libera il Bluetooth dell'autoradio aftermarket, per ridare subito le chiamate al

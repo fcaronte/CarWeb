@@ -115,7 +115,7 @@ internal fun WideScreen.toggleAppPair(): Boolean {
 }
 
 /** Con lo schermo diviso un'altra app va accanto a quella fissa. True se se n'è occupata. */
-internal fun WideScreen.openBeside(packageName: String): Boolean {
+internal fun WideScreen.openBeside(packageName: String, link: String? = null): Boolean {
     if (!virtualApp.isSplit || ShizukuManager.status(carContext) != ShizukuManager.Status.READY) {
         // Senza schermo diviso l'app prende il posto di quella di prima; se era l'altra, la si riprende com'è
         if (packageName == otherApp.packageName) {
@@ -125,9 +125,12 @@ internal fun WideScreen.openBeside(packageName: String): Boolean {
         return false
     }
     // È già davanti, fissa
-    if (packageName == virtualApp.packageName) return true
+    if (packageName == virtualApp.packageName) {
+        if (link != null) virtualApp.open(packageName, link)
+        return true
+    }
     otherApp.fillsPane = true
-    otherApp.open(packageName)
+    otherApp.open(packageName, link)
     otherFocused = true
     refreshSplit()
     DiagnosticLog.i(TAG, "two apps")

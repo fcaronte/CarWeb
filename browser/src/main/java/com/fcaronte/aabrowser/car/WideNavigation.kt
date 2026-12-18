@@ -201,15 +201,15 @@ internal fun WideScreen.loadUrl(url: String) {
 }
 
 /** Un'app del telefono sullo schermo virtuale, sopra la pagina: serve Shizuku (se manca l'app lo dice sullo schermo). */
-internal fun WideScreen.openVirtualApp(packageName: String) {
+internal fun WideScreen.openVirtualApp(packageName: String, link: String? = null) {
     saver.dismiss()
     if (!VirtualApps.isAvailable(carContext, packageName)) {
         CarToast.makeText(carContext, strings.getString(R.string.vapp_error_no_app), CarToast.LENGTH_LONG).show()
         return
     }
     hideCustomView()
-    if (openBeside(packageName)) return
-    virtualApp.open(packageName)
+    if (openBeside(packageName, link)) return
+    virtualApp.open(packageName, link)
 }
 
 /** Mostra l'avviso di certificato in attesa, oppure chiude quello che non serve più (nuova pagina). */

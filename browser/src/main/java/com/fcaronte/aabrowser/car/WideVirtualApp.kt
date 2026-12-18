@@ -456,7 +456,7 @@ class WideVirtualApp(
     // ------------------------------------------------------------------ apertura e chiusura
 
     /** Apre l'app davanti (o la riporta davanti se è già quella): la vista si mostra e il display (o il mirroring) ci disegna. */
-    fun open(packageName: String) {
+    fun open(packageName: String, link: String? = null) {
         val status = ShizukuManager.status(carContext)
         // Un mirroring già in corso per quest'app resta com'è: l'avviso serve prima di partire
         if (ShizukuManager.needsNotice(status) && !(mirroring && mirrorPackageName == packageName)) {
@@ -473,7 +473,7 @@ class WideVirtualApp(
             mirroring = nowMirroring
             applyMirrorButtonVisibility()
         }
-        if (mirroring) openMirror(packageName) else openSession(packageName)
+        if (mirroring) openMirror(packageName) else openSession(packageName, link)
     }
 
     private fun waitForShizuku(packageName: String) {
@@ -504,7 +504,7 @@ class WideVirtualApp(
         )
     }
 
-    private fun openSession(packageName: String) {
+    private fun openSession(packageName: String, link: String? = null) {
         val current = session
         if (current == null || current.packageName != packageName) {
             session?.close()
@@ -519,6 +519,7 @@ class WideVirtualApp(
                 }
             }
         }
+        if (link != null) session?.pendingLink = link
         listenToShizuku()
         wantShown = true
         focusOnApp = true

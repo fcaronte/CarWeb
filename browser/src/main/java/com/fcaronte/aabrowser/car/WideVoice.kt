@@ -1,4 +1,6 @@
 package com.fcaronte.aabrowser.car
+import com.fcaronte.aabrowser.smartphone.VirtualApps
+import com.fcaronte.aabrowser.smartphone.ShizukuManager
 import com.fcaronte.aabrowser.car.WideScreen.Companion.isWideResumed
 import com.fcaronte.aabrowser.car.WideScreen.Companion.INPUT_POPUP_SUPPRESS_MS
 import com.fcaronte.aabrowser.car.WideScreen.Companion.TAG
@@ -160,6 +162,11 @@ internal fun WideScreen.runVoiceCommand(command: VoiceCommands.Command) {
  * passa al navigatore, la navigazione vera prende il posto della Wide.
  */
 internal fun WideScreen.startNavigation(destination: String) {
+    // Con Shizuku la guida è quella dell'app Maps del telefono: a tutto schermo dalla home, altrimenti accanto alla pagina
+    if (openMapsApp("google.navigation:q=${Uri.encode(destination)}", split = !isHome())) {
+        showVoiceToast(strings.getString(R.string.voice_command_navigate, destination))
+        return
+    }
     hideCustomView()
     loadUrl(VoiceCommands.mapsDirectionsUrl(destination))
     showVoiceToast(strings.getString(R.string.voice_command_navigate, destination))
@@ -171,6 +178,18 @@ internal fun WideScreen.startNavigation(destination: String) {
     } catch (e: Exception) {
         AppLog.w(TAG, "Voice command: Android Auto navigation not started: ${e.message}")
     }
+}
+
+/** Google Maps del telefono sullo schermo virtuale, con [link]. False senza Shizuku o senza Maps: resta la pagina web. */
+internal fun WideScreen.openMapsApp(link: String, split: Boolean): Boolean {
+    if (ShizukuManager.status(carContext) != ShizukuManager.Status.READY ||
+        !VirtualApps.isAvailable(carContext, VirtualApps.MAPS_PACKAGE)
+    ) return false
+    // Con due app affiancate lo schermo resta com'è
+    if (!appPair && !twoApps) AppSettings.setVirtualSplitEnabled(carContext, split)
+    android.util.Log.i("WideMaps", "Maps app on the car screen, split=$split twoApps=$twoApps")
+    openVirtualApp(VirtualApps.MAPS_PACKAGE, link)
+    return true
 }
 
 internal fun WideScreen.bringToFront() {

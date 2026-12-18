@@ -188,7 +188,7 @@ internal class BrowserWebViewClient(
                 return true
             }
         }
-        if (uri.startsWith("market://") || uri.contains("play.google.com/store/apps")) {
+        if (UrlUtils.isStoreUrl(uri)) {
             AppLog.d("BrowserScreen", "Blocked store link: $uri")
             return true
         }

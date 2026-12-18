@@ -17,6 +17,13 @@ import java.util.concurrent.ConcurrentHashMap
  * aperto dalla Wide, più l'elenco delle app, le icone e i preferiti (stella nella pagina "Altre App").
  */
 object VirtualApps {
+    const val MAPS_PACKAGE = "com.google.android.apps.maps"
+
+    private val MAPS_LINK = Regex("^(google\\.navigation:|https://(www\\.google\\.[a-z.]+/maps|maps\\.google\\.[a-z.]+)([/?]|$))")
+
+    /** I soli indirizzi che il servizio della shell apre in Google Maps. */
+    fun isMapsLink(link: String): Boolean = MAPS_LINK.containsMatchIn(link)
+
     const val SCHEME = "app://"
 
     /**

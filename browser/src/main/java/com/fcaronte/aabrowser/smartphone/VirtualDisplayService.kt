@@ -268,6 +268,15 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         return startOn(displayId, intent, component.flattenToShortString())
     }
 
+    override fun openMapsLink(displayId: Int, link: String?): String {
+        if (link == null || !VirtualApps.isMapsLink(link)) return "ERROR:not a Maps link"
+        if (!entries.containsKey(displayId)) return "ERROR:display $displayId is not open"
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(link))
+            .setPackage(VirtualApps.MAPS_PACKAGE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return startOn(displayId, intent, "maps link")
+    }
+
     /**
      * Android Auto si disattiva o si riattiva con `pm` (la shell di Shizuku può): solo per il suo pacchetto e solo queste due
      * azioni, mai una riga di comando data dall'app. Non si disinstalla e non si toccano i suoi dati.

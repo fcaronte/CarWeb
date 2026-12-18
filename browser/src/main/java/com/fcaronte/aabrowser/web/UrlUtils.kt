@@ -1,6 +1,7 @@
 package com.fcaronte.aabrowser.web
 
 import android.content.Intent
+import com.fcaronte.aabrowser.smartphone.VirtualApps
 import android.net.Uri
 import com.fcaronte.aabrowser.utils.AppLog
 
@@ -26,6 +27,19 @@ object UrlUtils {
         return "$base${if (base.contains('?')) "&" else "?"}t=${seconds.toInt()}s"
     }
 
+    /** La pagina di un'app sul Play Store (o `market://`): dall'auto non ci si va mai. */
+    fun isStoreUrl(url: String): Boolean =
+        url.startsWith("market:", ignoreCase = true) ||
+                Regex("^https?://play\\.google\\.com/store(/|\\?|$)", RegexOption.IGNORE_CASE).containsMatchIn(url)
+
+    /** L'indirizzo di Maps dentro un link `intent://` diretto all'app Maps; altrimenti null. */
+    fun intentMapsLink(uri: String): String? = try {
+        val intent = Intent.parseUri(uri, Intent.URI_INTENT_SCHEME)
+        intent.dataString?.takeIf { intent.`package` == VirtualApps.MAPS_PACKAGE && VirtualApps.isMapsLink(it) }
+    } catch (e: Exception) {
+        null
+    }
+
     /**
      * L'indirizzo web dietro un link `intent://` (invece di aprire un'app): il suo `browser_fallback_url`, se è un indirizzo web, o
      * un indirizzo https dei dati; altrimenti null. Mai un `javascript:`: un iframe (es. una pubblicità) con quel ripiego faceva
@@ -33,8 +47,10 @@ object UrlUtils {
      */
     fun intentFallbackUrl(uri: String): String? = try {
         val intent = Intent.parseUri(uri, Intent.URI_INTENT_SCHEME)
-        intent.getStringExtra("browser_fallback_url")?.takeIf { isWebUrl(it) }
+        val target = intent.getStringExtra("browser_fallback_url")?.takeIf { isWebUrl(it) }
             ?: intent.dataString?.takeIf { it.startsWith("https://") }
+        // Un ripiego sul Play Store si ignora: loadUrl non ripassa dal blocco, e si resta sulla pagina
+        target?.takeUnless { isStoreUrl(it) }
     } catch (e: Exception) {
         AppLog.w("UrlUtils", "Intent parse error: ${e.javaClass.simpleName}")
         null
