@@ -612,6 +612,23 @@ object VoiceCommands {
     fun mapsDirectionsUrl(destination: String) =
         "https://www.google.com/maps/dir/?api=1&destination=${encode(destination)}"
 
+    /** Il link che avvia la guida nell'app del telefono: Waze se chiesto, altrimenti Google Maps. */
+    fun navigationAppLink(destination: String, waze: Boolean) =
+        if (waze) "https://waze.com/ul?q=${encode(destination)}&navigate=yes"
+        else mapsDirectionsUrl(destination) + "&travelmode=driving&dir_action=navigate"
+
+    // "… con Waze", "… su Google Maps": l'app chiesta in fondo alla destinazione
+    private val NAVIGATION_APP = Regex(
+        "\\s+(?:su|con|usando|in|on|with|using|en|sur|avec|auf|mit|no|na|com)\\s+(waze|google\\s+maps|maps)\\s*$",
+        RegexOption.IGNORE_CASE
+    )
+
+    /** Toglie dalla destinazione l'app chiesta a voce; il secondo valore è vero solo per Waze. */
+    fun splitNavigationApp(destination: String): Pair<String, Boolean> {
+        val match = NAVIGATION_APP.find(destination) ?: return destination to false
+        return destination.substring(0, match.range.first) to match.groupValues[1].equals("waze", ignoreCase = true)
+    }
+
     /**
      * Destinazione per il navigatore di Android Auto (Wide, CarContext.ACTION_NAVIGATE). Spazi come "+", nel
      * formato degli esempi della documentazione di startCarApp ("geo:0,0?q=123+Main+St").

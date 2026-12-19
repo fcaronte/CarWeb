@@ -616,6 +616,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">Kábellel az Android megkérdezi, melyik alkalmazást használja az autó csatlakoztatásakor: válaszd a CarWebet és az «Mindig» lehetőséget. Ha az Android Auto mégis megnyílik, kapcsold ki (Shizukuval, visszafordítható) vagy nyisd meg a beállításait.</string>
     <string name="direct_aa_open">Android Auto beállításai</string>
+    <string name="direct_aa_temp_label">Az Android Auto ideiglenes kikapcsolása</string>
+    <string name="direct_aa_temp_desc">Segíti a CarWeb indulását közvetlen módban: amikor az autó Bluetoothon (vagy a Csatlakozás most gombbal) csatlakozik, az Android Auto Shizukuval kikapcsol, majd visszakapcsol, amint a CarWeb csatlakozott. Ha te kapcsoltad ki, kikapcsolva marad. Kábellel a Bluetooth csatlakozása után dugd be.</string>
     <string name="direct_aa_disable">Android Auto kikapcsolása</string>
     <string name="direct_aa_enable">Android Auto visszakapcsolása</string>
     <string name="direct_aa_on">Az Android Auto be van kapcsolva</string>

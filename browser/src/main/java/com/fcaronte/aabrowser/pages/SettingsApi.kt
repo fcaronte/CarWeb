@@ -404,6 +404,7 @@ object SettingsApi {
         flag("home_clock", { AppSettings.homeClock.value }) { c, v -> AppSettings.setHomeClock(c, v); com.fcaronte.aabrowser.model.FavoritesRepository.notifyExternalChange() }
         flag("direct_car_mic", { AppSettings.directCarMic.value }) { c, v -> AppSettings.setDirectCarMic(c, v) }
         flag("direct_keep_awake", { AppSettings.directKeepAwake.value }) { c, v -> AppSettings.setDirectKeepAwake(c, v) }
+        flag("direct_aa_temporary", { AppSettings.directAndroidAutoTemporary.value }) { c, v -> AppSettings.setDirectAndroidAutoTemporary(c, v) }
         flag("phone_in_android_auto", { AppSettings.phoneInAndroidAuto.value }) { c, v -> AppSettings.setPhoneInAndroidAuto(c, v) }
         flag("phone_voice_confirm", { AppSettings.phoneVoiceConfirm.value }) { c, v -> AppSettings.setPhoneVoiceConfirm(c, v) }
         flag("phone_auto_read", { AppSettings.phoneAutoRead.value }) { c, v -> AppSettings.setPhoneAutoRead(c, v) }
@@ -708,6 +709,12 @@ object SettingsApi {
             "direct_wireless_connect" -> {
                 val address = AppSettings.directWirelessDevice.value
                 val missing = com.fcaronte.aabrowser.direct.wireless.WirelessConnector(context, com.fcaronte.aabrowser.direct.DirectLog).missingPermissions()
+                // Con «disattiva temporaneamente» Android Auto (anche se è lui il collegato adesso) si spegne prima di collegare
+                if (address.isNotEmpty() && missing.isEmpty()) {
+                    val disabled = java.util.concurrent.CountDownLatch(1)
+                    DirectAndroidAuto.disableForConnection(context) { disabled.countDown() }
+                    disabled.await(8, java.util.concurrent.TimeUnit.SECONDS)
+                }
                 when {
                     address.isEmpty() -> Outcome(notice = app.getString(R.string.direct_wireless_no_device))
                     missing.isNotEmpty() -> Outcome(notice = app.getString(R.string.direct_wireless_missing))

@@ -617,6 +617,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">Com o cabo, o Android pergunta que app usar ao ligar o carro: escolha o CarWeb e «Sempre». Se o Android Auto continuar a abrir, desative-o (com o Shizuku, reversível) ou abra as suas definições.</string>
     <string name="direct_aa_open">Definições do Android Auto</string>
+    <string name="direct_aa_temp_label">Desativar o Android Auto temporariamente</string>
+    <string name="direct_aa_temp_desc">Ajuda o CarWeb a arrancar no modo direto: quando o carro liga por Bluetooth (ou com Ligar agora), o Android Auto é desativado com o Shizuku e reativado assim que o CarWeb estiver ligado. Se o tinha desativado, continua desativado. Com cabo, ligue-o depois de o Bluetooth se ligar.</string>
     <string name="direct_aa_disable">Desativar o Android Auto</string>
     <string name="direct_aa_enable">Reativar o Android Auto</string>
     <string name="direct_aa_on">O Android Auto está ativo</string>

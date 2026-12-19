@@ -242,6 +242,9 @@ object AppSettings {
     val directCertAuto: State<Boolean> = _directCertAuto
     private val _directKeepAwake = mutableStateOf(false)
     val directKeepAwake: State<Boolean> = _directKeepAwake
+
+    private val _directAndroidAutoTemporary = mutableStateOf(false)
+    val directAndroidAutoTemporary: State<Boolean> = _directAndroidAutoTemporary
     private val _directCarMic = mutableStateOf(true)
     val directCarMic: State<Boolean> = _directCarMic
     // Cercare da soli le versioni nuove su GitHub (spento: chi si trova bene con la sua non vede più avvisi)
@@ -465,6 +468,7 @@ object AppSettings {
         _directTestPage.value = prefs.getBoolean("direct_test_page", false)
         _directCertAuto.value = prefs.getBoolean("direct_cert_auto", false)
         _directKeepAwake.value = prefs.getBoolean("direct_keep_awake", false)
+        _directAndroidAutoTemporary.value = prefs.getBoolean("direct_aa_temporary", false)
         _directCarMic.value = prefs.getBoolean("direct_car_mic", true)
         _homeClock.value = prefs.getBoolean("home_clock", false)
         _checkUpdates.value = prefs.getBoolean("check_updates", true)
@@ -827,6 +831,11 @@ object AppSettings {
     fun setDirectKeepAwake(context: Context, enabled: Boolean) {
         _directKeepAwake.value = enabled
         saveBoolean(context, "direct_keep_awake", enabled)
+    }
+
+    fun setDirectAndroidAutoTemporary(context: Context, enabled: Boolean) {
+        _directAndroidAutoTemporary.value = enabled
+        saveBoolean(context, "direct_aa_temporary", enabled)
     }
 
     fun setDirectCertAuto(context: Context, enabled: Boolean) {

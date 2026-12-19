@@ -30,6 +30,7 @@ class DirectConnectActivity : Activity() {
             toast(if (!AppSettings.directMode.value) R.string.direct_tile_off else R.string.direct_wireless_no_device)
         } else {
             toast(R.string.direct_wireless_connecting)
+            DirectAndroidAuto.disableForConnection(this)
             if (needsScreenSharing(this)) {
                 // Senza Shizuku l'audio passa dalla condivisione dello schermo: prima il consenso, poi il collegamento
                 Log.i("DirectMode", "connect shortcut: no Shizuku, asking the screen sharing first")

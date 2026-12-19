@@ -39,6 +39,8 @@ class CarApplication : Application() {
         com.fcaronte.aabrowser.utils.BackgroundRest.start(this)
         WebStateRepository.init(this)
         watchStartupStalls()
+        // Rimasto spento per un collegamento che non è arrivato in fondo (app chiusa nel frattempo)
+        com.fcaronte.aabrowser.direct.DirectAndroidAuto.endTemporaryLater(this)
         // Modalità diretta: se è accesa (server di sviluppo) il servizio riparte con l'app
         if (AppSettings.directMode.value && AppSettings.directDevServer.value) com.fcaronte.aabrowser.direct.DirectModeService.apply(this)
         if (AppSettings.directMode.value) {

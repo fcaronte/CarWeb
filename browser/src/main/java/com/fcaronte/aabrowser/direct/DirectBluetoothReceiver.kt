@@ -33,7 +33,16 @@ class DirectBluetoothReceiver : BroadcastReceiver() {
                 "chosen=${device.address.equals(AppSettings.directWirelessDevice.value, ignoreCase = true)}, " +
                 "learn=${AppSettings.directWirelessLearn.value} -> ${if (wanted) "connect" else "ignored"}"
         )
-        if (!wanted) return
+        if (!wanted) {
+            // Con il cavo l'auto non è «da collegare» via wireless, ma Android Auto va spento ora, prima che si inserisca
+            if (DirectCars.isKnown(device.address)) {
+                val pending = goAsync()
+                DirectAndroidAuto.disableForConnection(context) { runCatching { pending.finish() } }
+            }
+            return
+        }
+        // Accodato prima dell'apertura della schermata di collegamento: la shell esegue in ordine
+        DirectAndroidAuto.disableForConnection(context)
         val chosen = device.address
         DirectCars.setPending(chosen)
         // Con Shizuku la shell apre una schermata visibile (trasparente) che avvia il collegamento: un servizio avviato da lì può

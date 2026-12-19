@@ -615,6 +615,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">使用数据线时，Android 会询问连接汽车时用哪个应用：选择 CarWeb 并点“始终”。如果 Android Auto 仍然打开，请将其停用（通过 Shizuku，可恢复）或打开它的设置。</string>
     <string name="direct_aa_open">Android Auto 设置</string>
+    <string name="direct_aa_temp_label">临时停用 Android Auto</string>
+    <string name="direct_aa_temp_desc">帮助 CarWeb 在直连模式下启动：汽车通过蓝牙连接（或点“立即连接”）时，用 Shizuku 停用 Android Auto，CarWeb 一连上就重新启用。如果是你自己停用的，则保持停用。使用数据线时，请在蓝牙连接之后再插线。</string>
     <string name="direct_aa_disable">停用 Android Auto</string>
     <string name="direct_aa_enable">重新启用 Android Auto</string>
     <string name="direct_aa_on">Android Auto 已启用</string>

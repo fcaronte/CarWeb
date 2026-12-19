@@ -617,6 +617,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">Avec le câble, Android demande quelle application utiliser quand vous branchez la voiture : choisissez CarWeb et « Toujours ». Si Android Auto s\'ouvre encore, désactivez-le (avec Shizuku, réversible) ou ouvrez ses réglages.</string>
     <string name="direct_aa_open">Réglages d\'Android Auto</string>
+    <string name="direct_aa_temp_label">Désactiver temporairement Android Auto</string>
+    <string name="direct_aa_temp_desc">Aide CarWeb à démarrer en mode direct : quand la voiture se connecte en Bluetooth (ou avec Connecter maintenant), Android Auto est désactivé avec Shizuku puis réactivé dès que CarWeb est connecté. Si vous l\'aviez désactivé vous-même, il le reste. Avec le câble, branchez-le après la connexion Bluetooth.</string>
     <string name="direct_aa_disable">Désactiver Android Auto</string>
     <string name="direct_aa_enable">Réactiver Android Auto</string>
     <string name="direct_aa_on">Android Auto est actif</string>

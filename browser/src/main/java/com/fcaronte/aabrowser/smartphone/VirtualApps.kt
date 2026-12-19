@@ -24,6 +24,26 @@ object VirtualApps {
     /** I soli indirizzi che il servizio della shell apre in Google Maps. */
     fun isMapsLink(link: String): Boolean = MAPS_LINK.containsMatchIn(link)
 
+    const val WAZE_PACKAGE = "com.waze"
+
+    private val WAZE_LINK = Regex("^https://(www\\.)?waze\\.com/ul\\?")
+
+    /** L'app di navigazione che la shell può aprire con [link] (Maps o Waze); null per ogni altro indirizzo. */
+    fun navigationPackage(link: String): String? = when {
+        isMapsLink(link) -> MAPS_PACKAGE
+        WAZE_LINK.containsMatchIn(link) -> WAZE_PACKAGE
+        else -> null
+    }
+
+    // Indirizzi chiesti a voce per un'app che la scheda della Main non ha ancora: li prende la sessione al primo avvio
+    private val pendingLinks = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    fun setPendingLink(packageName: String, link: String) {
+        pendingLinks[packageName] = link
+    }
+
+    fun takePendingLink(packageName: String): String? = pendingLinks.remove(packageName)
+
     const val SCHEME = "app://"
 
     /**

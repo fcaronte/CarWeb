@@ -312,6 +312,7 @@ internal class DirectSession(
         DirectState.active.value = true
         // Il trackpad del telefono (BtInputActivity) comanda anche lo schermo della modalità diretta
         main.post { if (!closed) com.fcaronte.aabrowser.input.BtInputRouter.register(btTarget) }
+        DirectAndroidAuto.endTemporary(context)
         DirectAndroidAuto.lend(context)
         com.fcaronte.aabrowser.utils.BackgroundRest.check()
         com.fcaronte.aabrowser.phone.PhoneMessagesGate.update(context)

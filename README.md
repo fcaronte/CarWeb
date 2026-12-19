@@ -151,6 +151,12 @@ from the misuse of this application. Use at your own risk.
 * **Android Auto inside CarWeb (new in 3.1, experimental, off by default):** in direct mode CarWeb can open the real Android Auto and act as its
   head unit, so third-party apps made for the car show up without installing them with KingInstaller (Android Auto's "Unknown sources" on, as
   usual). Turn it on in Settings > Direct mode, start Android Auto's head unit server and open the Android Auto tile on the home.
+  <p>
+    <img src="assets/direct-android-auto.jpg" alt="Android Auto open in a CarWeb tab, with the tab bar and side buttons" width="32%">
+    <img src="assets/direct-home.jpg" alt="The CarWeb home next to the Android Auto sidebar and map" width="32%">
+    <img src="assets/direct-screensaver.jpg" alt="CarWeb screensaver with clock and weather" width="32%">
+    <br><em>Direct mode on a real car screen: Android Auto in a CarWeb tab, the CarWeb home, the screensaver.</em>
+  </p>
 * **Also new in 3.1:** picture-in-picture on the phone (on YouTube also straight from the player); SponsorBlock parts colored on YouTube's
   progress bar; a TV guide with what is on now and next (data from free-epg.de or from your list's own guide); message notifications over any
   app in Android Auto, with voice replies; "Send to cockpit" for videos, in cars that offer the instrument cluster (experimental, Passenger
@@ -510,6 +516,12 @@ proprio rischio e pericolo.
   fargli da autoradio, così le app di terzi pensate per l'auto compaiono senza installarle con KingInstaller (con le «Origini sconosciute» di
   Android Auto attive, come al solito). Si accende in Impostazioni > Modalità diretta, si avvia il server dell'head unit di Android Auto e si
   apre la tessera Android Auto nella home.
+  <p>
+    <img src="assets/direct-android-auto.jpg" alt="Android Auto aperto in una scheda di CarWeb, con la barra delle schede e i tasti laterali" width="32%">
+    <img src="assets/direct-home.jpg" alt="La home di CarWeb accanto alla barra e alla mappa di Android Auto" width="32%">
+    <img src="assets/direct-screensaver.jpg" alt="Il salvaschermo di CarWeb con ora e meteo" width="32%">
+    <br><em>Modalità diretta sullo schermo di un'auto: Android Auto in una scheda di CarWeb, la home di CarWeb, il salvaschermo.</em>
+  </p>
 * **Sempre nella 3.1:** picture-in-picture da telefono (su YouTube anche direttamente dal lettore); i pezzi di SponsorBlock colorati sulla
   barra di avanzamento di YouTube; la guida TV con il programma in onda e quello successivo (dati di free-epg.de o della guida della tua
   lista); le notifiche dei messaggi sopra qualsiasi app in Android Auto, con risposta a voce; «Invia al cockpit» per i video, nelle auto che

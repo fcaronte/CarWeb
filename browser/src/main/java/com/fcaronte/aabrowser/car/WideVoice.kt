@@ -161,9 +161,11 @@ internal fun WideScreen.runVoiceCommand(command: VoiceCommands.Command) {
  * Android Auto può ridarla alla Wide stessa (WideSession.onNewIntent) invece che a Maps o Waze. Se invece la
  * passa al navigatore, la navigazione vera prende il posto della Wide.
  */
-internal fun WideScreen.startNavigation(destination: String) {
+internal fun WideScreen.startNavigation(spoken: String) {
+    val (destination, askedWaze) = VoiceCommands.splitNavigationApp(spoken)
+    val waze = askedWaze && VirtualApps.isAvailable(carContext, VirtualApps.WAZE_PACKAGE)
     // Con Shizuku la guida è quella dell'app Maps del telefono: a tutto schermo dalla home, altrimenti accanto alla pagina
-    if (openMapsApp(VoiceCommands.mapsDirectionsUrl(destination) + "&travelmode=driving&dir_action=navigate", split = !isHome())) {
+    if (openMapsApp(VoiceCommands.navigationAppLink(destination, waze), split = !isHome())) {
         showVoiceToast(strings.getString(R.string.voice_command_navigate, destination))
         return
     }
@@ -182,13 +184,14 @@ internal fun WideScreen.startNavigation(destination: String) {
 
 /** Google Maps del telefono sullo schermo virtuale, con [link]. False senza Shizuku o senza Maps: resta la pagina web. */
 internal fun WideScreen.openMapsApp(link: String, split: Boolean): Boolean {
+    val app = VirtualApps.navigationPackage(link) ?: return false
     if (ShizukuManager.status(carContext) != ShizukuManager.Status.READY ||
-        !VirtualApps.isAvailable(carContext, VirtualApps.MAPS_PACKAGE)
+        !VirtualApps.isAvailable(carContext, app)
     ) return false
     // Con due app affiancate lo schermo resta com'è
     if (!appPair && !twoApps) AppSettings.setVirtualSplitEnabled(carContext, split)
     android.util.Log.i("WideMaps", "Maps app on the car screen, split=$split twoApps=$twoApps")
-    openVirtualApp(VirtualApps.MAPS_PACKAGE, link)
+    openVirtualApp(app, link)
     return true
 }
 

@@ -620,6 +620,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">عبر الكابل يسأل Android عن التطبيق الذي يُستخدم عند توصيل السيارة: اختر CarWeb و«دائمًا». إذا استمر Android Auto في الفتح فعطّله (عبر Shizuku، قابل للتراجع) أو افتح إعداداته.</string>
     <string name="direct_aa_open">إعدادات Android Auto</string>
+    <string name="direct_aa_temp_label">تعطيل Android Auto مؤقتًا</string>
+    <string name="direct_aa_temp_desc">يساعد CarWeb على البدء في الوضع المباشر: عند اتصال السيارة عبر Bluetooth (أو عبر «اتصل الآن») يُعطَّل Android Auto بواسطة Shizuku ثم يُعاد تفعيله بمجرد اتصال CarWeb. إذا كنت قد عطّلته بنفسك فسيبقى معطّلًا. مع الكابل، وصّله بعد اتصال Bluetooth.</string>
     <string name="direct_aa_disable">تعطيل Android Auto</string>
     <string name="direct_aa_enable">إعادة تفعيل Android Auto</string>
     <string name="direct_aa_on">Android Auto مفعّل</string>

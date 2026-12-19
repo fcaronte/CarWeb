@@ -10,6 +10,8 @@ import com.fcaronte.aabrowser.mediaservice.MediaFocusManager
 import com.fcaronte.aabrowser.model.FavoritesViewModel
 import com.fcaronte.aabrowser.model.TabManager
 import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.smartphone.ShizukuManager
+import com.fcaronte.aabrowser.smartphone.VirtualApps
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.player.MediaVoice
@@ -120,15 +122,19 @@ internal fun runMainVoiceCommand(command: VoiceCommands.Command, host: MainVoice
             }
         }
 
-        // Indicazioni di Google Maps nel browser (la Main non può avviare il navigatore di Android Auto)
+        // In auto con Shizuku: la guida dell'app Maps (o Waze, se chiesto) del telefono. Altrimenti le indicazioni di
+        // Google Maps nel browser (la Main non può avviare il navigatore di Android Auto)
         is VoiceCommands.Plan.Navigate -> {
-            TabManager.addTab(
-                url = VoiceCommands.mapsDirectionsUrl(plan.destination),
-                title = plan.destination,
-                setActive = true
-            )
+            val (destination, askedWaze) = VoiceCommands.splitNavigationApp(plan.destination)
+            if (!(isAutomotive && openNavigationApp(context, destination, askedWaze))) {
+                TabManager.addTab(
+                    url = VoiceCommands.mapsDirectionsUrl(destination),
+                    title = destination,
+                    setActive = true
+                )
+            }
             currentScreen = Screen.Browser
-            feedbackMessage = localizedContext.getString(R.string.voice_command_navigate, plan.destination)
+            feedbackMessage = localizedContext.getString(R.string.voice_command_navigate, destination)
         }
 
         // Telefono e messaggi: risponde a voce e, per rispondere a un messaggio, apre la pagina con la bozza
@@ -160,4 +166,22 @@ internal fun runMainVoiceCommand(command: VoiceCommands.Command, host: MainVoice
         is VoiceCommands.Plan.Player -> CarMediaService.sendPlayerCommand(plan.action)
     }
     onInteraction()
+}
+
+/** Apre l'app di navigazione in una scheda, sul display virtuale, con la destinazione. False senza Shizuku o senza l'app. */
+private fun openNavigationApp(context: Context, destination: String, askedWaze: Boolean): Boolean {
+    if (ShizukuManager.status(context) != ShizukuManager.Status.READY) return false
+    val waze = askedWaze && VirtualApps.isAvailable(context, VirtualApps.WAZE_PACKAGE)
+    val app = if (waze) VirtualApps.WAZE_PACKAGE else VirtualApps.MAPS_PACKAGE
+    if (!VirtualApps.isAvailable(context, app)) return false
+    val link = VoiceCommands.navigationAppLink(destination, waze)
+    val url = VirtualApps.urlFor(app)
+    val index = TabManager.findTabIndexByUrlOrHost(url)
+    val session = if (index == -1) null else VirtualApps.sessionOf(TabManager.tabs[index].id)
+    if (session == null) VirtualApps.setPendingLink(app, link) else session.pendingLink = link
+    if (index == -1) TabManager.addTab(url = url, title = VirtualApps.label(context, app), setActive = true)
+    else TabManager.switchTab(index)
+    // App già aperta: il suo display c'è, l'indirizzo parte subito (senza display parte quando nasce)
+    session?.bringToFront()
+    return true
 }

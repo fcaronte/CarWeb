@@ -62,6 +62,37 @@ object DirectAndroidAuto {
     /** Vero mentre si sta riattivando: la scheda di Android Auto aspetta prima di accendere il server. */
     val lending = androidx.compose.runtime.mutableStateOf(false)
 
+    private const val WAIT_STEP_MS = 500L
+    private const val WAIT_STEPS = 40
+    private const val LEND_ATTEMPTS = 3
+
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var waiting: Runnable? = null
+
+    /**
+     * Esegue [action] appena Shizuku risponde. Collegando il cavo sparisce per qualche secondo (log del 19/12/2026):
+     * senza aspettarlo Android Auto restava disattivato. Vale solo l'ultima richiesta: la fine della sessione
+     * annulla l'attesa dell'inizio, e viceversa. Dopo 20 secondi si rinuncia ([onGiveUp]).
+     */
+    private fun whenShizukuReady(app: Context, onGiveUp: () -> Unit, action: () -> Unit) {
+        handler.post {
+            waiting?.let { handler.removeCallbacks(it) }
+            var left = WAIT_STEPS
+            val check = object : Runnable {
+                override fun run() {
+                    if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) {
+                        if (left-- > 0) handler.postDelayed(this, WAIT_STEP_MS)
+                        else onGiveUp()
+                        return
+                    }
+                    action()
+                }
+            }
+            waiting = check
+            check.run()
+        }
+    }
+
     /**
      * Android Auto disattivato da CarWeb per lasciare il cavo alla modalità diretta, ma serve dentro CarWeb («Android Auto
      * dentro CarWeb»): a collegamento fatto si riattiva (l'accessorio è già di CarWeb) e [takeBack] lo toglie di nuovo alla fine.
@@ -69,15 +100,100 @@ object DirectAndroidAuto {
     fun lend(context: Context) {
         val app = context.applicationContext
         if (!com.fcaronte.aabrowser.settings.AppSettings.headUnitEnabled.value || !disabledByUs(app) || state(app) != State.DISABLED) return
-        if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) return
         lending.value = true
-        ShizukuAppBridge.setAndroidAutoEnabled(app, true) { ok, reason ->
-            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto re-enabled for this session=$ok ${if (ok) "" else reason}")
-            if (ok) {
-                app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LENT, true).apply()
-                allowNotifications(app)
-            }
+        enableForSession(app, LEND_ATTEMPTS)
+    }
+
+    private fun enableForSession(app: Context, attempts: Int) {
+        whenShizukuReady(app, onGiveUp = {
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto not re-enabled: Shizuku not ready")
             lending.value = false
+        }) {
+            ShizukuAppBridge.setAndroidAutoEnabled(app, true) { ok, reason ->
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto re-enabled for this session=$ok ${if (ok) "" else reason}")
+                // La sessione è finita nel frattempo ([takeBack] spegne [lending]): niente altri tentativi
+                if (!ok && attempts > 1 && lending.value) {
+                    enableForSession(app, attempts - 1)
+                    return@setAndroidAutoEnabled
+                }
+                if (ok) {
+                    app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LENT, true).apply()
+                    allowNotifications(app)
+                }
+                lending.value = false
+            }
+        }
+    }
+
+    private const val KEY_TEMPORARY = "temporarily_disabled"
+    private const val TEMPORARY_TIMEOUT_MS = 90_000L
+    private const val STARTUP_DELAY_MS = 10_000L
+    private var restore: Runnable? = null
+
+    /**
+     * Opzione «disattiva temporaneamente Android Auto»: quando l'auto si fa sentire (Bluetooth, «Collega ora») Android Auto
+     * si spegne perché il collegamento vada a CarWeb; torna appena la sessione c'è ([endTemporary]) o dopo 90 secondi senza.
+     * Chi l'aveva già disattivato non lo ritrova acceso. [onDone] arriva sempre, anche se non c'era niente da fare.
+     */
+    fun disableForConnection(context: Context, onDone: () -> Unit = {}) {
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val ours = prefs.getBoolean(KEY_TEMPORARY, false)
+        val settings = com.fcaronte.aabrowser.settings.AppSettings
+        if (!settings.directMode.value || !settings.directAndroidAutoTemporary.value || DirectState.active.value ||
+            state(app) == State.MISSING || (state(app) == State.DISABLED && !ours) ||
+            com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY
+        ) return onDone()
+        // Il segno prima del comando: se l'app muore nel mezzo, al prossimo avvio lo si riaccende
+        // Acceso adesso: un vecchio segno di [setEnabled] o [lend] non deve rispegnerlo a fine sessione
+        prefs.edit().putBoolean(KEY_TEMPORARY, true).apply {
+            if (state(app) == State.ENABLED) putBoolean(KEY_DISABLED_BY_US, false).putBoolean(KEY_LENT, false)
+        }.apply()
+        handler.post {
+            restore?.let { handler.removeCallbacks(it) }
+            restore = Runnable { endTemporary(app) }.also { handler.postDelayed(it, TEMPORARY_TIMEOUT_MS) }
+        }
+        ShizukuAppBridge.setAndroidAutoEnabled(app, false) { ok, reason ->
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto disabled for the connection=$ok ${if (ok) "" else reason}")
+            if (!ok) prefs.edit().putBoolean(KEY_TEMPORARY, false).apply()
+            onDone()
+        }
+    }
+
+    /**
+     * All'avvio dell'app si riaccende con calma: se ad avviarla è il Bluetooth dell'auto, [disableForConnection] deve poter
+     * annullare questa attesa prima che parta (altrimenti lo riaccendeva subito dopo averlo spento).
+     */
+    fun endTemporaryLater(context: Context) {
+        val app = context.applicationContext
+        restore = Runnable { endTemporary(app) }.also { handler.postDelayed(it, STARTUP_DELAY_MS) }
+    }
+
+    /** Riaccende Android Auto spento da [disableForConnection]; senza Shizuku riprova per un po', poi al prossimo avvio. */
+    fun endTemporary(context: Context, attempts: Int = WAIT_STEPS) {
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(KEY_TEMPORARY, false)) return
+        handler.post {
+            restore?.let { handler.removeCallbacks(it) }
+            val retry = Runnable { endTemporary(app, attempts - 1) }
+            restore = retry
+            if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) {
+                if (attempts > 0) handler.postDelayed(retry, WAIT_STEP_MS)
+                return@post
+            }
+            // La scheda di Android Auto aspetta che ci sia prima di accendere il server
+            lending.value = true
+            ShizukuAppBridge.setAndroidAutoEnabled(app, true) { ok, reason ->
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto re-enabled after the connection=$ok ${if (ok) "" else reason}")
+                lending.value = false
+                if (ok) {
+                    prefs.edit().putBoolean(KEY_TEMPORARY, false).apply()
+                    allowNotifications(app)
+                } else if (attempts > WAIT_STEPS - LEND_ATTEMPTS) {
+                    endTemporary(app, attempts - 1)
+                }
+            }
         }
     }
 
@@ -85,11 +201,19 @@ object DirectAndroidAuto {
     fun takeBack(context: Context) {
         val app = context.applicationContext
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Anche se non c'è niente da togliere: un'attesa di [lend] ancora in corso non deve riattivarlo a sessione finita
+        handler.post {
+            waiting?.let { handler.removeCallbacks(it) }
+            lending.value = false
+        }
         if (!prefs.getBoolean(KEY_LENT, false)) return
-        if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) return
-        setEnabled(app, false) { ok, reason ->
-            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto disabled again after the session=$ok ${if (ok) "" else reason}")
-            if (ok) prefs.edit().putBoolean(KEY_LENT, false).apply()
+        whenShizukuReady(app, onGiveUp = {
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto stays enabled after the session: Shizuku not ready")
+        }) {
+            setEnabled(app, false) { ok, reason ->
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto disabled again after the session=$ok ${if (ok) "" else reason}")
+                if (ok) prefs.edit().putBoolean(KEY_LENT, false).apply()
+            }
         }
     }
 
@@ -105,7 +229,8 @@ object DirectAndroidAuto {
         val app = context.applicationContext
         ShizukuAppBridge.setAndroidAutoEnabled(app, enabled) { ok, reason ->
             // Si ricorda solo quello che abbiamo fatto noi
-            if (ok) app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_DISABLED_BY_US, !enabled).apply()
+            if (ok) app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean(KEY_DISABLED_BY_US, !enabled).putBoolean(KEY_TEMPORARY, false).apply()
             onResult(ok, reason)
         }
     }

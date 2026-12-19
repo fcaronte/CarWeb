@@ -618,6 +618,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">При подключении по кабелю Android спрашивает, какое приложение использовать: выберите CarWeb и «Всегда». Если Android Auto всё равно открывается, отключите его (через Shizuku, обратимо) или откройте его настройки.</string>
     <string name="direct_aa_open">Настройки Android Auto</string>
+    <string name="direct_aa_temp_label">Временно отключать Android Auto</string>
+    <string name="direct_aa_temp_desc">Помогает CarWeb запуститься в прямом режиме: когда автомобиль подключается по Bluetooth (или по кнопке «Подключить сейчас»), Android Auto отключается через Shizuku и включается снова, как только CarWeb подключён. Если вы отключили его сами, он останется отключённым. С кабелем подключайте его после соединения по Bluetooth.</string>
     <string name="direct_aa_disable">Отключить Android Auto</string>
     <string name="direct_aa_enable">Снова включить Android Auto</string>
     <string name="direct_aa_on">Android Auto включён</string>

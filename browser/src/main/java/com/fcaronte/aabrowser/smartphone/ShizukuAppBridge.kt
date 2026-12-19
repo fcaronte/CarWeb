@@ -13,6 +13,7 @@ import android.view.Surface
 import rikka.shizuku.Shizuku
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * Lato app del servizio di Shizuku ([VirtualDisplayService]): un'unica connessione per tutta l'app (Main sul telefono,
@@ -25,7 +26,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 16
+    private const val SERVICE_VERSION = 17
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -36,6 +37,7 @@ object ShizukuAppBridge {
     @Volatile
     private var remote: IVirtualDisplayService? = null
     private var connection: ServiceConnection? = null
+    private var userServiceArgs: Shizuku.UserServiceArgs? = null
     private var connectionFuture: CompletableFuture<IVirtualDisplayService>? = null
 
     /** true quando il servizio è collegato: i tocchi servono solo allora. */
@@ -324,6 +326,15 @@ object ShizukuAppBridge {
         }
     }
 
+    private fun dropConnection() {
+        val stale = synchronized(lock) { connection.also { connection = null } } ?: return
+        try {
+            Shizuku.unbindUserService(userServiceArgs ?: return, stale, true)
+        } catch (error: Throwable) {
+            Log.w(TAG, "unbind of the silent service failed", error)
+        }
+    }
+
     private fun lost(service: IVirtualDisplayService) {
         synchronized(lock) {
             if (remote === service) {
@@ -353,6 +364,7 @@ object ShizukuAppBridge {
                     .daemon(false)
                     .debuggable(false)
                     .version(SERVICE_VERSION)
+                userServiceArgs = args
                 val serviceConnection = object : ServiceConnection {
                     override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
                         val service = binder?.takeIf { it.pingBinder() }?.let(IVirtualDisplayService.Stub::asInterface)
@@ -381,6 +393,14 @@ object ShizukuAppBridge {
                 }
             }
         }
-        return future.get(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        return try {
+            future.get(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        } catch (timeout: TimeoutException) {
+            // Un collegamento senza risposta non si tiene: le richieste dopo aspettavano sempre questo, fino al riavvio
+            // dell'app (log del 19/12/2026). Si stacca e la prossima ne chiede uno nuovo
+            future.completeExceptionally(timeout)
+            dropConnection()
+            throw timeout
+        }
     }
 }

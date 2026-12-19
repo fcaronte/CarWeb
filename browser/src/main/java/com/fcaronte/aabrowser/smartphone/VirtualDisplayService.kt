@@ -269,10 +269,10 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     }
 
     override fun openMapsLink(displayId: Int, link: String?): String {
-        if (link == null || !VirtualApps.isMapsLink(link)) return "ERROR:not a Maps link"
+        val target = link?.let { VirtualApps.navigationPackage(it) } ?: return "ERROR:not a navigation link"
         if (!entries.containsKey(displayId)) return "ERROR:display $displayId is not open"
         val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(link))
-            .setPackage(VirtualApps.MAPS_PACKAGE)
+            .setPackage(target)
             // CLEAR_TASK: con Maps già aperto il suo task veniva solo portato sul display e l'indirizzo si perdeva
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         return startOn(displayId, intent, "maps link")

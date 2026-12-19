@@ -329,7 +329,7 @@ class VirtualAppSession(
                 fail(Problem(Kind.FAILED, message))
             }
         }
-        val link = pendingLink
+        val link = pendingLink ?: VirtualApps.takePendingLink(packageName)
         pendingLink = null
         if (link != null) ShizukuAppBridge.openMapsLink(appContext, id, link, onLaunched)
         else ShizukuAppBridge.launch(appContext, id, component, onLaunched)
