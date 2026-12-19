@@ -25,6 +25,24 @@ object DirectAndroidAuto {
         State.MISSING
     }
 
+    /** Sospeso (ibernato): resta installato e con i suoi permessi, ma non parte. */
+    fun suspended(context: Context): Boolean = try {
+        android.os.Build.VERSION.SDK_INT >= 29 && context.packageManager.isPackageSuspended(PACKAGE)
+    } catch (_: Exception) {
+        false
+    }
+
+    /** I tasti «Sospendi» e «Annulla sospensione»: è una scelta dell'utente, lo spegnimento temporaneo non la tocca più. */
+    fun setSuspended(context: Context, suspended: Boolean, onResult: (Boolean, String) -> Unit) {
+        val app = context.applicationContext
+        ShizukuAppBridge.setAndroidAutoSuspended(app, suspended) { ok, reason ->
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto suspended by hand=$suspended ok=$ok ${if (ok) "" else reason}")
+            if (ok) app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean(KEY_SUSPENDED, false).putBoolean(KEY_TEMPORARY, false).apply()
+            onResult(ok, reason)
+        }
+    }
+
     /** Le impostazioni di sistema dell'app (Apri per impostazione predefinita, Disattiva). Solo dal telefono. */
     fun openSystemSettings(context: Context): Boolean = try {
         context.startActivity(
@@ -126,6 +144,8 @@ object DirectAndroidAuto {
     }
 
     private const val KEY_TEMPORARY = "temporarily_disabled"
+    // Lo spegnimento temporaneo in corso è una sospensione (e non una disattivazione)
+    private const val KEY_SUSPENDED = "temporarily_suspended"
     private const val TEMPORARY_TIMEOUT_MS = 90_000L
     private const val STARTUP_DELAY_MS = 10_000L
     private var restore: Runnable? = null
@@ -141,7 +161,7 @@ object DirectAndroidAuto {
         val ours = prefs.getBoolean(KEY_TEMPORARY, false)
         val settings = com.fcaronte.aabrowser.settings.AppSettings
         if (!settings.directMode.value || !settings.directAndroidAutoTemporary.value || DirectState.active.value ||
-            state(app) == State.MISSING || (state(app) == State.DISABLED && !ours) ||
+            state(app) == State.MISSING || (state(app) == State.DISABLED && !ours) || (suspended(app) && !ours) ||
             com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY
         ) return onDone()
         // Il segno prima del comando: se l'app muore nel mezzo, al prossimo avvio lo si riaccende
@@ -153,10 +173,20 @@ object DirectAndroidAuto {
             restore?.let { handler.removeCallbacks(it) }
             restore = Runnable { endTemporary(app) }.also { handler.postDelayed(it, TEMPORARY_TIMEOUT_MS) }
         }
-        ShizukuAppBridge.setAndroidAutoEnabled(app, false) { ok, reason ->
-            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto disabled for the connection=$ok ${if (ok) "" else reason}")
-            if (!ok) prefs.edit().putBoolean(KEY_TEMPORARY, false).apply()
-            onDone()
+        // Prima la sospensione (conserva notifiche e impostazioni); se il telefono la rifiuta, la disattivazione
+        prefs.edit().putBoolean(KEY_SUSPENDED, true).apply()
+        ShizukuAppBridge.setAndroidAutoSuspended(app, true) { suspended, why ->
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto suspended for the connection=$suspended ${if (suspended) "" else why}")
+            if (suspended) {
+                onDone()
+                return@setAndroidAutoSuspended
+            }
+            prefs.edit().putBoolean(KEY_SUSPENDED, false).apply()
+            ShizukuAppBridge.setAndroidAutoEnabled(app, false) { ok, reason ->
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto disabled for the connection=$ok ${if (ok) "" else reason}")
+                if (!ok) prefs.edit().putBoolean(KEY_TEMPORARY, false).apply()
+                onDone()
+            }
         }
     }
 
@@ -184,16 +214,20 @@ object DirectAndroidAuto {
             }
             // La scheda di Android Auto aspetta che ci sia prima di accendere il server
             lending.value = true
-            ShizukuAppBridge.setAndroidAutoEnabled(app, true) { ok, reason ->
-                com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto re-enabled after the connection=$ok ${if (ok) "" else reason}")
+            val suspended = prefs.getBoolean(KEY_SUSPENDED, false)
+            val done: (Boolean, String) -> Unit = { ok, reason ->
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto restored after the connection=$ok suspended=$suspended ${if (ok) "" else reason}")
                 lending.value = false
                 if (ok) {
-                    prefs.edit().putBoolean(KEY_TEMPORARY, false).apply()
-                    allowNotifications(app)
+                    prefs.edit().putBoolean(KEY_TEMPORARY, false).putBoolean(KEY_SUSPENDED, false).apply()
+                    // Solo disattivandolo si perde l'accesso alle notifiche
+                    if (!suspended) allowNotifications(app)
                 } else if (attempts > WAIT_STEPS - LEND_ATTEMPTS) {
                     endTemporary(app, attempts - 1)
                 }
             }
+            if (suspended) ShizukuAppBridge.setAndroidAutoSuspended(app, false, done)
+            else ShizukuAppBridge.setAndroidAutoEnabled(app, true, done)
         }
     }
 
@@ -227,6 +261,10 @@ object DirectAndroidAuto {
     /** Con Shizuku: disattiva o riattiva. [onResult] riceve (riuscito, motivo). */
     fun setEnabled(context: Context, enabled: Boolean, onResult: (Boolean, String) -> Unit) {
         val app = context.applicationContext
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_SUSPENDED, false) || (enabled && suspended(app))) {
+            ShizukuAppBridge.setAndroidAutoSuspended(app, false) { ok, _ -> if (ok) prefs.edit().putBoolean(KEY_SUSPENDED, false).apply() }
+        }
         ShizukuAppBridge.setAndroidAutoEnabled(app, enabled) { ok, reason ->
             // Si ricorda solo quello che abbiamo fatto noi
             if (ok) app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

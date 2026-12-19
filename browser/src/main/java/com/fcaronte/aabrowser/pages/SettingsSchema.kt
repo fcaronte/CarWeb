@@ -901,6 +901,8 @@ internal object SettingsSchema {
                             Btn(R.string.direct_aa_notifications, nat = "phone_notification_access", notPhone = R.string.not_available_in_car),
                             Btn(R.string.direct_aa_disable, act = "direct_aa_disable", outline = true, confirmTap = true),
                             Btn(R.string.direct_aa_enable, act = "direct_aa_enable", outline = true),
+                            Btn(R.string.direct_aa_suspend, act = "direct_aa_suspend", outline = true, confirmTap = true),
+                            Btn(R.string.direct_aa_unsuspend, act = "direct_aa_unsuspend", outline = true),
                         ),
                     ),
                 )

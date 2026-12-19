@@ -301,6 +301,20 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     }
 
     @Synchronized
+    override fun setAndroidAutoSuspended(suspended: Boolean): String = try {
+        val verb = if (suspended) "suspend" else "unsuspend"
+        val process = ProcessBuilder("pm", verb, "--user", "0", ANDROID_AUTO).redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }.trim().take(200)
+        val code = process.waitFor()
+        Log.i(TAG, "pm $verb android auto -> $code $output")
+        // pm può uscire con 0 senza aver cambiato niente: conta lo stato che dichiara
+        if (code == 0 && output.contains("suspended state: $suspended")) "OK" else "ERROR:pm exit $code: $output"
+    } catch (error: Throwable) {
+        Log.w(TAG, "setAndroidAutoSuspended failed", error)
+        "ERROR:${describe(error)}"
+    }
+
+    @Synchronized
     override fun setAndroidAutoEnabled(enabled: Boolean): String = try {
         val command = if (enabled) arrayOf("pm", "enable", "--user", "0", ANDROID_AUTO) else arrayOf("pm", "disable-user", "--user", "0", ANDROID_AUTO)
         val process = ProcessBuilder(*command).redirectErrorStream(true).start()

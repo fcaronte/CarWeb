@@ -628,6 +628,9 @@
     <string name="direct_aa_temp_desc">Helps CarWeb start in direct mode: when the car connects over Bluetooth (or with Connect now) Android Auto is turned off with Shizuku, and turned on again as soon as CarWeb is connected. It stays off if you had turned it off yourself. With the cable, plug it in after the Bluetooth has connected.</string>
     <string name="direct_aa_disable">Turn off Android Auto</string>
     <string name="direct_aa_enable">Turn Android Auto on again</string>
+    <string name="direct_aa_suspend">Suspend Android Auto</string>
+    <string name="direct_aa_unsuspend">Unsuspend Android Auto</string>
+    <string name="direct_aa_suspended">Android Auto is suspended</string>
     <string name="direct_aa_on">Android Auto is on</string>
     <string name="direct_aa_off">Android Auto is turned off</string>
     <string name="direct_aa_missing">Android Auto is not installed</string>

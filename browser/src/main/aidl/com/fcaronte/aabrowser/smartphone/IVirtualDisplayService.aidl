@@ -137,4 +137,7 @@ interface IVirtualDisplayService {
      * lì (un'app sta in un posto solo) e sul display resta il nero.
      */
     boolean movedToPhone(int displayId, String packageName) = 29;
+
+    /** Sospende o riattiva Android Auto (`pm suspend`): solo il suo pacchetto. Meno invasivo di disattivarlo. */
+    String setAndroidAutoSuspended(boolean suspended) = 31;
 }

@@ -670,18 +670,20 @@ object SettingsApi {
                 DirectCertificate.delete(context)
                 OK
             }
-            "direct_aa_disable", "direct_aa_enable" -> {
+            "direct_aa_disable", "direct_aa_enable", "direct_aa_suspend", "direct_aa_unsuspend" -> {
                 val enable = name == "direct_aa_enable"
                 if (ShizukuManager.status(context) != ShizukuManager.Status.READY) {
                     Outcome(notice = app.getString(R.string.direct_aa_need_shizuku))
                 } else {
                     val done = java.util.concurrent.CountDownLatch(1)
                     var message = ""
-                    DirectAndroidAuto.setEnabled(context, enable) { ok, reason ->
+                    val finish: (Boolean, String) -> Unit = { ok, reason ->
                         message = if (ok) app.getString(R.string.direct_aa_done) else reason
                         if (ok && enable) DirectAndroidAuto.allowNotifications(context)
                         done.countDown()
                     }
+                    if (name.endsWith("suspend")) DirectAndroidAuto.setSuspended(context, name == "direct_aa_suspend", finish)
+                    else DirectAndroidAuto.setEnabled(context, enable, finish)
                     done.await(8, java.util.concurrent.TimeUnit.SECONDS)
                     Outcome(notice = message.ifEmpty { app.getString(R.string.direct_aa_need_shizuku) })
                 }
@@ -933,7 +935,7 @@ object SettingsApi {
     }
 
     private fun directAndroidAutoInfo(context: Context, app: Context): String {
-        val state = when (DirectAndroidAuto.state(context)) {
+        val state = if (DirectAndroidAuto.suspended(context)) R.string.direct_aa_suspended else when (DirectAndroidAuto.state(context)) {
             DirectAndroidAuto.State.MISSING -> R.string.direct_aa_missing
             DirectAndroidAuto.State.ENABLED -> R.string.direct_aa_on
             DirectAndroidAuto.State.DISABLED -> R.string.direct_aa_off

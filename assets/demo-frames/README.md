@@ -18,6 +18,9 @@ fotogramma e 820 px di larghezza, la più grande che GitHub mostra). Lo script r
 | `10-phone-chrome-wide.png` | Chrome del telefono a tutto schermo sull'auto (l'avatar Google è coperto da un cerchio) |
 | `11-phone-desktop-main.png` | Il desktop del telefono nella Main, con la sua barra a sinistra, e a destra la Wide |
 | `12-settings.png` | Le Impostazioni (pagina unica per Main e Wide) |
+| `13-direct-home.png` | Modalità diretta su un'auto vera: la home di CarWeb accanto ad Android Auto |
+| `14-direct-android-auto.png` | Android Auto dentro CarWeb (posizione sulla mappa sfocata) |
+| `15-direct-phone-app.png` | YouTube accanto all'app Maps del telefono (profilo e luoghi salvati sfocati) |
 
 ## Come sono stati fatti (28/11/2026)
 
@@ -26,3 +29,4 @@ fotogramma e 820 px di larghezza, la più grande che GitHub mostra). Lo script r
 - Le app del telefono sullo schermo dell'auto (09, 10, 11) hanno bisogno di Shizuku attivo.
 - Niente account, avatar, nomi o numeri personali nei fotogrammi: controllarli uno per uno prima di aggiungerne.
 - I fotogrammi non usati (dashboard e menu rotondo sul telefono, l'elenco delle «Altre App») non sono qui.
+- I fotogrammi 13–15 (19/12/2026) sono schermate dell'utente dalla modalità diretta (3.2.2), su fondo pieno fino a 1280×720.

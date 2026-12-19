@@ -624,6 +624,9 @@
     <string name="direct_aa_temp_desc">يساعد CarWeb على البدء في الوضع المباشر: عند اتصال السيارة عبر Bluetooth (أو عبر «اتصل الآن») يُعطَّل Android Auto بواسطة Shizuku ثم يُعاد تفعيله بمجرد اتصال CarWeb. إذا كنت قد عطّلته بنفسك فسيبقى معطّلًا. مع الكابل، وصّله بعد اتصال Bluetooth.</string>
     <string name="direct_aa_disable">تعطيل Android Auto</string>
     <string name="direct_aa_enable">إعادة تفعيل Android Auto</string>
+    <string name="direct_aa_suspend">تعليق Android Auto</string>
+    <string name="direct_aa_unsuspend">إلغاء التعليق</string>
+    <string name="direct_aa_suspended">‏Android Auto معلّق</string>
     <string name="direct_aa_on">Android Auto مفعّل</string>
     <string name="direct_aa_off">Android Auto معطّل</string>
     <string name="direct_aa_missing">Android Auto غير مثبّت</string>

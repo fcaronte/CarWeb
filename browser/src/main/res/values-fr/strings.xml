@@ -621,6 +621,9 @@
     <string name="direct_aa_temp_desc">Aide CarWeb à démarrer en mode direct : quand la voiture se connecte en Bluetooth (ou avec Connecter maintenant), Android Auto est désactivé avec Shizuku puis réactivé dès que CarWeb est connecté. Si vous l\'aviez désactivé vous-même, il le reste. Avec le câble, branchez-le après la connexion Bluetooth.</string>
     <string name="direct_aa_disable">Désactiver Android Auto</string>
     <string name="direct_aa_enable">Réactiver Android Auto</string>
+    <string name="direct_aa_suspend">Suspendre Android Auto</string>
+    <string name="direct_aa_unsuspend">Annuler la suspension</string>
+    <string name="direct_aa_suspended">Android Auto est suspendu</string>
     <string name="direct_aa_on">Android Auto est actif</string>
     <string name="direct_aa_off">Android Auto est désactivé</string>
     <string name="direct_aa_missing">Android Auto n\'est pas installé</string>

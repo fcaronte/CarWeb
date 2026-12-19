@@ -620,6 +620,9 @@
     <string name="direct_aa_temp_desc">डायरेक्ट मोड में CarWeb शुरू होने में मदद करता है: कार के Bluetooth से जुड़ने पर (या «अभी कनेक्ट करें» से) Android Auto को Shizuku से बंद किया जाता है और CarWeb के जुड़ते ही फिर चालू किया जाता है। अगर आपने खुद बंद किया था तो वह बंद रहता है। केबल के साथ, Bluetooth जुड़ने के बाद केबल लगाएँ।</string>
     <string name="direct_aa_disable">Android Auto बंद करें</string>
     <string name="direct_aa_enable">Android Auto फिर से चालू करें</string>
+    <string name="direct_aa_suspend">Android Auto निलंबित करें</string>
+    <string name="direct_aa_unsuspend">निलंबन हटाएँ</string>
+    <string name="direct_aa_suspended">Android Auto निलंबित है</string>
     <string name="direct_aa_on">Android Auto चालू है</string>
     <string name="direct_aa_off">Android Auto बंद है</string>
     <string name="direct_aa_missing">Android Auto इंस्टॉल नहीं है</string>

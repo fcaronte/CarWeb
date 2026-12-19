@@ -622,6 +622,9 @@
     <string name="direct_aa_temp_desc">Помогает CarWeb запуститься в прямом режиме: когда автомобиль подключается по Bluetooth (или по кнопке «Подключить сейчас»), Android Auto отключается через Shizuku и включается снова, как только CarWeb подключён. Если вы отключили его сами, он останется отключённым. С кабелем подключайте его после соединения по Bluetooth.</string>
     <string name="direct_aa_disable">Отключить Android Auto</string>
     <string name="direct_aa_enable">Снова включить Android Auto</string>
+    <string name="direct_aa_suspend">Приостановить Android Auto</string>
+    <string name="direct_aa_unsuspend">Снять приостановку</string>
+    <string name="direct_aa_suspended">Android Auto приостановлен</string>
     <string name="direct_aa_on">Android Auto включён</string>
     <string name="direct_aa_off">Android Auto отключён</string>
     <string name="direct_aa_missing">Android Auto не установлен</string>

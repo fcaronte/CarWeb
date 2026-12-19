@@ -17,6 +17,11 @@ internal class HeadUnitVideo(surface: Surface, width: Int, height: Int) {
     private var running = true
     private var dropped = 0
 
+    /** Fotogrammi disegnati dall'inizio, per la riga periodica nel registro (un blocco si vede da qui). */
+    @Volatile
+    var rendered = 0
+        private set
+
     // I fotogrammi pronti vanno mostrati appena escono, anche quando non ne arrivano di nuovi (schermo fermo)
     private val output = Thread({
         val info = MediaCodec.BufferInfo()
@@ -26,6 +31,7 @@ internal class HeadUnitVideo(surface: Surface, width: Int, height: Int) {
                 val index = codec.dequeueOutputBuffer(info, WAIT_US)
                 if (index >= 0) {
                     codec.releaseOutputBuffer(index, true)
+                    rendered++
                     if (!shown) {
                         shown = true
                         Log.i(TAG, "first frame on screen")

@@ -620,6 +620,9 @@
     <string name="direct_aa_temp_desc">Segíti a CarWeb indulását közvetlen módban: amikor az autó Bluetoothon (vagy a Csatlakozás most gombbal) csatlakozik, az Android Auto Shizukuval kikapcsol, majd visszakapcsol, amint a CarWeb csatlakozott. Ha te kapcsoltad ki, kikapcsolva marad. Kábellel a Bluetooth csatlakozása után dugd be.</string>
     <string name="direct_aa_disable">Android Auto kikapcsolása</string>
     <string name="direct_aa_enable">Android Auto visszakapcsolása</string>
+    <string name="direct_aa_suspend">Android Auto felfüggesztése</string>
+    <string name="direct_aa_unsuspend">Felfüggesztés feloldása</string>
+    <string name="direct_aa_suspended">Az Android Auto fel van függesztve</string>
     <string name="direct_aa_on">Az Android Auto be van kapcsolva</string>
     <string name="direct_aa_off">Az Android Auto ki van kapcsolva</string>
     <string name="direct_aa_missing">Az Android Auto nincs telepítve</string>

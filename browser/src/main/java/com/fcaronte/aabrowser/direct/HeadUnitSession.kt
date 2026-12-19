@@ -124,6 +124,7 @@ class HeadUnitSession(
         val touch = TouchEvent.newBuilder().setAction(action).setActionIndex(actionIndex)
         pointers.forEach { (id, x, y) -> touch.addPointerData(TouchEvent.Pointer.newBuilder().setPointerId(id).setX(x).setY(y)) }
         val report = InputReport.newBuilder().setTimestamp(System.nanoTime()).setTouchEvent(touch).build()
+        if (action == PointerAction.ACTION_DOWN) touches.incrementAndGet()
         post { it(INPUT, InputMsg.INPUT_REPORT, report) }
     }
 
@@ -186,6 +187,8 @@ class HeadUnitSession(
     private const val IDLE_SOCKET_TIMEOUT_MS = 4000
     private const val VERSION_TIMEOUT_MS = 10_000
     private const val BYE_WAIT_MS = 1000L
+    private const val STATS_MS = 5000L
+    private val touches = java.util.concurrent.atomic.AtomicInteger()
 
     // Numerazione dei canali come in HeadUnitSimulator
     private const val VIDEO = 1
@@ -316,7 +319,20 @@ class HeadUnitSession(
             }
             // Dopo il saluto si legge ancora finché Android Auto risponde: chiudere subito, con il video in arrivo, poteva buttare
             // via il saluto e lasciare il server convinto di avere ancora un'autoradio
+            var statsAt = android.os.SystemClock.elapsedRealtime()
+            var framesBefore = 0
+            var shownBefore = 0
             while (!bye && (!stopped || android.os.SystemClock.elapsedRealtime() - stoppedAt < BYE_WAIT_MS)) {
+                // Ogni pochi secondi: con tocchi e nessun fotogramma è Android Auto fermo, con fotogrammi e niente disegnato siamo noi
+                val at = android.os.SystemClock.elapsedRealtime()
+                if (!stopped && at - statsAt >= STATS_MS) {
+                    val shown = video?.rendered ?: 0
+                    Log.i(TAG, "last ${(at - statsAt) / 1000} s: frames received ${stats.videoFrames - framesBefore}, " +
+                        "drawn ${shown - shownBefore}, touches sent ${touches.getAndSet(0)}")
+                    statsAt = at
+                    framesBefore = stats.videoFrames
+                    shownBefore = shown
+                }
                 val m = try {
                     reader.read()
                 } catch (timeout: SocketTimeoutException) {
