@@ -25,7 +25,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 15
+    private const val SERVICE_VERSION = 16
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }

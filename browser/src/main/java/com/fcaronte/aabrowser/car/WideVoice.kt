@@ -163,7 +163,7 @@ internal fun WideScreen.runVoiceCommand(command: VoiceCommands.Command) {
  */
 internal fun WideScreen.startNavigation(destination: String) {
     // Con Shizuku la guida è quella dell'app Maps del telefono: a tutto schermo dalla home, altrimenti accanto alla pagina
-    if (openMapsApp("google.navigation:q=${Uri.encode(destination)}", split = !isHome())) {
+    if (openMapsApp(VoiceCommands.mapsDirectionsUrl(destination) + "&travelmode=driving&dir_action=navigate", split = !isHome())) {
         showVoiceToast(strings.getString(R.string.voice_command_navigate, destination))
         return
     }

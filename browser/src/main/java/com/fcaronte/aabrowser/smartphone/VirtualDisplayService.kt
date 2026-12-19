@@ -273,7 +273,8 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         if (!entries.containsKey(displayId)) return "ERROR:display $displayId is not open"
         val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(link))
             .setPackage(VirtualApps.MAPS_PACKAGE)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            // CLEAR_TASK: con Maps già aperto il suo task veniva solo portato sul display e l'indirizzo si perdeva
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         return startOn(displayId, intent, "maps link")
     }
 
@@ -536,7 +537,8 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
                 }
                 // 0 avviata; 1, 2 e 3 portata davanti o consegnata all'istanza in cima
                 val result = method.invoke(service, *args) as Int
-                return if (result >= 0) "OK" else "ERROR:start $what: $result"
+                // Il codice resta nella risposta, così si vede nel log dell'app (quello del servizio non si esporta)
+                return if (result >= 0) "OK (start $result)" else "ERROR:start $what: $result"
             }
             "ERROR:no usable startActivity on ${service.javaClass.name}"
         } catch (error: Throwable) {
