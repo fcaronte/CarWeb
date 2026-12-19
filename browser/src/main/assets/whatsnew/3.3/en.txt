@@ -1,0 +1,8 @@
+• “Navigate to…” opens the phone's Maps with navigation already started, also in direct mode; say “with Waze” to open Waze (Shizuku needed).
+• Direct mode: new “Temporarily disable Android Auto” option (off by default): it moves Android Auto out of the way only while CarWeb connects, then enables it again. With the cable it works only if the car's Bluetooth connected first.
+• New “Suspend Android Auto” and “Unsuspend” buttons.
+• Android Auto inside CarWeb: if it is suspended it wakes up by itself and is suspended again afterwards. Its server starts only with the phone unlocked.
+• Fixed: Android Auto could stay disabled after connecting, and Shizuku could stop answering.
+• Fixed: “Start” on the Maps website no longer leads to the Play Store.
+• On the new Android Auto, voice commands go to the app in use: to navigate with Android Auto's Maps, open Maps first. This is Google's behaviour.
+• Cockpit: if the button does not appear, open CarWebWide manually.

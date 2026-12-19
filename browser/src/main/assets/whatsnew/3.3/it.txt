@@ -1,0 +1,8 @@
+• «Portami a…» apre Maps del telefono con la navigazione già avviata, anche in modalità diretta; dicendo «con Waze» apre Waze (serve Shizuku).
+• Modalità diretta: nuova opzione «Disattiva temporaneamente Android Auto» (spenta di serie): lo toglie di mezzo solo mentre CarWeb si collega, poi lo riattiva. Con il cavo agisce solo se prima si è collegato il Bluetooth dell'auto.
+• Nuovi tasti «Sospendi Android Auto» e «Annulla sospensione».
+• Android Auto dentro CarWeb: se è sospeso si risveglia da solo e poi torna sospeso. Il suo server parte solo a telefono sbloccato.
+• Corretto: in certi casi Android Auto restava disattivato dopo il collegamento, e Shizuku poteva smettere di rispondere.
+• Corretto: «Avvia» sul sito di Maps non porta più al Play Store.
+• Con il nuovo Android Auto i comandi vocali vanno all'app in uso: per navigare con Maps di Android Auto apri prima Maps. Dipende da Google.
+• Cockpit: se il tasto non compare, apri CarWebWide a mano.
