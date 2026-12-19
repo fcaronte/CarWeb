@@ -102,21 +102,30 @@ object HeadUnitState {
         if (stopping) return
         val remembered = startedByUs ||
             context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_STARTED, false)
-        if (!remembered) {
+        val app = context.applicationContext
+        val woken = com.fcaronte.aabrowser.direct.DirectAndroidAuto.woken(app)
+        if (!remembered && !woken) {
             Log.i("HeadUnitTab", "server stop skipped: not started by CarWeb")
             return
         }
         markStarted(context, false)
         if (com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()) {
-            Log.i("HeadUnitTab", "stopping the server (started by CarWeb${if (fast) ", force-stop" else ""})")
             stopping = true
-            val done: (Boolean, String) -> Unit = { _, _ ->
-                stopping = false
-                runAfterStopActions()
+            // Se era sospeso torna sospeso, dopo lo spegnimento del server (che ha bisogno di Android Auto sveglio)
+            val sleep = {
+                com.fcaronte.aabrowser.direct.DirectAndroidAuto.sleepAgain(app) {
+                    stopping = false
+                    runAfterStopActions()
+                }
             }
-            // All'uscita: arresto forzato di Android Auto (subito) invece del tocco di menu (una decina di secondi)
-            if (fast) com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.forceStopHeadUnitServer(context.applicationContext, done)
-            else com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(context.applicationContext, false, done)
+            val done: (Boolean, String) -> Unit = { _, _ -> sleep() }
+            if (!remembered) sleep()
+            else {
+                Log.i("HeadUnitTab", "stopping the server (started by CarWeb${if (fast) ", force-stop" else ""})")
+                // All'uscita: arresto forzato di Android Auto (subito) invece del tocco di menu (una decina di secondi)
+                if (fast) com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.forceStopHeadUnitServer(app, done)
+                else com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(app, false, done)
+            }
         }
     }
 
@@ -201,10 +210,17 @@ fun HeadUnitTab(
         return
     }
     var attempt by remember { mutableIntStateOf(0) }
+    // Sospeso: si risveglia per mostrarlo (anche con «Riprova» dopo «Esci», che l'aveva risospeso)
+    LaunchedEffect(attempt) { com.fcaronte.aabrowser.direct.DirectAndroidAuto.wake(context) }
     DisposableEffect(Unit) { onDispose { TabBarToggle.hidden.value = false } }
     var starting by remember { mutableStateOf(false) }
     var retries by remember { mutableIntStateOf(0) }
     var elsewhere by remember { mutableStateOf(false) }
+    // A telefono bloccato il menu di Android Auto non compare e il server non parte (registro del 19/12/2026): lo si dice e, allo
+    // sblocco, si riprova
+    val keyguard = remember { context.getSystemService(android.app.KeyguardManager::class.java) }
+    var locked by remember { mutableStateOf(false) }
+    var retryOnUnlock by remember { mutableStateOf(false) }
     // [restart]: il server bloccato (collegato ma muto) si riprende solo chiudendo Android Auto e riaccendendolo
     fun startServer(restart: Boolean) {
         if (starting) return
@@ -213,6 +229,7 @@ fun HeadUnitTab(
         val start = {
             com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(app, true) { ok, text ->
                 if (ok && text.startsWith("server on")) HeadUnitState.markStarted(context, true)
+                if (ok) retryOnUnlock = false
                 starting = false
                 retries = 0
                 attempt++
@@ -301,6 +318,21 @@ fun HeadUnitTab(
             val lending by com.fcaronte.aabrowser.direct.DirectAndroidAuto.lending
             val shizuku = com.fcaronte.aabrowser.smartphone.ShizukuManager.hasPermission()
             val stuck = state == HeadUnitSession.State.BUSY || state == HeadUnitSession.State.FAILED
+            LaunchedEffect(state == HeadUnitSession.State.SHOWING) {
+                while (state != HeadUnitSession.State.SHOWING) {
+                    locked = keyguard.isKeyguardLocked
+                    if (locked) retryOnUnlock = true
+                    delay(1000)
+                }
+                locked = false
+                retryOnUnlock = false
+            }
+            LaunchedEffect(locked, starting) {
+                if (!locked && !starting && retryOnUnlock && shizuku && state != HeadUnitSession.State.SHOWING) {
+                    retryOnUnlock = false
+                    startServer(false)
+                }
+            }
             LaunchedEffect(state, lending) {
                 elsewhere = state == HeadUnitSession.State.ELSEWHERE
                 // Android Auto ha restituito lo schermo («Esci»): a schermo intero si torna a CarWeb
@@ -383,6 +415,7 @@ fun HeadUnitTab(
                     verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                 ) {
                     val message = when {
+                        locked && shizuku && (starting || shown == HeadUnitSession.State.SERVER_OFF) -> R.string.headunit_unlock
                         starting -> R.string.headunit_server_starting
                         shown == HeadUnitSession.State.NO_CERTIFICATE -> R.string.headunit_no_cert
                         shown == HeadUnitSession.State.SERVER_OFF -> R.string.headunit_server_off

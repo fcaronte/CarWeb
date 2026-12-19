@@ -930,6 +930,7 @@
     <string name="headunit_audio_off">बिना आवाज़</string>
     <string name="direct_dev_loopback_label">इस फ़ोन पर भी (पोर्ट 5277)</string>
     <string name="direct_dev_loopback_desc">इसी फ़ोन पर चल रहे हेड यूनिट ऐप के लिए, जैसे एमुलेटर में Open Head Unit। यह Android Auto के सर्वर का पोर्ट है: CarWeb में Android Auto चलाने के लिए इसे बंद रखें।</string>
+    <string name="headunit_unlock">सर्वर शुरू करने के लिए फ़ोन अनलॉक करें</string>
     <string name="headunit_server_off">Android Auto सुन नहीं रहा। उसकी डेवलपर सेटिंग में हेड यूनिट सर्वर चालू करें, फिर दोबारा कोशिश करें।</string>
     <string name="headunit_busy">Android Auto पहले से किसी और हेड यूनिट (कार या कंप्यूटर का DHU) से जुड़ा है और सिर्फ़ एक ही लेता है। उसे अलग करें और दोबारा कोशिश करें।</string>
     <string name="headunit_autostart_label">Android Auto फुल स्क्रीन में</string>

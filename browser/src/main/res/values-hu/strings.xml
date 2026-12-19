@@ -930,6 +930,7 @@
     <string name="headunit_audio_off">Hang nélkül</string>
     <string name="direct_dev_loopback_label">Ezen a telefonon is (5277-es port)</string>
     <string name="direct_dev_loopback_desc">Ugyanazon a telefonon futó fejegység-alkalmazáshoz, például az Open Head Unithoz az emulátorban. Ez az Android Auto saját szerverének portja: hagyd kikapcsolva, ha az Android Autót a CarWebben használod.</string>
+    <string name="headunit_unlock">A szerver indításához oldd fel a telefont</string>
     <string name="headunit_server_off">Az Android Auto nem figyel. Kapcsold be a fejegység-szerver indítását a fejlesztői beállításokban, majd próbáld újra.</string>
     <string name="headunit_busy">Az Android Auto már csatlakozik egy másik fejegységhez (az autó vagy a számítógép DHU-ja), és csak egyet fogad. Válaszd le, és próbáld újra.</string>
     <string name="headunit_autostart_label">Android Auto teljes képernyőn</string>

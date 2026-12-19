@@ -930,6 +930,7 @@
     <string name="headunit_audio_off">Ohne Ton</string>
     <string name="direct_dev_loopback_label">Auch auf diesem Telefon (Port 5277)</string>
     <string name="direct_dev_loopback_desc">Für eine Autoradio-App auf demselben Telefon, etwa Open Head Unit im Emulator. Das ist der Port des Android-Auto-Servers: aus lassen, um Android Auto in CarWeb zu nutzen.</string>
+    <string name="headunit_unlock">Entsperre das Handy, um den Server zu starten</string>
     <string name="headunit_server_off">Android Auto hört nicht zu. Schalte „Server der Haupteinheit starten“ in den Entwicklereinstellungen ein und versuche es erneut.</string>
     <string name="headunit_busy">Android Auto ist schon mit einer anderen Haupteinheit verbunden (Auto oder DHU am Computer) und nimmt nur eine an. Trenne sie und versuche es erneut.</string>
     <string name="headunit_autostart_label">Android Auto im Vollbild</string>

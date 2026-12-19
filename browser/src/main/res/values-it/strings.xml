@@ -889,6 +889,7 @@
     <string name="headunit_audio_off">Senza audio</string>
     <string name="direct_dev_loopback_label">Anche su questo telefono (porta 5277)</string>
     <string name="direct_dev_loopback_desc">Per un\'app autoradio sullo stesso telefono, come Open Head Unit nell\'emulatore. È la porta del server di Android Auto: lasciala spenta per usare Android Auto dentro CarWeb.</string>
+    <string name="headunit_unlock">Sblocca il telefono per avviare il server</string>
     <string name="headunit_server_off">Android Auto non è in ascolto. Accendi «Avvia server dell\'head unit» nelle sue impostazioni sviluppatore, poi riprova.</string>
     <string name="headunit_busy">Android Auto è già collegato a un\'altra autoradio (l\'auto o il DHU del computer) e ne accetta una sola. Scollegala e riprova.</string>
     <string name="headunit_autostart_label">Android Auto a schermo intero</string>

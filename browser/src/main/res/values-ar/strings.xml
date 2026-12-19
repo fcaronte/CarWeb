@@ -938,6 +938,7 @@
     <string name="headunit_audio_off">بلا صوت</string>
     <string name="direct_dev_loopback_label">على هذا الهاتف أيضاً (المنفذ 5277)</string>
     <string name="direct_dev_loopback_desc">لتطبيق وحدة رأس على الهاتف نفسه، مثل Open Head Unit في المحاكي. هذا منفذ خادم Android Auto: اتركه مغلقاً لاستخدام Android Auto داخل CarWeb.</string>
+    <string name="headunit_unlock">افتح قفل الهاتف لبدء تشغيل الخادم</string>
     <string name="headunit_server_off">Android Auto لا يستمع. شغّل خادم وحدة الرأس في إعدادات المطوّر ثم أعد المحاولة.</string>
     <string name="headunit_busy">Android Auto متصل بالفعل بوحدة رأس أخرى (السيارة أو DHU على الحاسوب) ويقبل واحدة فقط. افصلها وأعد المحاولة.</string>
     <string name="headunit_autostart_label">Android Auto بملء الشاشة</string>

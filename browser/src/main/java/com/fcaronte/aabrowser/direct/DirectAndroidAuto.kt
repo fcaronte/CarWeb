@@ -38,7 +38,7 @@ object DirectAndroidAuto {
         ShizukuAppBridge.setAndroidAutoSuspended(app, suspended) { ok, reason ->
             com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto suspended by hand=$suspended ok=$ok ${if (ok) "" else reason}")
             if (ok) app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putBoolean(KEY_SUSPENDED, false).putBoolean(KEY_TEMPORARY, false).apply()
+                .putBoolean(KEY_SUSPENDED, false).putBoolean(KEY_TEMPORARY, false).putBoolean(KEY_WOKEN, false).apply()
             onResult(ok, reason)
         }
     }
@@ -143,6 +143,40 @@ object DirectAndroidAuto {
         }
     }
 
+    // Android Auto era sospeso e CarWeb l'ha risvegliato per mostrarlo al suo interno: poi torna sospeso
+    private const val KEY_WOKEN = "woken_from_suspension"
+
+    /** Aprendo «Android Auto dentro CarWeb» con Android Auto sospeso lo si risveglia; [sleepAgain] lo rimette come prima. */
+    fun wake(context: Context) {
+        val app = context.applicationContext
+        if (!suspended(app)) return
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Sospeso dallo spegnimento temporaneo: ci pensa [endTemporary]
+        if (prefs.getBoolean(KEY_SUSPENDED, false)) return
+        lending.value = true
+        whenShizukuReady(app, onGiveUp = { lending.value = false }) {
+            // Il segno prima del comando: se l'app muore nel mezzo lo si risospende comunque
+            prefs.edit().putBoolean(KEY_WOKEN, true).apply()
+            ShizukuAppBridge.setAndroidAutoSuspended(app, false) { ok, reason ->
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto woken to show it inside CarWeb=$ok ${if (ok) "" else reason}")
+                lending.value = false
+            }
+        }
+    }
+
+    fun woken(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_WOKEN, false)
+
+    /** Risospende Android Auto se l'aveva risvegliato [wake]; [onDone] arriva sempre. */
+    fun sleepAgain(context: Context, onDone: () -> Unit = {}) {
+        val app = context.applicationContext
+        if (!woken(app) || com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) return onDone()
+        ShizukuAppBridge.setAndroidAutoSuspended(app, true) { ok, reason ->
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto suspended again=$ok ${if (ok) "" else reason}")
+            if (ok) app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_WOKEN, false).apply()
+            onDone()
+        }
+    }
+
     private const val KEY_TEMPORARY = "temporarily_disabled"
     // Lo spegnimento temporaneo in corso è una sospensione (e non una disattivazione)
     private const val KEY_SUSPENDED = "temporarily_suspended"
@@ -239,6 +273,7 @@ object DirectAndroidAuto {
         handler.post {
             waiting?.let { handler.removeCallbacks(it) }
             lending.value = false
+            sleepAgain(app)
         }
         if (!prefs.getBoolean(KEY_LENT, false)) return
         whenShizukuReady(app, onGiveUp = {
