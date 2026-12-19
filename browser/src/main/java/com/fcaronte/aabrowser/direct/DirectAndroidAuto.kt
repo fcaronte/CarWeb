@@ -207,18 +207,19 @@ object DirectAndroidAuto {
             restore?.let { handler.removeCallbacks(it) }
             restore = Runnable { endTemporary(app) }.also { handler.postDelayed(it, TEMPORARY_TIMEOUT_MS) }
         }
-        // Prima la sospensione (conserva notifiche e impostazioni); se il telefono la rifiuta, la disattivazione
-        prefs.edit().putBoolean(KEY_SUSPENDED, true).apply()
-        ShizukuAppBridge.setAndroidAutoSuspended(app, true) { suspended, why ->
-            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto suspended for the connection=$suspended ${if (suspended) "" else why}")
-            if (suspended) {
+        // La disattivazione (provata in auto, e senza avvisi di sistema); la sospensione solo per i telefoni che la rifiutano:
+        // collegando l'auto Android mostrava «non disponibile, gestita tramite Shell» (utente, 19/12/2026)
+        prefs.edit().putBoolean(KEY_SUSPENDED, false).apply()
+        ShizukuAppBridge.setAndroidAutoEnabled(app, false) { ok, reason ->
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto disabled for the connection=$ok ${if (ok) "" else reason}")
+            if (ok) {
                 onDone()
-                return@setAndroidAutoSuspended
+                return@setAndroidAutoEnabled
             }
-            prefs.edit().putBoolean(KEY_SUSPENDED, false).apply()
-            ShizukuAppBridge.setAndroidAutoEnabled(app, false) { ok, reason ->
-                com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto disabled for the connection=$ok ${if (ok) "" else reason}")
-                if (!ok) prefs.edit().putBoolean(KEY_TEMPORARY, false).apply()
+            prefs.edit().putBoolean(KEY_SUSPENDED, true).apply()
+            ShizukuAppBridge.setAndroidAutoSuspended(app, true) { suspended, why ->
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto suspended for the connection=$suspended ${if (suspended) "" else why}")
+                if (!suspended) prefs.edit().putBoolean(KEY_TEMPORARY, false).putBoolean(KEY_SUSPENDED, false).apply()
                 onDone()
             }
         }
