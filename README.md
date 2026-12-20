@@ -167,7 +167,8 @@ from the misuse of this application. Use at your own risk.
   <p>
     <img src="assets/cockpit-1.jpg" alt="A video on the instrument cluster between the two gauges" width="49%">
     <img src="assets/cockpit-2.jpg" alt="A video filling the instrument cluster of a parked car" width="49%">
-    <br><em>“Send to cockpit”: a video on the instrument cluster.</em>
+    <img src="assets/cockpit-3.jpg" alt="CarWebWide on the car screen with the bar that controls the video on the cluster" width="99%">
+    <br><em>“Send to cockpit”: a video on the instrument cluster, controlled from the bar on the car screen.</em>
   </p>
 * **What's new (new in 2.8):** the first time you open the app after an update a box lists what changed; Settings > What's new shows it again.
 * **One settings page for CarWeb and CarWebWide (new in 2.8):** the same page, with sections you can open and close, on the phone, in the car
@@ -540,7 +541,8 @@ proprio rischio e pericolo.
   <p>
     <img src="assets/cockpit-1.jpg" alt="Un video nel quadro strumenti tra i due indicatori" width="49%">
     <img src="assets/cockpit-2.jpg" alt="Un video a tutto quadro strumenti in un'auto ferma" width="49%">
-    <br><em>«Invia al cockpit»: un video sul quadro strumenti.</em>
+    <img src="assets/cockpit-3.jpg" alt="CarWebWide sullo schermo dell'auto con la barra che comanda il video sul quadro" width="99%">
+    <br><em>«Invia al cockpit»: un video sul quadro strumenti, comandato dalla barra sullo schermo dell'auto.</em>
   </p>
 * **Novità (novità 2.8):** la prima volta che apri l'app dopo un aggiornamento un riquadro elenca cosa è cambiato; Impostazioni > Novità lo mostra di nuovo.
 * **Una pagina di impostazioni per CarWeb e CarWebWide (novità 2.8):** la stessa pagina, con sezioni che si aprono e si chiudono, sul telefono, in auto
