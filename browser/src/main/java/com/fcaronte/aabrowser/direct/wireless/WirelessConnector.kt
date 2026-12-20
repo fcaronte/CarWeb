@@ -179,13 +179,6 @@ class WirelessConnector(context: Context, private val log: AapLog, private val o
     /** A wireless adapter got its one quick first try (see [WirelessBootstrap.isDongle]); for this connector's attempts. */
     private val dongleQuickTryUsed = AtomicBoolean(false)
 
-    /**
-     * Head units (Bluetooth addresses) that answered our version response, then sent no
-     * WifiStartRequest before the message timeout: they wait for the phone to ask, so this
-     * connector's redials to them send one (see [WirelessBootstrap.Options.phoneStartDelayMs]).
-     */
-    private val waitingForPhone: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
-
     // ---- one connection attempt ----
 
     private inner class Attempt(private val device: BluetoothDevice) {
@@ -331,9 +324,6 @@ class WirelessConnector(context: Context, private val log: AapLog, private val o
                 ready.get(options.joinTimeoutMs + 3 * options.bootstrap.messageTimeoutMs + options.bootstrap.phoneStartRetryLimitMs, TimeUnit.MILLISECONDS)
             } catch (e: ExecutionException) {
                 val cause = e.cause ?: e
-                if (cause is WirelessBootstrapException && cause.noStartRequest && waitingForPhone.add(device.address)) {
-                    log.i("wireless: the head unit waited for the phone to ask it to start; the next attempt will ask")
-                }
                 throw if (cause is IOException) cause else WirelessException(cause.message ?: "wireless bootstrap failed", cause)
             } catch (e: TimeoutException) {
                 throw WirelessException("wireless bootstrap took too long", e)
@@ -392,8 +382,7 @@ class WirelessConnector(context: Context, private val log: AapLog, private val o
         /**
          * The bootstrap options for this attempt. A wireless adapter gets only a short wait for its
          * first message on the first attempt: a quick redial helps one that missed the connection;
-         * later attempts get the normal timeout. A head unit that waited for the phone last time
-         * ([waitingForPhone]) is asked to start.
+         * later attempts get the normal timeout. Every head unit is asked to start at once.
          */
         private fun bootstrapOptions(): WirelessBootstrap.Options {
             var result = options.bootstrap
@@ -403,9 +392,10 @@ class WirelessConnector(context: Context, private val log: AapLog, private val o
                 result = result.copy(firstMessageTimeoutMs = WirelessBootstrap.DONGLE_FIRST_MESSAGE_TIMEOUT_MS)
                 quickTry = true
             }
-            if (device.address in waitingForPhone && result.phoneStartDelayMs <= 0) {
-                result = result.copy(phoneStartDelayMs = WirelessBootstrap.PHONE_START_DELAY_MS)
-            }
+            // L'avvio si chiede subito a tutti, senza aspettare che lo chiedano loro (richiesta dell'utente, 20/12/2026:
+            // la Škoda aspettava il telefono e si perdevano 15 s). Se mandano anche la loro richiesta vale quella. Sugli
+            // adattatori è una prova: vogliono un ordine preciso dei messaggi
+            result = result.copy(phoneStartDelayMs = 1)
             return result
         }
     }
