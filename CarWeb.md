@@ -266,6 +266,8 @@ When tasked with creating release updates (GitHub release page), strictly follow
 
 \*\*\[📥 Scarica CarWeb X.Y (APK) / Download CarWeb X.Y (APK)\](https://github.com/fcaronte/CarWeb/releases/download/X.Y/CarWeb-vX.Y.apk)\*\*
 
+\*\*\[❓ Domande frequenti / FAQ\](https://github.com/fcaronte/CarWeb/blob/main/FAQ.md)\*\*
+
 \> ⚠️ \*\*Installa e aggiorna sempre con \[KingInstaller\](https://github.com/fcaronte/KingInstaller/releases)\*\*: apri KingInstaller e seleziona l'APK da lì (salvo che tu usi solo la modalità diretta).
 \>
 \> ⚠️ \*\*Always install and update with \[KingInstaller\](https://github.com/fcaronte/KingInstaller/releases)\*\*: open KingInstaller and select the APK from there (unless you only use direct mode).
@@ -296,6 +298,8 @@ If you like the app and want to support its development, you can do so with the 
 - \*\*\[Dona tramite PayPal\](https://www.paypal.com/paypalme/FCaronte/4)\*\*
 - \*\*\[Offrimi un Caffè (Buy Me a Coffee)\](http://buymeacoffee.com/fcaronte)\*\*
 \`\`\`
+
+\- \*\*FAQ link\*\*: every release note carries, right under the download link and before the KingInstaller warning, the line "Domande frequenti / FAQ" pointing to `FAQ.md` on GitHub (the app's Settings button opens the same page): the FAQ file must be on GitHub's `main` before the release is published.
 
 \- \*\*Download link\*\*: always first, both languages in the one link line; the URL follows GitHub's own release-asset pattern (`releases/download/<tag>/<asset name>`), tag and asset name match the release being made.
 
