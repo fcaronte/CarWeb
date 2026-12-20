@@ -314,6 +314,65 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         "ERROR:${describe(error)}"
     }
 
+    // Il processo di Shizuku per Android è «di sistema», e allora UsbAccessory accetta solo un lettore del seriale locale:
+    // leggere l'accessorio dal servizio USB finiva in IllegalArgumentException (provato sul Samsung con il DHU,
+    // 20/12/2026). Per il tempo della chiamata il processo si dichiara normale; riscrivendolo, il sistema ritrova il suo
+    private fun <T> asOrdinaryProcess(block: () -> T): T {
+        val type = Class.forName("android.app.ActivityThread")
+        val thread = type.getMethod("currentActivityThread").invoke(null) ?: return block()
+        val field = type.getDeclaredField("mSystemThread").apply { isAccessible = true }
+        val was = field.getBoolean(thread)
+        field.setBoolean(thread, false)
+        return try {
+            block()
+        } finally {
+            field.setBoolean(thread, was)
+        }
+    }
+
+    // Come «Usa sempre questa app» della finestra USB (IUsbManager, permesso MANAGE_USB che la shell ha). Vale solo
+    // l'accessorio collegato ora, ripreso dal sistema: uno costruito qui viene scartato con IllegalArgumentException (il
+    // lettore del seriale deve essere il suo; provato sul Samsung, 19/12/2026). Per annullare non serve il cavo.
+    // Chiesto da un utente Xiaomi dove Android Auto parte anche da sospeso
+    @Synchronized
+    override fun setUsbAccessoryDefault(set: Boolean): String {
+        // Versione di prova: il passo a cui si è arrivati e lo stack intero finiscono nel registro (chiesto dall'utente Xiaomi)
+        var stage = "usb service"
+        var found = "not asked"
+        return try {
+        val binder = Class.forName("android.os.ServiceManager").getMethod("getService", String::class.java).invoke(null, "usb") as IBinder
+        val usb = Class.forName("android.hardware.usb.IUsbManager\$Stub").getMethod("asInterface", IBinder::class.java).invoke(null, binder)!!
+        val methods = usb.javaClass.methods
+        var what = "defaults cleared"
+        stage = "getCurrentAccessory"
+        val accessory = if (set) asOrdinaryProcess {
+            methods.first { it.name == "getCurrentAccessory" }.invoke(usb) as? android.hardware.usb.UsbAccessory
+        } else null
+        if (set) found = accessory?.let { "${it.manufacturer}/${it.model}/${it.version}" } ?: "none"
+        stage = if (set) "setAccessoryPackage" else "clearDefaults"
+        if (set && accessory == null) {
+            "ERROR:$NO_CABLE"
+        } else {
+            if (accessory != null) {
+                methods.first { it.name == "setAccessoryPackage" && it.parameterTypes.size == 3 }.invoke(usb, accessory, BuildConfig.APPLICATION_ID, 0)
+                what = "${accessory.manufacturer}/${accessory.model}/${accessory.version}"
+            } else {
+                methods.first { it.name == "clearDefaults" && it.parameterTypes.size == 2 }.invoke(usb, BuildConfig.APPLICATION_ID, 0)
+            }
+            stage = "dumpsys"
+            val process = ProcessBuilder("dumpsys", "usb").redirectErrorStream(true).start()
+            val dump = process.inputStream.bufferedReader().use { it.readText() }
+            process.waitFor()
+            val saved = dump.substringAfter("accessory_preferences=", "").substringBefore("USB Event").contains(BuildConfig.APPLICATION_ID)
+            Log.i(TAG, "usb accessory default set=$set saved=$saved ($what)")
+            if (saved != set) "ERROR:not saved ($what)" else "OK:saved=$saved $what"
+        }
+    } catch (error: Throwable) {
+        Log.w(TAG, "setUsbAccessoryDefault failed", error)
+        "ERROR:${describe(error)} at $stage (accessory: $found, sdk ${Build.VERSION.SDK_INT})\n${Log.getStackTraceString(error).take(3500)}"
+    }
+    }
+
     @Synchronized
     override fun setAndroidAutoEnabled(enabled: Boolean): String = try {
         val command = if (enabled) arrayOf("pm", "enable", "--user", "0", ANDROID_AUTO) else arrayOf("pm", "disable-user", "--user", "0", ANDROID_AUTO)
@@ -872,6 +931,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         const val TAG = "CarWebDisplayService"
         private const val SHELL = "com.android.shell"
         const val SHELL_UID = 2000
+        internal const val NO_CABLE = "no usb accessory"
         private const val ANDROID_AUTO = "com.google.android.projection.gearhead"
         private const val MAX_SIDE = 8192
 

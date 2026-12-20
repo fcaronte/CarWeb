@@ -627,6 +627,9 @@
     <string name="direct_aa_suspend">تعليق Android Auto</string>
     <string name="direct_aa_unsuspend">إلغاء التعليق</string>
     <string name="direct_aa_suspended">‏Android Auto معلّق</string>
+    <string name="direct_usb_default">استخدام CarWeb لكابل USB</string>
+    <string name="direct_usb_default_clear">إلغاء اختيار كابل USB</string>
+    <string name="direct_usb_need_cable">صل الهاتف بالسيارة بالكابل أولاً ثم اضغط مرة أخرى</string>
     <string name="direct_aa_on">Android Auto مفعّل</string>
     <string name="direct_aa_off">Android Auto معطّل</string>
     <string name="direct_aa_missing">Android Auto غير مثبّت</string>

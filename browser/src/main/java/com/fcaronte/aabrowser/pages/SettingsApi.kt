@@ -688,6 +688,24 @@ object SettingsApi {
                     Outcome(notice = message.ifEmpty { app.getString(R.string.direct_aa_need_shizuku) })
                 }
             }
+            "direct_usb_default", "direct_usb_default_clear" -> {
+                if (ShizukuManager.status(context) != ShizukuManager.Status.READY) {
+                    Outcome(notice = app.getString(R.string.direct_aa_need_shizuku))
+                } else {
+                    val done = java.util.concurrent.CountDownLatch(1)
+                    var message = app.getString(R.string.direct_aa_need_shizuku)
+                    com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setUsbAccessoryDefault(context, name == "direct_usb_default") { ok, reason ->
+                        message = when {
+                            ok -> app.getString(R.string.direct_aa_done)
+                            reason == com.fcaronte.aabrowser.smartphone.VirtualDisplayService.NO_CABLE -> app.getString(R.string.direct_usb_need_cable)
+                            else -> reason
+                        }
+                        done.countDown()
+                    }
+                    done.await(8, java.util.concurrent.TimeUnit.SECONDS)
+                    Outcome(notice = message)
+                }
+            }
             "direct_share_grant" -> {
                 if (ShizukuManager.status(context) != ShizukuManager.Status.READY) {
                     Outcome(notice = app.getString(R.string.direct_aa_need_shizuku))

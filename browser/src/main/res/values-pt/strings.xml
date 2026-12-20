@@ -624,6 +624,9 @@
     <string name="direct_aa_suspend">Suspender o Android Auto</string>
     <string name="direct_aa_unsuspend">Anular a suspensão</string>
     <string name="direct_aa_suspended">O Android Auto está suspenso</string>
+    <string name="direct_usb_default">Usar o CarWeb para o cabo USB</string>
+    <string name="direct_usb_default_clear">Anular a escolha do cabo USB</string>
+    <string name="direct_usb_need_cable">Ligue primeiro o telemóvel ao carro com o cabo e toque novamente</string>
     <string name="direct_aa_on">O Android Auto está ativo</string>
     <string name="direct_aa_off">O Android Auto está desativado</string>
     <string name="direct_aa_missing">O Android Auto não está instalado</string>

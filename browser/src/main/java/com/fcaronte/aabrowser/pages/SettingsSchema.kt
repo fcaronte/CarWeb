@@ -903,6 +903,8 @@ internal object SettingsSchema {
                             Btn(R.string.direct_aa_enable, act = "direct_aa_enable", outline = true),
                             Btn(R.string.direct_aa_suspend, act = "direct_aa_suspend", outline = true, confirmTap = true),
                             Btn(R.string.direct_aa_unsuspend, act = "direct_aa_unsuspend", outline = true),
+                            Btn(R.string.direct_usb_default, act = "direct_usb_default", outline = true),
+                            Btn(R.string.direct_usb_default_clear, act = "direct_usb_default_clear", outline = true),
                         ),
                     ),
                 )

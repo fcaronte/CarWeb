@@ -623,6 +623,9 @@
     <string name="direct_aa_suspend">Android Auto निलंबित करें</string>
     <string name="direct_aa_unsuspend">निलंबन हटाएँ</string>
     <string name="direct_aa_suspended">Android Auto निलंबित है</string>
+    <string name="direct_usb_default">USB केबल के लिए CarWeb इस्तेमाल करें</string>
+    <string name="direct_usb_default_clear">USB केबल का चुनाव हटाएँ</string>
+    <string name="direct_usb_need_cable">पहले फ़ोन को केबल से कार से जोड़ें, फिर दोबारा दबाएँ</string>
     <string name="direct_aa_on">Android Auto चालू है</string>
     <string name="direct_aa_off">Android Auto बंद है</string>
     <string name="direct_aa_missing">Android Auto इंस्टॉल नहीं है</string>

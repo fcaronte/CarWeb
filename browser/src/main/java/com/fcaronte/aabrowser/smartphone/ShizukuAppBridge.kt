@@ -26,7 +26,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 18
+    private const val SERVICE_VERSION = 22
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -144,6 +144,15 @@ object ShizukuAppBridge {
             val reply = service.setAndroidAutoSuspended(suspended)
             Log.i(TAG, "setAndroidAutoSuspended($suspended) -> ${reply.take(160)}")
             main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
+        }
+    }
+
+    /** CarWeb predefinita (o no) per il cavo USB dell'auto. Il risultato torna sul thread principale. */
+    fun setUsbAccessoryDefault(context: Context, set: Boolean, onResult: (Boolean, String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
+            val reply = service.setUsbAccessoryDefault(set)
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "usb accessory default($set, test 4) -> ${reply.take(4000).trim().replace("\n", " | ")}")
+            main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:").substringBefore('\n')) }
         }
     }
 

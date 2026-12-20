@@ -140,4 +140,10 @@ interface IVirtualDisplayService {
 
     /** Sospende o riattiva Android Auto (`pm suspend`): solo il suo pacchetto. Meno invasivo di disattivarlo. */
     String setAndroidAutoSuspended(boolean suspended) = 31;
+
+    /**
+     * CarWeb come app predefinita per l'accessorio USB di Android Auto (o, con [set] falso, nessuna predefinita).
+     * "OK:…" con la preferenza riletta da Android, o "ERROR:<motivo>".
+     */
+    String setUsbAccessoryDefault(boolean set) = 32;
 }
