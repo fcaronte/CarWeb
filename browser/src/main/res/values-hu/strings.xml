@@ -626,6 +626,7 @@
     <string name="direct_usb_default">CarWeb használata az USB-kábelhez</string>
     <string name="direct_usb_default_clear">USB-kábel választásának törlése</string>
     <string name="direct_usb_need_cable">Előbb csatlakoztasd a telefont kábellel az autóhoz, majd koppints újra</string>
+    <string name="direct_aa_restart_wifi">Az Android Auto indításához kapcsold ki, majd be a Wi-Fit</string>
     <string name="direct_aa_on">Az Android Auto be van kapcsolva</string>
     <string name="direct_aa_off">Az Android Auto ki van kapcsolva</string>
     <string name="direct_aa_missing">Az Android Auto nincs telepítve</string>

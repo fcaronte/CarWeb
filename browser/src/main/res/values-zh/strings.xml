@@ -625,6 +625,7 @@
     <string name="direct_usb_default">USB 线缆使用 CarWeb</string>
     <string name="direct_usb_default_clear">清除 USB 线缆的选择</string>
     <string name="direct_usb_need_cable">请先用数据线将手机连接到汽车，然后再点一次</string>
+    <string name="direct_aa_restart_wifi">请关闭再打开 Wi-Fi 以启动 Android Auto</string>
     <string name="direct_aa_on">Android Auto 已启用</string>
     <string name="direct_aa_off">Android Auto 已停用</string>
     <string name="direct_aa_missing">未安装 Android Auto</string>

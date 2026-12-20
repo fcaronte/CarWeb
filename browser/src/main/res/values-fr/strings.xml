@@ -627,6 +627,7 @@
     <string name="direct_usb_default">Utiliser CarWeb pour le câble USB</string>
     <string name="direct_usb_default_clear">Annuler le choix pour le câble USB</string>
     <string name="direct_usb_need_cable">Branchez d’abord le téléphone à la voiture avec le câble, puis appuyez à nouveau</string>
+    <string name="direct_aa_restart_wifi">Désactivez puis réactivez le Wi-Fi pour démarrer Android Auto</string>
     <string name="direct_aa_on">Android Auto est actif</string>
     <string name="direct_aa_off">Android Auto est désactivé</string>
     <string name="direct_aa_missing">Android Auto n\'est pas installé</string>

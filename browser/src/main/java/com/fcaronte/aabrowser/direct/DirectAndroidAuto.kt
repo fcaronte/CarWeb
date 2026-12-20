@@ -320,6 +320,13 @@ object DirectAndroidAuto {
         val main = android.os.Handler(android.os.Looper.getMainLooper())
         main.post {
             stopWaking?.invoke()
+            // Il riavvio del Wi-Fi da sé non si può fare (o non è bastato): almeno si sa cosa fare
+            fun tellUser() = android.widget.Toast.makeText(app, com.fcaronte.aabrowser.R.string.direct_aa_restart_wifi, android.widget.Toast.LENGTH_LONG).show()
+            if (com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY) {
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "direct mode off: Shizuku not ready, asking the user to restart the Wi-Fi")
+                tellUser()
+                return@post
+            }
             var inCar = false
             val connection = androidx.car.app.connection.CarConnection(app).type
             val observer = androidx.lifecycle.Observer<Int> {
@@ -346,6 +353,7 @@ object DirectAndroidAuto {
                 if (why != null) {
                     com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "direct mode off: Wi-Fi restarts ended after $attempt: $why")
                     stop()
+                    if (attempt >= WAKE_ATTEMPTS && !inCar && !com.fcaronte.aabrowser.settings.AppSettings.directMode.value) tellUser()
                     return@Runnable
                 }
                 attempt++
