@@ -36,10 +36,10 @@ internal fun VirtualDisplayService.headUnitServerImpl(on: Boolean): String {
             // Lo stesso tocco dell'avvio: la voce del menu è la stessa e spegne il server senza chiudere Android Auto
             val toggled = toggleServer(false)
             if (!toggled.startsWith("ERROR")) return toggled
-            // Il tocco non è riuscito: arresto forzato (chiude anche Android Auto, ma il server si ferma di sicuro)
-            Log.i(TAG_HU, "head unit server: menu stop failed ($toggled), force-stop")
-            shell("am", "force-stop", AA)
-            return "OK:server ${if (waitServer(false, 4000)) "off" else "still listed"} (force-stop)"
+            // Il tocco non è riuscito: il server resta acceso (si riusa al prossimo avvio). Niente arresto forzato da sé: chiude Android Auto
+            // e, sul Xiaomi del 20/12/2026 (Audi), si portava via anche CarWeb a sessione in corso. Solo «Esci» e il riavvio a mano lo fanno
+            Log.i(TAG_HU, "head unit server: menu stop failed ($toggled), leaving the server on")
+            return toggled
         }
         if (running) return "OK:already on"
         toggleServer(true)
