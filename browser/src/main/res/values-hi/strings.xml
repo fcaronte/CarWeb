@@ -1007,4 +1007,5 @@
     <string name="vapp_audio_focus_desc">कार स्क्रीन पर खुला ऐप अगर ऑडियो माँगे बिना बजता है, तो CarWeb उसके लिए रेडियो और संगीत रोक देता है (Shizuku ज़रूरी)।</string>
     <string name="vapp_playing">ऐप से चल रहा है</string>
     <string name="vapp_solo_audio">दूसरा ऑडियो रोकें</string>
+    <string name="player_restarting">कार में प्लेयर दिखाने के लिए CarWeb फिर से शुरू हो रहा है</string>
 </resources>

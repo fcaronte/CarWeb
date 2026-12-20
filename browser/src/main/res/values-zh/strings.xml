@@ -1006,4 +1006,5 @@
     <string name="vapp_audio_focus_desc">当车机屏幕上打开的应用未请求音频就播放时，CarWeb 会代它停止电台和音乐（需要 Shizuku）。</string>
     <string name="vapp_playing">应用播放中</string>
     <string name="vapp_solo_audio">停止其他声音</string>
+    <string name="player_restarting">CarWeb 正在重启，以便在车上显示播放器</string>
 </resources>

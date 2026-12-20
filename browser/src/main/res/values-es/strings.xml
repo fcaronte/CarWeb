@@ -1008,4 +1008,5 @@
     <string name="vapp_audio_focus_desc">Si una app abierta en la pantalla del coche suena sin pedir el audio, CarWeb detiene por ella la radio y la música (requiere Shizuku).</string>
     <string name="vapp_playing">Reproduciendo desde una app</string>
     <string name="vapp_solo_audio">Parar el otro audio</string>
+    <string name="player_restarting">CarWeb se reinicia para que aparezca el reproductor en el coche</string>
 </resources>

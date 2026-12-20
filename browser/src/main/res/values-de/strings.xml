@@ -1007,4 +1007,5 @@
     <string name="vapp_audio_focus_desc">Spielt eine auf dem Autobildschirm geöffnete App Ton, ohne ihn anzufordern, stoppt CarWeb für sie Radio und Musik (benötigt Shizuku).</string>
     <string name="vapp_playing">App-Wiedergabe</string>
     <string name="vapp_solo_audio">Anderen Ton stoppen</string>
+    <string name="player_restarting">CarWeb startet neu, damit der Player im Auto erscheint</string>
 </resources>

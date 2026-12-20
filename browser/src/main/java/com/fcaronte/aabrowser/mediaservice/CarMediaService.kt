@@ -102,9 +102,22 @@ class CarMediaService : MediaBrowserServiceCompat() {
         wasConnectedToCar = connected
         if (connected && wasConnected != true) onNewCarConnection()
         else if (!connected && wasConnected == true) onCarDisconnected()
+        else if (!connected && wasConnected == null && assumedInCar) {
+            // Android Auto aveva chiesto il player ma non c'è nessuna auto: via il meteo supposto
+            assumedInCar = false
+            androidAutoAskedInCar = false
+            checkAndUpdateWeatherMetadata()
+            updateNotification()
+        }
     }
 
-    internal fun isInCar(): Boolean = wasConnectedToCar == true || insideDirect()
+    // Android Auto che chiede il player appena nato il processo (dopo un'installazione o un arresto) arriva PRIMA che il collegamento
+    // all'auto sia noto: con «non in auto» la scheda restava vuota e Android Auto non chiedeva più (registri del 20-21/12/2026: il player
+    // compariva solo quando il collegamento era già noto, per questo «a volte sì, a volte no»). Finché il collegamento non è noto, una
+    // richiesta di Android Auto vale come «in auto»; appena è noto vale quello vero.
+    private var assumedInCar = false
+
+    internal fun isInCar(): Boolean = wasConnectedToCar == true || insideDirect() || (wasConnectedToCar == null && assumedInCar)
 
     // Android Auto dentro CarWeb sullo schermo della modalità diretta: per il player è un'auto (scheda anche a musica ferma),
     // ma non per la ripresa automatica, che la fa già CarWeb
@@ -128,6 +141,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
         val state = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
         AppLog.d(TAG, "New car connection (playback state=$state)")
         com.fcaronte.aabrowser.car.MainHandOver.noteCarConnected()
+        watchPlayerAsked()
         com.fcaronte.aabrowser.utils.StartupClock.carConnected()
         // Con CarWebWide già davanti la ripresa è sua: l'ha già fatta (il collegamento può arrivare dopo la sua apertura) o la sta
         // per fare. Riarmare il cancello e aprire la finestra nascosta la faceva fare due volte
@@ -155,6 +169,36 @@ class CarMediaService : MediaBrowserServiceCompat() {
         isUserPaused = false
         showingWeather = true
         checkAndUpdateWeatherMetadata()
+    }
+
+    private var askedCheckJob: Job? = null
+
+    /**
+     * Dopo un'installazione (o un aggiornamento) con l'auto collegata Android Auto non chiede più il player: la scheda e il meteo
+     * restano vuoti finché «Esci» non riavvia l'app (registri del 20-21/12/2026). Se in auto Android Auto non ha chiesto niente
+     * entro [ASKED_WAIT_MS], il player è acceso e non suona niente, l'app si riavvia da sola, come «Esci», al massimo una volta
+     * ogni [ASKED_RESTART_GAP_MS] (altrimenti, se Android Auto non chiedesse mai, si riavvierebbe all'infinito).
+     */
+    private fun watchPlayerAsked() {
+        askedCheckJob?.cancel()
+        askedCheckJob = serviceScope.launch {
+            kotlinx.coroutines.delay(ASKED_WAIT_MS)
+            val enabled = getSharedPreferences("aa_browser_settings", MODE_PRIVATE).getBoolean("media_player_enabled", true)
+            val state = mMediacontrollercompat?.playbackState?.state ?: PlaybackStateCompat.STATE_NONE
+            if (!isInCar() || androidAutoAskedInCar || !enabled || isPlayingState(state) || appOnPlayer != null) return@launch
+            val prefs = getSharedPreferences("player_restart", MODE_PRIVATE)
+            val now = System.currentTimeMillis()
+            val last = prefs.getLong("last", 0L)
+            if (now - last in 0 until ASKED_RESTART_GAP_MS) {
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i(TAG, "player: Android Auto has not asked, restarted already ${(now - last) / 1000} s ago: not again")
+                return@launch
+            }
+            prefs.edit().putLong("last", now).commit()
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i(TAG, "player: Android Auto has not asked in ${ASKED_WAIT_MS / 1000} s: restarting the app")
+            android.widget.Toast.makeText(applicationContext, getString(com.fcaronte.aabrowser.R.string.player_restarting), android.widget.Toast.LENGTH_LONG).show()
+            kotlinx.coroutines.delay(1500)
+            android.os.Process.killProcess(android.os.Process.myPid())
+        }
     }
 
     private fun hasMediaToResume(): Boolean {
@@ -237,6 +281,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
      */
     private fun onCarDisconnected() {
         androidAutoAskedInCar = false
+        askedCheckJob?.cancel()
         weatherCheckJob?.cancel()
         resumeGuardJob?.cancel()
         ResumeHost.stop("the car disconnected")
@@ -429,6 +474,10 @@ class CarMediaService : MediaBrowserServiceCompat() {
             else -> "another app"
         }
         com.fcaronte.aabrowser.utils.DiagnosticLog.i(TAG, "player: asked by $client, enabled=$mediaPlayerEnabled, inCar=${isInCar()}")
+        if (clientPackageName == ANDROID_AUTO_PACKAGE && wasConnectedToCar == null && !insideDirect()) {
+            assumedInCar = true
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i(TAG, "player: Android Auto asked before the car connection is known: counting it as in the car")
+        }
         if (clientPackageName == ANDROID_AUTO_PACKAGE && isInCar()) androidAutoAskedInCar = true
 
         if (!mediaPlayerEnabled) {
@@ -884,6 +933,8 @@ class CarMediaService : MediaBrowserServiceCompat() {
 
     companion object {
         const val TAG = "CarMediaService"
+        private const val ASKED_WAIT_MS = 25_000L
+        private const val ASKED_RESTART_GAP_MS = 10 * 60_000L
         private const val PLAYBACK_STATE_COMPAT = "PlaybackStateCompat"
         private const val MEDIA_METADATA_COMPAT = "MediaMetadataCompat"
         private const val PLAYBACK_ACTION = "PlaybackAction"
