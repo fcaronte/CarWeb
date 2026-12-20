@@ -146,4 +146,7 @@ interface IVirtualDisplayService {
      * "OK:…" con la preferenza riletta da Android, o "ERROR:<motivo>".
      */
     String setUsbAccessoryDefault(boolean set) = 32;
+
+    /** Spegne e riaccende il Wi-Fi del telefono. "OK" o "ERROR:<motivo>". */
+    String restartWifi() = 33;
 }

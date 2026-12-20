@@ -26,7 +26,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 22
+    private const val SERVICE_VERSION = 28
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -174,6 +174,14 @@ object ShizukuAppBridge {
         run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
             val reply = service.connectBluetoothDevice(address)
             Log.i(TAG, "connectBluetoothDevice -> ${reply.take(160)}")
+            main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
+        }
+    }
+
+    /** Spegne e riaccende il Wi-Fi (con Shizuku). Il risultato torna sul thread principale. */
+    fun restartWifi(context: Context, onResult: (Boolean, String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
+            val reply = service.restartWifi()
             main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
         }
     }

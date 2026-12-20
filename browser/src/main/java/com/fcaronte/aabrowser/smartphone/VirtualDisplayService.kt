@@ -394,6 +394,30 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         "ERROR:${describe(error)}"
     }
 
+    // Solo il Wi-Fi: riavviando anche il Bluetooth quello dell'auto restava scollegato (provato dall'utente, 20/12/2026)
+    @Synchronized
+    override fun restartWifi(): String = try {
+        fun wifi(state: String): String {
+            val process = ProcessBuilder("cmd", "wifi", "set-wifi-enabled", state).redirectErrorStream(true).start()
+            val output = process.inputStream.bufferedReader().use { it.readText() }.trim().take(200)
+            val code = process.waitFor()
+            Log.i(TAG, "wifi $state -> $code $output")
+            return if (code == 0) "" else "cmd exit $code: $output"
+        }
+        val off = wifi("disabled")
+        if (off.isNotEmpty()) "ERROR:$off" else {
+            Thread.sleep(WIFI_OFF_MS)
+            // Solo la prima riga (acceso o spento), senza nomi di reti: dice se il comando ha avuto effetto
+            val state = ProcessBuilder("cmd", "wifi", "status").redirectErrorStream(true).start()
+                .inputStream.bufferedReader().use { it.readLine() }.orEmpty().take(40)
+            val on = wifi("enabled")
+            if (on.isEmpty()) "OK:while off: $state" else "ERROR:$on"
+        }
+    } catch (error: Throwable) {
+        Log.w(TAG, "restartWifi failed", error)
+        "ERROR:${describe(error)}"
+    }
+
     @Synchronized
     override fun allowNotificationListener(component: String): String = try {
         // Solo un servizio di Android Auto, mai una riga data dall'app. Niente shell: ProcessBuilder passa il nome com'è, e le classi
@@ -931,6 +955,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         const val TAG = "CarWebDisplayService"
         private const val SHELL = "com.android.shell"
         const val SHELL_UID = 2000
+        private const val WIFI_OFF_MS = 1_000L
         internal const val NO_CABLE = "no usb accessory"
         private const val ANDROID_AUTO = "com.google.android.projection.gearhead"
         private const val MAX_SIDE = 8192

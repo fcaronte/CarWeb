@@ -330,6 +330,8 @@ object SettingsApi {
         }
         flag("virtual_apps_enabled", { AppSettings.virtualAppsEnabled.value }) { c, v -> AppSettings.setVirtualAppsEnabled(c, v) }
         flag("direct_mode", { AppSettings.directMode.value }) { c, v ->
+            // Letto prima di chiudere la sessione: l'autoradio (o l'adattatore) con cui si era collegati in wireless
+            val car = com.fcaronte.aabrowser.direct.DirectState.connectedCarAddress
             AppSettings.setDirectMode(c, v)
             // Il certificato si scarica da solo, se non c'è (la parte avanzata ha ancora scarica, importa ed elimina)
             if (v) DirectCertificate.ensureDownloaded(c)
@@ -337,6 +339,7 @@ object SettingsApi {
             com.fcaronte.aabrowser.direct.DirectModeService.apply(c, offerAudioConsent = true)
             // Spenta la modalità diretta, Android Auto torna se l'aveva disattivato CarWeb
             if (!v) com.fcaronte.aabrowser.direct.DirectAndroidAuto.restoreIfNeeded(c)
+            if (!v && car != null) com.fcaronte.aabrowser.direct.DirectAndroidAuto.wakeForCar(c)
         }
         flag("direct_dev_server", { AppSettings.directDevServer.value }) { c, v ->
             AppSettings.setDirectDevServer(c, v)

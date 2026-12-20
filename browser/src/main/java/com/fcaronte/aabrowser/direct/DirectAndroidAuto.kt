@@ -310,6 +310,67 @@ object DirectAndroidAuto {
     }
 
     /**
+     * Modalità diretta spenta mentre si è collegati in wireless: Android Auto non parte da sé. Spegnendo e
+     * riaccendendo il Wi-Fi parte (provato a mano dall'utente, 20/12/2026), lo fa CarWeb con Shizuku, e ci riprova
+     * finché Android Auto non risulta collegato. Il Bluetooth no: riavviandolo quello dell'auto restava scollegato.
+     * Se l'utente l'ha disattivato o sospeso a mano resta com'è.
+     */
+    fun wakeForCar(context: Context) {
+        val app = context.applicationContext
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        main.post {
+            stopWaking?.invoke()
+            var inCar = false
+            val connection = androidx.car.app.connection.CarConnection(app).type
+            val observer = androidx.lifecycle.Observer<Int> {
+                inCar = it == androidx.car.app.connection.CarConnection.CONNECTION_TYPE_PROJECTION
+            }
+            connection.observeForever(observer)
+            var attempt = 0
+            lateinit var next: Runnable
+            val stop = {
+                main.removeCallbacks(next)
+                connection.removeObserver(observer)
+                stopWaking = null
+            }
+            next = Runnable {
+                val ready = com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) == com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY
+                val why = when {
+                    com.fcaronte.aabrowser.settings.AppSettings.directMode.value -> "direct mode is on again"
+                    attempt > 0 && inCar -> "Android Auto is connected"
+                    attempt >= WAKE_ATTEMPTS -> "no more attempts"
+                    state(app) != State.ENABLED || suspended(app) -> "Android Auto is not enabled"
+                    // Shizuku può cadere col cambio di rete: si aspetta il giro dopo
+                    else -> null
+                }
+                if (why != null) {
+                    com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "direct mode off: Wi-Fi restarts ended after $attempt: $why")
+                    stop()
+                    return@Runnable
+                }
+                attempt++
+                val number = attempt
+                if (ready) {
+                    com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.restartWifi(app) { ok, message ->
+                        com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "direct mode off: Wi-Fi restart $number to start Android Auto=$ok $message")
+                    }
+                } else {
+                    com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "direct mode off: Wi-Fi restart $number skipped, Shizuku not ready")
+                }
+                main.postDelayed(next, WAKE_RETRY_MS)
+            }
+            stopWaking = stop
+            main.postDelayed(next, WAKE_FIRST_MS)
+        }
+    }
+
+    private var stopWaking: (() -> Unit)? = null
+    private const val WAKE_ATTEMPTS = 3
+    private const val WAKE_FIRST_MS = 5_000L
+    // Dal riavvio ad Android Auto collegato sono passati 23 s: riprovare prima interromperebbe il collegamento
+    private const val WAKE_RETRY_MS = 30_000L
+
+    /**
      * Con la modalità diretta spenta, Android Auto torna se l'aveva disattivato CarWeb (serve Shizuku). Se Shizuku non c'è
      * adesso, il segno resta e ci riprova all'avvio dell'app. Chi l'ha disattivato a mano non lo trova riattivato.
      */
