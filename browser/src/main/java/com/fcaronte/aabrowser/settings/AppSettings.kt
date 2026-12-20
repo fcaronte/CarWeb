@@ -321,6 +321,8 @@ object AppSettings {
 
     // Schermo diviso: il browser e l'app del telefono uno accanto all'altra (VirtualSplit). Il primo tasto della barra dell'app lo
     // accende e lo spegne; la larghezza dell'app (20-50%, di serie 30) e il lato si scelgono qui, mai trascinando
+    private val _virtualAppAudioFocus = mutableStateOf(true)
+    val virtualAppAudioFocus: State<Boolean> = _virtualAppAudioFocus
     private val _virtualSplitEnabled = mutableStateOf(false)
     val virtualSplitEnabled: State<Boolean> = _virtualSplitEnabled
     private val _virtualSplitFraction = mutableIntStateOf(VirtualSplit.DEFAULT_PERCENT)
@@ -511,6 +513,7 @@ object AppSettings {
         _virtualAppsEnabled.value = prefs.getBoolean("virtual_apps_enabled", true)
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
         _virtualAppScaleSplit.intValue = prefs.getInt("virtual_app_scale_split", 100).coerceIn(50, 200)
+        _virtualAppAudioFocus.value = prefs.getBoolean("virtual_app_audio_focus", true)
         _virtualSplitEnabled.value = prefs.getBoolean("virtual_split_enabled", false)
         _virtualSplitFraction.intValue = VirtualSplit.clampPercent(prefs.getInt("virtual_split_fraction", VirtualSplit.DEFAULT_PERCENT))
         _virtualSplitFractionStacked.intValue = VirtualSplit.clampStackedPercent(prefs.getInt("virtual_split_fraction_stacked", VirtualSplit.STACKED_DEFAULT_PERCENT))
@@ -871,6 +874,11 @@ object AppSettings {
     fun setVirtualStandbyDark(context: Context, enabled: Boolean) {
         _virtualStandbyDark.value = enabled
         saveBoolean(context, "virtual_standby_dark", enabled)
+    }
+
+    fun setVirtualAppAudioFocus(context: Context, enabled: Boolean) {
+        _virtualAppAudioFocus.value = enabled
+        saveBoolean(context, "virtual_app_audio_focus", enabled)
     }
 
     fun setVirtualSplitEnabled(context: Context, enabled: Boolean) {

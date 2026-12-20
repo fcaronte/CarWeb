@@ -1003,4 +1003,8 @@
     <string name="saver_wide_desc">A fotók, videók és címek közösek a CarWeb alkalmazással.</string>
     <string name="saver_fit_label">Igazítás a képernyőhöz</string>
     <string name="saver_fit_auto">Automatikus</string>
+    <string name="vapp_audio_focus">Más hang leállítása, ha egy app szól</string>
+    <string name="vapp_audio_focus_desc">Ha az autó képernyőjén megnyitott app a hang kérése nélkül szól, a CarWeb leállítja helyette a rádiót és a zenét (Shizuku szükséges).</string>
+    <string name="vapp_playing">Lejátszás egy appból</string>
+    <string name="vapp_solo_audio">Más hang leállítása</string>
 </resources>

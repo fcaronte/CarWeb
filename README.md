@@ -118,6 +118,7 @@ from the misuse of this application. Use at your own risk.
   phone allows it (CarWeb always asks) and otherwise stay black, as in AnyAuto: CarWeb tells you when an app stays black. The size of the apps is a choice in Settings. Portrait-only apps are shown with side bands. The idea comes
   from [AnyAuto](https://github.com/GitMag/AnyAuto); the code is ours. Not every phone allows it: see the status at the top of the page. Split view (Settings > Other Apps) puts the browser and the app side by side, 65/35 by default; in CarWebWide Android Auto gives no finger position for drags, so scrolling and Back go to the panel you touched last.
   **Without Shizuku (new in 3.0):** apps show through Android's own screen mirroring instead: see [Screen mirroring](#screen-mirroring-without-shizuku).
+  **Sound of the apps:** an app that plays without asking for the audio focus would play on top of the music or the car radio, so CarWeb asks for it on its behalf (with Shizuku, automatically; in screen mirroring with the "Stop the other audio" button of the side bar) and shows the app's name and icon on the Android Auto player. The reverse is not possible: if you then start Spotify, the app keeps playing, because Android lets no app silence or pause another one: pause it in the app itself or close its tab.
 * **Tab bar buttons (new in 2.8):** in Settings you choose which buttons show at the right of the tab bar, in what order and how many are
   visible together; the others are one swipe away.
 * **Audio boost (new in 2.8):** Settings > Audio boost raises the volume of pages and compatible media from 0 to +15 dB (it may not work on
@@ -486,6 +487,7 @@ proprio rischio e pericolo.
   due bande ai lati. L'idea viene da [AnyAuto](https://github.com/GitMag/AnyAuto); il codice è nostro. Non tutti i telefoni lo permettono: lo stato
   è in alto nella pagina. Lo schermo diviso (Impostazioni > Altre App) mette il browser e l'app uno accanto all'altra, 65/35 di serie; in CarWebWide Android Auto non dà la posizione del dito nei trascinamenti, quindi scorrimento e Indietro vanno al pannello toccato per ultimo.
   **Senza Shizuku (novità 3.0):** le app si vedono con il mirroring di Android: vedi [Mirroring](#mirroring-senza-shizuku).
+  **Audio delle app:** un'app che suona senza chiedere il focus audio andrebbe sopra la musica o la radio dell'auto, quindi CarWeb lo chiede al suo posto (con Shizuku in automatico; nel mirroring con il tasto «Ferma l'altro audio» della barra) e mostra nome e icona dell'app sul player di Android Auto. Il contrario non si può: se poi avvii Spotify l'app continua a suonare, perché Android non permette a un'app di zittire o mettere in pausa un'altra: mettila in pausa dall'app stessa o chiudi la sua scheda.
 * **Pulsanti della barra delle schede (novità 2.8):** nelle Impostazioni scegli quali pulsanti mostrare a destra della barra delle schede, in che
   ordine e quanti vedere insieme; gli altri sono a uno scorrimento di distanza.
 * **Potenziamento audio (novità 2.8):** Impostazioni > Potenziamento audio alza il volume delle pagine e dei contenuti compatibili da 0 a +15 dB

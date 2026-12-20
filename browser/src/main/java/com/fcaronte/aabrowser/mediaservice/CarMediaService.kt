@@ -236,6 +236,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
      * ancora sul telefono.
      */
     private fun onCarDisconnected() {
+        androidAutoAskedInCar = false
         weatherCheckJob?.cancel()
         resumeGuardJob?.cancel()
         ResumeHost.stop("the car disconnected")
@@ -428,6 +429,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
             else -> "another app"
         }
         com.fcaronte.aabrowser.utils.DiagnosticLog.i(TAG, "player: asked by $client, enabled=$mediaPlayerEnabled, inCar=${isInCar()}")
+        if (clientPackageName == ANDROID_AUTO_PACKAGE && isInCar()) androidAutoAskedInCar = true
 
         if (!mediaPlayerEnabled) {
             mMediasessioncompat?.isActive = false
@@ -581,6 +583,12 @@ class CarMediaService : MediaBrowserServiceCompat() {
     // "metti … su AABrowser" all'app
     internal fun publishPlaybackState(state: PlaybackStateCompat) {
         applyPlayerCardTarget()
+        appOnPlayer?.let {
+            it.stateUnder = state
+            if (!(it.yieldsToPage && isPlayingState(state.state))) return
+            hideApp()
+            return
+        }
         val withVoiceSearch = PlaybackStateCompat.Builder(state)
             .setActions(state.actions or VOICE_SEARCH_ACTIONS)
             .build()
@@ -592,11 +600,16 @@ class CarMediaService : MediaBrowserServiceCompat() {
     // "🎤 In ascolto…" e sotto quello che si sta capendo. I metadati che arrivano intanto (pagine, meteo) si tengono da
     // parte e tornano alla fine
     internal var voiceListening = false
+    // Un'app del telefono che ha il player (CarMediaAppPlayer)
+    internal var appOnPlayer: AppOnPlayer? = null
+    // Android Auto ha chiesto il player a collegamento con l'auto già noto (dopo un'installazione chiede prima, quando il telefono
+    // non è ancora in auto, e poi non più: la scheda dell'app non compariva, registro del 20/12)
+    internal var androidAutoAskedInCar = false
     internal var metadataUnderVoice: MediaMetadataCompat? = null
 
     /** I metadati di quello che suona: mentre si ascolta un comando vocale quelli tenuti da parte. */
     private fun playerMetadata(): MediaMetadataCompat? =
-        if (voiceListening) metadataUnderVoice else mMediacontrollercompat?.metadata
+        appOnPlayer?.let { it.metadataUnder } ?: if (voiceListening) metadataUnderVoice else mMediacontrollercompat?.metadata
 
     // In auto, ogni cambio di stato del player: dice se la scheda di Android Auto aveva qualcosa da mostrare
     private var loggedPlayerState = -1
@@ -614,6 +627,10 @@ class CarMediaService : MediaBrowserServiceCompat() {
     /** Metadati del player, tranne mentre si ascolta un comando vocale: allora restano da parte fino alla fine. */
     internal fun setSessionMetadata(metadata: MediaMetadataCompat) {
         applyPlayerCardTarget()
+        appOnPlayer?.let {
+            it.metadataUnder = metadata
+            return
+        }
         if (voiceListening) metadataUnderVoice = metadata else mMediasessioncompat?.setMetadata(metadata)
     }
 
@@ -628,6 +645,10 @@ class CarMediaService : MediaBrowserServiceCompat() {
         MediaSessionCompat.Callback() {
         override fun onPlay() {
             com.fcaronte.aabrowser.utils.BackgroundRest.wake("the player")
+            service.appOnPlayer?.let {
+                it.onPlayPause(true)
+                return
+            }
             val currentTitle = service.mMediacontrollercompat?.metadata?.getString(MediaMetadataCompat.METADATA_KEY_TITLE) ?: ""
             // Scheda del meteo, anche mentre carica o mentre il player mostra "In ascolto…": ▶ aggiorna il meteo.
             // Fuori dall'auto il meteo non c'è: ▶ (es. cuffie) va alla pagina
@@ -694,6 +715,10 @@ class CarMediaService : MediaBrowserServiceCompat() {
         }
 
         override fun onPause() {
+            service.appOnPlayer?.let {
+                it.onPlayPause(false)
+                return
+            }
             service.showingWeather = false
             service.isUserPaused = true
             service.abandonAudioFocus()
@@ -701,6 +726,10 @@ class CarMediaService : MediaBrowserServiceCompat() {
         }
 
         override fun onStop() {
+            service.appOnPlayer?.let {
+                it.onPlayPause(false)
+                return
+            }
             service.showingWeather = true
             service.isUserPaused = false
             service.abandonAudioFocus()
@@ -708,12 +737,14 @@ class CarMediaService : MediaBrowserServiceCompat() {
         }
 
         override fun onSkipToPrevious() {
+            if (service.appOnPlayer != null) return
             com.fcaronte.aabrowser.utils.BackgroundRest.wake("the player")
             AppLog.d(TAG, "Transport: skip to previous")
             service.broadcastPlaybackAction(PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS)
         }
 
         override fun onSkipToNext() {
+            if (service.appOnPlayer != null) return
             com.fcaronte.aabrowser.utils.BackgroundRest.wake("the player")
             AppLog.d(TAG, "Transport: skip to next")
             service.broadcastPlaybackAction(PlaybackStateCompat.ACTION_SKIP_TO_NEXT)
@@ -836,6 +867,7 @@ class CarMediaService : MediaBrowserServiceCompat() {
         }
 
         override fun onSeekTo(pos: Long) {
+            if (service.appOnPlayer != null) return
             com.fcaronte.aabrowser.utils.BackgroundRest.wake("the player")
             val bundle = Bundle().apply {
                 putLong(PLAYBACK_ACTION, PlaybackStateCompat.ACTION_SEEK_TO)
@@ -878,8 +910,24 @@ class CarMediaService : MediaBrowserServiceCompat() {
         /** Una pagina sta suonando sul player di Android Auto (non il meteo, non in pausa): serve a riprenderla dopo un'app (VirtualAppAudio). */
         fun isBrowserPlaying(): Boolean {
             val service = runningService?.get() ?: return false
+            if (service.appOnPlayer != null) return false
             val state = service.mMediacontrollercompat?.playbackState?.state ?: return false
             return service.isPlayingState(state)
+        }
+
+        /** L'app del telefono che suona senza un player suo: nome, icona e tasti sul player di Android Auto. */
+        fun showPhoneApp(packageName: String, yieldsToPage: Boolean, onPlayPause: (Boolean) -> Unit) {
+            runningService?.get()?.showApp(packageName, yieldsToPage, onPlayPause)
+        }
+
+        fun phoneAppShown(): Boolean = runningService?.get()?.appOnPlayer != null
+
+        fun showPhoneAppState(playing: Boolean) {
+            runningService?.get()?.showAppState(playing)
+        }
+
+        fun hidePhoneApp() {
+            runningService?.get()?.hideApp()
         }
 
         /** La musica di CarWeb non si ferma quando Android Auto si collega a CarWeb stessa ([keepPlayingThrough]). */

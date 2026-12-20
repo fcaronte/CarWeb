@@ -272,6 +272,7 @@ internal object SettingsSchema {
                 listOf(
                     Heading(R.string.vapp_split_heading),
                     Switch("virtual_split_enabled", R.string.vapp_split, R.string.vapp_split_desc),
+                    Switch("virtual_app_audio_focus", R.string.vapp_audio_focus, R.string.vapp_audio_focus_desc),
                     Stepper(
                         "virtual_split_fraction", VirtualSplit.MIN_PERCENT, VirtualSplit.MAX_PERCENT, VirtualSplit.STEP_PERCENT,
                         format = R.string.virtual_split_fraction

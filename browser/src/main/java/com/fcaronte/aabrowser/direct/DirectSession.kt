@@ -30,6 +30,7 @@ import aap_protobuf.service.control.message.AudioFocusNotificationOuterClass.Aud
 import aap_protobuf.service.control.message.AudioFocusStateTypeOuterClass.AudioFocusStateType
 import aap_protobuf.service.media.shared.message.AudioConfigurationOuterClass.AudioConfiguration
 import net.prototux.aare.aap.channels.AudioChannel
+import net.prototux.aare.aap.channels.BluetoothChannel
 import net.prototux.aare.aap.channels.InputChannel
 import net.prototux.aare.aap.channels.MediaPlaybackChannel
 import net.prototux.aare.aap.channels.MicrophoneChannel
@@ -49,10 +50,12 @@ internal class DirectSession(
     private val context: Context,
     transport: Transport,
     identity: PhoneIdentity,
+    private val usb: Boolean,
     private val onEnded: (DirectSession) -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
     private var stats: DirectStats? = null
+    @Volatile private var bluetooth: BluetoothChannel? = null
     private val projection = DirectProjection(context)
     // Il focus audio dell'autoradio si chiede quando c'è suono e si rilascia col silenzio, come fa Android Auto: chiederlo
     // all'avvio, senza suono, lasciava la radio dell'auto (e dopo la sessione vocale del microfono tornava la radio)
@@ -181,6 +184,16 @@ internal class DirectSession(
                             NavigationStatusChannel(service)
                         }
                         service.hasMediaPlaybackService() -> MediaPlaybackChannel(service)
+                        // Solo a cavo: un'Audi stacca il Bluetooth finché il telefono non si presenta (ipotesi, 20/12/2026).
+                        // In wireless il collegamento parte già dal Bluetooth e funziona: non si tocca
+                        usb && service.hasBluetoothService() -> BluetoothChannel(service, null, object : BluetoothChannel.Listener {
+                            override fun onPairingResponse(alreadyPaired: Boolean, ok: Boolean) {
+                                AppLog.i(TAG, "bluetooth: the car answered, ok=$ok already paired=$alreadyPaired")
+                            }
+                            override fun onAuthenticationData(authData: String) {
+                                AppLog.i(TAG, "bluetooth: the car sent pairing data (not handled)")
+                            }
+                        }).also { bluetooth = it }
                         else -> null
                     }
                 }
@@ -189,6 +202,7 @@ internal class DirectSession(
             override fun onRunning(session: AapSession) {
                 AppLog.i(TAG, "running with head unit ${session.headUnitVersion}")
                 video?.requestProjectedFocus()
+                introducePhone()
             }
 
             override fun onAudioFocus(session: AapSession, notification: AudioFocusNotification) {
@@ -250,6 +264,15 @@ internal class DirectSession(
 
         override fun onKeyFrameNeeded() {
             encoder?.requestKeyFrame()
+        }
+    }
+
+    private fun introducePhone() {
+        val channel = bluetooth ?: return
+        com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.bluetoothAddress(context) { address ->
+            val send = address != null && channel.opened
+            AppLog.i(TAG, "bluetooth: phone address ${if (address != null) "read" else "not available"}, channel open=${channel.opened}, introducing the phone=$send")
+            if (send) runCatching { channel.requestPairing(address!!) }.onFailure { AppLog.i(TAG, "bluetooth: request failed ${it.javaClass.simpleName}") }
         }
     }
 

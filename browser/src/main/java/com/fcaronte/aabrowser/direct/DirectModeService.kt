@@ -275,7 +275,7 @@ class DirectModeService : Service() {
         current?.stop()
         sessionWireless = wirelessAddress
         DirectState.connectedCarAddress = wirelessAddress
-        DirectSession(this, transport, identity()) { ended ->
+        DirectSession(this, transport, identity(), usb = wirelessAddress == null) { ended ->
             if (current === ended) current = null
             val dropped = sessionWireless
             if (dropped != null && current == null && !stopRequested) {

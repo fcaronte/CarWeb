@@ -433,6 +433,7 @@ object SettingsApi {
         pick("virtual_app_scale_split", { AppSettings.virtualAppScaleSplit.value.toString() }) { c, v ->
             v.toIntOrNull()?.takeIf { it in listOf(50, 60, 70, 85, 100) }?.let { AppSettings.setVirtualAppScaleSplit(c, it) } != null
         }
+        flag("virtual_app_audio_focus", { AppSettings.virtualAppAudioFocus.value }) { c, v -> AppSettings.setVirtualAppAudioFocus(c, v) }
         flag("virtual_split_enabled", { AppSettings.virtualSplitEnabled.value }) { c, v -> AppSettings.setVirtualSplitEnabled(c, v) }
         number(
             "virtual_split_fraction", VirtualSplit.MIN_PERCENT..VirtualSplit.MAX_PERCENT, VirtualSplit.STEP_PERCENT,

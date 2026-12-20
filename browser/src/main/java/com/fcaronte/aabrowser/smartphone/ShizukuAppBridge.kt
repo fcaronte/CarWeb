@@ -26,7 +26,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 28
+    private const val SERVICE_VERSION = 34
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -184,6 +184,35 @@ object ShizukuAppBridge {
             val reply = service.restartWifi()
             main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
         }
+    }
+
+    /** L'indirizzo Bluetooth del telefono (con Shizuku), o null. Il risultato torna sul thread principale. */
+    fun bluetoothAddress(context: Context, onResult: (String?) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> Log.i(TAG, "bluetoothAddress: $message"); main.post { onResult(null) } }) { service ->
+            val reply = service.bluetoothAddress()
+            if (!reply.startsWith("OK:")) Log.i(TAG, "bluetoothAddress -> ${reply.take(120)}")
+            main.post { onResult(reply.takeIf { it.startsWith("OK:") }?.removePrefix("OK:")) }
+        }
+    }
+
+    /** Una di queste app suona senza focus audio (con Shizuku). Il risultato torna sul thread principale. */
+    fun playsWithoutFocus(context: Context, packages: Set<String>, onResult: (silent: Boolean, card: Boolean) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> logFocusCheck("failed: ${message.take(120)}"); main.post { onResult(false, false) } }) { service ->
+            val reply = service.playsWithoutFocus(packages.toTypedArray())
+            logFocusCheck(reply.take(220))
+            main.post { onResult(reply.startsWith("OK:true"), reply.contains(";card=true")) }
+        }
+    }
+
+    private var lastFocusCheck = ""
+    private var focusChecksLogged = 0
+
+    // Solo quando cambia: la risposta ha soltanto numeri, mai i nomi delle app
+    private fun logFocusCheck(state: String) {
+        if (state == lastFocusCheck || focusChecksLogged >= 60) return
+        lastFocusCheck = state
+        focusChecksLogged++
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i("AppAudioFocus", "check -> $state")
     }
 
     /** Ridà ad Android Auto l'accesso alle notifiche (con Shizuku). [component] è «pacchetto/classe» di un suo servizio. */

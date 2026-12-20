@@ -1002,4 +1002,8 @@
     <string name="saver_wide_desc">照片、视频和网址与 CarWeb 共用。</string>
     <string name="saver_fit_label">屏幕适配</string>
     <string name="saver_fit_auto">自动</string>
+    <string name="vapp_audio_focus">应用播放时停止其他声音</string>
+    <string name="vapp_audio_focus_desc">当车机屏幕上打开的应用未请求音频就播放时，CarWeb 会代它停止电台和音乐（需要 Shizuku）。</string>
+    <string name="vapp_playing">应用播放中</string>
+    <string name="vapp_solo_audio">停止其他声音</string>
 </resources>

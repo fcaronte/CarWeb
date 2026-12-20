@@ -1003,4 +1003,8 @@
     <string name="saver_wide_desc">Fotos, Videos und Adressen gelten auch für CarWeb.</string>
     <string name="saver_fit_label">An den Bildschirm anpassen</string>
     <string name="saver_fit_auto">Automatisch</string>
+    <string name="vapp_audio_focus">Anderen Ton stoppen, wenn eine App spielt</string>
+    <string name="vapp_audio_focus_desc">Spielt eine auf dem Autobildschirm geöffnete App Ton, ohne ihn anzufordern, stoppt CarWeb für sie Radio und Musik (benötigt Shizuku).</string>
+    <string name="vapp_playing">App-Wiedergabe</string>
+    <string name="vapp_solo_audio">Anderen Ton stoppen</string>
 </resources>

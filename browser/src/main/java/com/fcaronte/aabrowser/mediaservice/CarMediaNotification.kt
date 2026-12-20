@@ -43,6 +43,7 @@ internal fun CarMediaService.startForegroundWith(notification: Notification): Bo
         true
     } catch (e: Exception) {
         AppLog.e(TAG, "Error in startForeground: ${e.message}", e)
+        com.fcaronte.aabrowser.utils.DiagnosticLog.w(TAG, "player: startForeground refused (${e.javaClass.simpleName})")
         false
     }
 }

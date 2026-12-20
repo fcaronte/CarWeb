@@ -962,4 +962,8 @@
     <string name="saver_wide_desc">Foto, video e indirizzi sono in comune con CarWeb.</string>
     <string name="saver_fit_label">Adattamento allo schermo</string>
     <string name="saver_fit_auto">Automatico</string>
+    <string name="vapp_audio_focus">Ferma l\'altro audio quando suona un\'app</string>
+    <string name="vapp_audio_focus_desc">Se un\'app aperta sullo schermo dell\'auto suona senza chiedere l\'audio, CarWeb ferma per lei radio e musica (serve Shizuku).</string>
+    <string name="vapp_playing">App in riproduzione</string>
+    <string name="vapp_solo_audio">Ferma l\'altro audio</string>
 </resources>

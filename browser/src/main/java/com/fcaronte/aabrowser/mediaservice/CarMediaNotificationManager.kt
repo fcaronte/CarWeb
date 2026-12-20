@@ -119,12 +119,14 @@ internal class CarMediaNotificationManager {
         createChannel()
 
         val isPlaying = state.state == PlaybackStateCompat.STATE_PLAYING
+        // Una scheda senza tasti (l'app del telefono che suona, CarMediaAppPlayer): niente play e pausa
+        val hasPlayPause = (state.actions and (PlaybackStateCompat.ACTION_PLAY or PlaybackStateCompat.ACTION_PAUSE or PlaybackStateCompat.ACTION_PLAY_PAUSE)) != 0L
         val hasPrev = (state.actions and PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS) != 0L
         val hasNext = (state.actions and PlaybackStateCompat.ACTION_SKIP_TO_NEXT) != 0L
 
         val actionsList = mutableListOf<Int>()
         if (hasPrev) actionsList.add(0)
-        actionsList.add(if (hasPrev) 1 else 0)
+        if (hasPlayPause) actionsList.add(if (hasPrev) 1 else 0)
         if (hasNext) actionsList.add(actionsList.size)
 
         val builder: NotificationCompat.Builder =
@@ -157,7 +159,7 @@ internal class CarMediaNotificationManager {
             builder.addAction(mPrevaction)
         }
 
-        builder.addAction(if (isPlaying) mPauseaction else mPlayaction)
+        if (hasPlayPause) builder.addAction(if (isPlaying) mPauseaction else mPlayaction)
 
         if (hasNext) {
             builder.addAction(mNextaction)

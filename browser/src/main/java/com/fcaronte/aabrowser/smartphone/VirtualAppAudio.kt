@@ -16,7 +16,8 @@ import com.fcaronte.aabrowser.voice.VoiceCommands
 
 /**
  * L'audio tra il browser e le app del telefono sullo schermo virtuale. Un'app che comincia a suonare prende il focus al browser da
- * sola (Android lo toglie alla WebView, che si ferma); qui si guarda soltanto, senza chiedere mai il focus a nome dell'app:
+ * sola (Android lo toglie alla WebView, che si ferma); qui si guarda soltanto (se l'app il focus non lo chiede, ci pensa
+ * [AppAudioFocus]):
  * quando l'app smette, il browser che suonava riprende ([AudioHandoff] decide quando, con le sue cautele).
  *
  * Si guarda finché c'è almeno una sessione di app aperta ([acquire] / [release] dalla sessione): i lettori di media attivi nel
@@ -42,6 +43,7 @@ object VirtualAppAudio {
             val app = appContext
             if (manager != null && app != null) {
                 logAudio(manager)
+                AppAudioFocus.tick(app, manager, mediaPlayers(manager.activePlaybackConfigurations))
                 VirtualAppResume.tick(app, mediaPlayers(manager.activePlaybackConfigurations) > 0, CarMediaService.isBrowserPlaying(), now)
             }
             if (manager != null && voiceBusy(manager)) {
@@ -49,6 +51,8 @@ object VirtualAppAudio {
                 handoff.hold()
             } else if (handoff.tick(now) == AudioHandoff.Action.RESUME_BROWSER) {
                 Log.i(TAG, "the app stopped: the browser that was playing resumes")
+                // Il play è per il browser, non per l'app che ha ancora il player
+                manager?.let { AppAudioFocus.release(it, "the browser resumes") }
                 CarMediaService.sendPlayerCommand(VoiceCommands.PlayerAction.PLAY)
             }
             if (users > 0) handler.postDelayed(this, TICK_MS)
@@ -163,6 +167,7 @@ object VirtualAppAudio {
         handler.removeCallbacks(tick)
         callback?.let { audioManager?.unregisterAudioPlaybackCallback(it) }
         callback = null
+        audioManager?.let { AppAudioFocus.release(it, "no app open") }
         audioManager = null
     }
 

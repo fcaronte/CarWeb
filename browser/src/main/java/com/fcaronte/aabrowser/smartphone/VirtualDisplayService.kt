@@ -418,6 +418,53 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         "ERROR:${describe(error)}"
     }
 
+    // Serve a presentare il telefono all'autoradio sul canale Bluetooth di AAP. L'indirizzo non va mai nel registro
+    override fun bluetoothAddress(): String = try {
+        fun read(vararg command: String): String {
+            val process = ProcessBuilder(*command).redirectErrorStream(true).start()
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            process.waitFor()
+            return output
+        }
+        val full = Regex("(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")
+        val secure = read("settings", "get", "secure", "bluetooth_address").trim()
+        // Ripiego: dumpsys, che sulle versioni recenti maschera l'indirizzo (allora non corrisponde e si rinuncia)
+        val address = secure.takeIf { full.matches(it) }
+            ?: Regex("(?m)^\\s*address:\\s*(${full.pattern})\\s*$").find(read("dumpsys", "bluetooth_manager"))?.groupValues?.get(1)
+        if (address != null && address != "00:00:00:00:00:00" && address != "02:00:00:00:00:00") "OK:$address"
+        else "ERROR:not readable (settings gave ${secure.length} characters)"
+    } catch (error: Throwable) {
+        Log.w(TAG, "bluetoothAddress failed", error)
+        "ERROR:${describe(error)}"
+    }
+
+    override fun playsWithoutFocus(packages: Array<out String>): String = try {
+        fun read(vararg command: String): String {
+            val process = ProcessBuilder(*command).redirectErrorStream(true).start()
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            process.waitFor()
+            return output
+        }
+        // «package:nome uid:10123»: l'uid si chiede al sistema, i nomi delle app non vanno nel registro
+        val wanted = packages.toSet()
+        val uidOf = HashMap<String, Int>()
+        read("cmd", "package", "list", "packages", "-U").lineSequence().forEach { line ->
+            val name = line.substringAfter("package:", "").substringBefore(' ')
+            val uid = line.substringAfter("uid:", "").substringBefore(',').trim().toIntOrNull()
+            if (name in wanted && uid != null) uidOf[name] = uid
+        }
+        val uids = uidOf.values.toSet()
+        val dump = read("dumpsys", "audio")
+        val withSession = AudioDump.sessionPackages(read("dumpsys", "media_session"), wanted)
+        val sessionUids = withSession.mapNotNull { uidOf[it] }.toSet()
+        // «OK:<senza focus>;card=<serve la scheda>;numeri»
+        "OK:${AudioDump.playsWithoutFocus(dump, uids)};card=${AudioDump.cardNeeded(dump, uids, sessionUids)};" +
+            "${AudioDump.describe(dump, uids)} sessions=${withSession.size}"
+    } catch (error: Throwable) {
+        Log.w(TAG, "playsWithoutFocus failed", error)
+        "ERROR:${describe(error)}"
+    }
+
     @Synchronized
     override fun allowNotificationListener(component: String): String = try {
         // Solo un servizio di Android Auto, mai una riga data dall'app. Niente shell: ProcessBuilder passa il nome com'è, e le classi

@@ -444,6 +444,11 @@ class VirtualAppSession(
      * è nel suo gruppo), con la schermata di attesa sopra. Con la vista nascosta o l'app chiusa il telefono torna libero.
      */
     private fun updateInUse() {
+        // Senza guardare inCar: una sessione aperta prima dal telefono e poi mostrata in auto restava esclusa (registro, 20/12/2026)
+        AppAudioFocus.set(
+            this, packageName.takeIf { !closed && !homeMode && phase == Phase.RUNNING && it != appContext.packageName },
+            "inCar=$inCar phase=$phase closed=$closed home=$homeMode surface=${surface != null}",
+        )
         val now = inCar && !closed && (phase == Phase.STARTING || phase == Phase.RUNNING) && surface != null
         if (now != inUse) {
             inUse = now

@@ -1004,4 +1004,8 @@
     <string name="saver_wide_desc">Las fotos, vídeos y direcciones se comparten con CarWeb.</string>
     <string name="saver_fit_label">Ajuste a la pantalla</string>
     <string name="saver_fit_auto">Automático</string>
+    <string name="vapp_audio_focus">Parar el otro audio cuando suena una app</string>
+    <string name="vapp_audio_focus_desc">Si una app abierta en la pantalla del coche suena sin pedir el audio, CarWeb detiene por ella la radio y la música (requiere Shizuku).</string>
+    <string name="vapp_playing">Reproduciendo desde una app</string>
+    <string name="vapp_solo_audio">Parar el otro audio</string>
 </resources>

@@ -118,6 +118,7 @@ class WideVirtualApp(
     private var recentsButton: ImageButton? = null
     private var rotateButton: ImageButton? = null
     private var brightnessButton: ImageButton? = null
+    private var soloAudioButton: ImageButton? = null
 
     // Dove comincia il display nella vista: dopo la barra (a sinistra) e, nello schermo diviso, dopo la banda nera che centra
     // il display in verticale. Serve a rifare le coordinate dei tocchi (solo display virtuale Shizuku: il mirroring legge
@@ -261,6 +262,9 @@ class WideVirtualApp(
         }
         rotateButton = addButton(ctx, bar, R.drawable.ic_vapp_rotate, s.getString(R.string.vapp_mirror_rotate), sidebarWidthPx) { toggleMirrorRotation() }
         brightnessButton = addButton(ctx, bar, R.drawable.ic_vapp_brightness, s.getString(R.string.vapp_mirror_brightness), sidebarWidthPx) { toggleMirrorBrightness() }
+        soloAudioButton = addButton(ctx, bar, R.drawable.ic_vapp_solo_audio, s.getString(R.string.vapp_solo_audio), sidebarWidthPx) {
+            com.fcaronte.aabrowser.smartphone.AppAudioFocus.toggleManual(carContext, mirrorPackageName?.takeIf { it != VirtualApps.HOME }) { applyMirrorToggleTint() }
+        }
         addButton(ctx, bar, R.drawable.ic_vapp_close, s.getString(R.string.vapp_close), sidebarWidthPx) {
             close()
             callbacks.onClosedByUser()
@@ -390,10 +394,13 @@ class WideVirtualApp(
         recentsButton?.visibility = if (mirroring) View.VISIBLE else View.GONE
         rotateButton?.visibility = if (mirroring) View.VISIBLE else View.GONE
         brightnessButton?.visibility = if (mirroring) View.VISIBLE else View.GONE
+        soloAudioButton?.visibility = if (mirroring) View.VISIBLE else View.GONE
     }
 
     private fun applyMirrorToggleTint() {
         brightnessButton?.setColorFilter(if (mirrorBrightnessDimmed) colors.active else colors.icon)
+        val solo = com.fcaronte.aabrowser.smartphone.AppAudioFocus.manualHeld.value
+        soloAudioButton?.setColorFilter(if (solo) colors.active else colors.icon)
     }
 
     /** La Presentation sparisce: le viste vanno via, l'app resta aperta (si riattacca alla vista nuova). */
@@ -597,6 +604,8 @@ class WideVirtualApp(
         mirrorBrightnessDimmed = false
         ScreenMirror.restoreBrightness(carContext)
         ScreenMirror.restoreRotation(carContext)
+        com.fcaronte.aabrowser.smartphone.AppAudioFocus.releaseManual(carContext)
+        applyMirrorToggleTint()
     }
 
     private fun show() {

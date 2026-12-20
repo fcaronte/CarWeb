@@ -149,4 +149,10 @@ interface IVirtualDisplayService {
 
     /** Spegne e riaccende il Wi-Fi del telefono. "OK" o "ERROR:<motivo>". */
     String restartWifi() = 33;
+
+    /** L'indirizzo Bluetooth del telefono, nascosto alle app. "OK:<indirizzo>" o "ERROR:<motivo>". */
+    String bluetoothAddress() = 34;
+
+    /** Una di queste app suona senza aver chiesto il focus audio. "OK:true", "OK:false" o "ERROR:<motivo>". */
+    String playsWithoutFocus(in String[] packages) = 35;
 }

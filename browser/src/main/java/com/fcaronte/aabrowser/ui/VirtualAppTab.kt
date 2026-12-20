@@ -59,6 +59,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -494,6 +495,7 @@ private fun MirrorAppContent(
         onDispose {
             ScreenMirror.restoreBrightness(context)
             ScreenMirror.restoreRotation(context)
+            com.fcaronte.aabrowser.smartphone.AppAudioFocus.releaseManual(context)
             // Si torna alla home del telefono chiudendo la scheda (richiesta dell'utente, 29/11/2026): senza, l'app
             // resta davanti sul telefono anche se in auto non la si guarda più
             ScreenMirrorAccessibilityService.home()
@@ -524,6 +526,8 @@ private fun MirrorAppContent(
                 // finestra di sistema del consenso aspetta risposta la fa ricreare (vedi sopra, LaunchedEffect(split, granted))
                 if (granted) ScreenMirror.forceRotation(context, rotation)
             },
+            onSoloAudio = { com.fcaronte.aabrowser.smartphone.AppAudioFocus.toggleManual(context, packageName) },
+            soloAudio = com.fcaronte.aabrowser.smartphone.AppAudioFocus.manualHeld.value,
             onBrightness = {
                 brightnessDimmed = !brightnessDimmed
                 if (granted) {
@@ -707,6 +711,9 @@ private fun VirtualAppSidebar(
     onRotate: (() -> Unit)? = null,
     onBrightness: (() -> Unit)? = null,
     onSwap: (() -> Unit)? = null,
+    // Solo nel mirroring: ferma l'altro audio (un'app che suona senza chiedere il focus)
+    onSoloAudio: (() -> Unit)? = null,
+    soloAudio: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -736,6 +743,12 @@ private fun VirtualAppSidebar(
         if (onStandby != null) SidebarButton(Icons.Default.DarkMode, R.string.vapp_standby_now, onStandby)
         if (onRotate != null) SidebarButton(Icons.Default.ScreenRotation, R.string.vapp_mirror_rotate, onRotate)
         if (onBrightness != null) SidebarButton(Icons.Default.Brightness6, R.string.vapp_mirror_brightness, onBrightness)
+        if (onSoloAudio != null) {
+            SidebarButton(
+                ImageVector.vectorResource(R.drawable.ic_vapp_solo_audio), R.string.vapp_solo_audio, onSoloAudio,
+                tint = sidebarTint(soloAudio)
+            )
+        }
         // La barra delle schede della Main: nascosta (azzurro) per dare più spazio all'app
         if (onToggleTabBar != null) {
             SidebarButton(

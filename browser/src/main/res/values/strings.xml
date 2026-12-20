@@ -1014,4 +1014,8 @@
     <string name="saver_wide_desc">Photos, videos and addresses are shared with CarWeb.</string>
     <string name="saver_fit_label">Fit on screen</string>
     <string name="saver_fit_auto">Automatic</string>
+    <string name="vapp_audio_focus">Stop other audio when an app plays</string>
+    <string name="vapp_audio_focus_desc">If an app opened on the car screen plays without asking for audio, CarWeb stops the radio and music for it (needs Shizuku).</string>
+    <string name="vapp_playing">Playing from an app</string>
+    <string name="vapp_solo_audio">Stop the other audio</string>
 </resources>

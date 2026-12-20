@@ -1011,4 +1011,8 @@
     <string name="saver_wide_desc">الصور والفيديوهات والعناوين مشتركة مع CarWeb.</string>
     <string name="saver_fit_label">الملاءمة مع الشاشة</string>
     <string name="saver_fit_auto">تلقائي</string>
+    <string name="vapp_audio_focus">إيقاف الصوت الآخر عند تشغيل تطبيق</string>
+    <string name="vapp_audio_focus_desc">إذا شغّل تطبيق مفتوح على شاشة السيارة صوتًا دون طلبه، يوقف CarWeb الراديو والموسيقى من أجله (يتطلب Shizuku).</string>
+    <string name="vapp_playing">التشغيل من تطبيق</string>
+    <string name="vapp_solo_audio">إيقاف الصوت الآخر</string>
 </resources>
