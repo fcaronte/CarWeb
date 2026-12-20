@@ -164,6 +164,11 @@ from the misuse of this application. Use at your own risk.
   app in Android Auto, with voice replies; "Send to cockpit" for videos, in cars that offer the instrument cluster (experimental, Passenger
   mode only: the cluster is in front of the driver, do not use it while moving); a sidebar fitted to the new Android Auto look; playback that
   resumes when the car reconnects; knob, arrows and touchpad for cars without a touch screen, and the phone as a trackpad.
+  <p>
+    <img src="assets/cockpit-1.jpg" alt="A video on the instrument cluster between the two gauges" width="49%">
+    <img src="assets/cockpit-2.jpg" alt="A video filling the instrument cluster of a parked car" width="49%">
+    <br><em>“Send to cockpit”: a video on the instrument cluster.</em>
+  </p>
 * **What's new (new in 2.8):** the first time you open the app after an update a box lists what changed; Settings > What's new shows it again.
 * **One settings page for CarWeb and CarWebWide (new in 2.8):** the same page, with sections you can open and close, on the phone, in the car
   and on CarWebWide (gear in the side menu, or the button on the home). What only the phone can do (files, addresses and passwords, backup)
@@ -532,6 +537,11 @@ proprio rischio e pericolo.
   offrono il quadro strumenti (sperimentale, solo con la Modalità passeggero: il quadro è davanti a chi guida, non usarlo in movimento); la
   sidebar adattata alla nuova grafica di Android Auto; la riproduzione che riprende quando l'auto si ricollega; manopola, frecce e touchpad
   per le auto senza schermo da toccare, e il telefono come trackpad.
+  <p>
+    <img src="assets/cockpit-1.jpg" alt="Un video nel quadro strumenti tra i due indicatori" width="49%">
+    <img src="assets/cockpit-2.jpg" alt="Un video a tutto quadro strumenti in un'auto ferma" width="49%">
+    <br><em>«Invia al cockpit»: un video sul quadro strumenti.</em>
+  </p>
 * **Novità (novità 2.8):** la prima volta che apri l'app dopo un aggiornamento un riquadro elenca cosa è cambiato; Impostazioni > Novità lo mostra di nuovo.
 * **Una pagina di impostazioni per CarWeb e CarWebWide (novità 2.8):** la stessa pagina, con sezioni che si aprono e si chiudono, sul telefono, in auto
   e su CarWebWide (l'ingranaggio nel menu laterale, o il tasto nella home). Quello che solo il telefono può fare (file, indirizzi e password,
