@@ -137,6 +137,7 @@ object SettingsApi {
     /** Gli indirizzi che le Impostazioni aprono (telefono) o mostrano come codice QR (auto): per id, mai un indirizzo dalla pagina. */
     fun linkUrl(context: Context, id: String): String? = when (id) {
         "readme" -> GitHubRepo.readmeUrl()
+        "faq" -> GitHubRepo.faqUrl()
         "github" -> GitHubRepo.pageUrl()
         "paypal" -> context.getString(R.string.url_paypal)
         "coffee" -> context.getString(R.string.url_buymeacoffee)

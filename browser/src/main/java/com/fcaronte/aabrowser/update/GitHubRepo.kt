@@ -44,6 +44,9 @@ object GitHubRepo {
     /** La guida (README) del progetto. */
     fun readmeUrl(): String = "${pageUrl()}/blob/main/README.md"
 
+    /** Le domande frequenti. */
+    fun faqUrl(): String = "${pageUrl()}/blob/main/FAQ.md"
+
     /** Come l'app si presenta ai servizi che lo chiedono (Radio Browser, LRCLIB, Apple): nome, versione e dove trovarla. */
     fun userAgent(): String = "CarWeb/${BuildConfig.VERSION_NAME} (${pageUrl()})"
 

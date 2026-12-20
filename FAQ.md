@@ -1,0 +1,117 @@
+# CarWeb: FAQ / Domande frequenti
+
+🇮🇹 [Vai alle domande in italiano](#domande-frequenti)
+
+## Frequently asked questions
+
+**Why is Netflix (or other protected video) black?**
+Protected video (Netflix and the like, Widevine L1) cannot be drawn on a virtual screen: Android does not allow it. It is a limit of Android, not something CarWeb can turn on. The same goes for some banking apps and Poste, which hide their windows: they are shown only if the phone allows it, otherwise they stay black, and CarWeb tells you when an app stays black.
+
+**Do I need Shizuku?**
+Not for the browser. [Shizuku](https://shizuku.rikka.app) is needed to use the phone's apps on the car screen the nice way (touch, side bar, keyboard). Without it, "Other Apps" uses Android's own screen mirroring: see "Screen mirroring (without Shizuku)" in the [README](README.md).
+
+**The installation is "blocked" when I open the APK from Chrome.**
+Don't open the APK from the browser. Open [KingInstaller](https://github.com/fcaronte/KingInstaller/releases), select the APK from inside it and install from there (unless you only use direct mode, which needs neither KingInstaller nor the Android Auto "unlocking").
+
+**Which way should I install or update CarWeb?**
+The normal way is to install the APK as any other app. If that does not work (or the system blocks it), use [KingInstaller](https://github.com/fcaronte/KingInstaller/releases): open it, select the APK from inside it and install from there. KingInstaller is also what the app itself uses for its updates.
+
+**Shizuku does not seem to work on my phone.**
+Check first that Shizuku is running (the status is at the top of the "Other Apps" page; after a restart it has to be started again). If it still fails, some phones need extra options in Developer options. The names change with the brand and the Android version, but typically:
+* **Xiaomi / POCO / Redmi:** turn on "USB debugging (Security settings)" (you may need to sign in to a Xiaomi account) and, if it is there, "Install via USB".
+* **Realme / Oppo / OnePlus:** turn on "Disable permission monitoring" (and keep "USB debugging" on).
+* **Others:** make sure "USB debugging" (or "Wireless debugging", which needs Wi-Fi) is on.
+
+If Shizuku still does not start, its own guide for your brand is on [shizuku.rikka.app](https://shizuku.rikka.app).
+
+**Android does not let me turn on Accessibility or Notification access for CarWeb ("restricted setting").**
+Both are optional: accessibility is only used for screen mirroring without Shizuku, notification access only for messages. Android blocks them for apps installed outside the Play Store, until you allow them once:
+1. Open Settings > Apps > CarWeb (or press and hold the CarWeb icon > App info).
+2. Tap the three dots at the top right and choose **"Allow restricted settings"** (on some phones you must first try to turn the option on, so that the message appears, and then come back here).
+3. Go back to Settings > Accessibility (or Notification access) and turn CarWeb on ("CarWeb mirroring" in Accessibility).
+
+Android turns Accessibility off by itself every time the app is killed or updated: if touch in mirroring stops working, turn it on again. Here are the steps in pictures (from a Pixel in Italian; names and positions can differ on other phones), and the full list is in the [README](README.md#how-to-enable-accessibility):
+
+<img src="assets/accessibility-setup.gif" alt="The ten steps to enable CarWeb's Accessibility service" width="320">
+
+**Can I use it while driving?**
+No. CarWeb works only when the car is parked: while moving the page is covered by a message. The optional "Passenger mode" and "Passenger keyboard" settings are meant for passengers only, never for the driver.
+
+**The Android Auto button at the top right never disappears.**
+It is not a CarWeb bug. With low DPI Android Auto sees a very large screen and stops hiding the button; raising the DPI makes it fade again. The app cannot hide it.
+
+**After installing a new APK in the car, the player (or the weather) does not appear.**
+After an installation Android Auto may not ask the player again. CarWeb now restarts itself after about 25 seconds to bring it back; if it does not, tap "Exit" and open CarWeb again.
+
+**A phone app plays on top of Spotify or the car radio.**
+CarWeb takes the audio focus on behalf of an app that does not ask for it, so the other audio stops. The reverse is not possible: if you then start Spotify, the app keeps playing, because Android lets no app silence or pause another one. Pause it in the app itself or close its tab. In screen mirroring use the "Stop the other audio" button of the side bar.
+
+**Can I speak to Gemini or the assistant to drive CarWeb?**
+Not completely: Gemini does not send CarWeb the voice searches. CarWeb has its own voice commands (microphone button) and understands "open CarWeb". See "Voice commands" in the [README](README.md).
+
+**Why can't I drag, zoom with two fingers or use the docked keyboard in CarWebWide?**
+They are limits set by Google for Android Auto apps: the host gives no finger position for drags and only its own full-screen keyboard is allowed (CarWeb offers the optional Passenger keyboard instead).
+
+**My phone is not a Samsung or a Pixel. Will it work?**
+Not every phone allows everything: the status of Shizuku and of the phone is at the top of the "Other Apps" page. Xiaomi / POCO / Redmi work too; whether KingInstaller needs Shizuku there is not certain, so try both ways.
+
+**Where do I find the latest version?**
+On the [releases page](https://github.com/fcaronte/CarWeb/releases/latest). The app also checks for updates by itself.
+
+---
+
+## Domande frequenti
+
+**Perché Netflix (o altri video protetti) resta nero?**
+I video protetti (Netflix e simili, Widevine L1) non si possono disegnare su uno schermo virtuale: Android non lo permette. È un limite di Android, non qualcosa che CarWeb possa attivare. Lo stesso vale per alcune app di banche e Poste, che nascondono le finestre: si vedono solo se il telefono lo permette, altrimenti restano nere, e CarWeb avvisa quando un'app resta nera.
+
+**Serve Shizuku?**
+Per il browser no. [Shizuku](https://shizuku.rikka.app) serve a usare le app del telefono sullo schermo dell'auto nel modo migliore (tocco, barra laterale, tastiera). Senza, «Altre App» usa il mirroring di Android: vedi «Mirroring (senza Shizuku)» nel [README](README.md).
+
+**L'installazione è «bloccata» quando apro l'APK da Chrome.**
+Non aprire l'APK dal browser. Apri [KingInstaller](https://github.com/fcaronte/KingInstaller/releases), seleziona l'APK da dentro e installa da lì (salvo che tu usi solo la modalità diretta, che non usa né KingInstaller né lo «sblocco» di Android Auto).
+
+**In che modo installo o aggiorno CarWeb?**
+Il modo normale è installare l'APK come ogni altra app. Se non va (o il sistema lo blocca), usa [KingInstaller](https://github.com/fcaronte/KingInstaller/releases): aprilo, seleziona l'APK da dentro e installa da lì. KingInstaller è anche quello che l'app usa per i suoi aggiornamenti.
+
+**Shizuku sul mio telefono sembra non funzionare.**
+Controlla prima che Shizuku sia avviato (lo stato è in alto nella pagina «Altre App»; dopo un riavvio va avviato di nuovo). Se non va ancora, alcuni telefoni hanno bisogno di altre opzioni nelle Opzioni sviluppatore. I nomi cambiano con la marca e la versione di Android, ma di solito:
+* **Xiaomi / POCO / Redmi:** attiva «Debug USB (Impostazioni di sicurezza)» (può servire l'accesso a un account Xiaomi) e, se c'è, «Installa via USB».
+* **Realme / Oppo / OnePlus:** attiva «Disattiva il monitoraggio dei permessi» (e tieni acceso il «Debug USB»).
+* **Altri:** controlla che il «Debug USB» (o il «Debug wireless», che richiede il Wi-Fi) sia acceso.
+
+Se Shizuku non parte ancora, la sua guida per la tua marca è su [shizuku.rikka.app](https://shizuku.rikka.app).
+
+**Android non mi lascia attivare Accessibilità o Accesso alle notifiche per CarWeb («impostazioni con restrizioni»).**
+Sono entrambe facoltative: l'accessibilità serve solo al mirroring senza Shizuku, l'accesso alle notifiche solo ai messaggi. Android le blocca per le app installate fuori dal Play Store, finché non le consenti una volta:
+1. Apri Impostazioni > App > CarWeb (oppure tieni premuta l'icona di CarWeb > Info app).
+2. Tocca i tre puntini in alto a destra e scegli **«Consenti impostazioni con limitazioni»** (su alcuni telefoni devi prima provare ad attivare l'opzione, così compare il messaggio, e poi tornare qui).
+3. Torna in Impostazioni > Accessibilità (o Accesso alle notifiche) e attiva CarWeb («Mirroring di CarWeb» in Accessibilità).
+
+Android spegne da solo l'Accessibilità ogni volta che l'app viene chiusa del tutto o aggiornata: se il tocco nel mirroring smette di rispondere, riaccendila. Ecco i passaggi con le immagini (da un Pixel; su altri telefoni nomi e posizioni possono cambiare), e l'elenco completo è nel [README](README.md#come-attivare-laccessibilità):
+
+<img src="assets/accessibility-setup.gif" alt="I dieci passaggi per attivare il servizio di Accessibilità di CarWeb" width="320">
+
+**Posso usarlo mentre guido?**
+No. CarWeb funziona solo con l'auto ferma: in movimento la pagina è coperta da un messaggio. Le opzioni «Modalità passeggero» e «Tastiera passeggero» sono pensate solo per i passeggeri, mai per chi guida.
+
+**Il tasto di Android Auto in alto a destra non sparisce mai.**
+Non è un errore di CarWeb. Con DPI bassi Android Auto vede uno schermo molto grande e smette di nasconderlo; alzando i DPI torna a sparire. L'app non può nasconderlo.
+
+**Dopo aver installato un APK nuovo in auto il player (o il meteo) non compare.**
+Dopo un'installazione Android Auto può non chiedere più il player. Ora CarWeb si riavvia da sola dopo circa 25 secondi per farlo tornare; se non succede, tocca «Esci» e riapri CarWeb.
+
+**Un'app del telefono suona sopra Spotify o la radio dell'auto.**
+CarWeb prende il focus audio al posto di un'app che non lo chiede, così l'altro audio si ferma. Il contrario non si può: se poi avvii Spotify, l'app continua a suonare, perché Android non permette a un'app di zittire o mettere in pausa un'altra. Mettila in pausa dall'app stessa o chiudi la sua scheda. Nel mirroring c'è il tasto «Ferma l'altro audio» nella barra laterale.
+
+**Posso comandare CarWeb a voce con Gemini o con l'assistente?**
+Non del tutto: Gemini non manda a CarWeb le ricerche vocali. CarWeb ha i suoi comandi vocali (tasto del microfono) e capisce «apri CarWeb». Vedi «Comandi vocali» nel [README](README.md).
+
+**Perché nella CarWebWide non posso trascinare, ingrandire con due dita o usare la tastiera fissa?**
+Sono limiti che Google impone alle app di Android Auto: l'host non dà la posizione del dito nei trascinamenti e ammette solo la sua tastiera a schermo intero (CarWeb offre in alternativa la tastiera passeggero, facoltativa).
+
+**Il mio telefono non è un Samsung né un Pixel. Funzionerà?**
+Non tutti i telefoni permettono tutto: lo stato di Shizuku e del telefono è in alto nella pagina «Altre App». Xiaomi / POCO / Redmi funzionano; se lì KingInstaller richieda Shizuku non è certo, quindi prova in entrambi i modi.
+
+**Dove trovo l'ultima versione?**
+Nella [pagina delle release](https://github.com/fcaronte/CarWeb/releases/latest). L'app controlla gli aggiornamenti anche da sola.

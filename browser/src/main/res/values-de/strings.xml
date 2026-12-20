@@ -8,6 +8,7 @@
 
     <string name="service_name">CarWeb Media</string>
     <string name="open_readme">README öffnen</string>
+    <string name="open_faq">FAQ</string>
     <string name="open_readme_desc">Die App-Dokumentation auf GitHub lesen</string>
     <string name="change_language">App-Sprache ändern</string>
     <string name="change_language_desc">Systemeinstellungen öffnen, um die App-Sprache zu ändern</string>

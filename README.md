@@ -2,6 +2,8 @@
 
 🇮🇹 [Vai alla versione italiana](#aa-browser-una-rinascita-moderna)
 
+**[⬇️ Download the latest release (APK)](https://github.com/fcaronte/CarWeb/releases/latest)** · **[❓ FAQ](FAQ.md)**
+
 ## Overview
 
 This project is my personal take on an Android Auto browser. It was born after discovering two
@@ -362,6 +364,8 @@ This project is licensed under the **GNU General Public License v3.0 or later** 
 # CarWeb: Una rinascita moderna del "vecchio trucco"
 
 🇬🇧 [Go to the English version](#carweb-a-modern-revival-of-the-old-school-trick)
+
+**[⬇️ Scarica l'ultima versione (APK)](https://github.com/fcaronte/CarWeb/releases/latest)** · **[❓ Domande frequenti](FAQ.md#domande-frequenti)**
 
 ## Panoramica
 

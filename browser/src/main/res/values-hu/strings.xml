@@ -8,6 +8,7 @@
 
     <string name="service_name">CarWeb Media</string>
     <string name="open_readme">README megnyitása</string>
+    <string name="open_faq">FAQ</string>
     <string name="open_readme_desc">Az alkalmazás dokumentációjának megtekintése a GitHubon</string>
     <string name="change_language">Alkalmazás nyelvének módosítása</string>
     <string name="change_language_desc">A rendszer nyelvi beállításainak megnyitása</string>

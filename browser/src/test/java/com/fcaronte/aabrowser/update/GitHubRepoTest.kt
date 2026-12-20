@@ -97,6 +97,7 @@ class GitHubRepoTest {
         // Prima del primo controllo: il nome nuovo, perché il repository è stato rinominato
         assertEquals("https://github.com/fcaronte/CarWeb", GitHubRepo.pageUrl())
         assertEquals("https://github.com/fcaronte/CarWeb/blob/main/README.md", GitHubRepo.readmeUrl())
+        assertEquals("https://github.com/fcaronte/CarWeb/blob/main/FAQ.md", GitHubRepo.faqUrl())
 
         // Un nome che non è del progetto non cambia niente
         GitHubRepo.markLive("Altro")

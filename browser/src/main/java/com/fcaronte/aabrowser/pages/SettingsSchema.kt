@@ -1105,7 +1105,7 @@ internal object SettingsSchema {
                     listOf(
                         Buttons(
                             label = R.string.open_readme, desc = R.string.open_readme_desc,
-                            buttons = listOf(Btn(R.string.open_readme, link = "readme"))
+                            buttons = listOf(Btn(R.string.open_readme, link = "readme"), Btn(R.string.open_faq, link = "faq"))
                         )
                     )
                 )
