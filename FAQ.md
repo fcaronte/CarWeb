@@ -13,8 +13,16 @@ Not for the browser. [Shizuku](https://shizuku.rikka.app) is needed to use the p
 **The installation is "blocked" when I open the APK from Chrome.**
 Don't open the APK from the browser. Open [KingInstaller](https://github.com/fcaronte/KingInstaller/releases), select the APK from inside it and install from there (unless you only use direct mode, which needs neither KingInstaller nor the Android Auto "unlocking").
 
-**Which way should I install or update CarWeb?**
-The normal way is to install the APK as any other app. If that does not work (or the system blocks it), use [KingInstaller](https://github.com/fcaronte/KingInstaller/releases): open it, select the APK from inside it and install from there. KingInstaller is also what the app itself uses for its updates.
+**How do I install or update CarWeb?**
+Always go through [KingInstaller](https://github.com/fcaronte/KingInstaller/releases), never by opening the APK from the browser or the file manager: open KingInstaller, select the APK from inside it and install from there. Use **the method that worked the first time on your phone** and keep using it for every update.
+* **Updates:** CarWeb opens the update inside KingInstaller by itself. Install it there with the same method as before.
+* **Which method:** first try the one **without Shizuku** (KingInstaller's own). If KingInstaller says the app will probably not work in the car, install it again with **KingInstaller + Shizuku**. Samsung and Pixel work directly without Shizuku; other phones usually need it (Xiaomi / POCO / Redmi: try both ways).
+* **If the installation is blocked** (for example when the APK is opened from Chrome): see the next question and the steps below.
+
+**What do I have to turn on in Android to install (Developer options and unknown sources)?**
+The names change with the brand and the Android version, but typically:
+1. **Developer options:** Settings > About phone, then tap **Build number** seven times (on Samsung: Software information > Build number; on Xiaomi / POCO / Redmi: tap **OS version** or **MIUI version** seven times). Then open Settings > System > **Developer options** (on some phones it is in "Additional settings"). KingInstaller with Shizuku and Shizuku itself need "USB debugging" (or "Wireless debugging") turned on here.
+2. **Unknown sources:** the first time, Android asks to allow KingInstaller to install apps: tap Settings in the message and turn on **Allow from this source**. Or go to Settings > Apps > Special app access > **Install unknown apps**, choose **KingInstaller** (and the app you open the APK from, if any) and turn it on. On very old Android versions it is Settings > Security > **Unknown sources**.
 
 **Shizuku does not seem to work on my phone.**
 Check first that Shizuku is running (the status is at the top of the "Other Apps" page; after a restart it has to be started again). If it still fails, some phones need extra options in Developer options. The names change with the brand and the Android version, but typically:
@@ -71,8 +79,16 @@ Per il browser no. [Shizuku](https://shizuku.rikka.app) serve a usare le app del
 **L'installazione è «bloccata» quando apro l'APK da Chrome.**
 Non aprire l'APK dal browser. Apri [KingInstaller](https://github.com/fcaronte/KingInstaller/releases), seleziona l'APK da dentro e installa da lì (salvo che tu usi solo la modalità diretta, che non usa né KingInstaller né lo «sblocco» di Android Auto).
 
-**In che modo installo o aggiorno CarWeb?**
-Il modo normale è installare l'APK come ogni altra app. Se non va (o il sistema lo blocca), usa [KingInstaller](https://github.com/fcaronte/KingInstaller/releases): aprilo, seleziona l'APK da dentro e installa da lì. KingInstaller è anche quello che l'app usa per i suoi aggiornamenti.
+**Come installo o aggiorno CarWeb?**
+Passa sempre da [KingInstaller](https://github.com/fcaronte/KingInstaller/releases), mai aprendo l'APK dal browser o dal gestore file: apri KingInstaller, seleziona l'APK da dentro e installa da lì. Usa **il metodo che ha funzionato la prima volta sul tuo telefono** e continua a usarlo a ogni aggiornamento.
+* **Aggiornamenti:** CarWeb apre da sola l'aggiornamento dentro KingInstaller. Installalo lì con lo stesso metodo di prima.
+* **Quale metodo:** prova prima quello **senza Shizuku** (di KingInstaller). Se KingInstaller dice che l'app probabilmente non funzionerà in auto, reinstalla con **KingInstaller + Shizuku**. Samsung e Pixel funzionano direttamente senza Shizuku; gli altri telefoni di solito ne hanno bisogno (Xiaomi / POCO / Redmi: prova entrambi i modi).
+* **Se l'installazione è bloccata** (per esempio quando l'APK è aperto da Chrome): vedi la domanda dopo e i passaggi qui sotto.
+
+**Cosa devo attivare in Android per installare (Opzioni sviluppatore e origini sconosciute)?**
+I nomi cambiano con la marca e la versione di Android, ma di solito:
+1. **Opzioni sviluppatore:** Impostazioni > Info sul telefono, poi tocca sette volte **Numero build** (su Samsung: Informazioni sul software > Numero build; su Xiaomi / POCO / Redmi: tocca sette volte **Versione del sistema operativo** o **Versione MIUI**). Poi apri Impostazioni > Sistema > **Opzioni sviluppatore** (su alcuni telefoni sta in «Impostazioni aggiuntive»). KingInstaller con Shizuku e Shizuku stesso richiedono il «Debug USB» (o il «Debug wireless») acceso qui.
+2. **Origini sconosciute:** la prima volta Android chiede di consentire a KingInstaller di installare app: tocca Impostazioni nel messaggio e attiva **Consenti da questa fonte**. Oppure vai in Impostazioni > App > Accesso speciale alle app > **Installa app sconosciute**, scegli **KingInstaller** (e l'app da cui apri l'APK, se serve) e attivalo. Sulle versioni di Android molto vecchie è Impostazioni > Sicurezza > **Origini sconosciute**.
 
 **Shizuku sul mio telefono sembra non funzionare.**
 Controlla prima che Shizuku sia avviato (lo stato è in alto nella pagina «Altre App»; dopo un riavvio va avviato di nuovo). Se non va ancora, alcuni telefoni hanno bisogno di altre opzioni nelle Opzioni sviluppatore. I nomi cambiano con la marca e la versione di Android, ma di solito:
