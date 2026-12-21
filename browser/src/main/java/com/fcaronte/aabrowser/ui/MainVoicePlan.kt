@@ -168,6 +168,7 @@ internal fun runMainVoiceCommand(command: VoiceCommands.Command, host: MainVoice
         }
 
         is VoiceCommands.Plan.Volume -> feedbackMessage = com.fcaronte.aabrowser.voice.VoiceExtras.volume(context, plan.up)
+        is VoiceCommands.Plan.Saver -> com.fcaronte.aabrowser.saver.SaverTest.start(com.fcaronte.aabrowser.saver.SaverScreen.MAIN)
         is VoiceCommands.Plan.Say -> com.fcaronte.aabrowser.voice.VoiceExtras.say(context, plan.what) { feedbackMessage = it }
         is VoiceCommands.Plan.App -> app?.let { match ->
             openPhoneApp(context, match)

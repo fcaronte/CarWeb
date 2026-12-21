@@ -62,6 +62,7 @@ object VoiceCommands {
         data class Ask(val text: String) : Command
         data class Volume(val up: Boolean) : Command
         data class Say(val what: SayKind) : Command
+        object Saver : Command
     }
 
     /** Cosa dice a voce CarWeb da solo (senza aprire niente). */
@@ -92,6 +93,7 @@ object VoiceCommands {
         data class App(val spoken: String, val ask: Boolean, val fallback: Plan? = null) : Plan
         data class Volume(val up: Boolean) : Plan
         data class Say(val what: SayKind) : Plan
+        object Saver : Plan
         /**
          * Una pagina di CarWeb Media (MediaVoice le porta la richiesta). [query] null = solo la pagina, o con [play] quello
          * che aveva in riproduzione; [action]: un tasto del player, quando il player di Android Auto non è di nessuno.
@@ -122,7 +124,7 @@ object VoiceCommands {
         // Telefono e messaggi: frasi intere, prima di tutto ("rispondi" non deve diventare una ricerca)
         PHONE_ANSWER, PHONE_HANGUP, PHONE_CALL, MESSAGES_VOICE, MESSAGES_READ, MESSAGES_READ_FROM, MESSAGES_REPLY,
         // Frasi intere, subito dopo: il volume, l'ora e il meteo a voce, e «chiedi a <app> …»
-        VOLUME_UP, VOLUME_DOWN, SAY_TIME, SAY_WEATHER, ASK_APP,
+        VOLUME_UP, VOLUME_DOWN, SAY_TIME, SAY_WEATHER, SAVER, ASK_APP,
         BACK, RELOAD, HOME, PAUSE, RESUME, NEXT, PREVIOUS,
         SPOTIFY_PLAY, MUSIC_PLAY, MUSIC_SEARCH, YOUTUBE_PLAY, YOUTUBE_SEARCH,
         RADIO_PLAY, RADIO_SEARCH, TV_PLAY, TV_SEARCH, MEDIA_PLAY, MEDIA_SEARCH, PODCAST_PLAY, PODCAST_SEARCH,
@@ -217,6 +219,7 @@ object VoiceCommands {
         Kind.VOLUME_DOWN -> Command.Volume(false)
         Kind.SAY_TIME -> Command.Say(SayKind.TIME)
         Kind.SAY_WEATHER -> Command.Say(SayKind.WEATHER)
+        Kind.SAVER -> Command.Saver
         Kind.ASK_APP -> Command.Ask(q)
         Kind.BACK -> Command.Back
         Kind.RELOAD -> Command.Reload
@@ -266,6 +269,7 @@ object VoiceCommands {
         is Command.Phone -> Plan.Phone(command.action, command.who)
         is Command.Volume -> Plan.Volume(command.up)
         is Command.Say -> Plan.Say(command.what)
+        is Command.Saver -> Plan.Saver
         is Command.Ask -> Plan.App(command.text, ask = true, fallback = Plan.Load(webSearchUrl(command.text), command.text, LoadKind.SEARCH))
         is Command.Unmatched -> unmatchedPlan(command.text, currentUrl, siteSearchUrl)
         is Command.MediaRequest -> Plan.Media(command.section, command.query, command.play)

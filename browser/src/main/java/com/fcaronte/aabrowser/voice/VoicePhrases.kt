@@ -100,6 +100,19 @@ internal object VoicePhrases {
             "मौसम कैसा है", "आज का मौसम बताओ",
             "天气怎么样", "今天天气如何"
         ),
+        Kind.SAVER to listOf(
+            "attiva lo screensaver", "attiva il salvaschermo", "attiva screensaver", "avvia lo screensaver", "avvia il salvaschermo", "metti lo screensaver",
+            "start the screensaver", "turn on the screensaver", "activate the screensaver", "start screensaver", "screensaver on",
+            "activa el salvapantallas", "inicia el salvapantallas", "pon el salvapantallas",
+            "active l'économiseur d'écran", "lance l'économiseur d'écran", "mets l'économiseur d'écran",
+            "bildschirmschoner starten", "bildschirmschoner an", "starte den bildschirmschoner",
+            "ativar o protetor de ecrã", "ativar protetor de tela", "inicia o protetor de ecrã",
+            "включи заставку", "запусти заставку",
+            "indítsd el a képernyővédőt", "kapcsold be a képernyővédőt",
+            "شغل شاشة التوقف", "فعل شاشة التوقف",
+            "स्क्रीनसेवर चालू करो", "स्क्रीनसेवर शुरू करो",
+            "启动屏保", "打开屏保"
+        ),
         Kind.ASK_APP to listOf(
             "chiedi a {q}", "chiedi ad {q}", "domanda a {q}",
             "ask {q}",

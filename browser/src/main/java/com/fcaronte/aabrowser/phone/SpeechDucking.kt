@@ -47,6 +47,41 @@ object SpeechDucking {
         if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) request = built
     }
 
+    private var listenRequest: AudioFocusRequest? = null
+    private val listenRelease = Runnable { endListening() }
+
+    /**
+     * Mentre l'assistente ascolta in modalità diretta il microfono dell'auto sente anche il video o la musica dagli altoparlanti e
+     * il riconoscimento si confonde (richiesta dell'utente, 21/12/2026): focus «transitorio esclusivo», quindi chi suona si ferma
+     * (non basta abbassare) e riprende da solo alla fine. Se la fine non arriva si rilascia dopo 30 s.
+     */
+    fun beginListening(context: Context) {
+        main.removeCallbacks(listenRelease)
+        main.postDelayed(listenRelease, 30_000L)
+        if (listenRequest != null) return
+        val audio = context.applicationContext.getSystemService(AudioManager::class.java) ?: return
+        this.audio = audio
+        val built = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+            )
+            .setOnAudioFocusChangeListener { }
+            .build()
+        val result = audio.requestAudioFocus(built)
+        Log.i(TAG, "listening: others paused: ${if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) "granted" else "refused ($result)"}")
+        if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) listenRequest = built
+    }
+
+    fun endListening() {
+        main.removeCallbacks(listenRelease)
+        val held = listenRequest ?: return
+        listenRequest = null
+        audio?.abandonAudioFocusRequest(held)
+        Log.i(TAG, "listening ended: others can go on")
+    }
+
     /** La voce ha finito: l'audio torna al volume di prima. */
     fun end() = endNow()
 

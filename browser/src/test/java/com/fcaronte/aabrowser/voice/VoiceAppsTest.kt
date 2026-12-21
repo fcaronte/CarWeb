@@ -24,6 +24,9 @@ class VoiceAppsTest {
         assertEquals(Command.Say(SayKind.TIME), VoiceCommands.parse("che ore sono"))
         assertEquals(Command.Say(SayKind.TIME), VoiceCommands.parse("What time is it?"))
         assertEquals(Command.Say(SayKind.WEATHER), VoiceCommands.parse("che tempo fa"))
+        assertEquals(Command.Saver, VoiceCommands.parse("attiva lo screensaver"))
+        assertEquals(Command.Saver, VoiceCommands.parse("Start the screensaver"))
+        assertEquals(Command.Saver, VoiceCommands.parse("Bildschirmschoner starten"))
         assertEquals(Command.Say(SayKind.WEATHER), VoiceCommands.parse("how's the weather"))
     }
 

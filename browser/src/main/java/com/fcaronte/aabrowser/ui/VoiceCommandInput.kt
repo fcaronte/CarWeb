@@ -48,6 +48,9 @@ class VoiceCommandInput internal constructor(
     private fun setListening(listening: Boolean, text: String? = null) {
         isListening = listening
         if (!listening) com.fcaronte.aabrowser.direct.DirectMic.stop()
+        // In modalità diretta il microfono dell'auto sente anche quello che suona: lo si ferma finché si ascolta
+        if (listening && com.fcaronte.aabrowser.direct.DirectState.active.value) com.fcaronte.aabrowser.phone.SpeechDucking.beginListening(context)
+        else com.fcaronte.aabrowser.phone.SpeechDucking.endListening()
         partialText = text
         CarMediaService.showVoiceListening(listening, text)
     }

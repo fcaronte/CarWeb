@@ -155,6 +155,7 @@ internal fun WideScreen.runVoiceCommand(command: VoiceCommands.Command) {
             loadUrl(LocalPlayer.BASE_URL + "messages")
         }
         is VoiceCommands.Plan.Volume -> showVoiceToast(com.fcaronte.aabrowser.voice.VoiceExtras.volume(carContext, plan.up))
+        is VoiceCommands.Plan.Saver -> com.fcaronte.aabrowser.saver.SaverTest.start(com.fcaronte.aabrowser.saver.SaverScreen.WIDE)
         is VoiceCommands.Plan.Say -> com.fcaronte.aabrowser.voice.VoiceExtras.say(carContext, plan.what) { showVoiceToast(it) }
         is VoiceCommands.Plan.App -> app?.let { match ->
             openVirtualApp(match.packageName, match.text?.let { VirtualApps.askLink(it) })

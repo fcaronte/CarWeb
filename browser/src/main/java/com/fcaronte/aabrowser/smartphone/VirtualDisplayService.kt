@@ -281,19 +281,22 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         // esportate si provano comunque, e se il sistema non le risolve (-91) si passa al modo dopo
         val sendOk = accepts(send)
         val searchOk = accepts(search)
-        Log.i(TAG, "askApp: exported handlers send=$sendOk search=$searchOk")
         val attempts = buildList {
             add("sent" to send)
             add("search" to search)
             pm.getLaunchIntentForPackage(packageName)?.let { add("opened" to it) }
         }
         if (attempts.isEmpty()) return "ERROR:no launcher"
+        val handlers = "handlers send=$sendOk search=$searchOk"
         // Se un modo parte con un errore si prova il successivo: alla fine l'app si apre almeno
         var last = ""
+        var failures = ""
         for ((mode, intent) in attempts) {
             val reply = startOn(displayId, Intent(intent).addFlags(flags), "ask $mode")
-            if (reply.startsWith("OK")) return "OK ($mode)"
+            if (reply.startsWith("OK")) return "OK ($mode)" + if (failures.isEmpty()) "" else " after $failures [$handlers]"
             Log.w(TAG, "askApp: mode $mode failed: ${reply.take(80)}")
+            // Il servizio ha il suo registro, che l'utente non manda: l'esito va nella risposta, che l'app scrive
+            failures += (if (failures.isEmpty()) "" else "; ") + "$mode: ${reply.take(60)}"
             last = reply
         }
         return last
@@ -721,12 +724,13 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
                     // API 30+: (caller, callingPackage, callingFeatureId, intent, resolvedType, resultTo, resultWho,
                     //           requestCode, flags, profilerInfo, options)
                     p.size == 11 && p[3] == Intent::class.java ->
-                        arrayOf(null, SHELL, null, intent, null, null, null, 0, 0, null, options)
+                        arrayOf(null, SHELL, null, intent, intent.type, null, null, 0, 0, null, options)
                     // API 29: lo stesso senza callingFeatureId
                     p.size == 10 && p[2] == Intent::class.java ->
-                        arrayOf(null, SHELL, intent, null, null, null, 0, 0, null, options)
+                        arrayOf(null, SHELL, intent, intent.type, null, null, 0, 0, null, options)
                     else -> continue
                 }
+                // Il tipo va dato a parte: senza, un ACTION_SEND text/plain non trova nessuna attività (-91, registro del 21/12/2026)
                 // 0 avviata; 1, 2 e 3 portata davanti o consegnata all'istanza in cima
                 val result = method.invoke(service, *args) as Int
                 // Il codice resta nella risposta, così si vede nel log dell'app (quello del servizio non si esporta)
