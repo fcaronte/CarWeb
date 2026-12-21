@@ -20,7 +20,7 @@ object SaverApi {
         else JSONObject().put("ok", true).put("title", now.title).put("artist", now.artist).put("app", now.app).put("playing", now.playing)
     }
 
-    /** Il quadro strumenti a riposo: solo ora, data e meteo su fondo scuro, qualunque sia la scelta del salvaschermo. */
+    /** Il quadro strumenti a riposo (salvaschermo spento o non permesso): sfondo scuro con le informazioni scelte per il salvaschermo. */
     fun clockConfig(context: Context, token: String): JSONObject =
         config(context, SaverScreen.MAIN, token, clockOnly = true)
 
@@ -52,8 +52,8 @@ object SaverApi {
             .put("fit", SaverSettings.fit(context, screen))
             .put("interval", SaverSettings.interval(context, screen))
             .put("shuffle", SaverSettings.shuffle(context, screen))
-            .put("info", if (clockOnly) "weather" else SaverSettings.info(context, screen).key)
-            .put("music", !clockOnly && SaverSettings.music(context, screen))
+            .put("info", SaverSettings.info(context, screen).key)
+            .put("music", SaverSettings.music(context, screen))
             .put("locale", AppLocale.wrap(context).resources.configuration.locales[0].toLanguageTag())
             .put("hour12", !DateFormat.is24HourFormat(context))
     }

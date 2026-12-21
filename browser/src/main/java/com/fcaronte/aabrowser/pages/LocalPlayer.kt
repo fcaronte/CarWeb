@@ -427,7 +427,9 @@ object LocalPlayer {
         val clock = url.getQueryParameter("mode") == "clock"
         // Sul quadro strumenti ora, data e meteo stanno al centro anche sopra foto e video
         val config = (if (clock) SaverApi.clockConfig(context, token) else SaverApi.config(context, screen, token))
-            .put("center", clock || url.getQueryParameter("cockpit") == "1").toString().replace("<", "\\u003c")
+            .put("center", clock || url.getQueryParameter("cockpit") == "1")
+            // Sul quadro strumenti il suono è sempre spento
+            .also { if (it.getBoolean("center")) it.put("sound", false) }.toString().replace("<", "\\u003c")
         return response(
             html.replace("__CONFIG__", config).toByteArray(Charsets.UTF_8), "text/html",
             mapOf("Cache-Control" to "no-store", "X-Frame-Options" to "DENY")
