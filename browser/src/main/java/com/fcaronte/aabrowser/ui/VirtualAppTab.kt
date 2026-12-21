@@ -174,7 +174,7 @@ fun VirtualAppTab(
             // davvero, si chiude qui come sempre.
             if (com.fcaronte.aabrowser.model.TabManager.tabs.none { it.id == tabId }) {
                 VirtualApps.unregister(tabId, session)
-                session.close()
+                session.closeByUser()
             }
         }
     }

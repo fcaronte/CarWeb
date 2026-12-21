@@ -81,6 +81,16 @@ object VirtualAppResume {
         }
     }
 
+    /**
+     * L'utente ha chiuso l'app (tasto Chiudi, scheda chiusa): non si riapre al prossimo collegamento, anche se suonava ancora
+     * mentre la chiudeva (registro del 21/12/2026, 13:29: chiusa con la musica in corso, si riapriva a ogni avvio).
+     */
+    fun closedByUser(context: Context, packageName: String?) {
+        if (packageName == null || carGone || AppSettings.resumeApp.value != packageName) return
+        forget(context)
+        Log.i(TAG, "the user closed the app: forgotten")
+    }
+
     fun forget(context: Context) {
         AppSettings.setResumeApp(context, "")
     }

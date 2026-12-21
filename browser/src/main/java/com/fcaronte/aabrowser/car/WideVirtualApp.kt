@@ -266,6 +266,7 @@ class WideVirtualApp(
             com.fcaronte.aabrowser.smartphone.AppAudioFocus.toggleManual(carContext, mirrorPackageName?.takeIf { it != VirtualApps.HOME }) { applyMirrorToggleTint() }
         }
         addButton(ctx, bar, R.drawable.ic_vapp_close, s.getString(R.string.vapp_close), sidebarWidthPx) {
+            com.fcaronte.aabrowser.smartphone.VirtualAppResume.closedByUser(carContext, packageName)
             close()
             callbacks.onClosedByUser()
         }

@@ -275,6 +275,12 @@ class VirtualAppSession(
         ShizukuAppBridge.toggleKeyboard(appContext, displayId, onResult)
     }
 
+    /** Chiusa dall'utente (scheda chiusa): come [close], e non si riapre da sola al prossimo collegamento (ripresa automatica). */
+    fun closeByUser() {
+        VirtualAppResume.closedByUser(appContext, packageName)
+        close()
+    }
+
     /** Chiude l'app (come toglierla dalle recenti) e il suo display. */
     fun close() {
         if (closed) return
