@@ -1026,4 +1026,6 @@
     <string name="voice_say_weather">%1$d degrés, %2$s</string>
     <string name="voice_say_weather_none">Je ne vois pas la météo : activez-la dans les réglages</string>
     <string name="direct_audio_no_shizuku">Shizuku n’est pas actif : le son reste sur le téléphone. Lancez-le et le son reviendra tout seul.</string>
+    <string name="direct_replug_wait_shizuku">Shizuku n’est pas actif : pour appliquer le nouveau réglage, il faut débrancher et rebrancher le câble. Lancez Shizuku et ce sera fait tout seul.</string>
+    <string name="direct_audio_not_capturable">Cette application n’autorise pas l’enregistrement de son son, il reste donc sur le téléphone. Lancez Shizuku pour l’entendre dans la voiture.</string>
 </resources>

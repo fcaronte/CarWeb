@@ -161,4 +161,7 @@ interface IVirtualDisplayService {
 
     /** Una di queste app suona senza aver chiesto il focus audio. "OK:true", "OK:false" o "ERROR:<motivo>". */
     String playsWithoutFocus(in String[] packages) = 35;
+
+    /** Simula lo stacca e attacca del cavo USB (svc usb resetUsbGadget): l'autoradio rifà il collegamento da capo. "OK" o "ERROR:<motivo>". */
+    String replugUsb() = 37;
 }

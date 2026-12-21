@@ -1025,4 +1025,6 @@
     <string name="voice_say_weather">%1$d fok, %2$s</string>
     <string name="voice_say_weather_none">Nem látom az időjárást: kapcsold be a Beállításokban</string>
     <string name="direct_audio_no_shizuku">A Shizuku nem aktív: a hang a telefonon marad. Indítsd el, és a hang magától visszatér.</string>
+    <string name="direct_replug_wait_shizuku">A Shizuku nem aktív: az új beállításhoz ki kell húzni és vissza kell dugni a kábelt. Indítsd el a Shizukut, és magától megtörténik.</string>
+    <string name="direct_audio_not_capturable">Ez az alkalmazás nem engedi a hangja rögzítését, ezért a telefonon marad. Indítsd el a Shizukut, hogy az autóban hallhasd.</string>
 </resources>

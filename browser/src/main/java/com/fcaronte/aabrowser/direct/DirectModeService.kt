@@ -76,7 +76,16 @@ class DirectModeService : Service() {
                 Log.i(TAG, "reconnect now over USB: closing the session and opening the same accessory again")
                 synchronized(this) { current?.stop() }
                 val app = applicationContext
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ startUsb(app, usb) }, 1500L)
+                // Con Shizuku si simula lo stacca e attacca: l'autoradio rifà il collegamento e il sistema riapre da solo
+                // (registro del 21/12/2026: riaprire solo la sessione non basta, l'autoradio non manda più niente). Senza Shizuku
+                // o se fallisce, si riapre lo stesso accessorio come prima.
+                com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.replugUsb(app) { ok, message ->
+                    Log.i(TAG, "usb replug: ok=$ok ${message.take(120)}")
+                    replugPending = !ok
+                    // Riaprire l'accessorio da soli non serve (l'autoradio non rifà il collegamento: «no version request»):
+                    // si aspetta Shizuku, che al ritorno stacca e riattacca (registro del 21/12/2026)
+                    if (!ok) com.fcaronte.aabrowser.direct.DirectState.notice.value = app.getString(com.fcaronte.aabrowser.R.string.direct_replug_wait_shizuku)
+                }
             } else if (address == null) {
                 Log.i(TAG, "reconnect now ignored: no session running")
             } else {
@@ -124,6 +133,10 @@ class DirectModeService : Service() {
     private var wirelessRunning = false
 
     private var removeShizukuListeners: (() -> Unit)? = null
+
+    /** Lo stacca e attacca del cavo non è riuscito perché Shizuku non c'era: lo si fa quando torna. */
+    @Volatile
+    private var replugPending = false
 
     // Il servizio è in primo piano con il tipo «microfono» (serve al riconoscimento vocale con l'app non davanti)
     @Volatile
@@ -348,6 +361,13 @@ class DirectModeService : Service() {
             onBinderReceived = {
                 Log.i(TAG, "Shizuku is back: trying the audio again")
                 synchronized(this) { current?.audioBack() }
+                if (replugPending) {
+                    replugPending = false
+                    Log.i(TAG, "Shizuku is back: unplugging and plugging the USB cable (simulated) to apply the settings")
+                    com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.replugUsb(applicationContext) { ok, message ->
+                        Log.i(TAG, "usb replug: ok=$ok ${message.take(120)}")
+                    }
+                }
             }
         )
     }

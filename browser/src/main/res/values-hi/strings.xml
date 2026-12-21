@@ -1025,4 +1025,6 @@
     <string name="voice_say_weather">%1$d डिग्री, %2$s</string>
     <string name="voice_say_weather_none">मौसम नहीं दिख रहा: सेटिंग्स में चालू करें</string>
     <string name="direct_audio_no_shizuku">Shizuku चालू नहीं है: आवाज़ फ़ोन पर ही रहेगी। इसे चालू करें, आवाज़ अपने-आप लौट आएगी।</string>
+    <string name="direct_replug_wait_shizuku">Shizuku चालू नहीं है: नई सेटिंग लागू करने के लिए केबल निकालकर फिर लगाना होगा। Shizuku चालू करें, यह अपने-आप हो जाएगा।</string>
+    <string name="direct_audio_not_capturable">यह ऐप अपनी आवाज़ रिकॉर्ड करने नहीं देता, इसलिए आवाज़ फ़ोन पर ही रहती है। कार में सुनने के लिए Shizuku चालू करें।</string>
 </resources>

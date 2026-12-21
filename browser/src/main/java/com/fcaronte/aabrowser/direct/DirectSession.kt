@@ -375,6 +375,16 @@ internal class DirectSession(
         try {
             newEncoder.start()
             projection.show(newEncoder.inputSurface ?: return, w, h, dpi)
+            // I DPI cambiati nelle Impostazioni valgono subito: cambia solo il display virtuale del telefono, l'autoradio non ne sa niente
+            DirectState.applyDensity = {
+                main.post {
+                    if (!closed) {
+                        val now = (baseDpi * DirectCars.dpiFor(DirectState.connectedCarAddress) / 100).coerceIn(80, 640)
+                        Log.i(TAG, "display density changed live: $now")
+                        projection.setDensity(w, h, now)
+                    }
+                }
+            }
         } catch (error: Exception) {
             Log.w(TAG, "projection failed: ${error.javaClass.simpleName} ${error.message}")
             // H.265 che non parte: le prossime volte si resta su H.264 (fino al riavvio dell'app)
@@ -525,6 +535,7 @@ internal class DirectSession(
             DirectState.carNight = null
             com.fcaronte.aabrowser.voice.ResumeGate.directSessionEnded()
             DirectState.leaveToHeadUnit = null
+            DirectState.applyDensity = null
             pointer.hide()
             com.fcaronte.aabrowser.input.BtInputRouter.unregister(btTarget)
             btTarget.release()

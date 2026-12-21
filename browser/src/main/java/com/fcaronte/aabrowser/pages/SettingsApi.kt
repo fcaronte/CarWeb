@@ -399,10 +399,13 @@ object SettingsApi {
                 // Riconnette solo se si sta cambiando l'auto DAVVERO collegata ora: scegliendo a mano un'altra auto
                 // (non collegata) non deve far cadere quella in corso
                 if (address == com.fcaronte.aabrowser.direct.DirectState.connectedCarAddress) {
-                    com.fcaronte.aabrowser.direct.DirectModeService.scheduleReconnectAfterSettingChange(c)
+                    com.fcaronte.aabrowser.direct.DirectState.applyDensity?.invoke()
                 }
             } else {
                 AppSettings.setDirectDpiPercent(c, n)
+                // Col cavo USB non c'è un indirizzo Bluetooth dell'auto: vale il valore di base, e la sessione in corso va riaperta
+                // (registro del 21/12/2026: cambiati i DPI via USB, nessuna riconnessione)
+                com.fcaronte.aabrowser.direct.DirectState.applyDensity?.invoke()
             }
         }
         number("direct_phone_volume_percent", 0..100, 10, { AppSettings.directPhoneVolumePercent.value }) { c, n -> AppSettings.setDirectPhoneVolumePercent(c, n) }

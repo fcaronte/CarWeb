@@ -59,6 +59,12 @@ internal class DirectProjection(
         root?.post { root?.setPadding(left, top, right, bottom) }
     }
 
+    /** Cambia la densità del display virtuale senza ricrearlo: la Main si impagina da capo, il flusso video resta com'è. */
+    fun setDensity(width: Int, height: Int, dpi: Int) {
+        runCatching { display?.resize(width, height, dpi) }
+            .onFailure { Log.w(TAG, "resize failed: ${it.javaClass.simpleName}") }
+    }
+
     fun show(surface: Surface, width: Int, height: Int, dpi: Int) {
         release()
         val manager = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager

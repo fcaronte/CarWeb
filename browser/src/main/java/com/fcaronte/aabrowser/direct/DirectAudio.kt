@@ -118,7 +118,8 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
                 // Rifiutata davvero (non il doppione sostituito da una richiesta nuova): si riprova, il canale non resta sul telefono
                 if (pipe == null && feed.running) {
                     synchronized(this) { if (feeds[kind] === feed) feeds.remove(kind) }
-                    scheduleRetry(kind)
+                    // La voce di navigazione senza Shizuku non si può catturare (limite di Android): inutile riprovare
+                    if (shizuku || kind == 0) scheduleRetry(kind)
                 }
             } else {
                 attempts.remove(kind)
@@ -157,6 +158,17 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
     }
 
     private var lastNotice = 0L
+    private var lastNoCaptureNotice = 0L
+
+    /** Qualcosa suona e la cattura senza Shizuku riceve solo silenzio: l'app (Spotify e simili) non si lascia registrare. */
+    private fun tellNotCapturable() {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (lastNoCaptureNotice != 0L && now - lastNoCaptureNotice < 120_000L) return
+        lastNoCaptureNotice = now
+        Log.i(TAG, "something plays but only silence is captured: the app does not allow its sound to be recorded")
+        val text = com.fcaronte.aabrowser.settings.AppLocale.wrap(context).getString(com.fcaronte.aabrowser.R.string.direct_audio_not_capturable)
+        handler.post { DirectState.notice.value = text }
+    }
 
     /** Dice all'utente (una volta ogni 2 minuti) che l'audio non passa perché Shizuku non è attivo. */
     private fun tellNoShizuku() {
@@ -175,15 +187,16 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
         override fun onPlaybackConfigChanged(configs: MutableList<android.media.AudioPlaybackConfiguration>?) {
             val now = android.os.SystemClock.elapsedRealtime()
             if (now - lastPlaybackRetry < 3_000L) return
+            val shizukuReady = ShizukuManager.status(context) == ShizukuManager.Status.READY
             val missing = synchronized(this@DirectAudio) {
-                lastRequest.keys.any { !feeds.containsKey(it) && !relays.containsKey(it) }
+                lastRequest.keys.any { (shizukuReady || it == 0) && !feeds.containsKey(it) && !relays.containsKey(it) }
             }
             if (!missing || configs.isNullOrEmpty()) return
             lastPlaybackRetry = now
             Log.i(TAG, "something plays and the audio is not captured: trying again")
             synchronized(this@DirectAudio) { attempts.clear() }
             retry()
-            if (synchronized(this@DirectAudio) { lastRequest.keys.any { !feeds.containsKey(it) && !relays.containsKey(it) } }) tellNoShizuku()
+            if (synchronized(this@DirectAudio) { lastRequest.keys.any { (shizukuReady || it == 0) && !feeds.containsKey(it) && !relays.containsKey(it) } }) tellNoShizuku()
         }
     }
     private var watching = false
@@ -248,6 +261,8 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
         var peak = 0
         var nextReport = startedAt + REPORT_NS
         var reports = 0
+        var windowPeak = 0
+        var nextCheck = startedAt + REPORT_NS
         try {
             while (feed.running) {
                 var filled = 0
@@ -261,6 +276,14 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
                     filled += read
                 }
                 val now = System.nanoTime()
+                windowPeak = maxOf(windowPeak, peakOf(data, chunk))
+                if (now >= nextCheck) {
+                    // Ogni 20 s: musica attiva sul telefono e cattura (senza Shizuku, solo condivisione dello schermo) muta
+                    if (feed.kind == 0 && windowPeak == 0 && ShizukuManager.status(context) != ShizukuManager.Status.READY &&
+                        context.getSystemService(android.media.AudioManager::class.java)?.isMusicActive == true) tellNotCapturable()
+                    windowPeak = 0
+                    nextCheck = now + REPORT_NS
+                }
                 if (reports < MAX_REPORTS) {
                     peak = maxOf(peak, peakOf(data, chunk))
                     if (now >= nextReport) {

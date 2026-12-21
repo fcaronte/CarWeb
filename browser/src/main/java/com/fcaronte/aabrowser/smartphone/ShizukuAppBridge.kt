@@ -26,7 +26,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 42
+    private const val SERVICE_VERSION = 43
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -163,6 +163,15 @@ object ShizukuAppBridge {
             val reply = service.setUsbAccessoryDefault(set)
             com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "usb accessory default($set, test 4) -> ${reply.take(4000).trim().replace("\n", " | ")}")
             main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:").substringBefore('\n')) }
+        }
+    }
+
+    /** Simula lo stacca e attacca del cavo USB (con Shizuku). Il risultato torna sul thread principale. */
+    fun replugUsb(context: Context, onResult: (Boolean, String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
+            val reply = service.replugUsb()
+            com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "usb replug -> ${reply.take(200)}")
+            main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
         }
     }
 

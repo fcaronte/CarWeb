@@ -32,6 +32,10 @@ object DirectState {
     @Volatile
     var leaveToHeadUnit: (() -> Unit)? = null
 
+    /** Applica subito i DPI scelti alla sessione in corso (il display virtuale cambia densità senza riconnettere); null senza sessione. */
+    @Volatile
+    var applyDensity: (() -> Unit)? = null
+
     /**
      * «Esci» con la modalità diretta: come in Android Auto si torna alla schermata dell'autoradio e il telefono resta collegato, così
      * l'utente riapre «Android Auto» dall'autoradio quando vuole. Vero se c'era una sessione a cui chiederlo.

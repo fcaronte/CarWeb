@@ -408,6 +408,18 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     }
 
     @Synchronized
+    override fun replugUsb(): String = try {
+        val process = ProcessBuilder("svc", "usb", "resetUsbGadget").redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }.trim().take(200)
+        val code = process.waitFor()
+        Log.i(TAG, "svc usb resetUsbGadget -> $code $output")
+        if (code == 0) "OK" else "ERROR:svc exit $code: $output"
+    } catch (error: Throwable) {
+        Log.w(TAG, "replugUsb failed", error)
+        "ERROR:${describe(error)}"
+    }
+
+    @Synchronized
     override fun setAndroidAutoEnabled(enabled: Boolean): String = try {
         val command = if (enabled) arrayOf("pm", "enable", "--user", "0", ANDROID_AUTO) else arrayOf("pm", "disable-user", "--user", "0", ANDROID_AUTO)
         val process = ProcessBuilder(*command).redirectErrorStream(true).start()

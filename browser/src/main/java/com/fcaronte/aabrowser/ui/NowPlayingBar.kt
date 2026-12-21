@@ -145,7 +145,16 @@ internal object NowPlaying {
     fun recompute() { if (started) refresh() }
 
     private fun refresh() {
-        val pick = pickOf(visible(controllers))
+        val shown = visible(controllers)
+        val pick = pickOf(shown)
+        if (pick == null && shown.isNotEmpty()) {
+            // Solo numeri: perché con delle sessioni aperte non se ne sceglie nessuna
+            val states = shown.joinToString(",") { (it.playbackState?.state ?: -1).toString() + if (hasTitle(it)) "t" else "-" }
+            if (states != lastNoPick) {
+                lastNoPick = states
+                com.fcaronte.aabrowser.utils.DiagnosticLog.i("NowPlaying", "no session chosen among ${shown.size}: states(titled t) $states")
+            }
+        }
         chosen = pick
         info.value = pick?.let { describe(appContext, it) }
         val now = info.value
@@ -153,6 +162,7 @@ internal object NowPlaying {
     }
 
     private var appContext: Context? = null
+    private var lastNoPick = ""
 
     /**
      * Quello che suona; se nessuno, uno in pausa da poco (si può riprendere). Una sessione ferma, finita o in pausa da molto non
@@ -160,8 +170,13 @@ internal object NowPlaying {
      * [onlyPlaying]: solo quello che suona adesso (salvaschermo).
      */
     private fun pickOf(list: List<MediaController>, onlyPlaying: Boolean = false): MediaController? =
-        list.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+        // Una sessione che suona ma non ha ancora un titolo (la sessione di CarWeb che ascolta, un'app che cambia brano) non deve
+        // nascondere quella che ce l'ha: prima il registro mostrava «nothing playing» con Spotify in riproduzione (21/12/2026)
+        list.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING && hasTitle(it) }
             ?: if (onlyPlaying) null else list.firstOrNull { recentlyPaused(it) }
+
+    private fun hasTitle(controller: MediaController): Boolean =
+        !controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).isNullOrBlank()
 
     private fun recentlyPaused(controller: MediaController): Boolean {
         val state = controller.playbackState ?: return false

@@ -1033,4 +1033,6 @@
     <string name="voice_say_weather">%1$d درجة، %2$s</string>
     <string name="voice_say_weather_none">لا أرى الطقس: فعّله من الإعدادات</string>
     <string name="direct_audio_no_shizuku">Shizuku غير نشط: يبقى الصوت في الهاتف. شغّله وسيعود الصوت تلقائيًا.</string>
+    <string name="direct_replug_wait_shizuku">Shizuku غير نشط: لتطبيق الإعداد الجديد يجب فصل الكابل ثم توصيله مجددًا. شغّل Shizuku وسيتم ذلك تلقائيًا.</string>
+    <string name="direct_audio_not_capturable">هذا التطبيق لا يسمح بتسجيل صوته، لذا يبقى الصوت في الهاتف. شغّل Shizuku لسماعه في السيارة.</string>
 </resources>

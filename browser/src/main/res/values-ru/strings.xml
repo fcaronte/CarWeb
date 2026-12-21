@@ -1029,4 +1029,6 @@
     <string name="voice_say_weather">%1$d градусов, %2$s</string>
     <string name="voice_say_weather_none">Не вижу погоду: включите её в настройках</string>
     <string name="direct_audio_no_shizuku">Shizuku не запущен: звук остаётся на телефоне. Запустите его, и звук вернётся сам.</string>
+    <string name="direct_replug_wait_shizuku">Shizuku не запущен: чтобы применить новую настройку, нужно отключить и снова подключить кабель. Запустите Shizuku, и это произойдёт само.</string>
+    <string name="direct_audio_not_capturable">Это приложение не разрешает записывать свой звук, поэтому он остаётся на телефоне. Запустите Shizuku, чтобы слышать его в машине.</string>
 </resources>
