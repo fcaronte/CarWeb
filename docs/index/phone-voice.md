@@ -6,6 +6,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 - `phone/PhoneApi.kt` → `assets/player/phone.html|js|css|svg` — conversazioni, lettura a voce, risposta.
 - `phone/MessageListener.kt` — legge le notifiche (serve il permesso "accesso alle notifiche"); niente su disco,
   niente fuori dal telefono.
+- `phone/NavCard.kt` — la scheda con la prossima svolta di Google Maps (dalla notifica fissa: distanza nel titolo, via nel testo, freccia nell'icona; Waze non la dà): `parseMeters`, `shouldShow` (impostazione `nav_card`: auto/off/near/always), test in `NavCardTest`; disegnata da `ui/CallOverlay.kt` `NavCardOverlay` (Main, in alto a sinistra) e da `car/WideOverlays.kt` `buildNavCard` (Wide).
 - `phone/PhoneMessagesGate.kt` — collega (`requestRebind`) e scollega (`requestUnbind`, dopo 5 minuti) `MessageListener`
   seguendo `CarConnection` (Android Auto classico) e `direct/DirectState.active` (modalità diretta); il componente non si
   disabilita mai (Android toglierebbe il permesso). La decisione è in `phone/ListenerPolicy.kt` (con test).

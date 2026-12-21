@@ -251,6 +251,11 @@ internal abstract class PageBridge {
     fun otherAudioPlaying(): Boolean =
         LocalPlayer.isPlayerHost(hostOfPage()) && VirtualAppAudio.otherAudioPlaying(serviceContext)
 
+    /** Come [otherAudioPlaying] senza i lettori di questa app: lo chiede la TV mentre continua muta (il suo flusso è aperto). */
+    @JavascriptInterface
+    fun otherAudioPlayingNotMine(): Boolean =
+        LocalPlayer.isPlayerHost(hostOfPage()) && VirtualAppAudio.otherAudioPlaying(serviceContext, ignoreOwn = true)
+
     @JavascriptInterface
     @Suppress("unused")
     fun getAudioBoostDb(): Float = AppSettings.audioBoostDb.value

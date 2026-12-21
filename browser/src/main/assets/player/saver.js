@@ -149,7 +149,9 @@
         byId('date').hidden = config.info === 'time' || config.info === 'none';
         if (config.music) { loadMusic(); setInterval(loadMusic, 5000); }
         // Sullo sfondo scuro l'orologio sta al centro
-        if (!config.items.length) info.classList.add('center');
+        // Nel quadro strumenti (config.center) sempre in basso e al centro: non si sposta su e giù tra la pagina base e le foto
+        if (config.center) info.classList.add('cockpit');
+        else if (!config.items.length) info.classList.add('center');
         tick();
         setInterval(tick, 5000);
         // Si sposta di poco ogni minuto: sugli schermi OLED una scritta ferma per ore lascia l'ombra

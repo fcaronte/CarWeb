@@ -369,6 +369,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // spostamento è un tocco (come quelli dell'host), con lo spostamento trascina la pagina come un dito: qui il dito c'è, e
     // lo scorrimento è quello di sempre (onScroll). Dopo BT_CLICK_SLOP_DP di spostamento non è più un clic
     private var btCursorView: BtCursorView? = null
+    internal var navCardListener: (() -> Unit)? = null
     internal var btDownX = 0f
     internal var btDownY = 0f
     internal var btLastX = 0f
@@ -1328,6 +1329,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     // La scheda della ricerca scritta con la tastiera Bluetooth (showBtSearch)
                     val btSearch = buildBtSearch(ctx, dp)
                     frame.addView(btSearch, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+                    // La prossima svolta di Maps (stessa scheda della Main), accanto alla sidebar, senza tocchi
+                    frame.addView(buildNavCard(ctx, dp), FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.LEFT))
                     // Il puntatore del mouse Bluetooth, sopra a tutto: non prende tocchi, si sposta con translationX/Y
                     val btCursor = BtCursorView(ctx, 24 * dp)
                     btCursorView = btCursor
@@ -1456,6 +1459,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         backdrop = null
         focusMarkReference = null
         btCursorView = null
+        navCardListener?.let { com.fcaronte.aabrowser.phone.NavCard.unlisten(it) }
+        navCardListener = null
         btSearchCard = null
         btSearchTitleView = null
         btSearchLineView = null

@@ -600,6 +600,7 @@ internal object SettingsSchema {
             ),
             Switch("saver_shuffle", R.string.saver_shuffle_label, showIf = rotating),
             Switch("saver_on_device", R.string.saver_on_device_label, R.string.saver_on_device_desc, showIf = active),
+            Switch("saver_on_cockpit", R.string.saver_on_cockpit_label, R.string.saver_on_cockpit_desc, showIf = active),
             Switch("saver_home_only", R.string.saver_home_only_label, R.string.saver_home_only_desc, showIf = active),
             Buttons(buttons = listOf(Btn(R.string.saver_test, act = "saver_test")), showIf = active),
             Switch("saver_sound", R.string.saver_sound_label, R.string.saver_sound_desc, showIf = listOf(Cond(type, ne = "off"), Cond(type, ne = "dark"))),
@@ -655,6 +656,23 @@ internal object SettingsSchema {
         listOf(
             Card(
                 listOf(
+                    Choice(
+                        "nav_card", R.string.nav_card_label, R.string.nav_card_desc,
+                        options = listOf(
+                            Option("near", R.string.nav_card_near),
+                            Option("always", R.string.nav_card_always),
+                            Option("off", R.string.nav_card_off),
+                        ),
+                    ),
+                    Choice(
+                        "nav_card_where", R.string.nav_card_where_label, R.string.nav_card_where_desc,
+                        options = listOf(
+                            Option("default", R.string.nav_card_where_default),
+                            Option("everywhere", R.string.nav_card_where_everywhere),
+                            Option("wide", R.string.nav_card_where_wide),
+                        ),
+                        showIf = listOf(Cond("nav_card", ne = "off")),
+                    ),
                     Switch("phone_in_android_auto", R.string.phone_in_aa_label, R.string.phone_in_aa_desc),
                     Switch(
                         "phone_aa_alerts", R.string.phone_alerts_label, R.string.phone_alerts_desc,
@@ -921,7 +939,7 @@ internal object SettingsSchema {
                 )
             )
             // Shizuku spento (cade quando si collega l'USB): un tasto per aprire la sua app e avviarlo, senza cercarla (21/12/2026)
-            add(Buttons(buttons = listOf(Btn(R.string.vapp_open_shizuku, nat = "open_shizuku", outline = true, notPhone = R.string.not_available_in_car))))
+            add(Buttons(label = R.string.vapp_shizuku_heading, buttons = listOf(Btn(R.string.vapp_open_shizuku, nat = "open_shizuku", outline = true, notPhone = R.string.not_available_in_car))))
             // Prove senza un'auto
             addAll(
                 listOf(

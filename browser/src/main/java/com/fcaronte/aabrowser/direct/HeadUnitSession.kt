@@ -186,6 +186,8 @@ class HeadUnitSession(
     private const val MAX_HANDSHAKE_MESSAGES = 20
     private const val IDLE_SOCKET_TIMEOUT_MS = 4000
     private const val VERSION_TIMEOUT_MS = 10_000
+    private const val SERVER_WAIT_MS = 30_000L
+    private const val SERVER_KNOCK_MS = 1000L
     private const val BYE_WAIT_MS = 1000L
     private const val STATS_MS = 5000L
     private val touches = java.util.concurrent.atomic.AtomicInteger()
@@ -242,9 +244,27 @@ class HeadUnitSession(
             }
             if (!quiet) Log.i(TAG, "connecting to 127.0.0.1:$PORT, video ${screen.videoWidth}x${screen.videoHeight} " +
                 "margins ${screen.marginWidth}x${screen.marginHeight} dpi ${screen.dpi}")
-            val connection = Socket()
+            // Il server di Android Auto può non essere ancora pronto (appena risvegliato o riacceso da noi): si riprova a bussare finché
+            // la porta si apre, fino a SERVER_WAIT_MS, invece di arrendersi al primo «connection refused» (segnalazione di architettorei,
+            // 21/12/2026: quattro rifiuti di fila dopo il risveglio di Android Auto)
+            var connection = Socket()
             socket = connection
-            connection.connect(InetSocketAddress("127.0.0.1", PORT), 2000)
+            val waitStart = android.os.SystemClock.elapsedRealtime()
+            var knocks = 0
+            while (true) {
+                try {
+                    connection.connect(InetSocketAddress("127.0.0.1", PORT), 2000)
+                    break
+                } catch (refused: java.io.IOException) {
+                    runCatching { connection.close() }
+                    if (stopped || android.os.SystemClock.elapsedRealtime() - waitStart >= SERVER_WAIT_MS) throw refused
+                    if (++knocks == 1 || knocks % 10 == 0) Log.i(TAG, "the server does not answer yet (${refused.javaClass.simpleName}), waiting for it")
+                    Thread.sleep(SERVER_KNOCK_MS)
+                    connection = Socket()
+                    socket = connection
+                }
+            }
+            if (knocks > 0) Log.i(TAG, "the server answered after ${(android.os.SystemClock.elapsedRealtime() - waitStart) / 1000} s")
             OwnHeadUnit.started()
             linked = true
             if (quiet) Log.i(TAG, "the server is on: connected, video ${screen.videoWidth}x${screen.videoHeight}")

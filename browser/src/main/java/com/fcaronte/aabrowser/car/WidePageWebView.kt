@@ -195,6 +195,8 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             if (msg.startsWith("AABrowser AdBlock:") || msg.startsWith("AABrowser: ad ") || msg.startsWith("AABrowser: after ad")) {
                 android.util.Log.i("AdBlockJs", msg.take(300))
             }
+            // La TV dal vivo che continua muta: cosa decide la pagina (solo stati, mai indirizzi)
+            if (msg.startsWith("AABrowser TV:")) android.util.Log.i("TvSilent", msg.take(200))
             return super.onConsoleMessage(consoleMessage)
         }
 

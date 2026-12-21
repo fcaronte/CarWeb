@@ -1027,4 +1027,16 @@
     <string name="direct_audio_no_shizuku">Shizuku ist nicht aktiv: der Ton bleibt am Telefon. Starte Shizuku, dann kommt der Ton von selbst zurück.</string>
     <string name="direct_replug_wait_shizuku">Shizuku ist nicht aktiv: Um die neue Einstellung anzuwenden, muss das Kabel abgezogen und wieder eingesteckt werden. Starte Shizuku, dann geschieht das von selbst.</string>
     <string name="direct_audio_not_capturable">Diese App erlaubt keine Aufnahme ihres Tons, deshalb bleibt er am Telefon. Starte Shizuku, um sie im Auto zu hören.</string>
+    <string name="nav_card_label">Karte für die nächste Abbiegung</string>
+    <string name="nav_card_desc">Zeigt die nächste Abbiegung von Google Maps über Seite oder Video. Benötigt Zugriff auf Benachrichtigungen. Waze liefert sie außerhalb von Android Auto nicht.</string>
+    <string name="nav_card_near">In der Nähe der Abbiegung</string>
+    <string name="nav_card_always">Immer</string>
+    <string name="nav_card_off">Aus</string>
+    <string name="nav_card_where_label">Wo sie erscheint</string>
+    <string name="nav_card_where_desc">Wo die Karte für die nächste Abbiegung erscheint.</string>
+    <string name="nav_card_where_default">Wide und direkter Modus (Android Auto hat in CarWeb schon seine eigene Karte)</string>
+    <string name="nav_card_where_everywhere">Überall, auch CarWeb mit Android Auto</string>
+    <string name="nav_card_where_wide">Nur CarWebWide</string>
+    <string name="saver_on_cockpit_label">Auch im Kombiinstrument</string>
+    <string name="saver_on_cockpit_desc">Hat das Auto ein Kombiinstrument (Cockpit) und ist der Beifahrermodus an, erscheint der Bildschirmschoner auch dort. Nur für Beifahrer: Fahrer dürfen ihn nicht nutzen.</string>
 </resources>

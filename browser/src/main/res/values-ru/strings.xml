@@ -1031,4 +1031,16 @@
     <string name="direct_audio_no_shizuku">Shizuku не запущен: звук остаётся на телефоне. Запустите его, и звук вернётся сам.</string>
     <string name="direct_replug_wait_shizuku">Shizuku не запущен: чтобы применить новую настройку, нужно отключить и снова подключить кабель. Запустите Shizuku, и это произойдёт само.</string>
     <string name="direct_audio_not_capturable">Это приложение не разрешает записывать свой звук, поэтому он остаётся на телефоне. Запустите Shizuku, чтобы слышать его в машине.</string>
+    <string name="nav_card_label">Карточка следующего манёвра</string>
+    <string name="nav_card_desc">Показывает следующий манёвр из Google Maps поверх страницы или видео. Нужен доступ к уведомлениям. Waze не передаёт его вне Android Auto.</string>
+    <string name="nav_card_near">Вблизи манёвра</string>
+    <string name="nav_card_always">Всегда</string>
+    <string name="nav_card_off">Выкл.</string>
+    <string name="nav_card_where_label">Где показывать</string>
+    <string name="nav_card_where_desc">Где появляется карточка следующего манёвра.</string>
+    <string name="nav_card_where_default">Wide и прямой режим (в CarWeb у Android Auto уже есть своя карточка)</string>
+    <string name="nav_card_where_everywhere">Везде, включая CarWeb с Android Auto</string>
+    <string name="nav_card_where_wide">Только CarWebWide</string>
+    <string name="saver_on_cockpit_label">Также на приборной панели</string>
+    <string name="saver_on_cockpit_desc">Если в машине есть экран приборной панели (cockpit) и включён режим пассажира, заставка показывается и там. Только для пассажиров: водитель не должен этим пользоваться.</string>
 </resources>

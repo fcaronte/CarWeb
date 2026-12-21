@@ -125,6 +125,74 @@ internal fun WideScreen.buildVoiceCard(ctx: Context, dp: Float): LinearLayout {
     return voiceCard
 }
 
+/**
+ * La scheda della prossima svolta (vedi [com.fcaronte.aabrowser.phone.NavCard]): in alto, a destra della sidebar, nello stile della
+ * scheda dei comandi vocali. Non prende tocchi; si aggiorna da sola a ogni notifica di Maps e al cambio dell'impostazione.
+ */
+internal fun WideScreen.buildNavCard(ctx: Context, dp: Float): LinearLayout {
+    val card = LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        visibility = View.GONE
+        isClickable = false
+        isFocusable = false
+        val pad = (12 * dp).toInt()
+        setPadding(pad * 3 / 2, pad, pad * 3 / 2, pad)
+        background = GradientDrawable().apply {
+            setColor("#E6202124".toColorInt())
+            cornerRadius = 20 * dp
+            setStroke(1, "#44464A".toColorInt())
+        }
+    }
+    val arrow = android.widget.ImageView(ctx)
+    val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    val distance = TextView(ctx).apply {
+        textSize = 20f
+        setTextColor(Color.WHITE)
+        setTypeface(typeface, android.graphics.Typeface.BOLD)
+        maxLines = 1
+    }
+    val street = TextView(ctx).apply {
+        textSize = 16f
+        setTextColor("#BDC1C6".toColorInt())
+        maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.END
+        maxWidth = (360 * dp).toInt()
+    }
+    texts.addView(distance)
+    texts.addView(street)
+    card.addView(arrow, LinearLayout.LayoutParams((44 * dp).toInt(), (44 * dp).toInt()).apply { rightMargin = (12 * dp).toInt() })
+    card.addView(texts)
+    val update: () -> Unit = {
+        val now = com.fcaronte.aabrowser.phone.NavCard.info.value
+        val show = com.fcaronte.aabrowser.phone.NavCard.visible(
+            com.fcaronte.aabrowser.settings.AppSettings.navCard.value, com.fcaronte.aabrowser.settings.AppSettings.navCardWhere.value,
+            com.fcaronte.aabrowser.phone.NavCard.WIDE, now
+        )
+        if (show && now != null) {
+            distance.text = now.distance
+            distance.visibility = if (now.distance.isBlank()) View.GONE else View.VISIBLE
+            street.text = now.street
+            street.visibility = if (now.street.isBlank()) View.GONE else View.VISIBLE
+            arrow.visibility = if (now.arrow == null) View.GONE else View.VISIBLE
+            now.arrow?.let { arrow.setImageBitmap(it) }
+            // Accanto alla sidebar, sotto la fascia dei tasti di Android Auto
+            (card.layoutParams as? FrameLayout.LayoutParams)?.let {
+                it.leftMargin = sidebarWidthPx() + (12 * dp).toInt()
+                it.topMargin = (52 * dp).toInt()
+                card.layoutParams = it
+            }
+            card.visibility = View.VISIBLE
+        } else {
+            card.visibility = View.GONE
+        }
+    }
+    navCardListener = update
+    com.fcaronte.aabrowser.phone.NavCard.listen(update)
+    update()
+    return card
+}
+
 /** Auto in movimento senza la Modalità passeggero: copre pagina e sidebar, spiega come sbloccare. */
 internal fun WideScreen.buildDriveLock(ctx: Context, dp: Float): FrameLayout {
     val driveLock = FrameLayout(ctx).apply {

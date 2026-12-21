@@ -248,6 +248,9 @@ object SettingsApi {
             put("saver_on_device", Setting({ flagText(SaverSettings.onDevice(it)) }) { c, v ->
                 parseFlag(v)?.let { SaverSettings.setOnDevice(c, it); OK }
             })
+            put("saver_on_cockpit", Setting({ flagText(SaverSettings.onCockpit(it)) }) { c, v ->
+                parseFlag(v)?.let { SaverSettings.setOnCockpit(c, it); OK }
+            })
             put("saver_scope", Setting({ SaverSettings.scope(it) }) { c, v ->
                 if (v in SaverSettings.SCOPES) { SaverSettings.setScope(c, v); OK } else null
             })
@@ -417,6 +420,12 @@ object SettingsApi {
         }
         pick("direct_resolution", { AppSettings.directResolution.value }) { c, v ->
             if (v in listOf("auto", "highest", "lowest", "800x480", "1280x720", "1920x1080", "2560x1440")) { AppSettings.setDirectResolution(c, v); true } else false
+        }
+        pick("nav_card", { AppSettings.navCard.value }) { c, v ->
+            if (v in listOf("off", "near", "always")) { AppSettings.setNavCard(c, v); true } else false
+        }
+        pick("nav_card_where", { AppSettings.navCardWhere.value }) { c, v ->
+            if (v in listOf("default", "everywhere", "wide")) { AppSettings.setNavCardWhere(c, v); true } else false
         }
         pick("direct_clock", { AppSettings.directClock.value }) { c, v ->
             if (v in listOf("off", "top_end", "top_start", "top_center", "bottom_center", "bottom_start", "bottom_end")) { AppSettings.setDirectClock(c, v); true } else false

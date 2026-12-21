@@ -59,6 +59,23 @@ private fun youTubeScript(fit: String) = """
 
 private val YOUTUBE = setOf("https://www.youtube.com")
 
+/**
+ * Gli script del lettore incorporato di YouTube nel salvaschermo (niente titolo né tasti, adattamento, ripetizione, AdBlock):
+ * anche il quadro strumenti (cockpit) li vuole, perché mostra la stessa pagina.
+ */
+fun WebView.addSaverYouTubeScripts(context: Context, screen: SaverScreen) {
+    if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+        WebViewCompat.addDocumentStartJavaScript(this, youTubeScript(SaverSettings.fit(context, screen)), YOUTUBE)
+        // Il blocco delle pubblicità di YouTube delle pagine (stesso player), se l'utente l'ha acceso: qui la pubblicità
+        // iniziale non si può saltare a mano, perché il tocco chiude il salvaschermo
+        if (AdBlockSettings.isYouTubeEnabled.value && !AdBlockHost.isWhitelisted("www.youtube.com")) {
+            WebViewCompat.addDocumentStartJavaScript(
+                this, "if (location.pathname.startsWith('/embed/')) {${AdBlockJavascript.getYouTubeAdBlockScript()}}", YOUTUBE
+            )
+        }
+    }
+}
+
 /** La WebView del salvaschermo: la stessa nella Main e nella Wide. Nessun ponte verso l'app e i tocchi non le arrivano. */
 @SuppressLint("SetJavaScriptEnabled")
 fun createSaverWebView(context: Context, screen: SaverScreen): WebView = WebView(context).apply {
@@ -70,16 +87,7 @@ fun createSaverWebView(context: Context, screen: SaverScreen): WebView = WebView
     settings.allowFileAccess = false
     settings.allowContentAccess = false
     settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-    if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-        WebViewCompat.addDocumentStartJavaScript(this, youTubeScript(SaverSettings.fit(context, screen)), YOUTUBE)
-        // Il blocco delle pubblicità di YouTube delle pagine (stesso player), se l'utente l'ha acceso: qui la pubblicità
-        // iniziale non si può saltare a mano, perché il tocco chiude il salvaschermo
-        if (AdBlockSettings.isYouTubeEnabled.value && !AdBlockHost.isWhitelisted("www.youtube.com")) {
-            WebViewCompat.addDocumentStartJavaScript(
-                this, "if (location.pathname.startsWith('/embed/')) {${AdBlockJavascript.getYouTubeAdBlockScript()}}", YOUTUBE
-            )
-        }
-    }
+    addSaverYouTubeScripts(context, screen)
     webViewClient = object : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? =
             LocalPlayer.intercept(context, request)

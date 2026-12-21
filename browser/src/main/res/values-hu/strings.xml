@@ -1027,4 +1027,16 @@
     <string name="direct_audio_no_shizuku">A Shizuku nem aktív: a hang a telefonon marad. Indítsd el, és a hang magától visszatér.</string>
     <string name="direct_replug_wait_shizuku">A Shizuku nem aktív: az új beállításhoz ki kell húzni és vissza kell dugni a kábelt. Indítsd el a Shizukut, és magától megtörténik.</string>
     <string name="direct_audio_not_capturable">Ez az alkalmazás nem engedi a hangja rögzítését, ezért a telefonon marad. Indítsd el a Shizukut, hogy az autóban hallhasd.</string>
+    <string name="nav_card_label">Következő kanyar kártyája</string>
+    <string name="nav_card_desc">Megmutatja a Google Maps következő kanyarját az oldal vagy a videó fölött. Értesítési hozzáférés kell hozzá. A Waze az Android Autón kívül nem adja meg.</string>
+    <string name="nav_card_near">A kanyar közelében</string>
+    <string name="nav_card_always">Mindig</string>
+    <string name="nav_card_off">Ki</string>
+    <string name="nav_card_where_label">Hol jelenik meg</string>
+    <string name="nav_card_where_desc">Hol jelenjen meg a következő kanyar kártyája.</string>
+    <string name="nav_card_where_default">Wide és közvetlen mód (az Android Autónak a CarWebben már van saját kártyája)</string>
+    <string name="nav_card_where_everywhere">Mindenhol, a CarWeb Android Autóval is</string>
+    <string name="nav_card_where_wide">Csak a CarWebWide</string>
+    <string name="saver_on_cockpit_label">A műszerfalon is</string>
+    <string name="saver_on_cockpit_desc">Ha az autónak van műszerfal-kijelzője (cockpit), és az utas mód be van kapcsolva, a képernyővédő ott is megjelenik. Csak utasoknak: a vezető ne használja.</string>
 </resources>

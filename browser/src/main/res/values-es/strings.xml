@@ -1028,4 +1028,16 @@
     <string name="direct_audio_no_shizuku">Shizuku no está activo: el sonido se queda en el teléfono. Inícialo y el audio volverá solo.</string>
     <string name="direct_replug_wait_shizuku">Shizuku no está activo: para aplicar el nuevo ajuste hay que desconectar y volver a conectar el cable. Inicia Shizuku y se hará solo.</string>
     <string name="direct_audio_not_capturable">Esta app no permite grabar su sonido, por eso se queda en el teléfono. Inicia Shizuku para oírla en el coche.</string>
+    <string name="nav_card_label">Tarjeta del próximo giro</string>
+    <string name="nav_card_desc">Muestra el próximo giro de Google Maps sobre la página o el vídeo. Requiere acceso a las notificaciones. Waze no lo ofrece fuera de Android Auto.</string>
+    <string name="nav_card_near">Cerca del giro</string>
+    <string name="nav_card_always">Siempre</string>
+    <string name="nav_card_off">Desactivada</string>
+    <string name="nav_card_where_label">Dónde se ve</string>
+    <string name="nav_card_where_desc">Dónde aparece la tarjeta del próximo giro.</string>
+    <string name="nav_card_where_default">Wide y modo directo (Android Auto ya tiene su propia tarjeta en CarWeb)</string>
+    <string name="nav_card_where_everywhere">En todas partes, también CarWeb con Android Auto</string>
+    <string name="nav_card_where_wide">Solo CarWebWide</string>
+    <string name="saver_on_cockpit_label">También en el cuadro de instrumentos</string>
+    <string name="saver_on_cockpit_desc">Si el coche tiene cuadro de instrumentos (cockpit) y el modo pasajero está activo, el salvapantallas también aparece allí. Solo para pasajeros: el conductor no debe usarlo.</string>
 </resources>

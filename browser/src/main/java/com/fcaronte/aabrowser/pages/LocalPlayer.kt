@@ -424,7 +424,10 @@ object LocalPlayer {
         val screen = SaverScreen.entries.firstOrNull { it.key == url.getQueryParameter("screen") } ?: SaverScreen.MAIN
         val html = context.assets.open("player/saver.html").use { it.readBytes() }.toString(Charsets.UTF_8)
         // "<" escapato: l'indirizzo scritto dall'utente non deve poter chiudere il blocco della configurazione
-        val config = SaverApi.config(context, screen, token).toString().replace("<", "\\u003c")
+        val clock = url.getQueryParameter("mode") == "clock"
+        // Sul quadro strumenti ora, data e meteo stanno al centro anche sopra foto e video
+        val config = (if (clock) SaverApi.clockConfig(context, token) else SaverApi.config(context, screen, token))
+            .put("center", clock || url.getQueryParameter("cockpit") == "1").toString().replace("<", "\\u003c")
         return response(
             html.replace("__CONFIG__", config).toByteArray(Charsets.UTF_8), "text/html",
             mapOf("Cache-Control" to "no-store", "X-Frame-Options" to "DENY")

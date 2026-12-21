@@ -1038,4 +1038,16 @@
     <string name="direct_audio_no_shizuku">Shizuku is not active: the sound stays on the phone. Start Shizuku and the audio will come back by itself.</string>
     <string name="direct_replug_wait_shizuku">Shizuku is not active: to apply the new setting the cable must be unplugged and plugged back in. Start Shizuku and it will be done by itself.</string>
     <string name="direct_audio_not_capturable">This app does not allow its sound to be recorded, so it stays on the phone. Start Shizuku to hear it in the car.</string>
+    <string name="nav_card_label">Next turn card</string>
+    <string name="nav_card_desc">Shows the next turn from Google Maps over the page or video. Needs notification access. Waze does not provide it outside Android Auto.</string>
+    <string name="nav_card_near">Near the turn</string>
+    <string name="nav_card_always">Always</string>
+    <string name="nav_card_off">Off</string>
+    <string name="nav_card_where_label">Where it shows</string>
+    <string name="nav_card_where_desc">Where the next turn card appears.</string>
+    <string name="nav_card_where_default">Wide and direct mode (Android Auto already has its own card in CarWeb)</string>
+    <string name="nav_card_where_everywhere">Everywhere, also CarWeb with Android Auto</string>
+    <string name="nav_card_where_wide">Only CarWebWide</string>
+    <string name="saver_on_cockpit_label">Also on the instrument cluster</string>
+    <string name="saver_on_cockpit_desc">If the car has an instrument cluster (cockpit) and Passenger mode is on, the screen saver also shows there. Only for passengers: the driver must not use it.</string>
 </resources>

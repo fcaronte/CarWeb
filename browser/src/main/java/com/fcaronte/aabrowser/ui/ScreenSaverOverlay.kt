@@ -83,6 +83,7 @@ internal fun ScreenSaverOverlay(
     val currentPage by rememberUpdatedState(page)
 
     LaunchedEffect(blocked, opened) { if (!forced) shown = false }
+
     LaunchedEffect(Unit) {
         SaverIdle.touched(SaverScreen.MAIN, SystemClock.uptimeMillis())
         fun due() = SaverIdle.due(

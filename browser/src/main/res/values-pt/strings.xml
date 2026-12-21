@@ -1028,4 +1028,16 @@
     <string name="direct_audio_no_shizuku">O Shizuku não está ativo: o som fica no telefone. Inicie-o e o áudio volta sozinho.</string>
     <string name="direct_replug_wait_shizuku">O Shizuku não está ativo: para aplicar a nova configuração é preciso desligar e voltar a ligar o cabo. Inicie o Shizuku e será feito sozinho.</string>
     <string name="direct_audio_not_capturable">Este app não permite gravar o seu som, por isso fica no telefone. Inicie o Shizuku para o ouvir no carro.</string>
+    <string name="nav_card_label">Cartão da próxima curva</string>
+    <string name="nav_card_desc">Mostra a próxima curva do Google Maps sobre a página ou o vídeo. Precisa de acesso às notificações. O Waze não a fornece fora do Android Auto.</string>
+    <string name="nav_card_near">Perto da curva</string>
+    <string name="nav_card_always">Sempre</string>
+    <string name="nav_card_off">Desligado</string>
+    <string name="nav_card_where_label">Onde aparece</string>
+    <string name="nav_card_where_desc">Onde aparece o cartão da próxima curva.</string>
+    <string name="nav_card_where_default">Wide e modo direto (o Android Auto já tem o seu cartão no CarWeb)</string>
+    <string name="nav_card_where_everywhere">Em todo o lado, também o CarWeb com Android Auto</string>
+    <string name="nav_card_where_wide">Só o CarWebWide</string>
+    <string name="saver_on_cockpit_label">Também no painel de instrumentos</string>
+    <string name="saver_on_cockpit_desc">Se o carro tiver painel de instrumentos (cockpit) e o modo passageiro estiver ativo, a proteção de ecrã também aparece lá. Só para passageiros: o condutor não deve usá-la.</string>
 </resources>

@@ -1027,4 +1027,16 @@
     <string name="direct_audio_no_shizuku">Shizuku चालू नहीं है: आवाज़ फ़ोन पर ही रहेगी। इसे चालू करें, आवाज़ अपने-आप लौट आएगी।</string>
     <string name="direct_replug_wait_shizuku">Shizuku चालू नहीं है: नई सेटिंग लागू करने के लिए केबल निकालकर फिर लगाना होगा। Shizuku चालू करें, यह अपने-आप हो जाएगा।</string>
     <string name="direct_audio_not_capturable">यह ऐप अपनी आवाज़ रिकॉर्ड करने नहीं देता, इसलिए आवाज़ फ़ोन पर ही रहती है। कार में सुनने के लिए Shizuku चालू करें।</string>
+    <string name="nav_card_label">अगले मोड़ का कार्ड</string>
+    <string name="nav_card_desc">Google Maps का अगला मोड़ पेज या वीडियो के ऊपर दिखाता है। सूचनाओं की अनुमति चाहिए। Waze इसे Android Auto के बाहर नहीं देता।</string>
+    <string name="nav_card_near">मोड़ के पास</string>
+    <string name="nav_card_always">हमेशा</string>
+    <string name="nav_card_off">बंद</string>
+    <string name="nav_card_where_label">कहाँ दिखे</string>
+    <string name="nav_card_where_desc">अगले मोड़ का कार्ड कहाँ दिखे।</string>
+    <string name="nav_card_where_default">Wide और सीधा मोड (CarWeb में Android Auto का अपना कार्ड पहले से है)</string>
+    <string name="nav_card_where_everywhere">हर जगह, Android Auto वाला CarWeb भी</string>
+    <string name="nav_card_where_wide">केवल CarWebWide</string>
+    <string name="saver_on_cockpit_label">इंस्ट्रूमेंट क्लस्टर पर भी</string>
+    <string name="saver_on_cockpit_desc">अगर कार में इंस्ट्रूमेंट क्लस्टर (कॉकपिट) है और यात्री मोड चालू है, तो स्क्रीन सेवर वहाँ भी दिखता है। केवल यात्रियों के लिए: चालक इसका उपयोग न करें।</string>
 </resources>

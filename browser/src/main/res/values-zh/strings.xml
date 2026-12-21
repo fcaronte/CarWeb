@@ -1026,4 +1026,16 @@
     <string name="direct_audio_no_shizuku">Shizuku 未运行：声音会留在手机上。启动 Shizuku 后声音会自动恢复。</string>
     <string name="direct_replug_wait_shizuku">Shizuku 未运行：要应用新设置，需要拔下并重新插上线缆。启动 Shizuku 后会自动完成。</string>
     <string name="direct_audio_not_capturable">此应用不允许录制其声音，因此声音会留在手机上。启动 Shizuku 即可在车里听到。</string>
+    <string name="nav_card_label">下一个转弯卡片</string>
+    <string name="nav_card_desc">在页面或视频上方显示 Google Maps 的下一个转弯。需要通知访问权限。Waze 在 Android Auto 之外不提供。</string>
+    <string name="nav_card_near">靠近转弯时</string>
+    <string name="nav_card_always">始终</string>
+    <string name="nav_card_off">关闭</string>
+    <string name="nav_card_where_label">在哪里显示</string>
+    <string name="nav_card_where_desc">下一个转弯卡片显示的位置。</string>
+    <string name="nav_card_where_default">Wide 和直连模式（CarWeb 中 Android Auto 已有自己的卡片）</string>
+    <string name="nav_card_where_everywhere">所有地方，包括使用 Android Auto 的 CarWeb</string>
+    <string name="nav_card_where_wide">仅 CarWebWide</string>
+    <string name="saver_on_cockpit_label">也在仪表盘上显示</string>
+    <string name="saver_on_cockpit_desc">如果汽车有仪表盘屏幕（cockpit）且乘客模式已开启，屏保也会显示在那里。仅供乘客使用：驾驶员不得使用。</string>
 </resources>

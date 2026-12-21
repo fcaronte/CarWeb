@@ -123,6 +123,7 @@ internal class BrowserChromeClient(
             if (msg.startsWith("AABrowser AdBlock:") || msg.startsWith("AABrowser: ad ") || msg.startsWith("AABrowser: after ad")) {
                 android.util.Log.i("AdBlockJs", msg.take(300))
             }
+            if (msg.startsWith("AABrowser TV:")) android.util.Log.i("TvSilent", msg.take(200))
             // La finestrella (PiP): se il video si è fermato entrando, e chi l'ha fermato
             if (msg.startsWith("AABrowser Cockpit:")) DiagnosticLog.i("PhonePip", msg.take(200))
             if (msg.contains("SpotifyDebug", ignoreCase = true) || msg.contains("Spotify", ignoreCase = true)) {

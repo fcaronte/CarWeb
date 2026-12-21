@@ -1035,4 +1035,16 @@
     <string name="direct_audio_no_shizuku">Shizuku غير نشط: يبقى الصوت في الهاتف. شغّله وسيعود الصوت تلقائيًا.</string>
     <string name="direct_replug_wait_shizuku">Shizuku غير نشط: لتطبيق الإعداد الجديد يجب فصل الكابل ثم توصيله مجددًا. شغّل Shizuku وسيتم ذلك تلقائيًا.</string>
     <string name="direct_audio_not_capturable">هذا التطبيق لا يسمح بتسجيل صوته، لذا يبقى الصوت في الهاتف. شغّل Shizuku لسماعه في السيارة.</string>
+    <string name="nav_card_label">بطاقة المنعطف التالي</string>
+    <string name="nav_card_desc">تعرض المنعطف التالي من Google Maps فوق الصفحة أو الفيديو. تحتاج إلى إذن الإشعارات. لا يوفرها Waze خارج Android Auto.</string>
+    <string name="nav_card_near">قرب المنعطف</string>
+    <string name="nav_card_always">دائمًا</string>
+    <string name="nav_card_off">متوقف</string>
+    <string name="nav_card_where_label">أين تظهر</string>
+    <string name="nav_card_where_desc">أين تظهر بطاقة المنعطف التالي.</string>
+    <string name="nav_card_where_default">Wide والوضع المباشر (لدى Android Auto بطاقته الخاصة في CarWeb)</string>
+    <string name="nav_card_where_everywhere">في كل مكان، بما في ذلك CarWeb مع Android Auto</string>
+    <string name="nav_card_where_wide">CarWebWide فقط</string>
+    <string name="saver_on_cockpit_label">على لوحة العدادات أيضًا</string>
+    <string name="saver_on_cockpit_desc">إذا كان في السيارة شاشة لوحة عدادات (كوكبيت) وكان وضع الراكب مفعّلًا، تظهر شاشة التوقف هناك أيضًا. للركاب فقط: يجب ألا يستخدمها السائق.</string>
 </resources>

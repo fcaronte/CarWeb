@@ -986,4 +986,16 @@
     <string name="direct_audio_no_shizuku">Shizuku non è attivo: l’audio resta sul telefono. Avvialo e l’audio riprende da solo.</string>
     <string name="direct_replug_wait_shizuku">Shizuku non è attivo: per applicare la nuova impostazione bisogna staccare e riattaccare il cavo. Avvia Shizuku e lo farà da solo.</string>
     <string name="direct_audio_not_capturable">Questa app non permette di registrare il suo audio, quindi resta sul telefono. Avvia Shizuku per sentirla in auto.</string>
+    <string name="nav_card_label">Scheda della prossima svolta</string>
+    <string name="nav_card_desc">Mostra la prossima svolta di Google Maps sopra la pagina o il video. Serve l’accesso alle notifiche. Waze non la fornisce fuori da Android Auto.</string>
+    <string name="nav_card_near">Vicino alla svolta</string>
+    <string name="nav_card_always">Sempre</string>
+    <string name="nav_card_off">Spenta</string>
+    <string name="nav_card_where_label">Dove si vede</string>
+    <string name="nav_card_where_desc">Dove compare la scheda della prossima svolta.</string>
+    <string name="nav_card_where_default">Wide e modalità diretta (con Android Auto c’è già la sua scheda)</string>
+    <string name="nav_card_where_everywhere">Ovunque, anche CarWeb con Android Auto</string>
+    <string name="nav_card_where_wide">Solo CarWebWide</string>
+    <string name="saver_on_cockpit_label">Anche sul quadro strumenti</string>
+    <string name="saver_on_cockpit_desc">Se l’auto ha un quadro strumenti (cockpit) e la modalità passeggero è accesa, il salvaschermo compare anche lì. Solo per i passeggeri: il conducente non deve usarlo.</string>
 </resources>

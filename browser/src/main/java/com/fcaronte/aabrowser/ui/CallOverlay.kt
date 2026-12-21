@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -181,6 +182,44 @@ fun MessageBannerOverlay(context: Context, onOpen: () -> Unit, onRead: (String) 
                 },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) { Text(context.getString(R.string.phone_banner_read), fontSize = 16.sp) }
+        }
+    }
+}
+
+/**
+ * La prossima svolta (da Google Maps, vedi [com.fcaronte.aabrowser.phone.NavCard]), in alto a sinistra e nello stile dei messaggi.
+ * Non prende tocchi: non ruba quelli al video. Con l'orologio in alto a sinistra si mette sotto di lui.
+ */
+@Composable
+fun NavCardOverlay(modifier: Modifier = Modifier) {
+    val now = com.fcaronte.aabrowser.phone.NavCard.info.value
+    val mode = com.fcaronte.aabrowser.settings.AppSettings.navCard.value
+    val surface = if (com.fcaronte.aabrowser.direct.DirectState.active.value) com.fcaronte.aabrowser.phone.NavCard.DIRECT else com.fcaronte.aabrowser.phone.NavCard.MAIN
+    if (!com.fcaronte.aabrowser.phone.NavCard.visible(mode, com.fcaronte.aabrowser.settings.AppSettings.navCardWhere.value, surface, now) || now == null) return
+    val clockAtStart = com.fcaronte.aabrowser.direct.DirectState.active.value &&
+        com.fcaronte.aabrowser.settings.AppSettings.directClock.value == "top_start"
+    Box(modifier = modifier.padding(start = 12.dp, top = if (clockAtStart) 116.dp else 64.dp)) {
+        Row(
+            modifier = Modifier
+                .widthIn(max = 640.dp)
+                .shadow(8.dp, RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp))
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            now.arrow?.let {
+                androidx.compose.foundation.Image(
+                    bitmap = it.asImageBitmap(), contentDescription = null,
+                    modifier = Modifier.size(44.dp).background(Color(0xFF3A3840), RoundedCornerShape(10.dp)).padding(4.dp)
+                )
+            }
+            Column {
+                if (now.distance.isNotBlank()) Text(now.distance, color = MaterialTheme.colorScheme.onSurface, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (now.street.isNotBlank()) {
+                    Text(now.street, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
         }
     }
 }

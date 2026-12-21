@@ -65,6 +65,10 @@ object SaverSettings {
     fun onDevice(context: Context) = prefs(context).getBoolean("on_device", false)
     fun setOnDevice(context: Context, value: Boolean) = prefs(context).edit { putBoolean("on_device", value) }
 
+    /** Il salvaschermo va anche sul quadro strumenti (cockpit), se l'auto ce l'ha e la modalità passeggero è accesa: spento di serie. */
+    fun onCockpit(context: Context) = prefs(context).getBoolean("on_cockpit", false)
+    fun setOnCockpit(context: Context, value: Boolean) = prefs(context).edit { putBoolean("on_cockpit", value) }
+
     val SCOPES = listOf("both", "main", "wide")
     fun scope(context: Context) = prefs(context).getString("scope", null)?.takeIf { it in SCOPES } ?: "both"
     fun setScope(context: Context, value: String) = prefs(context).edit { putString("scope", value) }

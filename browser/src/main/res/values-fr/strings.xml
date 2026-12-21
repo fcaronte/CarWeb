@@ -1028,4 +1028,16 @@
     <string name="direct_audio_no_shizuku">Shizuku n’est pas actif : le son reste sur le téléphone. Lancez-le et le son reviendra tout seul.</string>
     <string name="direct_replug_wait_shizuku">Shizuku n’est pas actif : pour appliquer le nouveau réglage, il faut débrancher et rebrancher le câble. Lancez Shizuku et ce sera fait tout seul.</string>
     <string name="direct_audio_not_capturable">Cette application n’autorise pas l’enregistrement de son son, il reste donc sur le téléphone. Lancez Shizuku pour l’entendre dans la voiture.</string>
+    <string name="nav_card_label">Carte du prochain virage</string>
+    <string name="nav_card_desc">Affiche le prochain virage de Google Maps au-dessus de la page ou de la vidéo. Nécessite l’accès aux notifications. Waze ne le fournit pas hors d’Android Auto.</string>
+    <string name="nav_card_near">Près du virage</string>
+    <string name="nav_card_always">Toujours</string>
+    <string name="nav_card_off">Désactivée</string>
+    <string name="nav_card_where_label">Où elle s’affiche</string>
+    <string name="nav_card_where_desc">Où apparaît la carte du prochain virage.</string>
+    <string name="nav_card_where_default">Wide et mode direct (Android Auto a déjà sa propre carte dans CarWeb)</string>
+    <string name="nav_card_where_everywhere">Partout, aussi CarWeb avec Android Auto</string>
+    <string name="nav_card_where_wide">Seulement CarWebWide</string>
+    <string name="saver_on_cockpit_label">Aussi sur le combiné d’instruments</string>
+    <string name="saver_on_cockpit_desc">Si la voiture a un combiné d’instruments (cockpit) et que le mode passager est activé, l’économiseur d’écran s’y affiche aussi. Réservé aux passagers : le conducteur ne doit pas l’utiliser.</string>
 </resources>

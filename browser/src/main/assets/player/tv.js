@@ -525,13 +525,19 @@
     });
 
     function userPause() {
+        silentSince = 0;
+        media.muted = false;
         recover.userPause();
         media.pause();
     }
 
     // Un'altra app del telefono sta suonando (il ponte lo sa; senza ponte: no): non le si toglie l'audio
-    function otherAudio() {
+    function otherAudio(notMine) {
         try {
+            // Muto e in riproduzione il nostro stesso flusso conta come audio attivo: lì si guardano solo le altre app
+            if (notMine && window.AndroidBridge && typeof window.AndroidBridge.otherAudioPlayingNotMine === 'function') {
+                return !!window.AndroidBridge.otherAudioPlayingNotMine();
+            }
             return !!(window.AndroidBridge && typeof window.AndroidBridge.otherAudioPlaying === 'function' &&
                 window.AndroidBridge.otherAudioPlaying());
         } catch (_) {
@@ -539,8 +545,72 @@
         }
     }
 
+    // Un canale dal vivo non si può mettere in pausa: se un'altra app prende l'audio (chiamata, dettatura, un video) mentre noi
+    // non l'abbiamo chiesto, il flusso continua senza suono e il suono torna quando l'altra ha finito (richiesta di un utente,
+    // 21/12/2026: «IPTV si ferma con la dettatura di ChatGPT e con le chiamate»). Se il nostro stesso suono contasse come «altro audio»
+    // il suono non tornerebbe mai: dopo SILENT_MAX_MS si prova comunque a riattivarlo (se il sistema nega il focus il video si
+    // ferma e si riparte in silenzio, senza togliere niente a nessuno).
+    const SILENT_MAX_MS = 120000;
+    let silentSince = 0;
+    let freeTicks = 0;
+    let lastWhy = '';
+
+    function silentTick() {
+        // hls.js dà ai flussi dal vivo una durata finita che cresce (liveDurationInfinity spento): la durata infinita non basta
+        // (registro del 21/12/2026: con la prima versione il canale si fermava ancora). mpegts.js è sempre dal vivo.
+        let live = !isFinite(media.duration) || !!ts;
+        try {
+            if (!live && hls && hls.levels && hls.currentLevel >= 0 && hls.levels[hls.currentLevel] &&
+                hls.levels[hls.currentLevel].details && hls.levels[hls.currentLevel].details.live) live = true;
+        } catch (_) {
+        }
+        if (silentSince) {
+            const busy = otherAudio(true);
+            freeTicks = busy ? 0 : freeTicks + 1;
+            if (freeTicks >= 2 || Date.now() - silentSince > SILENT_MAX_MS || !recover.wanted) {
+                silentSince = 0;
+                freeTicks = 0;
+                media.muted = false;
+                console.log('AABrowser TV: the sound is back');
+                // Muto Chromium non teneva il focus audio e Android Auto restava su «pausa» (prova del 21/12/2026: il video
+                // andava avanti ma il suono non tornava): una pausa e un play subito dopo rifanno la richiesta del focus
+                // e gli eventi che rimettono a posto lo stato del player.
+                if (!media.paused) {
+                    media.pause();
+                    const again = media.play();
+                    if (again && again.catch) again.catch(() => {});
+                }
+            }
+            return;
+        }
+        // Una riga quando lo stato «fermo da fuori» cambia, per capire dal registro perché non scatta (solo valori)
+        if (media.paused && !silentSince) {
+            const why = 'live=' + live + ' wanted=' + recover.wanted + ' other=' + otherAudio();
+            if (why !== lastWhy) {
+                lastWhy = why;
+                console.log('AABrowser TV: stopped from outside, ' + why + ' dur=' + (isFinite(media.duration) ? 'finite' : 'inf') + ' hls=' + !!hls + ' ts=' + !!ts);
+            }
+        } else if (!media.paused) {
+            lastWhy = '';
+        }
+        if (live && recover.wanted && media.paused && otherAudio()) {
+            silentSince = Date.now();
+            freeTicks = 0;
+            media.muted = true;
+            console.log('AABrowser TV: another app has the audio, the live channel goes on without sound');
+            const attempt = media.play();
+            if (attempt && attempt.catch) attempt.catch((e) => {
+                console.log('AABrowser TV: muted play refused: ' + (e && e.name));
+                silentSince = 0;
+                media.muted = false;
+            });
+            else console.log('AABrowser TV: muted play asked');
+        }
+    }
+
     setInterval(() => {
         if (!current) return;
+        silentTick();
         const action = recover.tick(Date.now(), {
             paused: media.paused,
             time: media.currentTime,

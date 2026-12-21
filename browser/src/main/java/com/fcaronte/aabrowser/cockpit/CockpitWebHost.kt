@@ -28,6 +28,8 @@ import android.widget.FrameLayout
 import com.fcaronte.aabrowser.adblock.AdBlockHost
 import com.fcaronte.aabrowser.adblock.PopupGuard
 import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
+import com.fcaronte.aabrowser.saver.SaverScreen
+import com.fcaronte.aabrowser.saver.addSaverYouTubeScripts
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppLocale
 import com.fcaronte.aabrowser.settings.AppSettings
@@ -133,7 +135,8 @@ class CockpitWebHost(
         main.removeCallbacks(readState)
         if (url != null) main.postDelayed(readState, 1000)
         if (url == null) {
-            view.loadDataWithBaseURL(null, IDLE_PAGE, "text/html", "utf-8", null)
+            // A riposo il quadro mostra ora, data e meteo (la pagina del salvaschermo), non la sola scritta
+            view.loadUrl(com.fcaronte.aabrowser.saver.SaverCockpit.idleUrl(context))
             return
         }
         com.fcaronte.aabrowser.utils.BackgroundRest.wake("the cockpit")
@@ -170,6 +173,8 @@ class CockpitWebHost(
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
         addCommonPageScripts(context)
+        // Il salvaschermo mostrato qui (YouTube incorporato) ha i suoi trucchi per togliere titolo e tasti
+        addSaverYouTubeScripts(context, SaverScreen.MAIN)
         addJavascriptInterface(bridge(this), "AndroidBridge")
         webViewClient = client
         webChromeClient = console

@@ -20,11 +20,15 @@ object SaverApi {
         else JSONObject().put("ok", true).put("title", now.title).put("artist", now.artist).put("app", now.app).put("playing", now.playing)
     }
 
-    fun config(context: Context, screen: SaverScreen, token: String): JSONObject {
-        val type = SaverSettings.type(context, screen)
+    /** Il quadro strumenti a riposo: solo ora, data e meteo su fondo scuro, qualunque sia la scelta del salvaschermo. */
+    fun clockConfig(context: Context, token: String): JSONObject =
+        config(context, SaverScreen.MAIN, token, clockOnly = true)
+
+    fun config(context: Context, screen: SaverScreen, token: String, clockOnly: Boolean = false): JSONObject {
+        val type = if (clockOnly) SaverType.DARK else SaverSettings.type(context, screen)
         val items = JSONArray()
         val chosen = SaverSettings.file(context, screen)
-        val sound = SaverSettings.sound(context, screen) && !mediaPlaying()
+        val sound = !clockOnly && SaverSettings.sound(context, screen) && !mediaPlaying()
         if (type == SaverType.MEDIA) SaverFiles.list(context).filter { chosen == SaverSettings.ALL_FILES || it.name == chosen }.forEach {
             items.put(JSONObject().put("src", "$FILE_PATH${it.name}?t=$token").put("kind", if (SaverFiles.isVideo(it)) "video" else "image"))
         }
@@ -48,8 +52,8 @@ object SaverApi {
             .put("fit", SaverSettings.fit(context, screen))
             .put("interval", SaverSettings.interval(context, screen))
             .put("shuffle", SaverSettings.shuffle(context, screen))
-            .put("info", SaverSettings.info(context, screen).key)
-            .put("music", SaverSettings.music(context, screen))
+            .put("info", if (clockOnly) "weather" else SaverSettings.info(context, screen).key)
+            .put("music", !clockOnly && SaverSettings.music(context, screen))
             .put("locale", AppLocale.wrap(context).resources.configuration.locales[0].toLanguageTag())
             .put("hour12", !DateFormat.is24HourFormat(context))
     }

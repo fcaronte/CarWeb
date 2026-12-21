@@ -84,14 +84,28 @@ object VirtualAppAudio {
      * Lo chiede la pagina della TV quando il suo video è fermo senza che l'utente l'abbia chiesto: con il suo lettore fermo,
      * quello che suona è di un'altra app, e non le si toglie l'audio per riprendere (finché dura la pagina aspetta, poi riprende).
      */
-    fun otherAudioPlaying(context: Context): Boolean {
+    fun otherAudioPlaying(context: Context, ignoreOwn: Boolean = false): Boolean {
         val manager = context.getSystemService(AudioManager::class.java) ?: return false
         val mode = manager.mode
-        val usages = manager.activePlaybackConfigurations.map { it.audioAttributes.usage }.filter { it in MEDIA_USAGES || it in VOICE_USAGES }
+        // [ignoreOwn]: con il canale che continua muto il suo stesso flusso audio resta aperto e conta come «audio attivo»: se
+        // non si toglie, il suono non torna mai (registro del 21/12/2026)
+        val usages = manager.activePlaybackConfigurations
+            .filter { !(ignoreOwn && isOwn(it)) }
+            .map { it.audioAttributes.usage }.filter { it in MEDIA_USAGES || it in VOICE_USAGES }
         val listening = voiceRecordings(manager)
         val busy = mode != AudioManager.MODE_NORMAL || usages.isNotEmpty() || listening.isNotEmpty()
-        logBusy("mode=$mode playing=${usages.sorted()} recording=${listening.sorted()}")
+        val own = if (ignoreOwn) " (own ignored: ${manager.activePlaybackConfigurations.count { isOwn(it) }} of ${manager.activePlaybackConfigurations.size})" else ""
+        logBusy("mode=$mode playing=${usages.sorted()} recording=${listening.sorted()}$own")
         return busy
+    }
+
+    // Il lettore è di questa app? L'utente e il processo sono nel testo del lettore («u/pid:10107/23903»), non in un'API pubblica
+    private val OWNER = Regex("u/pid:(\\d+)/(\\d+)")
+
+    private fun isOwn(config: android.media.AudioPlaybackConfiguration): Boolean = try {
+        OWNER.find(config.toString())?.groupValues?.get(1)?.toIntOrNull() == android.os.Process.myUid()
+    } catch (_: Exception) {
+        false
     }
 
     /** Chi ha l'audio sul telefono adesso, per il registro: solo i numeri di Android (modo, usi, sorgenti del microfono). */

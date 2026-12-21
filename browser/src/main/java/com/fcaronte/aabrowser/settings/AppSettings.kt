@@ -256,6 +256,12 @@ object AppSettings {
 
     private val _homeClock = mutableStateOf(false)
     val homeClock: State<Boolean> = _homeClock
+    // La scheda con la prossima svolta: "auto" (vicino alla svolta in modalità diretta, spenta con Android Auto), "off", "near", "always"
+    private val _navCard = mutableStateOf("near")
+    val navCard: State<String> = _navCard
+    // Dove: "default" (Wide e modalità diretta), "everywhere" (anche la Main con Android Auto), "wide" (solo la Wide)
+    private val _navCardWhere = mutableStateOf("default")
+    val navCardWhere: State<String> = _navCardWhere
     private val _directClock = mutableStateOf("top_end")
     val directClock: State<String> = _directClock
 
@@ -479,6 +485,8 @@ object AppSettings {
         _homeClock.value = prefs.getBoolean("home_clock", false)
         _checkUpdates.value = prefs.getBoolean("check_updates", true)
         _directClock.value = prefs.getString("direct_clock", "top_end") ?: "top_end"
+        _navCard.value = (prefs.getString("nav_card", "near") ?: "near").let { if (it == "auto") "near" else it }
+        _navCardWhere.value = prefs.getString("nav_card_where", "default") ?: "default"
         _directResolution.value = prefs.getString("direct_resolution", "auto") ?: "auto"
         _directFpsLimit.value = prefs.getString("direct_fps_limit", "auto") ?: "auto"
         _phoneInAndroidAuto.value = prefs.getBoolean("phone_in_android_auto", false)
@@ -813,6 +821,18 @@ object AppSettings {
     fun setDirectResolution(context: Context, value: String) {
         _directResolution.value = value
         saveString(context, "direct_resolution", value)
+    }
+
+    fun setNavCardWhere(context: Context, value: String) {
+        _navCardWhere.value = value
+        saveString(context, "nav_card_where", value)
+        com.fcaronte.aabrowser.phone.NavCard.changed()
+    }
+
+    fun setNavCard(context: Context, value: String) {
+        _navCard.value = value
+        saveString(context, "nav_card", value)
+        com.fcaronte.aabrowser.phone.NavCard.changed()
     }
 
     fun setDirectClock(context: Context, value: String) {
