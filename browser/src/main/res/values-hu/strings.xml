@@ -100,11 +100,6 @@
     <string name="preload_favorites_count_label">Előtöltendő lapok száma: %d</string>
     <string name="persistent_nav_label">Állandó navigációs gomb</string>
     <string name="persistent_nav_desc">Navigációs gomb mindig látható tartása (automatikus elrejtés letiltása)</string>
-    <string name="tab_bar_mode_label">Lap sáv láthatósága</string>
-    <string name="tab_bar_mode_off">Ki</string>
-    <string name="tab_bar_mode_auto">Automatikus elrejtés</string>
-    <string name="tab_bar_mode_always">Mindig be</string>
-    <string name="tab_bar_mode_desc">Válassza ki, hogy a vízszintes lap sáv elrejtődjön-e vagy rögzítve legyen</string>
     <string name="tab_bar_enable_label">Lap sáv</string>
     <string name="tab_bar_enable_desc">Vízszintes sáv engedélyezése a nyitott lapokhoz közvetlenül a böngésző felett</string>
     <string name="forward_button">Előre</string>
@@ -721,6 +716,7 @@
     <string name="settings_page_error">A beállítást nem sikerült elmenteni.</string>
     <string name="settings_search">Keresés a beállításokban</string>
     <string name="settings_search_none">Nincs ilyen beállítás</string>
+    <string name="settings_search_needs">Előbb kapcsold be: %s</string>
     <string name="main_dock_label">Oldalsáv a CarWebben</string>
     <string name="main_dock_desc">A CarWebben is megjeleníti a CarWebWide oldalsávját. A kerek menügomb ilyenkor csak megnyitja és bezárja.</string>
     <string name="sidebar_actions_label">Az oldalsáv gombjai</string>

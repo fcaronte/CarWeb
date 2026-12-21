@@ -118,12 +118,32 @@
             const found = plain(text);
             return words.every((word) => found.includes(word));
         };
-        const rowsFor = (rows, context) => {
+        // Chi comanda una condizione: la riga (interruttore, scelta) che ha quella chiave. Una riga nascosta si trova lo stesso,
+        // con scritto cosa accendere prima; se la condizione non dipende da una riga (un dato dell'app) resta nascosta
+        const controllers = {};
+        const collect = (rows) => (rows || []).forEach((row) => {
+            if (row.key && row.label && !controllers[row.key]) controllers[row.key] = row.label;
+            collect(row.rows);
+        });
+        (sections || []).forEach((section) => section.cards.forEach((card) => collect(card.rows)));
+        // Le righe da accendere prima, o null se non si sa dire quali
+        const unmet = (conds) => {
+            const labels = [];
+            for (const cond of conds || []) {
+                if (holds(cond, values)) continue;
+                if (!controllers[cond.k]) return null;
+                if (!labels.includes(controllers[cond.k])) labels.push(controllers[cond.k]);
+            }
+            return labels;
+        };
+        const rowsFor = (rows, context, inherited) => {
             const out = [];
             let heading = null;
             let underHeading = false;
             rows.forEach((row) => {
-                if (!visible(row.showIf, values)) return;
+                const own = unmet(row.showIf);
+                if (own === null) return;
+                const needs = inherited.concat(own.filter((label) => !inherited.includes(label)));
                 if (row.type === 'heading') {
                     heading = row;
                     underHeading = matches(context + ' ' + textsOf(row, data));
@@ -133,8 +153,9 @@
                     }
                     return;
                 }
-                let found = underHeading || matches(context + ' ' + textsOf(row, data)) ? [row] : [];
-                if (!found.length && row.type === 'group') found = rowsFor(row.rows, context);
+                const shown = needs.length ? Object.assign({}, row, { needs: needs }) : row;
+                let found = underHeading || matches(context + ' ' + textsOf(row, data)) ? [shown] : [];
+                if (!found.length && row.type === 'group') found = rowsFor(row.rows, context, needs);
                 if (!found.length) return;
                 if (heading) {
                     out.push(heading);
@@ -148,8 +169,9 @@
         (sections || []).forEach((section) => {
             const title = section.title || '';
             const cards = section.cards
-                .filter((card) => visible(card.showIf, values))
-                .map((card) => ({ id: card.id, rows: rowsFor(card.rows, matches(title) ? title : '') }))
+                .map((card) => ({ card: card, needs: unmet(card.showIf) }))
+                .filter((entry) => entry.needs !== null)
+                .map((entry) => ({ id: entry.card.id, rows: rowsFor(entry.card.rows, matches(title) ? title : '', entry.needs) }))
                 .filter((card) => card.rows.length);
             if (cards.length) result.push({ id: section.id, title: title, cards: cards });
         });
@@ -925,7 +947,19 @@
     }
 
     function buildRow(row) {
-        if (!visible(row.showIf, state.values)) return null;
+        // Nei risultati della ricerca una riga nascosta si mostra spenta, con scritto cosa accendere prima (row.needs)
+        if (!row.needs && !visible(row.showIf, state.values)) return null;
+        const node = buildRowNode(row);
+        if (node && row.needs && row.needs.length) {
+            const wrap = element('div', 'blocked');
+            wrap.appendChild(element('div', 'needs', fmt(S.needsFirst || '%s', row.needs.map((label) => '«' + label + '»').join(', '))));
+            wrap.appendChild(node);
+            return wrap;
+        }
+        return node;
+    }
+
+    function buildRowNode(row) {
         switch (row.type) {
             case 'switch': return switchRow(row);
             case 'choice': return choiceRow(row);
@@ -946,7 +980,7 @@
     // ------------------------------------------------------------------
 
     function cardNode(card) {
-        if (!visible(card.showIf, state.values)) return null;
+        if (!card.searchResult && !visible(card.showIf, state.values)) return null;
         const node = element('div', 'card');
         if (card.id) node.setAttribute('data-card', card.id);
         let rows = 0;
@@ -1107,8 +1141,8 @@
             if (section.title) wrap.appendChild(element('h2', 'search-section', section.title));
             const body = element('div', 'sec-body');
             section.cards.forEach((card) => {
-                // Le righe trovate sono già quelle visibili
-                const built = cardNode(card);
+                // Le righe nascoste da altre opzioni si mostrano spente, con cosa accendere prima
+                const built = cardNode(Object.assign({ searchResult: true }, card));
                 if (built) body.appendChild(built);
             });
             wrap.appendChild(body);

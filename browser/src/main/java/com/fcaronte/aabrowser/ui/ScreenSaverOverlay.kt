@@ -53,14 +53,19 @@ internal fun Modifier.saverTouches(): Modifier = pointerInput(Unit) {
  * vocale, Impostazioni, movimento). [page]: la pagina in vista, per non coprire un video che suona.
  */
 @Composable
-internal fun ScreenSaverOverlay(automatic: Boolean, blocked: Boolean, opened: Any?, page: () -> WebView?, modifier: Modifier = Modifier) {
+internal fun ScreenSaverOverlay(
+    automatic: Boolean, blocked: Boolean, opened: Any?, page: () -> WebView?, modifier: Modifier = Modifier,
+    /** Schermo del dispositivo (smartphone, stereo Android): parte da solo se l'utente ha acceso «anche sullo schermo di questo dispositivo». */
+    onDevice: Boolean = false,
+) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var shown by remember { mutableStateOf(false) }
     // Acceso dal tasto «Prova» delle Impostazioni: resta anche dove l'avviso lo coprirebbe, fino al primo tocco
     var forced by remember { mutableStateOf(false) }
     val shownAtMs = remember { longArrayOf(0L) }
-    val isAutomatic by rememberUpdatedState(automatic)
+    val isCarScreen by rememberUpdatedState(automatic)
+    val isDeviceScreen by rememberUpdatedState(onDevice)
     DisposableEffect(Unit) {
         // Solo la copia in vista risponde (la Main del telefono e quella dell'auto possono esserci insieme)
         val start: () -> Boolean = start@{
@@ -99,10 +104,17 @@ internal fun ScreenSaverOverlay(automatic: Boolean, blocked: Boolean, opened: An
                         "wait=${SaverSettings.delay(context, SaverScreen.MAIN)}s, homeOnly=${SaverSettings.homeOnly(context, SaverScreen.MAIN)})")
             }
         }
+        var wasAutomatic = false
         while (true) {
             // A salvaschermo acceso si guarda spesso: i tasti dell'auto e il mouse non sono tocchi sulla vista
             delay(if (shown) 500L else 5_000L)
             val now = SystemClock.uptimeMillis()
+            // L'interruttore del dispositivo si rilegge a ogni giro (non è uno stato di Compose)
+            val isAutomatic = isCarScreen || (isDeviceScreen && SaverSettings.onDevice(context))
+            // Appena diventa automatico l'attesa riparte da adesso: prima restava quella accumulata mentre non lo era (registro
+            // del 21/12/2026: acceso l'interruttore, il salvaschermo partiva e ripartiva subito, senza tocchi che lo chiudessero)
+            if (isAutomatic && !wasAutomatic) SaverIdle.touched(SaverScreen.MAIN, now)
+            wasAutomatic = isAutomatic
             if (!shown && ++ticks % 6 == 0) {
                 DiagnosticLog.i("Saver", "Main: waiting: idle=${SaverIdle.idle(SaverScreen.MAIN, now) / 1000}s " +
                         "wait=${SaverSettings.delay(context, SaverScreen.MAIN)}s blocked=$isBlocked automatic=$isAutomatic " +

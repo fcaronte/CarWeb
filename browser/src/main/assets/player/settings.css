@@ -76,6 +76,22 @@ body {
     font-weight: 700;
 }
 
+/* Una riga trovata dalla ricerca ma nascosta da un'altra opzione: spenta, con la scritta di cosa accendere prima */
+.blocked {
+    opacity: 0.6;
+}
+
+.blocked > :not(.needs) {
+    pointer-events: none;
+}
+
+.needs {
+    margin: 0 0 6px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .search-none {
     padding: 32px 16px;
     color: var(--muted);

@@ -95,11 +95,6 @@
     <string name="preload_favorites_count_label">Número de separadores a pré-carregar: %d</string>
     <string name="persistent_nav_label">Botão de navegação persistente</string>
     <string name="persistent_nav_desc">Manter o botão de navegação sempre visível (desativar ocultação automática)</string>
-    <string name="tab_bar_mode_label">Visibilidade da barra de separadores</string>
-    <string name="tab_bar_mode_off">Desativado</string>
-    <string name="tab_bar_mode_auto">Ocultar automaticamente</string>
-    <string name="tab_bar_mode_always">Sempre ativo</string>
-    <string name="tab_bar_mode_desc">Escolha se a barra de separadores horizontal deve ser ocultada ou fixa</string>
     <string name="tab_bar_enable_label">Barra de separadores</string>
     <string name="tab_bar_enable_desc">Ativar uma barra horizontal para separadores abertos diretamente acima do navegador</string>
     <string name="forward_button">Avançar</string>
@@ -722,6 +717,7 @@
     <string name="settings_page_error">Não foi possível guardar a definição.</string>
     <string name="settings_search">Pesquisar nas definições</string>
     <string name="settings_search_none">Nenhuma definição encontrada</string>
+    <string name="settings_search_needs">Ative primeiro: %s</string>
     <string name="main_dock_label">Barra lateral no CarWeb</string>
     <string name="main_dock_desc">Mostra no CarWeb a mesma barra lateral do CarWebWide. O botão redondo do menu serve então só para a abrir e fechar.</string>
     <string name="sidebar_actions_label">Botões da barra lateral</string>

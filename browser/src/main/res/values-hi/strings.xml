@@ -100,11 +100,6 @@
     <string name="preload_favorites_count_label">प्रीलोड करने के लिए टैब की संख्या: %d</string>
     <string name="persistent_nav_label">स्थिर नेविगेशन बटन</string>
     <string name="persistent_nav_desc">नेविगेशन बटन को हमेशा दिखाई देने वाला रखें (ऑटो-छिपाना अक्षम करें)</string>
-    <string name="tab_bar_mode_label">टैब बार दृश्यता</string>
-    <string name="tab_bar_mode_off">बंद</string>
-    <string name="tab_bar_mode_auto">स्वतः-छिपाएं</string>
-    <string name="tab_bar_mode_always">हमेशा चालू</string>
-    <string name="tab_bar_mode_desc">चुनें कि क्षैतिज टैब बार छिपा होना चाहिए या तय</string>
     <string name="tab_bar_enable_label">टैब बार</string>
     <string name="tab_bar_enable_desc">ब्राउज़र के ठीक ऊपर खुले टैब के लिए क्षैतिज बार सक्षम करें</string>
     <string name="forward_button">आगे</string>
@@ -721,6 +716,7 @@
     <string name="settings_page_error">सेटिंग सहेजी नहीं जा सकी।</string>
     <string name="settings_search">सेटिंग में खोजें</string>
     <string name="settings_search_none">कोई सेटिंग नहीं मिली</string>
+    <string name="settings_search_needs">पहले चालू करें: %s</string>
     <string name="main_dock_label">CarWeb में साइडबार</string>
     <string name="main_dock_desc">CarWeb में CarWebWide जैसा ही साइडबार दिखाता है। तब गोल मेनू बटन उसे केवल खोलता और बंद करता है।</string>
     <string name="sidebar_actions_label">साइडबार के बटन</string>

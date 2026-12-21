@@ -100,11 +100,6 @@
     <string name="preload_favorites_count_label">Anzahl der vorab zu ladenden Tabs: %d</string>
     <string name="persistent_nav_label">Dauerhafte Navigationsschaltfläche</string>
     <string name="persistent_nav_desc">Navigationsschaltfläche immer sichtbar halten (Autom. Ausblenden deaktivieren)</string>
-    <string name="tab_bar_mode_label">Tab-Leisten-Sichtbarkeit</string>
-    <string name="tab_bar_mode_off">Aus</string>
-    <string name="tab_bar_mode_auto">Autom. ausblenden</string>
-    <string name="tab_bar_mode_always">Immer an</string>
-    <string name="tab_bar_mode_desc">Wählen Sie, ob die horizontale Tab-Leiste ausgeblendet oder fixiert werden soll</string>
     <string name="tab_bar_enable_label">Tab-Leiste</string>
     <string name="tab_bar_enable_desc">Horizontale Leiste für geöffnete Tabs direkt über dem Browser aktivieren</string>
     <string name="forward_button">Vorwärts</string>
@@ -721,6 +716,7 @@
     <string name="settings_page_error">Die Einstellung konnte nicht gespeichert werden.</string>
     <string name="settings_search">Einstellungen durchsuchen</string>
     <string name="settings_search_none">Keine Einstellung gefunden</string>
+    <string name="settings_search_needs">Zuerst aktivieren: %s</string>
     <string name="main_dock_label">Seitenleiste in CarWeb</string>
     <string name="main_dock_desc">Zeigt in CarWeb dieselbe Seitenleiste wie CarWebWide. Die runde Menütaste öffnet und schließt sie dann nur.</string>
     <string name="sidebar_actions_label">Tasten der Seitenleiste</string>

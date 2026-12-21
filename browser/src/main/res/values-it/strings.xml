@@ -101,11 +101,6 @@
     <string name="preload_favorites_count_label">Numero di schede da precaricare: %d</string>
     <string name="persistent_nav_label">Tasto navigazione persistente</string>
     <string name="persistent_nav_desc">Mantieni il tasto di navigazione sempre visibile (disabilita auto-nascondi)</string>
-    <string name="tab_bar_mode_label">Visibilità barra schede</string>
-    <string name="tab_bar_mode_off">Spenta</string>
-    <string name="tab_bar_mode_auto">Dissolvenza</string>
-    <string name="tab_bar_mode_always">Sempre attiva</string>
-    <string name="tab_bar_mode_desc">Scegli se la barra delle schede deve sparire o restare fissa</string>
     <string name="tab_bar_enable_label">Barra delle schede</string>
     <string name="tab_bar_enable_desc">Abilita una barra orizzontale per le schede aperte direttamente sopra il browser</string>
     <string name="forward_button">Avanti</string>
@@ -680,6 +675,7 @@
     <string name="settings_page_error">Impossibile salvare l\'impostazione.</string>
     <string name="settings_search">Cerca nelle impostazioni</string>
     <string name="settings_search_none">Nessuna impostazione trovata</string>
+    <string name="settings_search_needs">Prima attiva: %s</string>
     <string name="main_dock_label">Sidebar anche in CarWeb</string>
     <string name="main_dock_desc">Mostra in CarWeb la stessa sidebar di CarWebWide. Il tasto rotondo del menu serve allora solo ad aprirla e chiuderla.</string>
     <string name="sidebar_actions_label">Tasti della sidebar</string>

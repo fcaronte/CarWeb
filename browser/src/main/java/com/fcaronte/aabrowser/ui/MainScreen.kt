@@ -533,7 +533,7 @@ fun MainScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (inPip) Modifier else Modifier.statusBarsPadding().navigationBarsPadding())
-                    .then(if (isAutomotive) Modifier.saverTouches() else Modifier)
+                    .saverTouches()
                     .pointerInput(isNavMenuOpen) {
                         awaitPointerEventScope {
                             while (true) {
@@ -625,7 +625,6 @@ fun MainScreen(
                 val tabBarHiddenByUser by TabBarToggle.hidden
                 val isTabBarVisible = !tabBarHiddenByUser && when (tabBarMode) {
                     TabBarMode.OFF -> false
-                    TabBarMode.AUTO_HIDE -> isNavVisible && !isFullScreen
                     TabBarMode.ALWAYS_ON -> !isFullScreen
                 }
 
@@ -1155,7 +1154,8 @@ fun MainScreen(
                     val appOnScreen = VirtualApps.isAppUrl(tabUrl) || tabUrl == HeadUnitState.URL || TabManager.isSideBySideOn() ||
                             (AppSettings.virtualSplitEnabled.value && TabManager.tabs.any { VirtualApps.isAppUrl(it.url) })
                     ScreenSaverOverlay(
-                        automatic = (isAutomotive || SaverSettings.onDevice(context)) && !resumeOnly,
+                        automatic = isAutomotive && !resumeOnly,
+                        onDevice = !isAutomotive && !resumeOnly,
                         blocked = (currentScreen != Screen.Dashboard && currentScreen != Screen.Browser) ||
                                 (currentScreen != Screen.Dashboard && SaverSettings.homeOnly(context, SaverScreen.MAIN)) ||
                                 (currentScreen == Screen.Browser && (isFullScreen || appOnScreen)) ||

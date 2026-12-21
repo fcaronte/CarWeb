@@ -193,7 +193,6 @@ fun NavigationOverlay(
         val topOffset = when (tabBarMode) {
             TabBarMode.OFF -> 0f
             TabBarMode.ALWAYS_ON -> 48.dp.value
-            TabBarMode.AUTO_HIDE -> if (isVisible) 48.dp.value else 0f
         }
 
         val startY = when (baseAlignment) {
@@ -260,7 +259,6 @@ fun NavigationOverlay(
             val dockTop = when (tabBarMode) {
                 TabBarMode.OFF -> 0.dp
                 TabBarMode.ALWAYS_ON -> 48.dp
-                TabBarMode.AUTO_HIDE -> if (isVisible) 48.dp else 0.dp
             }
             MainDock(
                 actions = SidebarAction.inDock(SidebarAction.forHost(sidebarActions, SidebarHost.MAIN), onSwapPages != null),

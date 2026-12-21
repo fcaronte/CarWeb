@@ -100,11 +100,6 @@
     <string name="preload_favorites_count_label">Nombre d\'onglets à précharger : %d</string>
     <string name="persistent_nav_label">Bouton de navigation persistant</string>
     <string name="persistent_nav_desc">Garder le bouton de navigation toujours visible (désactiver le masquage automatique)</string>
-    <string name="tab_bar_mode_label">Visibilité de la barre d\'onglets</string>
-    <string name="tab_bar_mode_off">Désactivé</string>
-    <string name="tab_bar_mode_auto">Masquage auto</string>
-    <string name="tab_bar_mode_always">Toujours actif</string>
-    <string name="tab_bar_mode_desc">Choisir si la barre d\'onglets horizontale doit être masquée ou fixe</string>
     <string name="tab_bar_enable_label">Barre d\'onglets</string>
     <string name="tab_bar_enable_desc">Activer une barre horizontale pour les onglets ouverts directement au-dessus du navigateur</string>
     <string name="forward_button">Suivant</string>
@@ -722,6 +717,7 @@
     <string name="settings_page_error">Impossible d\'enregistrer le réglage.</string>
     <string name="settings_search">Rechercher dans les paramètres</string>
     <string name="settings_search_none">Aucun paramètre trouvé</string>
+    <string name="settings_search_needs">Activez d’abord : %s</string>
     <string name="main_dock_label">Barre latérale dans CarWeb</string>
     <string name="main_dock_desc">Affiche dans CarWeb la même barre latérale que CarWebWide. Le bouton rond du menu sert alors seulement à l\'ouvrir et la fermer.</string>
     <string name="sidebar_actions_label">Boutons de la barre latérale</string>

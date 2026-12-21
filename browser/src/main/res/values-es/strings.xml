@@ -100,11 +100,6 @@
     <string name="preload_favorites_count_label">Número de pestañas a precargar: %d</string>
     <string name="persistent_nav_label">Botón de navegación persistente</string>
     <string name="persistent_nav_desc">Mantener el botón de navegación siempre visible (desactivar ocultación automática)</string>
-    <string name="tab_bar_mode_label">Visibilidad de la barra de pestañas</string>
-    <string name="tab_bar_mode_off">Desactivado</string>
-    <string name="tab_bar_mode_auto">Ocultar automáticamente</string>
-    <string name="tab_bar_mode_always">Siempre activo</string>
-    <string name="tab_bar_mode_desc">Elija si la barra de pestañas horizontal debe ocultarse o fijarse</string>
     <string name="tab_bar_enable_label">Barra de pestañas</string>
     <string name="tab_bar_enable_desc">Habilitar una barra horizontal para pestañas abiertas directamente encima del navegador</string>
     <string name="forward_button">Adelante</string>
@@ -722,6 +717,7 @@
     <string name="settings_page_error">No se pudo guardar el ajuste.</string>
     <string name="settings_search">Buscar en los ajustes</string>
     <string name="settings_search_none">No se ha encontrado ningún ajuste</string>
+    <string name="settings_search_needs">Activa primero: %s</string>
     <string name="main_dock_label">Barra lateral en CarWeb</string>
     <string name="main_dock_desc">Muestra en CarWeb la misma barra lateral que CarWebWide. El botón redondo del menú solo la abre y la cierra.</string>
     <string name="sidebar_actions_label">Botones de la barra lateral</string>

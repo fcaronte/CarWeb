@@ -100,11 +100,6 @@
     <string name="preload_favorites_count_label">عدد علامات التبويب المراد تحميلها مسبقاً: %d</string>
     <string name="persistent_nav_label">زر التنقل الدائم</string>
     <string name="persistent_nav_desc">إبقاء زر التنقل مرئياً دائماً (تعطيل الإخفاء التلقائي)</string>
-    <string name="tab_bar_mode_label">رؤية شريط علامات التبويب</string>
-    <string name="tab_bar_mode_off">إيقاف</string>
-    <string name="tab_bar_mode_auto">إخفاء تلقائي</string>
-    <string name="tab_bar_mode_always">دائم التشغيل</string>
-    <string name="tab_bar_mode_desc">اختر ما إذا كان شريط علامات التبويب الأفقي مخفياً أو مثبتاً</string>
     <string name="tab_bar_enable_label">شريط علامات التبويب</string>
     <string name="tab_bar_enable_desc">تمكين شريط أفقي لعلامات التبويب المفتوحة مباشرة فوق المتصفح</string>
     <string name="forward_button">إمام</string>
@@ -725,6 +720,7 @@
     <string name="settings_page_error">تعذّر حفظ الإعداد.</string>
     <string name="settings_search">البحث في الإعدادات</string>
     <string name="settings_search_none">لم يتم العثور على أي إعداد</string>
+    <string name="settings_search_needs">فعّل أولًا: %s</string>
     <string name="main_dock_label">الشريط الجانبي في CarWeb</string>
     <string name="main_dock_desc">يعرض في CarWeb الشريط الجانبي نفسه الموجود في CarWebWide. يصبح زر القائمة الدائري مخصصًا لفتحه وإغلاقه فقط.</string>
     <string name="sidebar_actions_label">أزرار الشريط الجانبي</string>

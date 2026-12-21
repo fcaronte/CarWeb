@@ -148,8 +148,26 @@ test('la ricerca ignora maiuscole e accenti', () => {
     assert.deepEqual(labels('CITTA'), ['Modalità città']);
 });
 
-test('trova anche le voci di una scelta, non le righe nascoste', () => {
+test('trova anche le voci di una scelta, non le righe che nessuna riga può accendere', () => {
     assert.deepEqual(labels('google'), ['Motore di ricerca']);
+});
+
+test('una riga nascosta da un\'altra opzione si trova, e dice cosa accendere prima', () => {
+    const hidden = [{ id: 's', title: 'Diretta', cards: [{ rows: [
+        { type: 'switch', key: 'direct_mode', label: 'Modalità diretta' },
+        { type: 'switch', label: 'Lettura messaggi', showIf: [{ k: 'direct_mode', eq: '1' }] },
+        { type: 'group', id: 'g', label: 'Avanzate', showIf: [{ k: 'direct_mode', eq: '1' }], rows: [
+            { type: 'switch', label: 'Codec', showIf: [{ k: 'dev', eq: '1' }] },
+            { type: 'switch', key: 'dev', label: 'Sviluppo' },
+        ] },
+    ] }] }];
+    const rows = (values, query) => search(hidden, values, {}, query).flatMap((s) => s.cards.flatMap((c) => c.rows));
+    const off = rows({ direct_mode: '0', dev: '0' }, 'lettura');
+    assert.equal(off.length, 1);
+    assert.deepEqual(off[0].needs, ['Modalità diretta']);
+    assert.equal(rows({ direct_mode: '1' }, 'lettura')[0].needs, undefined);
+    // dentro un gruppo nascosto: servono entrambe, la riga del gruppo e la sua
+    assert.deepEqual(rows({ direct_mode: '0', dev: '0' }, 'codec')[0].needs, ['Modalità diretta', 'Sviluppo']);
 });
 
 test('il nome di una sezione porta tutte le sue righe', () => {

@@ -438,14 +438,6 @@ internal object SettingsSchema {
             Card(
                 listOf(
                     Switch("tab_bar_enabled", R.string.tab_bar_enable_label, R.string.tab_bar_enable_desc),
-                    Choice(
-                        "tab_bar_mode", R.string.tab_bar_mode_label,
-                        options = listOf(
-                            Option("AUTO_HIDE", R.string.tab_bar_mode_auto),
-                            Option("ALWAYS_ON", R.string.tab_bar_mode_always)
-                        ),
-                        buttons = true, showIf = listOf(on("tab_bar_enabled"))
-                    ),
                 )
             ),
             // Quali pulsanti a destra della barra delle schede, in che ordine e quanti se ne vedono insieme

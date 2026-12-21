@@ -37,7 +37,7 @@ enum class FABBehavior {
 }
 
 enum class TabBarMode {
-    OFF, AUTO_HIDE, ALWAYS_ON
+    OFF, ALWAYS_ON
 }
 
 enum class SearchEngine(val baseUrlRes: Int, val homeUrlRes: Int) {
@@ -460,9 +460,9 @@ object AppSettings {
         _splitStartScope.value = prefs.getString("split_start_scope", "direct") ?: "direct"
         _nowPlayingBar.value = prefs.getString("now_playing_bar", "direct") ?: "direct"
         _persistentNavigation.value = prefs.getBoolean("persistent_navigation", false)
-        _tabBarMode.value = TabBarMode.valueOf(
-            prefs.getString("tab_bar_mode", TabBarMode.OFF.name) ?: TabBarMode.OFF.name
-        )
+        // La dissolvenza (AUTO_HIDE) non c'è più (21/12/2026): chi l'aveva, o un backup di prima, ha la barra fissa
+        _tabBarMode.value = TabBarMode.entries.firstOrNull { it.name == prefs.getString("tab_bar_mode", null) }
+            ?: if (prefs.getString("tab_bar_mode", null) == "AUTO_HIDE") TabBarMode.ALWAYS_ON else TabBarMode.OFF
         _tabBarActions.value = TabBarAction.parse(prefs.getString("tab_bar_actions", null))
         _tabBarVisibleCount.intValue = prefs.getInt("tab_bar_visible", TabBarAction.MAX_VISIBLE).coerceIn(1, TabBarAction.MAX_VISIBLE)
         _virtualStandby.value = prefs.getBoolean("virtual_standby", true)

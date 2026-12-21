@@ -100,11 +100,6 @@
     <string name="preload_favorites_count_label">Количество вкладок для предзагрузки: %d</string>
     <string name="persistent_nav_label">Постоянная кнопка навигации</string>
     <string name="persistent_nav_desc">Держать кнопку навигации всегда видимой (отключить автоскрытие)</string>
-    <string name="tab_bar_mode_label">Видимость панели вкладок</string>
-    <string name="tab_bar_mode_off">Выкл</string>
-    <string name="tab_bar_mode_auto">Автоскрытие</string>
-    <string name="tab_bar_mode_always">Всегда вкл</string>
-    <string name="tab_bar_mode_desc">Выберите, должна ли панель вкладок скрываться или быть фиксированной</string>
     <string name="tab_bar_enable_label">Панель вкладок</string>
     <string name="tab_bar_enable_desc">Включить горизонтальную панель открытых вкладок прямо над браузером</string>
     <string name="forward_button">Вперед</string>
@@ -723,6 +718,7 @@
     <string name="settings_page_error">Не удалось сохранить настройку.</string>
     <string name="settings_search">Поиск в настройках</string>
     <string name="settings_search_none">Настройки не найдены</string>
+    <string name="settings_search_needs">Сначала включите: %s</string>
     <string name="main_dock_label">Боковая панель в CarWeb</string>
     <string name="main_dock_desc">Показывает в CarWeb ту же боковую панель, что и в CarWebWide. Круглая кнопка меню тогда только открывает и закрывает её.</string>
     <string name="sidebar_actions_label">Кнопки боковой панели</string>

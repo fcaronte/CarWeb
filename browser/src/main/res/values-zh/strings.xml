@@ -100,11 +100,6 @@
     <string name="preload_favorites_count_label">预加载标签页数量：%d</string>
     <string name="persistent_nav_label">常驻导航按钮</string>
     <string name="persistent_nav_desc">保持导航按钮始终可见（禁用自动隐藏）</string>
-    <string name="tab_bar_mode_label">标签栏可见性</string>
-    <string name="tab_bar_mode_off">关闭</string>
-    <string name="tab_bar_mode_auto">自动隐藏</string>
-    <string name="tab_bar_mode_always">始终显示</string>
-    <string name="tab_bar_mode_desc">选择水平标签栏应隐藏还是固定</string>
     <string name="tab_bar_enable_label">标签栏</string>
     <string name="tab_bar_enable_desc">在浏览器正上方启用打开标签页的水平栏</string>
     <string name="forward_button">前进</string>
@@ -720,6 +715,7 @@
     <string name="settings_page_error">无法保存该设置。</string>
     <string name="settings_search">搜索设置</string>
     <string name="settings_search_none">未找到相关设置</string>
+    <string name="settings_search_needs">请先开启：%s</string>
     <string name="main_dock_label">CarWeb 中的侧边栏</string>
     <string name="main_dock_desc">在 CarWeb 中显示与 CarWebWide 相同的侧边栏，此时圆形菜单按钮只用于打开和关闭它。</string>
     <string name="sidebar_actions_label">侧边栏按钮</string>

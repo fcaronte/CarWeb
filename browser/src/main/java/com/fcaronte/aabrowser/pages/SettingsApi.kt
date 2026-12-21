@@ -321,17 +321,13 @@ object SettingsApi {
                 // Già acceso (anche "sempre visibile"): non si cambia la scelta fatta
                 // Accendendola, «Nuova scheda apre la home» si accende con lei (21/12/2026, richiesta dell'utente): si può poi spegnere
                 if (on && AppSettings.tabBarMode.value == TabBarMode.OFF) {
-                    AppSettings.setTabBarMode(c, TabBarMode.AUTO_HIDE)
+                    AppSettings.setTabBarMode(c, TabBarMode.ALWAYS_ON)
                     AppSettings.setOpenDashboardOnNewTab(c, true)
                 }
                 if (!on) AppSettings.setTabBarMode(c, TabBarMode.OFF)
                 OK
             }
         })
-        pick("tab_bar_mode", { AppSettings.tabBarMode.value.name }) { c, v ->
-            val mode = listOf(TabBarMode.AUTO_HIDE, TabBarMode.ALWAYS_ON).firstOrNull { it.name == v }
-            mode?.let { AppSettings.setTabBarMode(c, it) } != null
-        }
         pick("tab_bar_actions", { TabBarAction.serialize(AppSettings.tabBarActions.value) }) { c, v ->
             AppSettings.setTabBarActions(c, TabBarAction.parse(v))
             true
@@ -866,6 +862,7 @@ object SettingsApi {
         .put("searchApps", app.getString(R.string.phone_apps_search))
         .put("cancel", app.getString(android.R.string.cancel))
         .put("searchNone", app.getString(R.string.settings_search_none))
+        .put("needsFirst", app.getString(R.string.settings_search_needs))
         .put("up", app.getString(R.string.tab_bar_action_up))
         .put("down", app.getString(R.string.tab_bar_action_down))
         .put("mainOnly", app.getString(R.string.sidebar_action_main_only))
