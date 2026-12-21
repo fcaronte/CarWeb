@@ -106,6 +106,12 @@ interface IVirtualDisplayService {
     String openMapsLink(int displayId, String link) = 30;
 
     /**
+     * «Chiedi a <app> …»: avvia sul display l'app [packageName] con la domanda, nel modo che accetta: testo condiviso
+     * (ACTION_SEND), poi ricerca (ACTION_SEARCH); se non ne accetta nessuno la apre soltanto. "OK (sent|search|opened)".
+     */
+    String askApp(int displayId, String packageName, String text) = 36;
+
+    /**
      * Riconnette i profili vivavoce e musica di un dispositivo Bluetooth già accoppiato (indirizzo MAC): usato dopo
      * che la modalità diretta libera il Bluetooth dell'autoradio aftermarket, per ridare subito le chiamate al
      * Bluetooth vero dell'auto. BluetoothHeadset.connect()/BluetoothA2dp.connect() sono nascosti e chiedono

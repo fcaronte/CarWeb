@@ -958,6 +958,12 @@
     <string name="wide_sidebar_light">Hell</string>
     <string name="wide_sidebar_dark">Dunkel</string>
     <string name="saver_title">Bildschirmschoner</string>
+    <string name="saver_desc">Auf den Fahrzeugbildschirmen (Android Auto und Direktmodus), nicht auf dem Telefon. Fotos, Videos und Adressen sind überall gleich.</string>
+    <string name="saver_scope_label">Aktiv auf</string>
+    <string name="saver_scope_desc">Wähle, wo der Bildschirmschoner läuft. Die Einstellungen gelten für beide.</string>
+    <string name="saver_scope_both">Beide</string>
+    <string name="saver_scope_main">CarWeb (Main)</string>
+    <string name="saver_scope_wide">CarWebWide</string>
     <string name="saver_type_label">Bildschirmschoner</string>
     <string name="saver_type_off">Aus</string>
     <string name="saver_type_dark">Dunkler Bildschirm</string>
@@ -1000,8 +1006,6 @@
     <string name="saver_files_copying">Dateien werden kopiert…</string>
     <string name="saver_files_added">Hinzugefügt: %1$d</string>
     <string name="saver_files_skipped">Nicht hinzugefügt: %1$d (höchstens %2$d Dateien, Videos bis 200 MB)</string>
-    <string name="saver_main_desc">Auf dem Autobildschirm (Android Auto und Direktmodus), nicht auf dem Handy. Fotos, Videos und Adressen gelten auch für CarWebWide.</string>
-    <string name="saver_wide_desc">Fotos, Videos und Adressen gelten auch für CarWeb.</string>
     <string name="saver_fit_label">An den Bildschirm anpassen</string>
     <string name="saver_fit_auto">Automatisch</string>
     <string name="vapp_audio_focus">Anderen Ton stoppen, wenn eine App spielt</string>
@@ -1009,4 +1013,12 @@
     <string name="vapp_playing">App-Wiedergabe</string>
     <string name="vapp_solo_audio">Anderen Ton stoppen</string>
     <string name="player_restarting">CarWeb startet neu, damit der Player im Auto erscheint</string>
+    <string name="saver_music_label">Laufende Musik anzeigen</string>
+    <string name="saver_music_desc">Titel, Interpret und App dessen, was auf dem Telefon läuft (braucht Benachrichtigungszugriff).</string>
+    <string name="voice_app_opened">Öffne %s</string>
+    <string name="voice_app_asked">Frage %s</string>
+    <string name="voice_volume">Lautstärke %d%%</string>
+    <string name="voice_say_time">Es ist %s</string>
+    <string name="voice_say_weather">%1$d Grad, %2$s</string>
+    <string name="voice_say_weather_none">Ich sehe das Wetter nicht: in den Einstellungen einschalten</string>
 </resources>

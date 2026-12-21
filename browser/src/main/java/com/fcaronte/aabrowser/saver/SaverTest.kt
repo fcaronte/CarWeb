@@ -15,5 +15,10 @@ object SaverTest {
     fun unregister(screen: SaverScreen, start: () -> Boolean) { listeners[screen]?.remove(start) }
 
     /** Falso se quella schermata non è aperta. */
-    fun start(screen: SaverScreen): Boolean = listeners[screen].orEmpty().map { it() }.any { it }
+    fun start(screen: SaverScreen): Boolean {
+        val answers = listeners[screen].orEmpty().map { it() }
+        // Nel registro dell'utente non restava traccia del tasto «Prova»: quante copie c'erano e quante hanno risposto
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i("Saver", "test ${screen.name}: ${answers.size} screens registered, ${answers.count { it }} started")
+        return answers.any { it }
+    }
 }

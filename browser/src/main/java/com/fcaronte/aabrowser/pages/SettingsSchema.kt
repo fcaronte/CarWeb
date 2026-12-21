@@ -168,7 +168,7 @@ internal object SettingsSchema {
 
     /** Le impostazioni, nell'ordine in cui si mostrano. [debug]: la build di prova ha anche la scelta per provare gli aggiornamenti. */
     fun sections(debug: Boolean): List<Section> = listOfNotNull(
-        app(), mirroring(), wide(), passenger(), phone(), direct(debug), media(), web(), more(debug)
+        app(), mirroring(), wide(), saver(), passenger(), phone(), direct(debug), media(), web(), more(debug)
     )
 
     // Android Auto vero dentro CarWeb (solo build di prova): le sue scelte, chiuse in fondo alla modalità diretta. Funziona dalla
@@ -512,7 +512,7 @@ internal object SettingsSchema {
                     )
                 )
             ),
-        ) + saverCards("main", R.string.saver_main_desc)
+        )
     )
 
     // Quello che prima stava nella home della Wide: la dimensione della sidebar e il video a schermo intero
@@ -534,34 +534,40 @@ internal object SettingsSchema {
                     ),
                 )
             )
-        ) + saverCards("wide", R.string.saver_wide_desc)
+        )
     )
 
-    // Il salvaschermo di una schermata dell'auto, nella sua sezione. Le foto, i video e gli indirizzi sono in comune: i loro
-    // pulsanti compaiono in ognuna, quando lì è scelto quel tipo
-    // Un gruppo che si apre e si chiude (chiuso dice solo che salvaschermo c'è); dentro, anche gli elenchi dei file e degli
-    // indirizzi sono gruppi, che non restano aperti
-    private fun saverCards(screen: String, desc: Int): List<Card> {
-        val type = "saver_${screen}_type"
-        val file = "saver_${screen}_file"
+    // Il salvaschermo, una sezione sola per la Main e la Wide (stesse scelte; «Attivo su» dice dove). Gli elenchi dei file e
+    // degli indirizzi sono gruppi che si aprono e si chiudono, chiusi di serie
+    private fun saver(): Section {
+        val type = "saver_type"
+        val file = "saver_file"
         val active = listOf(Cond(type, ne = "off"))
         val media = listOf(eq(type, "media"))
         // Gira da solo: tutti i file, o tutti gli indirizzi (una condizione a parte: le condizioni di una riga sono in «e»)
-        val rotating = listOf(on("saver_${screen}_rotating"))
+        val rotating = listOf(on("saver_rotating"))
         val rows = listOf(
             Choice(
-                type, R.string.saver_type_label,
+                type, R.string.saver_type_label, desc = R.string.saver_desc,
                 options = listOf(
                     Option("off", R.string.saver_type_off), Option("dark", R.string.saver_type_dark),
                     Option("media", R.string.saver_type_media), Option("url", R.string.saver_type_url),
                 )
             ),
             Choice(
-                "saver_${screen}_url", R.string.saver_file_label, optionsData = "saver_url_options",
+                "saver_scope", R.string.saver_scope_label, desc = R.string.saver_scope_desc,
+                options = listOf(
+                    Option("both", R.string.saver_scope_both), Option("main", R.string.saver_scope_main),
+                    Option("wide", R.string.saver_scope_wide),
+                ),
+                showIf = active
+            ),
+            Choice(
+                "saver_url", R.string.saver_file_label, optionsData = "saver_url_options",
                 showIf = listOf(eq(type, "url"), on("saver_has_url_choice"))
             ),
             Group(
-                "saver_${screen}_urls", R.string.saver_url_list, R.string.saver_url_desc,
+                "saver_urls", R.string.saver_url_list, R.string.saver_url_desc,
                 R.string.saver_url_count, "saver_urls_count",
                 listOf(
                     Buttons(buttons = listOf(Btn(R.string.saver_url_add, nat = "saver_url", notPhone = R.string.not_available_in_car))),
@@ -570,7 +576,7 @@ internal object SettingsSchema {
                 showIf = listOf(eq(type, "url"))
             ),
             Group(
-                "saver_${screen}_files", R.string.saver_files_label, R.string.saver_files_desc,
+                "saver_files", R.string.saver_files_label, R.string.saver_files_desc,
                 R.string.saver_summary, "saver_files_info",
                 listOf(
                     Buttons(
@@ -585,21 +591,22 @@ internal object SettingsSchema {
             ),
             Choice(file, R.string.saver_file_label, optionsData = "saver_file_options", showIf = media + on("saver_has_choice")),
             Choice(
-                "saver_${screen}_interval", R.string.saver_interval_label,
+                "saver_interval", R.string.saver_interval_label,
                 options = SaverSettings.INTERVALS.map { Option(it.toString(), text = if (it < 60) "$it s" else "${it / 60} min") },
                 buttons = true, showIf = rotating
             ),
-            Switch("saver_${screen}_shuffle", R.string.saver_shuffle_label, showIf = rotating),
-            Switch("saver_${screen}_home_only", R.string.saver_home_only_label, R.string.saver_home_only_desc, showIf = active),
-            Buttons(buttons = listOf(Btn(R.string.saver_test, act = "saver_test_$screen")), showIf = active),
-            Switch("saver_${screen}_sound", R.string.saver_sound_label, R.string.saver_sound_desc, showIf = listOf(Cond(type, ne = "off"), Cond(type, ne = "dark"))),
+            Switch("saver_shuffle", R.string.saver_shuffle_label, showIf = rotating),
+            Switch("saver_home_only", R.string.saver_home_only_label, R.string.saver_home_only_desc, showIf = active),
+            Buttons(buttons = listOf(Btn(R.string.saver_test, act = "saver_test")), showIf = active),
+            Switch("saver_sound", R.string.saver_sound_label, R.string.saver_sound_desc, showIf = listOf(Cond(type, ne = "off"), Cond(type, ne = "dark"))),
+            Switch("saver_music", R.string.saver_music_label, R.string.saver_music_desc, showIf = active),
             Choice(
-                "saver_${screen}_delay", R.string.saver_delay_label,
+                "saver_delay", R.string.saver_delay_label,
                 options = SaverSettings.DELAYS.map { Option(it.toString(), text = if (it < 60) "$it s" else "${it / 60} min") },
                 showIf = active
             ),
             Choice(
-                "saver_${screen}_fit", R.string.saver_fit_label,
+                "saver_fit", R.string.saver_fit_label,
                 options = listOf(
                     Option("auto", R.string.saver_fit_auto), Option("contain", R.string.video_fit),
                     Option("cover", R.string.video_fill), Option("fill", R.string.video_stretch),
@@ -607,7 +614,7 @@ internal object SettingsSchema {
                 showIf = active + Cond(type, ne = "dark")
             ),
             Choice(
-                "saver_${screen}_info", R.string.saver_info_label,
+                "saver_info", R.string.saver_info_label,
                 options = listOf(
                     Option("none", R.string.saver_info_none), Option("time", R.string.saver_info_time),
                     Option("date", R.string.saver_info_date), Option("weather", R.string.saver_info_weather),
@@ -615,8 +622,7 @@ internal object SettingsSchema {
                 showIf = active
             ),
         )
-        val summary = "saver_${screen}_summary"
-        return listOf(Card(listOf(Group("saver_$screen", R.string.saver_title, desc, R.string.saver_summary, summary, rows))))
+        return Section("saver", R.string.saver_title, listOf(Card(rows)))
     }
 
     // In movimento l'app va solo con la modalità passeggero, e la tastiera dell'app sostituisce quella di Android Auto: si

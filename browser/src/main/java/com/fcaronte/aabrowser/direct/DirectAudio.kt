@@ -222,6 +222,7 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
                 val delay = com.fcaronte.aabrowser.settings.AppSettings.directAvOffsetMs.value.coerceAtLeast(0).toLong()
                 if (hasSound(data, chunk)) {
                     lastSound = now
+                    lastSoundAt = android.os.SystemClock.elapsedRealtime()
                     if (!open) {
                         sources.start(feed, feed.kind)
                         feed.channel.startPlayback()
@@ -276,6 +277,14 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
         private val RETRY_WAITS_MS = longArrayOf(2_000, 4_000, 8_000, 15_000, 30_000, 60_000)
         private const val REPORT_NS = 20_000_000_000L
         private const val MAX_REPORTS = 6
+
+        /** Quando (elapsedRealtime) l'ultimo suono è andato all'auto: alla fine della sessione dice se il telefono la stava suonando. */
+        @Volatile
+        var lastSoundAt = 0L
+
+        fun feedingCar(): Boolean = android.os.SystemClock.elapsedRealtime() - lastSoundAt < FEEDING_MS
+
+        private const val FEEDING_MS = 4_000L
 
         /** L'audio del collegamento diretto di ora (null senza). */
         @Volatile

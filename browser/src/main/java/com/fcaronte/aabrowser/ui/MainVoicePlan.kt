@@ -56,13 +56,19 @@ internal class MainVoiceHost(
 internal fun runMainVoiceCommand(command: VoiceCommands.Command, host: MainVoiceHost) = with(host) {
     val currentUrl = TabManager.activeTab?.url?.takeIf { currentScreen == Screen.Browser }
     val searchBase = localizedContext.getString(AppSettings.effectiveSearchEngine.baseUrlRes)
-    val plan = VoiceCommands.plan(
+    val planned = VoiceCommands.plan(
         command,
         currentUrl,
         favoritesViewModel.favorites.toList(),
         webSearchUrl = { query -> UrlUtils.normalizeInput(query, searchBase) },
         playerOwned = MediaFocusManager.getActiveSource() != null
     )
+    // Un'app del telefono («apri …», «chiedi a …»): se non c'è o manca Shizuku si fa il ripiego
+    var app: com.fcaronte.aabrowser.voice.VoiceApps.Match? = null
+    val plan = if (planned is VoiceCommands.Plan.App) {
+        app = com.fcaronte.aabrowser.voice.VoiceApps.resolve(context, planned)
+        if (app != null) planned else planned.fallback ?: VoiceCommands.Plan.Home
+    } else planned
     AppLog.d(VoiceCommandRouter.DEBUG_TAG, "Main executes $command -> ${plan::class.simpleName}")
     android.util.Log.i("VoiceCommand", "Main runs ${command::class.simpleName} -> ${plan::class.simpleName}, state=${lifecycleOwner.lifecycle.currentState}")
     // Con la Main dietro (tasto 🎤 del player, doppio tocco su ⏮, assistente) l'interfaccia è ferma e la pagina
@@ -161,11 +167,34 @@ internal fun runMainVoiceCommand(command: VoiceCommands.Command, host: MainVoice
             MediaVoice.message(localizedContext, plan)?.let { feedbackMessage = it }
         }
 
+        is VoiceCommands.Plan.Volume -> feedbackMessage = com.fcaronte.aabrowser.voice.VoiceExtras.volume(context, plan.up)
+        is VoiceCommands.Plan.Say -> com.fcaronte.aabrowser.voice.VoiceExtras.say(context, plan.what) { feedbackMessage = it }
+        is VoiceCommands.Plan.App -> app?.let { match ->
+            openPhoneApp(context, match)
+            currentScreen = Screen.Browser
+            feedbackMessage = localizedContext.getString(
+                if (match.text == null) R.string.voice_app_opened else R.string.voice_app_asked, match.label
+            )
+        }
+
         VoiceCommands.Plan.Reload -> if (currentScreen == Screen.Browser) reloadPage()
         VoiceCommands.Plan.Home -> currentScreen = Screen.Dashboard
         is VoiceCommands.Plan.Player -> CarMediaService.sendPlayerCommand(plan.action)
     }
     onInteraction()
+}
+
+/** Un'app del telefono in una scheda, sul display virtuale; con una domanda la prova a passare all'app (ricerca o testo condiviso). */
+private fun openPhoneApp(context: Context, match: com.fcaronte.aabrowser.voice.VoiceApps.Match) {
+    val url = VirtualApps.urlFor(match.packageName)
+    val index = TabManager.findTabIndexByUrlOrHost(url)
+    val session = if (index == -1) null else VirtualApps.sessionOf(TabManager.tabs[index].id)
+    val link = match.text?.let { VirtualApps.askLink(it) }
+    if (link != null) {
+        if (session == null) VirtualApps.setPendingLink(match.packageName, link) else session.pendingLink = link
+    }
+    if (index == -1) TabManager.addTab(url = url, title = match.label, setActive = true) else TabManager.switchTab(index)
+    if (link != null) session?.bringToFront()
 }
 
 /** Apre l'app di navigazione in una scheda, sul display virtuale, con la destinazione. False senza Shizuku o senza l'app. */

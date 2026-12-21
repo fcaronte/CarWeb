@@ -957,6 +957,12 @@
     <string name="wide_sidebar_light">浅色</string>
     <string name="wide_sidebar_dark">深色</string>
     <string name="saver_title">屏幕保护</string>
+    <string name="saver_desc">用于车载屏幕（Android Auto 和直连模式），不用于手机。照片、视频和地址在各处相同。</string>
+    <string name="saver_scope_label">启用于</string>
+    <string name="saver_scope_desc">选择屏保在哪里运行。两者的设置相同。</string>
+    <string name="saver_scope_both">两者</string>
+    <string name="saver_scope_main">CarWeb (Main)</string>
+    <string name="saver_scope_wide">CarWebWide</string>
     <string name="saver_type_label">屏幕保护</string>
     <string name="saver_type_off">关闭</string>
     <string name="saver_type_dark">深色屏幕</string>
@@ -999,8 +1005,6 @@
     <string name="saver_files_copying">正在复制文件…</string>
     <string name="saver_files_added">已添加：%1$d</string>
     <string name="saver_files_skipped">未添加：%1$d（最多 %2$d 个文件，视频不超过 200 MB）</string>
-    <string name="saver_main_desc">在车机屏幕上（Android Auto 和直连模式），不在手机上。照片、视频和网址与 CarWebWide 共用。</string>
-    <string name="saver_wide_desc">照片、视频和网址与 CarWeb 共用。</string>
     <string name="saver_fit_label">屏幕适配</string>
     <string name="saver_fit_auto">自动</string>
     <string name="vapp_audio_focus">应用播放时停止其他声音</string>
@@ -1008,4 +1012,12 @@
     <string name="vapp_playing">应用播放中</string>
     <string name="vapp_solo_audio">停止其他声音</string>
     <string name="player_restarting">CarWeb 正在重启，以便在车上显示播放器</string>
+    <string name="saver_music_label">显示正在播放的音乐</string>
+    <string name="saver_music_desc">显示手机上正在播放内容的标题、艺术家和应用（需要通知访问权限）。</string>
+    <string name="voice_app_opened">正在打开 %s</string>
+    <string name="voice_app_asked">正在询问 %s</string>
+    <string name="voice_volume">音量 %d%%</string>
+    <string name="voice_say_time">现在是 %s</string>
+    <string name="voice_say_weather">%1$d 度，%2$s</string>
+    <string name="voice_say_weather_none">看不到天气：请在设置中开启</string>
 </resources>

@@ -959,6 +959,12 @@
     <string name="wide_sidebar_light">Claro</string>
     <string name="wide_sidebar_dark">Escuro</string>
     <string name="saver_title">Proteção de tela</string>
+    <string name="saver_desc">Nos ecrãs do carro (Android Auto e modo direto), não no telemóvel. Fotos, vídeos e endereços são os mesmos em todo o lado.</string>
+    <string name="saver_scope_label">Ativo em</string>
+    <string name="saver_scope_desc">Escolha onde o protetor de ecrã começa. As definições são as mesmas para ambos.</string>
+    <string name="saver_scope_both">Ambos</string>
+    <string name="saver_scope_main">CarWeb (Main)</string>
+    <string name="saver_scope_wide">CarWebWide</string>
     <string name="saver_type_label">Proteção de tela</string>
     <string name="saver_type_off">Desligada</string>
     <string name="saver_type_dark">Tela escura</string>
@@ -1001,8 +1007,6 @@
     <string name="saver_files_copying">Copiando arquivos…</string>
     <string name="saver_files_added">Adicionados: %1$d</string>
     <string name="saver_files_skipped">Não adicionados: %1$d (limite de %2$d arquivos, vídeos até 200 MB)</string>
-    <string name="saver_main_desc">Na tela do carro (Android Auto e modo direto), não no telefone. Fotos, vídeos e endereços são compartilhados com o CarWebWide.</string>
-    <string name="saver_wide_desc">Fotos, vídeos e endereços são compartilhados com o CarWeb.</string>
     <string name="saver_fit_label">Ajuste à tela</string>
     <string name="saver_fit_auto">Automático</string>
     <string name="vapp_audio_focus">Parar o outro áudio quando um app tocar</string>
@@ -1010,4 +1014,12 @@
     <string name="vapp_playing">Reproduzindo de um app</string>
     <string name="vapp_solo_audio">Parar o outro áudio</string>
     <string name="player_restarting">O CarWeb está a reiniciar para o leitor aparecer no carro</string>
+    <string name="saver_music_label">Mostrar a música em reprodução</string>
+    <string name="saver_music_desc">Título, artista e app do que toca no telemóvel (precisa de acesso às notificações).</string>
+    <string name="voice_app_opened">A abrir %s</string>
+    <string name="voice_app_asked">A perguntar a %s</string>
+    <string name="voice_volume">Volume %d%%</string>
+    <string name="voice_say_time">São %s</string>
+    <string name="voice_say_weather">%1$d graus, %2$s</string>
+    <string name="voice_say_weather_none">Não vejo o tempo: ativa-o nas definições</string>
 </resources>

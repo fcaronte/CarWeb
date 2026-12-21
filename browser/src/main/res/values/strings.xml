@@ -968,6 +968,12 @@
     <string name="wide_sidebar_light">Light</string>
     <string name="wide_sidebar_dark">Dark</string>
     <string name="saver_title">Screensaver</string>
+    <string name="saver_desc">On the car screens (Android Auto and direct mode), not on the phone. Photos, videos and addresses are the same everywhere.</string>
+    <string name="saver_scope_label">Active on</string>
+    <string name="saver_scope_desc">Choose where the screen saver runs. The settings are the same for both.</string>
+    <string name="saver_scope_both">Both</string>
+    <string name="saver_scope_main">CarWeb (Main)</string>
+    <string name="saver_scope_wide">CarWebWide</string>
     <string name="saver_type_label">Screensaver</string>
     <string name="saver_type_off">Off</string>
     <string name="saver_type_dark">Dark screen</string>
@@ -1011,8 +1017,6 @@
     <string name="saver_files_copying">Copying files…</string>
     <string name="saver_files_added">Added: %1$d</string>
     <string name="saver_files_skipped">Not added: %1$d (limit %2$d files, videos up to 200 MB)</string>
-    <string name="saver_main_desc">On the car screen (Android Auto and direct mode), not on the phone. Photos, videos and addresses are shared with CarWebWide.</string>
-    <string name="saver_wide_desc">Photos, videos and addresses are shared with CarWeb.</string>
     <string name="saver_fit_label">Fit on screen</string>
     <string name="saver_fit_auto">Automatic</string>
     <string name="vapp_audio_focus">Stop other audio when an app plays</string>
@@ -1020,4 +1024,12 @@
     <string name="vapp_playing">Playing from an app</string>
     <string name="vapp_solo_audio">Stop the other audio</string>
     <string name="player_restarting">CarWeb is restarting so the car player appears</string>
+    <string name="saver_music_label">Show the music playing</string>
+    <string name="saver_music_desc">Title, artist and app of what plays on the phone (needs notification access).</string>
+    <string name="voice_app_opened">Opening %s</string>
+    <string name="voice_app_asked">Asking %s</string>
+    <string name="voice_volume">Volume %d%%</string>
+    <string name="voice_say_time">It\'s %s</string>
+    <string name="voice_say_weather">%1$d degrees, %2$s</string>
+    <string name="voice_say_weather_none">I can\'t see the weather: turn it on in Settings</string>
 </resources>

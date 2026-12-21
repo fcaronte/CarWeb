@@ -58,7 +58,14 @@ object VoiceCommands {
         data class Unmatched(val text: String) : Command
         /** Un link condiviso dal telefono con "Condividi su CarWeb" (non è una frase detta). */
         data class OpenLink(val url: String, val label: String? = null) : Command
+        /** «Chiedi a <app> …»: il testo comincia con il nome di un'app del telefono, il resto è la domanda. */
+        data class Ask(val text: String) : Command
+        data class Volume(val up: Boolean) : Command
+        data class Say(val what: SayKind) : Command
     }
+
+    /** Cosa dice a voce CarWeb da solo (senza aprire niente). */
+    enum class SayKind { TIME, WEATHER }
 
     /** Cosa fare, uguale per la Main e la Wide: ognuna poi lo esegue a modo suo. */
     sealed interface Plan {
@@ -78,6 +85,13 @@ object VoiceCommands {
         ) : Plan
         data class Navigate(val destination: String) : Plan
         data class Player(val action: PlayerAction) : Plan
+        /**
+         * Un'app del telefono sullo schermo dell'auto (con Shizuku): [spoken] è il nome detto (per [ask] il nome seguito dalla
+         * domanda). Se non c'è un'app così o manca Shizuku si esegue [fallback].
+         */
+        data class App(val spoken: String, val ask: Boolean, val fallback: Plan? = null) : Plan
+        data class Volume(val up: Boolean) : Plan
+        data class Say(val what: SayKind) : Plan
         /**
          * Una pagina di CarWeb Media (MediaVoice le porta la richiesta). [query] null = solo la pagina, o con [play] quello
          * che aveva in riproduzione; [action]: un tasto del player, quando il player di Android Auto non è di nessuno.
@@ -107,6 +121,8 @@ object VoiceCommands {
     internal enum class Kind {
         // Telefono e messaggi: frasi intere, prima di tutto ("rispondi" non deve diventare una ricerca)
         PHONE_ANSWER, PHONE_HANGUP, PHONE_CALL, MESSAGES_VOICE, MESSAGES_READ, MESSAGES_READ_FROM, MESSAGES_REPLY,
+        // Frasi intere, subito dopo: il volume, l'ora e il meteo a voce, e «chiedi a <app> …»
+        VOLUME_UP, VOLUME_DOWN, SAY_TIME, SAY_WEATHER, ASK_APP,
         BACK, RELOAD, HOME, PAUSE, RESUME, NEXT, PREVIOUS,
         SPOTIFY_PLAY, MUSIC_PLAY, MUSIC_SEARCH, YOUTUBE_PLAY, YOUTUBE_SEARCH,
         RADIO_PLAY, RADIO_SEARCH, TV_PLAY, TV_SEARCH, MEDIA_PLAY, MEDIA_SEARCH, PODCAST_PLAY, PODCAST_SEARCH,
@@ -197,6 +213,11 @@ object VoiceCommands {
         Kind.MESSAGES_READ -> Command.Phone(PhoneAction.READ)
         Kind.MESSAGES_READ_FROM -> Command.Phone(PhoneAction.READ_FROM, q)
         Kind.MESSAGES_REPLY -> Command.Phone(PhoneAction.REPLY, q)
+        Kind.VOLUME_UP -> Command.Volume(true)
+        Kind.VOLUME_DOWN -> Command.Volume(false)
+        Kind.SAY_TIME -> Command.Say(SayKind.TIME)
+        Kind.SAY_WEATHER -> Command.Say(SayKind.WEATHER)
+        Kind.ASK_APP -> Command.Ask(q)
         Kind.BACK -> Command.Back
         Kind.RELOAD -> Command.Reload
         Kind.HOME -> Command.Home
@@ -243,6 +264,9 @@ object VoiceCommands {
         is Command.Search -> mediaSectionOf(currentUrl)?.let { Plan.Media(it, command.query) }
             ?: searchPlan(siteSearchUrl(command.query), command.query)
         is Command.Phone -> Plan.Phone(command.action, command.who)
+        is Command.Volume -> Plan.Volume(command.up)
+        is Command.Say -> Plan.Say(command.what)
+        is Command.Ask -> Plan.App(command.text, ask = true, fallback = Plan.Load(webSearchUrl(command.text), command.text, LoadKind.SEARCH))
         is Command.Unmatched -> unmatchedPlan(command.text, currentUrl, siteSearchUrl)
         is Command.MediaRequest -> Plan.Media(command.section, command.query, command.play)
         is Command.WebSearch -> Plan.Load(webSearchUrl(command.query), command.query, LoadKind.SEARCH)
@@ -268,7 +292,8 @@ object VoiceCommands {
                 address != null -> Plan.Load(address, command.target, LoadKind.PAGE)
                 section != null -> Plan.Media(section)
                 implied != null -> Plan.Media(implied, command.target, play = true, fallback = Command.WebSearch(command.target))
-                else -> searchPlan(siteSearchUrl(command.target), command.target)
+                // Non è un preferito, un indirizzo né una sezione: forse un'app del telefono (con Shizuku), altrimenti la ricerca
+                else -> Plan.App(command.target, ask = false, fallback = searchPlan(siteSearchUrl(command.target), command.target))
             }
         }
         is Command.Navigate -> Plan.Navigate(command.destination)

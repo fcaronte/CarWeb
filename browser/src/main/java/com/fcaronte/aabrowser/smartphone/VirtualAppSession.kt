@@ -331,7 +331,9 @@ class VirtualAppSession(
         }
         val link = pendingLink ?: VirtualApps.takePendingLink(packageName)
         pendingLink = null
-        if (link != null) ShizukuAppBridge.openMapsLink(appContext, id, link, onLaunched)
+        val question = link?.let(VirtualApps::askText)
+        if (question != null) ShizukuAppBridge.askApp(appContext, id, packageName, question, onLaunched)
+        else if (link != null) ShizukuAppBridge.openMapsLink(appContext, id, link, onLaunched)
         else ShizukuAppBridge.launch(appContext, id, component, onLaunched)
     }
 

@@ -15,4 +15,7 @@
     <exclude domain="sharedpref" path="direct_cars.xml" />
     <exclude domain="sharedpref" path="direct_aa.xml" />
     <exclude domain="sharedpref" path="resume_state.xml" />
+    <!-- Quando CarWeb si è riavviato da solo per far comparire il player, e il controllo giornaliero del certificato: di questo telefono -->
+    <exclude domain="sharedpref" path="player_restart.xml" />
+    <exclude domain="sharedpref" path="direct_mode.xml" />
 </full-backup-content>

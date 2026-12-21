@@ -9,6 +9,7 @@
   2. **Modified / Created Files**: List of modified files and their specific role.
   3. **Architectural Decisions**: Technical choices made (e.g., state management, sensor smoothing algorithms).
   4. **Next Steps (TODO)**: Concrete roadmap items for the next session.
+- **Backup Check**: every new preference or preferences file must be checked against the backup/restore (what goes in the export file, what is device-only and excluded): rule in `AGENTS.md`, «Regola: backup e ripristino delle impostazioni».
 - **Agent Initialization**: Every time a new AI agent or session starts, it must first inspect `PROJECT_MEMORY.md` and `CarWeb.md` to resume work seamlessly.
 
 ---

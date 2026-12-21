@@ -966,6 +966,12 @@
     <string name="wide_sidebar_light">فاتح</string>
     <string name="wide_sidebar_dark">داكن</string>
     <string name="saver_title">شاشة التوقف</string>
+    <string name="saver_desc">على شاشات السيارة (أندرويد أوتو والوضع المباشر)، وليس على الهاتف. الصور والفيديوهات والعناوين هي نفسها في كل مكان.</string>
+    <string name="saver_scope_label">مفعّل على</string>
+    <string name="saver_scope_desc">اختر أين يعمل شاشة التوقف. الإعدادات نفسها للاثنين.</string>
+    <string name="saver_scope_both">كلاهما</string>
+    <string name="saver_scope_main">CarWeb (Main)</string>
+    <string name="saver_scope_wide">CarWebWide</string>
     <string name="saver_type_label">شاشة التوقف</string>
     <string name="saver_type_off">متوقفة</string>
     <string name="saver_type_dark">شاشة داكنة</string>
@@ -1008,8 +1014,6 @@
     <string name="saver_files_copying">جارٍ نسخ الملفات…</string>
     <string name="saver_files_added">تمت الإضافة: %1$d</string>
     <string name="saver_files_skipped">لم تتم إضافة: %1$d (الحد %2$d ملفًا، والفيديو حتى 200 ميغابايت)</string>
-    <string name="saver_main_desc">على شاشة السيارة (Android Auto والوضع المباشر)، وليس على الهاتف. الصور والفيديوهات والعناوين مشتركة مع CarWebWide.</string>
-    <string name="saver_wide_desc">الصور والفيديوهات والعناوين مشتركة مع CarWeb.</string>
     <string name="saver_fit_label">الملاءمة مع الشاشة</string>
     <string name="saver_fit_auto">تلقائي</string>
     <string name="vapp_audio_focus">إيقاف الصوت الآخر عند تشغيل تطبيق</string>
@@ -1017,4 +1021,12 @@
     <string name="vapp_playing">التشغيل من تطبيق</string>
     <string name="vapp_solo_audio">إيقاف الصوت الآخر</string>
     <string name="player_restarting">يُعاد تشغيل CarWeb ليظهر المشغّل في السيارة</string>
+    <string name="saver_music_label">عرض الموسيقى قيد التشغيل</string>
+    <string name="saver_music_desc">عنوان وفنان وتطبيق ما يُشغَّل على الهاتف (يتطلب الوصول إلى الإشعارات).</string>
+    <string name="voice_app_opened">جارٍ فتح %s</string>
+    <string name="voice_app_asked">جارٍ سؤال %s</string>
+    <string name="voice_volume">مستوى الصوت %d%%</string>
+    <string name="voice_say_time">الساعة %s</string>
+    <string name="voice_say_weather">%1$d درجة، %2$s</string>
+    <string name="voice_say_weather_none">لا أرى الطقس: فعّله من الإعدادات</string>
 </resources>

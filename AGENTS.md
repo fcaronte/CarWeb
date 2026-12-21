@@ -42,6 +42,16 @@ Comandi:
   lo ripara); usare i tasti multimediali per fermare un'app sul display virtuale (vanno alla sessione attiva, per esempio Spotify);
   chiudere Android Auto da soli con `am force-stop` a sessione in corso (sul Xiaomi si portava via anche CarWeb): resta solo per «Esci».
 
+## Regola: backup e ripristino delle impostazioni (da controllare ogni volta)
+Ogni volta che si aggiunge una **preferenza nuova** o un **file di preferenze nuovo** (`getSharedPreferences`), chiedersi dove va:
+- vale per l'utente e per qualunque telefono (scelte, elenchi) → deve stare nel backup: il file di preferenze nella lista `PREFS` di
+  `settings/BackupRestoreUtils.kt` (le chiavi nuove di un file già in lista ci sono da sole);
+- vale solo per QUESTO telefono (indirizzi Bluetooth, certificati, chiavi, token, orari dell'ultima volta, stato di Android Auto) → fuori da
+  entrambi i backup: se è un file intero, in `BackupRestoreUtils` non lo si mette e lo si esclude in `res/xml/backup_rules.xml` **e**
+  `res/xml/data_extraction_rules.xml` (cloud e device-transfer); se è una chiave dentro un file in lista, in `DEVICE_KEYS` di `BackupRestoreUtils`
+  (non va nel file e un ripristino non la tocca).
+Controllare anche che il ripristino non perda le scelte nuove (prova: esporta, cambia, importa). Ultimo controllo: 21/12/2026.
+
 ## Registri degli utenti e prove sul campo
 - Gli utenti mandano il registro dall'app (pressione lunga sul logo GitHub nelle Impostazioni) e a volte audio o foto; chi riceve il file
   lo cerca per tag: `AapProtocol`, `DirectMode`, `DirectAudio`, `HeadUnitSession`, `DirectStats`, `ShizukuAppBridge`, `CarMediaService`,

@@ -23,13 +23,18 @@ object BackupRestoreUtils {
     private const val FORMAT = 2
     private val PREFS = listOf(
         "BOOKMARKS", "aa_browser_settings", "adblock_prefs", "site_permissions", "iptv_sources", MediaPages.PREFS,
-        com.fcaronte.aabrowser.saver.SaverSettings.PREFS
+        com.fcaronte.aabrowser.saver.SaverSettings.PREFS,
+        // Le app del telefono con la stella (nomi dei pacchetti): tornano, e quelle non installate si saltano da sole
+        com.fcaronte.aabrowser.smartphone.FavoriteAppsManager.FAVORITES_PREFS_NAME
     )
+
+    // Valori che valgono solo su questo telefono: non vanno nel file e un ripristino non li tocca (per nome del file di preferenze)
+    private val DEVICE_KEYS = mapOf("aa_browser_settings" to setOf("direct_wireless_release_bt_car"))
     private val LEGACY = mapOf("bookmarks" to "BOOKMARKS", "settings" to "aa_browser_settings")
 
     fun export(context: Context, output: OutputStream): Boolean = try {
         val prefs = JSONObject()
-        PREFS.forEach { name -> prefs.put(name, typed(context.getSharedPreferences(name, Context.MODE_PRIVATE))) }
+        PREFS.forEach { name -> prefs.put(name, typed(name, context.getSharedPreferences(name, Context.MODE_PRIVATE))) }
         val root = JSONObject().put("format", FORMAT).put("prefs", prefs)
         output.bufferedWriter().use { it.write(root.toString(2)) }
         true
@@ -53,9 +58,11 @@ object BackupRestoreUtils {
         false
     }
 
-    private fun typed(prefs: SharedPreferences): JSONObject {
+    private fun typed(name: String, prefs: SharedPreferences): JSONObject {
         val values = JSONObject()
+        val skipped = DEVICE_KEYS[name].orEmpty()
         for ((key, value) in prefs.all) {
+            if (key in skipped) continue
             val entry = when (value) {
                 is String -> JSONArray().put("s").put(value)
                 is Boolean -> JSONArray().put("b").put(value)
@@ -72,7 +79,17 @@ object BackupRestoreUtils {
 
     // commit e non apply: subito dopo l'app si riavvia
     private fun restoreTyped(context: Context, name: String, values: JSONObject) {
-        val editor = context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear()
+        val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
+        val kept = DEVICE_KEYS[name].orEmpty().mapNotNull { key -> prefs.all[key]?.let { key to it } }
+        val editor = prefs.edit().clear()
+        // Quello che vale solo su questo telefono resta com'è
+        for ((key, value) in kept) when (value) {
+            is String -> editor.putString(key, value)
+            is Boolean -> editor.putBoolean(key, value)
+            is Int -> editor.putInt(key, value)
+            is Long -> editor.putLong(key, value)
+            is Float -> editor.putFloat(key, value)
+        }
         for (key in values.keys()) {
             val entry = values.optJSONArray(key) ?: continue
             try {

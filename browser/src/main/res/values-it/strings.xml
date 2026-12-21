@@ -917,6 +917,12 @@
     <string name="wide_sidebar_light">Chiaro</string>
     <string name="wide_sidebar_dark">Scuro</string>
     <string name="saver_title">Salvaschermo</string>
+    <string name="saver_desc">Sugli schermi dell’auto (Android Auto e modalità diretta), non sul telefono. Foto, video e indirizzi sono gli stessi ovunque.</string>
+    <string name="saver_scope_label">Attivo su</string>
+    <string name="saver_scope_desc">Scegli dove parte il salvaschermo. Le impostazioni sono le stesse per entrambe.</string>
+    <string name="saver_scope_both">Entrambe</string>
+    <string name="saver_scope_main">CarWeb (Main)</string>
+    <string name="saver_scope_wide">CarWebWide</string>
     <string name="saver_type_label">Salvaschermo</string>
     <string name="saver_type_off">Spento</string>
     <string name="saver_type_dark">Sfondo scuro</string>
@@ -959,8 +965,6 @@
     <string name="saver_files_copying">Copia dei file in corso…</string>
     <string name="saver_files_added">Aggiunti: %1$d</string>
     <string name="saver_files_skipped">Non aggiunti: %1$d (limite %2$d file, video fino a 200 MB)</string>
-    <string name="saver_main_desc">Sullo schermo dell’auto (Android Auto e modalità diretta), non sul telefono. Foto, video e indirizzi sono in comune con CarWebWide.</string>
-    <string name="saver_wide_desc">Foto, video e indirizzi sono in comune con CarWeb.</string>
     <string name="saver_fit_label">Adattamento allo schermo</string>
     <string name="saver_fit_auto">Automatico</string>
     <string name="vapp_audio_focus">Ferma l\'altro audio quando suona un\'app</string>
@@ -968,4 +972,12 @@
     <string name="vapp_playing">App in riproduzione</string>
     <string name="vapp_solo_audio">Ferma l\'altro audio</string>
     <string name="player_restarting">CarWeb si riavvia per far comparire il player in auto</string>
+    <string name="saver_music_label">Mostra la musica in riproduzione</string>
+    <string name="saver_music_desc">Titolo, artista e app di quello che suona sul telefono (serve l\'accesso alle notifiche).</string>
+    <string name="voice_app_opened">Apro %s</string>
+    <string name="voice_app_asked">Chiedo a %s</string>
+    <string name="voice_volume">Volume %d%%</string>
+    <string name="voice_say_time">Sono le %s</string>
+    <string name="voice_say_weather">%1$d gradi, %2$s</string>
+    <string name="voice_say_weather_none">Non vedo il meteo: accendilo dalle Impostazioni</string>
 </resources>

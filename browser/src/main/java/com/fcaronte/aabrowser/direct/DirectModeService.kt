@@ -260,7 +260,15 @@ class DirectModeService : Service() {
         connectWireless(address, reconnecting = true)
     }
 
+    // L'app del telefono (Spotify…) l'abbiamo fermata noi alla fine della sessione
+    @Volatile
+    private var phoneAppPaused = false
+
     private fun resumeAfterDrop() {
+        if (phoneAppPaused) {
+            phoneAppPaused = false
+            android.os.Handler(mainLooper).postDelayed({ com.fcaronte.aabrowser.ui.NowPlaying.resumePaused() }, RESUME_AFTER_DROP_MS)
+        }
         if (!pausedByDrop) return
         pausedByDrop = false
         AppLog.i(TAG, "wireless: back after a drop, playing again")
@@ -278,6 +286,10 @@ class DirectModeService : Service() {
         DirectSession(this, transport, identity(), usb = wirelessAddress == null) { ended ->
             if (current === ended) current = null
             val dropped = sessionWireless
+            // Senza la cattura l'audio di un'app del telefono uscirebbe dall'altoparlante: la si ferma (e riparte al ricollegamento)
+            if (current == null && DirectAudio.feedingCar()) {
+                if (com.fcaronte.aabrowser.ui.NowPlaying.pausePlaying(this)) phoneAppPaused = true
+            }
             if (dropped != null && current == null && !stopRequested) {
                 if (immediateReconnect) {
                     immediateReconnect = false

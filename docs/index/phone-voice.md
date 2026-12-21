@@ -32,6 +32,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
   Gemini, link condivisi, prova adb debug): il car screen registrato ha sempre priorità sul telefono.
 - `voice/VoiceCommands.kt` / `voice/VoicePhrases.kt` (frasi per le 11 lingue) / `voice/VoiceAliases.kt` (altre
   grafie, es. riconoscimento vocale).
+- `voice/VoiceApps.kt` / `voice/VoiceExtras.kt` — «apri <app>» e «chiedi a <app> …» (app del telefono con Shizuku; la domanda va all'app con `ShizukuAppBridge.askApp`) e i comandi che CarWeb fa da solo (volume, ora, meteo a voce); eseguiti da `ui/MainVoicePlan.kt` e `car/WideVoice.kt`.
 - `ui/VoiceCommandInput.kt` — microfono della Main (barra schede/menu).
 - `ui/MainVoicePlan.kt` — esecuzione sulle schede (vedi `docs/index/main-browser.md`).
 - `player/MediaVoice.kt` / `player/MediaMatcher.kt` — comandi verso CarWeb Media.

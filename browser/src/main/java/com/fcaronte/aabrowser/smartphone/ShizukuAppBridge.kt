@@ -26,7 +26,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 36
+    private const val SERVICE_VERSION = 39
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -84,6 +84,16 @@ object ShizukuAppBridge {
             val reply = service.launch(displayId, component)
             Log.i(TAG, "launch display=$displayId -> ${reply.take(160)}")
             onResult?.let { callback -> main.post { callback(reply.startsWith("OK"), reply.removePrefix("ERROR:")) } }
+        }
+    }
+
+    /** «Chiedi a <app> …»: avvia l'app sul display con la domanda (testo condiviso o ricerca, se l'app li accetta). */
+    fun askApp(context: Context, displayId: Int, packageName: String, text: String, onResult: (Boolean, String) -> Unit) {
+        run(context.applicationContext, onFailure = { message -> main.post { onResult(false, message) } }) { service ->
+            val reply = service.askApp(displayId, packageName, text)
+            // Il modo scelto (testo condiviso, ricerca o solo aperta) nel registro, senza la domanda né il pacchetto
+            Log.i(TAG, "askApp display=$displayId -> ${reply.take(80)}")
+            main.post { onResult(reply.startsWith("OK"), reply.removePrefix("ERROR:")) }
         }
     }
 

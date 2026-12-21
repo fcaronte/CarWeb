@@ -44,6 +44,14 @@ object VirtualApps {
 
     fun takePendingLink(packageName: String): String? = pendingLinks.remove(packageName)
 
+    // «Chiedi a <app> …»: la domanda passa come un indirizzo speciale, che la sessione manda all'app invece di aprirla soltanto
+    private const val ASK_PREFIX = "carweb-ask:"
+
+    fun askLink(text: String): String = ASK_PREFIX + android.net.Uri.encode(text)
+
+    /** La domanda di un indirizzo fatto da [askLink], null per ogni altro indirizzo. */
+    fun askText(link: String): String? = link.takeIf { it.startsWith(ASK_PREFIX) }?.removePrefix(ASK_PREFIX)?.let(android.net.Uri::decode)
+
     const val SCHEME = "app://"
 
     /**

@@ -240,35 +240,42 @@ object SettingsApi {
         pick("split_start_scope", { AppSettings.splitStartScope.value }) { c, v ->
             (v == "direct" || v == "both").also { if (it) AppSettings.setSplitStartScope(c, v) }
         }
-        SaverScreen.entries.forEach { screen ->
-            put("saver_${screen.key}_type", Setting({ SaverSettings.type(it, screen).key }) { c, v ->
-                SaverType.entries.firstOrNull { it.key == v }?.let { SaverSettings.setType(c, screen, it); OK }
+        run {
+            val screen = SaverScreen.MAIN // tutto in comune: la schermata non conta
+            put("saver_scope", Setting({ SaverSettings.scope(it) }) { c, v ->
+                if (v in SaverSettings.SCOPES) { SaverSettings.setScope(c, v); OK } else null
             })
-            put("saver_${screen.key}_delay", Setting({ SaverSettings.delay(it, screen).toString() }) { c, v ->
+            put("saver_type", Setting({ SaverSettings.chosenType(it).key }) { c, v ->
+                SaverType.entries.firstOrNull { it.key == v }?.let { SaverSettings.setType(c, it); OK }
+            })
+            put("saver_delay", Setting({ SaverSettings.delay(it, screen).toString() }) { c, v ->
                 v.toIntOrNull()?.takeIf { it in SaverSettings.DELAYS }?.let { SaverSettings.setDelay(c, screen, it); OK }
             })
-            put("saver_${screen.key}_url", Setting({ SaverSettings.url(it, screen) }) { c, v ->
+            put("saver_url", Setting({ SaverSettings.url(it, screen) }) { c, v ->
                 if (v == SaverSettings.ALL_FILES || SaverSettings.links(c).any { it.url == v }) { SaverSettings.setUrl(c, screen, v); OK } else null
             })
-            put("saver_${screen.key}_file", Setting({ SaverSettings.file(it, screen) }) { c, v ->
+            put("saver_file", Setting({ SaverSettings.file(it, screen) }) { c, v ->
                 if (v == SaverSettings.ALL_FILES || SaverFiles.list(c).any { it.name == v }) { SaverSettings.setFile(c, screen, v); OK } else null
             })
-            put("saver_${screen.key}_fit", Setting({ SaverSettings.fit(it, screen) }) { c, v ->
+            put("saver_fit", Setting({ SaverSettings.fit(it, screen) }) { c, v ->
                 if (v in SaverSettings.FITS) { SaverSettings.setFit(c, screen, v); OK } else null
             })
-            put("saver_${screen.key}_interval", Setting({ SaverSettings.interval(it, screen).toString() }) { c, v ->
+            put("saver_interval", Setting({ SaverSettings.interval(it, screen).toString() }) { c, v ->
                 v.toIntOrNull()?.takeIf { it in SaverSettings.INTERVALS }?.let { SaverSettings.setInterval(c, screen, it); OK }
             })
-            put("saver_${screen.key}_home_only", Setting({ flagText(SaverSettings.homeOnly(it, screen)) }) { c, v ->
+            put("saver_home_only", Setting({ flagText(SaverSettings.homeOnly(it, screen)) }) { c, v ->
                 parseFlag(v)?.let { SaverSettings.setHomeOnly(c, screen, it); OK }
             })
-            put("saver_${screen.key}_sound", Setting({ flagText(SaverSettings.sound(it, screen)) }) { c, v ->
+            put("saver_sound", Setting({ flagText(SaverSettings.sound(it, screen)) }) { c, v ->
                 parseFlag(v)?.let { SaverSettings.setSound(c, screen, it); OK }
             })
-            put("saver_${screen.key}_shuffle", Setting({ flagText(SaverSettings.shuffle(it, screen)) }) { c, v ->
+            put("saver_music", Setting({ flagText(SaverSettings.music(it, screen)) }) { c, v ->
+                parseFlag(v)?.let { SaverSettings.setMusic(c, screen, it); OK }
+            })
+            put("saver_shuffle", Setting({ flagText(SaverSettings.shuffle(it, screen)) }) { c, v ->
                 parseFlag(v)?.let { SaverSettings.setShuffle(c, screen, it); OK }
             })
-            put("saver_${screen.key}_info", Setting({ SaverSettings.info(it, screen).key }) { c, v ->
+            put("saver_info", Setting({ SaverSettings.info(it, screen).key }) { c, v ->
                 SaverInfo.entries.firstOrNull { it.key == v }?.let {
                     SaverSettings.setInfo(c, screen, it)
                     // Il meteo vuole la posizione: senza il permesso si chiede (sul telefono) o si dice di darlo da lì
@@ -306,7 +313,11 @@ object SettingsApi {
         put("tab_bar_enabled", Setting({ flagText(AppSettings.tabBarMode.value != TabBarMode.OFF) }) { c, v ->
             parseFlag(v)?.let { on ->
                 // Già acceso (anche "sempre visibile"): non si cambia la scelta fatta
-                if (on && AppSettings.tabBarMode.value == TabBarMode.OFF) AppSettings.setTabBarMode(c, TabBarMode.AUTO_HIDE)
+                // Accendendola, «Nuova scheda apre la home» si accende con lei (21/12/2026, richiesta dell'utente): si può poi spegnere
+                if (on && AppSettings.tabBarMode.value == TabBarMode.OFF) {
+                    AppSettings.setTabBarMode(c, TabBarMode.AUTO_HIDE)
+                    AppSettings.setOpenDashboardOnNewTab(c, true)
+                }
                 if (!on) AppSettings.setTabBarMode(c, TabBarMode.OFF)
                 OK
             }
@@ -566,13 +577,12 @@ object SettingsApi {
                 SaverFiles.remove(context, arg.substringAfter('|'))
                 OK
             }
-            "saver_test_main", "saver_test_wide" -> {
-                val screen = if (name.endsWith("main")) SaverScreen.MAIN else SaverScreen.WIDE
-                when {
-                    SaverSettings.type(context, screen) == SaverType.OFF -> Outcome(notice = app.getString(R.string.saver_test_off))
-                    !SaverTest.start(screen) -> Outcome(notice = app.getString(R.string.saver_test_closed))
-                    else -> OK
-                }
+            "saver_test" -> when {
+                SaverSettings.chosenType(context) == SaverType.OFF -> Outcome(notice = app.getString(R.string.saver_test_off))
+                // Prova ogni schermata su cui è attivo: basta che una sia aperta
+                SaverScreen.entries.filter { SaverSettings.type(context, it) != SaverType.OFF }.map { SaverTest.start(it) }.none { it } ->
+                    Outcome(notice = app.getString(R.string.saver_test_closed))
+                else -> OK
             }
             "saver_clear" -> {
                 SaverFiles.clear(context)
@@ -891,13 +901,10 @@ object SettingsApi {
         "auto_open_has_options" to { c, _ -> flagText(autoOpenOptions(c).isNotEmpty()) },
         "saver_files_info" to { c, app -> app.getString(R.string.saver_files_count, SaverFiles.list(c).size, SaverFiles.MAX_FILES) },
         "saver_has_choice" to { c, _ -> flagText(SaverFiles.list(c).size > 1) },
-        "saver_main_summary" to { c, app -> saverSummary(c, app, SaverScreen.MAIN) },
-        "saver_wide_summary" to { c, app -> saverSummary(c, app, SaverScreen.WIDE) },
         "saver_urls_count" to { c, _ -> SaverSettings.links(c).size.toString() },
         "saver_has_urls" to { c, _ -> flagText(SaverSettings.links(c).isNotEmpty()) },
         "saver_has_url_choice" to { c, _ -> flagText(SaverSettings.links(c).size > 1) },
-        "saver_main_rotating" to { c, _ -> flagText(saverRotates(c, SaverScreen.MAIN)) },
-        "saver_wide_rotating" to { c, _ -> flagText(saverRotates(c, SaverScreen.WIDE)) },
+        "saver_rotating" to { c, _ -> flagText(saverRotates(c)) },
         "adblock_custom_url" to { _, _ -> AdBlockSettings.customListUrl.value },
         "adblock_custom_set" to { _, _ -> flagText(AdBlockSettings.customListUrl.value.isNotBlank()) },
         "adblock_list_info" to { _, app -> adBlockInfo(app, AdBlockLists.info.value) },
@@ -991,20 +998,11 @@ object SettingsApi {
 
     // Il gruppo chiuso del salvaschermo dice solo quale tipo è scelto
     /** Il salvaschermo cambia da solo: tutti i file, o tutti gli indirizzi, a rotazione. */
-    private fun saverRotates(c: Context, screen: SaverScreen) = when (SaverSettings.type(c, screen)) {
-        SaverType.MEDIA -> SaverSettings.file(c, screen) == SaverSettings.ALL_FILES
-        SaverType.URL -> SaverSettings.url(c, screen) == SaverSettings.ALL_FILES
+    private fun saverRotates(c: Context) = when (SaverSettings.chosenType(c)) {
+        SaverType.MEDIA -> SaverSettings.file(c, SaverScreen.MAIN) == SaverSettings.ALL_FILES
+        SaverType.URL -> SaverSettings.url(c, SaverScreen.MAIN) == SaverSettings.ALL_FILES
         else -> false
     }
-
-    private fun saverSummary(context: Context, app: Context, screen: SaverScreen) = app.getString(
-        when (SaverSettings.type(context, screen)) {
-            SaverType.OFF -> R.string.saver_type_off
-            SaverType.DARK -> R.string.saver_type_dark
-            SaverType.MEDIA -> R.string.saver_type_media
-            SaverType.URL -> R.string.saver_type_url
-        }
-    )
 
     private fun options(list: List<Pair<String, String>>) = JSONArray().apply {
         list.forEach { (value, text) -> put(JSONArray().put(value).put(text)) }

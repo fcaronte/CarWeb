@@ -958,6 +958,12 @@
     <string name="wide_sidebar_light">Világos</string>
     <string name="wide_sidebar_dark">Sötét</string>
     <string name="saver_title">Képernyővédő</string>
+    <string name="saver_desc">Az autó képernyőin (Android Auto és közvetlen mód), nem a telefonon. A fotók, videók és címek mindenhol ugyanazok.</string>
+    <string name="saver_scope_label">Itt aktív</string>
+    <string name="saver_scope_desc">Válaszd ki, hol induljon a képernyővédő. A beállítások mindkettőnél azonosak.</string>
+    <string name="saver_scope_both">Mindkettő</string>
+    <string name="saver_scope_main">CarWeb (Main)</string>
+    <string name="saver_scope_wide">CarWebWide</string>
     <string name="saver_type_label">Képernyővédő</string>
     <string name="saver_type_off">Kikapcsolva</string>
     <string name="saver_type_dark">Sötét képernyő</string>
@@ -1000,8 +1006,6 @@
     <string name="saver_files_copying">Fájlok másolása…</string>
     <string name="saver_files_added">Hozzáadva: %1$d</string>
     <string name="saver_files_skipped">Nem lett hozzáadva: %1$d (legfeljebb %2$d fájl, videó 200 MB-ig)</string>
-    <string name="saver_main_desc">Az autó kijelzőjén (Android Auto és közvetlen mód), a telefonon nem. A fotók, videók és címek közösek a CarWebWide alkalmazással.</string>
-    <string name="saver_wide_desc">A fotók, videók és címek közösek a CarWeb alkalmazással.</string>
     <string name="saver_fit_label">Igazítás a képernyőhöz</string>
     <string name="saver_fit_auto">Automatikus</string>
     <string name="vapp_audio_focus">Más hang leállítása, ha egy app szól</string>
@@ -1009,4 +1013,12 @@
     <string name="vapp_playing">Lejátszás egy appból</string>
     <string name="vapp_solo_audio">Más hang leállítása</string>
     <string name="player_restarting">A CarWeb újraindul, hogy megjelenjen a lejátszó az autóban</string>
+    <string name="saver_music_label">A szóló zene megjelenítése</string>
+    <string name="saver_music_desc">A telefonon játszott tartalom címe, előadója és alkalmazása (értesítési hozzáférés kell).</string>
+    <string name="voice_app_opened">%s megnyitása</string>
+    <string name="voice_app_asked">Kérdés: %s</string>
+    <string name="voice_volume">Hangerő %d%%</string>
+    <string name="voice_say_time">%s van</string>
+    <string name="voice_say_weather">%1$d fok, %2$s</string>
+    <string name="voice_say_weather_none">Nem látom az időjárást: kapcsold be a Beállításokban</string>
 </resources>

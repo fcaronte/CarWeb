@@ -131,9 +131,23 @@
         } catch (e) { /* senza rete resta l'ora */ }
     }
 
-    if (config.info !== 'none') {
+    // La musica che suona sul telefono (con l'accesso alle notifiche): ogni pochi secondi, e sparisce se non suona niente
+    async function loadMusic() {
+        try {
+            const m = await (await fetch('/api/saver/music?t=' + encodeURIComponent(config.token))).json();
+            byId('music').hidden = !m.ok;
+            if (!m.ok) return;
+            byId('musicTitle').textContent = m.title;
+            byId('musicSub').textContent = [m.artist, m.app].filter(Boolean).join(' · ');
+        } catch (e) { /* resta com'era */ }
+    }
+
+    if (config.info !== 'none' || config.music) {
         info.hidden = false;
-        byId('date').hidden = config.info === 'time';
+        // Senza altre informazioni, solo la musica
+        byId('time').hidden = config.info === 'none';
+        byId('date').hidden = config.info === 'time' || config.info === 'none';
+        if (config.music) { loadMusic(); setInterval(loadMusic, 5000); }
         // Sullo sfondo scuro l'orologio sta al centro
         if (!config.items.length) info.classList.add('center');
         tick();

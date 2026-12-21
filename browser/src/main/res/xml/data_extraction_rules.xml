@@ -12,6 +12,8 @@
         <exclude domain="sharedpref" path="direct_cars.xml" />
         <exclude domain="sharedpref" path="direct_aa.xml" />
         <exclude domain="sharedpref" path="resume_state.xml" />
+        <exclude domain="sharedpref" path="player_restart.xml" />
+        <exclude domain="sharedpref" path="direct_mode.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="root" path="app_webview/" />
@@ -24,5 +26,7 @@
         <exclude domain="sharedpref" path="direct_cars.xml" />
         <exclude domain="sharedpref" path="direct_aa.xml" />
         <exclude domain="sharedpref" path="resume_state.xml" />
+        <exclude domain="sharedpref" path="player_restart.xml" />
+        <exclude domain="sharedpref" path="direct_mode.xml" />
     </device-transfer>
 </data-extraction-rules>

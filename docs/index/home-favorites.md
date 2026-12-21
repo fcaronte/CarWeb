@@ -15,6 +15,7 @@ Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/` salvo indica
 ## Home della Main
 - `ui/DashboardScreen.kt` — titolo/versione, microfono, ricerca, matita, schede dei preferiti, avviso
   aggiornamento, tasti in basso (Riprendi/Impostazioni).
+- `ui/NowPlayingBar.kt` — barra «in riproduzione» (titolo, artista, copertina, indietro/pausa/avanti) sopra i tasti in basso, solo in modalità diretta: legge le sessioni multimediali del telefono (Spotify ecc.) con l'accesso alle notifiche di `MessageListener`; senza quell'accesso resta nascosta.
 - `ui/EditFavoriteScreen.kt` — modulo di modifica (nome, indirizzo, favicon, colori, desktop/zoom).
 - `ui/FavoriteCard.kt` — una scheda preferito o app con la stella; `AndroidAutoCard`: tessera «Android Auto» (solo con `headUnitEnabled`, icona da `HeadUnitState.icon`).
 

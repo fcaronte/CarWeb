@@ -94,7 +94,7 @@ internal fun WideScreen.stopVoiceCommand() {
  */
 internal fun WideScreen.runVoiceCommand(command: VoiceCommands.Command) {
     val from = (webView?.url ?: lastUrl)?.takeIf { it != HOME && !it.startsWith(HomePage.BASE_URL) }
-    val plan = VoiceCommands.plan(
+    val planned = VoiceCommands.plan(
         command,
         from,
         favorites(),
@@ -104,6 +104,12 @@ internal fun WideScreen.runVoiceCommand(command: VoiceCommands.Command) {
         siteSearchUrl = { query -> SiteSearch.resolve(strings, from, query) },
         playerOwned = MediaFocusManager.getActiveSource() != null
     )
+    // Un'app del telefono («apri …», «chiedi a …»): se non c'è o manca Shizuku si fa il ripiego
+    var app: com.fcaronte.aabrowser.voice.VoiceApps.Match? = null
+    val plan = if (planned is VoiceCommands.Plan.App) {
+        app = com.fcaronte.aabrowser.voice.VoiceApps.resolve(carContext, planned)
+        if (app != null) planned else planned.fallback ?: VoiceCommands.Plan.Home
+    } else planned
     AppLog.d(VoiceCommandRouter.DEBUG_TAG, "Wide executes $command -> ${plan::class.simpleName}")
     // Con la Wide dietro (tasto 🎤 del player, doppio tocco su ⏮, assistente) si riporta davanti: si vede quello
     // che è stato chiesto e la pagina può far partire il video (una pagina nascosta non avvia l'audio da sola).
@@ -147,6 +153,12 @@ internal fun WideScreen.runVoiceCommand(command: VoiceCommands.Command) {
         is VoiceCommands.Plan.Phone -> com.fcaronte.aabrowser.phone.PhoneVoice.run(carContext, plan.action, plan.who) {
             hideCustomView()
             loadUrl(LocalPlayer.BASE_URL + "messages")
+        }
+        is VoiceCommands.Plan.Volume -> showVoiceToast(com.fcaronte.aabrowser.voice.VoiceExtras.volume(carContext, plan.up))
+        is VoiceCommands.Plan.Say -> com.fcaronte.aabrowser.voice.VoiceExtras.say(carContext, plan.what) { showVoiceToast(it) }
+        is VoiceCommands.Plan.App -> app?.let { match ->
+            openVirtualApp(match.packageName, match.text?.let { VirtualApps.askLink(it) })
+            showVoiceToast(strings.getString(if (match.text == null) R.string.voice_app_opened else R.string.voice_app_asked, match.label))
         }
         VoiceCommands.Plan.Back -> goBack()
         VoiceCommands.Plan.Reload -> webView?.reload()

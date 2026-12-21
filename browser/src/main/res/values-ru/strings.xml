@@ -962,6 +962,12 @@
     <string name="wide_sidebar_light">Светлый</string>
     <string name="wide_sidebar_dark">Тёмный</string>
     <string name="saver_title">Заставка</string>
+    <string name="saver_desc">На экранах автомобиля (Android Auto и прямой режим), не на телефоне. Фото, видео и адреса одинаковы везде.</string>
+    <string name="saver_scope_label">Включить на</string>
+    <string name="saver_scope_desc">Выберите, где запускается заставка. Настройки одинаковы для обоих экранов.</string>
+    <string name="saver_scope_both">Оба</string>
+    <string name="saver_scope_main">CarWeb (Main)</string>
+    <string name="saver_scope_wide">CarWebWide</string>
     <string name="saver_type_label">Заставка</string>
     <string name="saver_type_off">Выключена</string>
     <string name="saver_type_dark">Тёмный экран</string>
@@ -1004,8 +1010,6 @@
     <string name="saver_files_copying">Копирование файлов…</string>
     <string name="saver_files_added">Добавлено: %1$d</string>
     <string name="saver_files_skipped">Не добавлено: %1$d (не более %2$d файлов, видео до 200 МБ)</string>
-    <string name="saver_main_desc">На экране автомобиля (Android Auto и прямой режим), не на телефоне. Фото, видео и адреса общие с CarWebWide.</string>
-    <string name="saver_wide_desc">Фото, видео и адреса общие с CarWeb.</string>
     <string name="saver_fit_label">Вписывание в экран</string>
     <string name="saver_fit_auto">Авто</string>
     <string name="vapp_audio_focus">Останавливать другой звук для приложения</string>
@@ -1013,4 +1017,12 @@
     <string name="vapp_playing">Воспроизведение из приложения</string>
     <string name="vapp_solo_audio">Остановить другой звук</string>
     <string name="player_restarting">CarWeb перезапускается, чтобы в машине появился плеер</string>
+    <string name="saver_music_label">Показывать играющую музыку</string>
+    <string name="saver_music_desc">Название, исполнитель и приложение того, что играет на телефоне (нужен доступ к уведомлениям).</string>
+    <string name="voice_app_opened">Открываю %s</string>
+    <string name="voice_app_asked">Спрашиваю %s</string>
+    <string name="voice_volume">Громкость %d%%</string>
+    <string name="voice_say_time">Сейчас %s</string>
+    <string name="voice_say_weather">%1$d градусов, %2$s</string>
+    <string name="voice_say_weather_none">Не вижу погоду: включите её в настройках</string>
 </resources>

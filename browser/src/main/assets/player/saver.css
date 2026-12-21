@@ -13,6 +13,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 #info.center { left: 0; right: 0; bottom: auto; top: 50%; margin-top: -18vh; text-align: center; }
 #time { font-size: min(17vh, 14vw); font-weight: 300; line-height: 1; }
 #date { font-size: min(5vh, 4.5vw); margin-top: 1vh; }
+#music { margin-top: 2vh; max-width: 70vw; }
+#musicTitle { font-size: min(4.6vh, 4vw); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#musicSub { font-size: min(3.4vh, 3vw); opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#info.center #music { margin-left: auto; margin-right: auto; }
 #weather { display: flex; align-items: center; gap: .5em; font-size: min(5vh, 4.5vw); margin-top: 1.5vh; }
 #info.center #weather { justify-content: center; }
 #weatherIcon { width: 1.4em; height: 1.4em; fill: currentColor; filter: drop-shadow(0 2px 6px rgba(0,0,0,.85)); }

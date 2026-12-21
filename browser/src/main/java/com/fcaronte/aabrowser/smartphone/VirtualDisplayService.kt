@@ -268,6 +268,32 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         return startOn(displayId, intent, component.flattenToShortString())
     }
 
+    override fun askApp(displayId: Int, packageName: String?, text: String?): String {
+        if (packageName.isNullOrBlank() || text.isNullOrBlank()) return "ERROR:nothing to ask"
+        if (!entries.containsKey(displayId)) return "ERROR:display $displayId is not open"
+        val pm = context.packageManager
+        // Solo le attività che l'app dichiara aperte a tutti: una non esportata si trova ma non parte (-91, «intent non risolto»)
+        fun accepts(intent: Intent) = pm.queryIntentActivities(intent, 0).any { it.activityInfo?.exported == true }
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).setPackage(packageName)
+        val search = Intent(Intent.ACTION_SEARCH).putExtra(android.app.SearchManager.QUERY, text).setPackage(packageName)
+        val flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        val attempts = buildList {
+            if (accepts(send)) add("sent" to send)
+            if (accepts(search)) add("search" to search)
+            pm.getLaunchIntentForPackage(packageName)?.let { add("opened" to it) }
+        }
+        if (attempts.isEmpty()) return "ERROR:no launcher"
+        // Se un modo parte con un errore si prova il successivo: alla fine l'app si apre almeno
+        var last = ""
+        for ((mode, intent) in attempts) {
+            val reply = startOn(displayId, Intent(intent).addFlags(flags), "ask $mode")
+            if (reply.startsWith("OK")) return "OK ($mode)"
+            Log.w(TAG, "askApp: mode $mode failed: ${reply.take(80)}")
+            last = reply
+        }
+        return last
+    }
+
     override fun openMapsLink(displayId: Int, link: String?): String {
         val target = link?.let { VirtualApps.navigationPackage(it) } ?: return "ERROR:not a navigation link"
         if (!entries.containsKey(displayId)) return "ERROR:display $displayId is not open"
@@ -676,7 +702,11 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     }
 
     private fun startOn(displayId: Int, intent: Intent, what: String): String {
-        val options: Bundle = ActivityOptions.makeBasic().apply { if (displayId > 0) launchDisplayId = displayId }.toBundle()
+        val options: Bundle = ActivityOptions.makeBasic().apply {
+            // Anche 0 (il telefono) va detto: senza, la schermata di attesa partiva sul display con il focus, cioè quello dell'auto
+            // dove si stava toccando (nel registro la sua finestra era 764x440, come lo schermo virtuale), e l'auto diventava nera
+            if (displayId >= 0) launchDisplayId = displayId
+        }.toBundle()
         return try {
             val service = activityTaskService()
             for (method in service.javaClass.methods) {

@@ -186,6 +186,7 @@ object LocalPlayer {
                 path.startsWith(SaverApi.CACHE_PATH) -> saverCached(context, path.removePrefix(SaverApi.CACHE_PATH), request)
                 path.startsWith(SaverApi.FILE_PATH) -> saverFile(context, path.removePrefix(SaverApi.FILE_PATH), request)
                 path == "/api/saver/weather" -> json(HomeApi.weather(context))
+                path == "/api/saver/music" -> json(SaverApi.music(context))
                 path == "/api/voice" -> json(MediaVoice.take(url.getQueryParameter("section")))
                 path == "/api/pages/save" -> if (MediaPages.save(context, url)) status(204, "No Content") else status(400, "Bad Request")
                 path == "/api/voice/fallback" -> {

@@ -958,6 +958,12 @@
     <string name="wide_sidebar_light">हल्का</string>
     <string name="wide_sidebar_dark">गहरा</string>
     <string name="saver_title">स्क्रीनसेवर</string>
+    <string name="saver_desc">कार की स्क्रीन पर (Android Auto और डायरेक्ट मोड), फ़ोन पर नहीं। फ़ोटो, वीडियो और पते हर जगह समान हैं।</string>
+    <string name="saver_scope_label">इन पर चालू</string>
+    <string name="saver_scope_desc">चुनें कि स्क्रीन सेवर कहाँ चले। सेटिंग्स दोनों के लिए समान हैं।</string>
+    <string name="saver_scope_both">दोनों</string>
+    <string name="saver_scope_main">CarWeb (Main)</string>
+    <string name="saver_scope_wide">CarWebWide</string>
     <string name="saver_type_label">स्क्रीनसेवर</string>
     <string name="saver_type_off">बंद</string>
     <string name="saver_type_dark">काली स्क्रीन</string>
@@ -1000,8 +1006,6 @@
     <string name="saver_files_copying">फ़ाइलें कॉपी हो रही हैं…</string>
     <string name="saver_files_added">जोड़ी गईं: %1$d</string>
     <string name="saver_files_skipped">नहीं जोड़ी गईं: %1$d (सीमा %2$d फ़ाइलें, वीडियो 200 MB तक)</string>
-    <string name="saver_main_desc">कार की स्क्रीन पर (Android Auto और डायरेक्ट मोड), फ़ोन पर नहीं। फ़ोटो, वीडियो और पते CarWebWide के साथ साझा हैं।</string>
-    <string name="saver_wide_desc">फ़ोटो, वीडियो और पते CarWeb के साथ साझा हैं।</string>
     <string name="saver_fit_label">स्क्रीन में फ़िट करना</string>
     <string name="saver_fit_auto">अपने आप</string>
     <string name="vapp_audio_focus">ऐप के बजने पर दूसरा ऑडियो रोकें</string>
@@ -1009,4 +1013,12 @@
     <string name="vapp_playing">ऐप से चल रहा है</string>
     <string name="vapp_solo_audio">दूसरा ऑडियो रोकें</string>
     <string name="player_restarting">कार में प्लेयर दिखाने के लिए CarWeb फिर से शुरू हो रहा है</string>
+    <string name="saver_music_label">चल रहा संगीत दिखाएँ</string>
+    <string name="saver_music_desc">फ़ोन पर चल रही चीज़ का शीर्षक, कलाकार और ऐप (सूचना एक्सेस ज़रूरी)।</string>
+    <string name="voice_app_opened">%s खोल रहा हूँ</string>
+    <string name="voice_app_asked">%s से पूछ रहा हूँ</string>
+    <string name="voice_volume">वॉल्यूम %d%%</string>
+    <string name="voice_say_time">अभी %s बजे हैं</string>
+    <string name="voice_say_weather">%1$d डिग्री, %2$s</string>
+    <string name="voice_say_weather_none">मौसम नहीं दिख रहा: सेटिंग्स में चालू करें</string>
 </resources>

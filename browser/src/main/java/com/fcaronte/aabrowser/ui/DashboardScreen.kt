@@ -394,6 +394,11 @@ fun DashboardScreen(
                 }
             }
 
+            // In modalità diretta non c'è il cockpit di Android Auto con il brano in corso: la barra fa le sue veci
+            if (com.fcaronte.aabrowser.direct.DirectState.active.value) {
+                NowPlayingBar(modifier = Modifier.padding(top = 4.dp))
+            }
+
             // Bottom Actions
             Row(
                 modifier = Modifier

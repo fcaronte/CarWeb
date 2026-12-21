@@ -160,7 +160,9 @@ from the misuse of this application. Use at your own risk.
     <img src="assets/direct-apps.jpg" alt="YouTube next to the phone's Google Maps app" width="49%">
     <img src="assets/direct-screensaver.jpg" alt="CarWeb screensaver: aquarium with clock and weather" width="49%">
     <img src="assets/direct-screensaver-2.jpg" alt="CarWeb screensaver: Christmas house with clock and weather" width="49%">
-    <br><em>Direct mode: the CarWeb home, Android Auto in a CarWeb tab, a page next to a phone app, the screensaver.</em>
+    <img src="assets/direct-home-music.jpg" alt="The CarWeb home with the now-playing bar (title, artist, app and controls) above the bottom buttons" width="49%">
+    <img src="assets/direct-screensaver-music.jpg" alt="CarWeb screensaver with clock, date, the song playing on the phone and weather" width="49%">
+    <br><em>Direct mode: the CarWeb home, Android Auto in a CarWeb tab, a page next to a phone app, the screensaver, and the now-playing bar (any phone app, with controls) that the screensaver can show too (optional).</em>
   </p>
 * **Also new in 3.1:** picture-in-picture on the phone (on YouTube also straight from the player); SponsorBlock parts colored on YouTube's
   progress bar; a TV guide with what is on now and next (data from free-epg.de or from your list's own guide); message notifications over any
@@ -536,7 +538,9 @@ proprio rischio e pericolo.
     <img src="assets/direct-apps.jpg" alt="YouTube accanto all'app Google Maps del telefono" width="49%">
     <img src="assets/direct-screensaver.jpg" alt="Il salvaschermo di CarWeb: acquario con ora e meteo" width="49%">
     <img src="assets/direct-screensaver-2.jpg" alt="Il salvaschermo di CarWeb: casa di Natale con ora e meteo" width="49%">
-    <br><em>Modalità diretta: la home di CarWeb, Android Auto in una scheda, una pagina accanto a un'app del telefono, il salvaschermo.</em>
+    <img src="assets/direct-home-music.jpg" alt="La home di CarWeb con la barra della musica in riproduzione (titolo, artista, app e controlli) sopra i tasti in basso" width="49%">
+    <img src="assets/direct-screensaver-music.jpg" alt="Il salvaschermo di CarWeb con ora, data, il brano che suona sul telefono e meteo" width="49%">
+    <br><em>Modalità diretta: la home di CarWeb, Android Auto in una scheda, una pagina accanto a un'app del telefono, il salvaschermo, e la barra della musica in riproduzione (qualunque app del telefono, con i controlli) che il salvaschermo può mostrare (opzionale).</em>
   </p>
 * **Sempre nella 3.1:** picture-in-picture da telefono (su YouTube anche direttamente dal lettore); i pezzi di SponsorBlock colorati sulla
   barra di avanzamento di YouTube; la guida TV con il programma in onda e quello successivo (dati di free-epg.de o della guida della tua

@@ -119,7 +119,10 @@ internal fun ScreenSaverOverlay(automatic: Boolean, blocked: Boolean, opened: An
                 shown = false
                 SaverIdle.touched(SaverScreen.MAIN, now)
             } else if (shown) {
-                if (SaverIdle.idle(SaverScreen.MAIN, now) < now - shownAtMs[0]) shown = false
+                if (SaverIdle.idle(SaverScreen.MAIN, now) < now - shownAtMs[0]) {
+                    shown = false
+                    if (forced) DiagnosticLog.i("Saver", "Main: closed by a touch or key after ${now - shownAtMs[0]} ms")
+                }
             } else if (!isAutomatic) {
                 note("not an automatic screen (phone)")
             } else if (due()) {
