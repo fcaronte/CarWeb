@@ -960,6 +960,13 @@
     <string name="wide_sidebar_dark">Sombre</string>
     <string name="saver_title">Économiseur d’écran</string>
     <string name="saver_desc">Sur les écrans de la voiture (Android Auto et mode direct), pas sur le téléphone. Photos, vidéos et adresses sont les mêmes partout.</string>
+    <string name="now_playing_bar_label">Barre de musique sur l’accueil</string>
+    <string name="now_playing_bar_desc">Ce qui joue sur le téléphone, avec les commandes, au-dessus des boutons du bas (nécessite l’accès aux notifications). Pas avec Android Auto : il a son propre lecteur.</string>
+    <string name="now_playing_bar_direct">Mode direct uniquement</string>
+    <string name="now_playing_bar_device">Aussi sur smartphone et autoradio Android</string>
+    <string name="now_playing_bar_off">Désactivée</string>
+    <string name="saver_on_device_label">Aussi sur l’écran de cet appareil</string>
+    <string name="saver_on_device_desc">Se lance seul aussi sur l’écran de l’appareil où tourne CarWeb (smartphone, autoradio Android), pas seulement sur ceux de la voiture.</string>
     <string name="saver_scope_label">Actif sur</string>
     <string name="saver_scope_desc">Choisissez où l’économiseur d’écran s’active. Les réglages sont les mêmes pour les deux.</string>
     <string name="saver_scope_both">Les deux</string>

@@ -237,11 +237,17 @@ object SettingsApi {
         put("split_start_app", Setting({ AppSettings.splitStartApp.value }) { c, v ->
             if (AutoOpenFavorite.splitOptions(c).any { it.first == v }) { AppSettings.setSplitStartApp(c, v); OK } else null
         })
+        pick("now_playing_bar", { AppSettings.nowPlayingBar.value }) { c, v ->
+            (v == "direct" || v == "device" || v == "off").also { if (it) AppSettings.setNowPlayingBar(c, v) }
+        }
         pick("split_start_scope", { AppSettings.splitStartScope.value }) { c, v ->
             (v == "direct" || v == "both").also { if (it) AppSettings.setSplitStartScope(c, v) }
         }
         run {
             val screen = SaverScreen.MAIN // tutto in comune: la schermata non conta
+            put("saver_on_device", Setting({ flagText(SaverSettings.onDevice(it)) }) { c, v ->
+                parseFlag(v)?.let { SaverSettings.setOnDevice(c, it); OK }
+            })
             put("saver_scope", Setting({ SaverSettings.scope(it) }) { c, v ->
                 if (v in SaverSettings.SCOPES) { SaverSettings.setScope(c, v); OK } else null
             })

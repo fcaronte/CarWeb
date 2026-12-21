@@ -181,6 +181,9 @@ object AppSettings {
     val splitStartApp: State<String> = _splitStartApp
     // "direct" = solo in modalità diretta, "both" = anche con Android Auto classico (richiesta dell'utente, 29/11/2026:
     // la funzione nasce pensata per la modalità diretta, ma si può volere anche con Android Auto)
+    /** La barra della musica nella home: «direct» (solo in modalità diretta), «device» (anche sullo schermo di smartphone e stereo Android) o «off». */
+    private val _nowPlayingBar = mutableStateOf("direct")
+    val nowPlayingBar: State<String> = _nowPlayingBar
     private val _splitStartScope = mutableStateOf("direct")
     val splitStartScope: State<String> = _splitStartScope
     private val _autoOpenFavoriteId = mutableStateOf<String?>(null)
@@ -455,6 +458,7 @@ object AppSettings {
         _wideAutoOpenFavoriteId.value = prefs.getString("wide_auto_open_favorite_id", null)
         _splitStartApp.value = prefs.getString("split_start_app", "") ?: ""
         _splitStartScope.value = prefs.getString("split_start_scope", "direct") ?: "direct"
+        _nowPlayingBar.value = prefs.getString("now_playing_bar", "direct") ?: "direct"
         _persistentNavigation.value = prefs.getBoolean("persistent_navigation", false)
         _tabBarMode.value = TabBarMode.valueOf(
             prefs.getString("tab_bar_mode", TabBarMode.OFF.name) ?: TabBarMode.OFF.name
@@ -1103,6 +1107,11 @@ object AppSettings {
     fun setSplitStartApp(context: Context, value: String) {
         _splitStartApp.value = value
         saveString(context, "split_start_app", value)
+    }
+
+    fun setNowPlayingBar(context: Context, value: String) {
+        _nowPlayingBar.value = value
+        saveString(context, "now_playing_bar", value)
     }
 
     fun setSplitStartScope(context: Context, value: String) {

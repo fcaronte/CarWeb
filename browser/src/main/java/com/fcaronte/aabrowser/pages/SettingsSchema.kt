@@ -348,6 +348,17 @@ internal object SettingsSchema {
                 )
             ),
             Card(listOf(Switch("home_clock", R.string.home_clock_label, R.string.home_clock_desc))),
+            Card(
+                listOf(
+                    Choice(
+                        "now_playing_bar", R.string.now_playing_bar_label, R.string.now_playing_bar_desc,
+                        options = listOf(
+                            Option("direct", R.string.now_playing_bar_direct), Option("device", R.string.now_playing_bar_device),
+                            Option("off", R.string.now_playing_bar_off),
+                        )
+                    )
+                )
+            ),
             Card(listOf(Switch("dashboard_three_columns", R.string.dashboard_columns_label, R.string.dashboard_columns_desc))),
             Card(listOf(Switch("open_dashboard_on_new_tab", R.string.open_dashboard_on_new_tab_label, R.string.open_dashboard_on_new_tab_desc))),
             Card(
@@ -596,6 +607,7 @@ internal object SettingsSchema {
                 buttons = true, showIf = rotating
             ),
             Switch("saver_shuffle", R.string.saver_shuffle_label, showIf = rotating),
+            Switch("saver_on_device", R.string.saver_on_device_label, R.string.saver_on_device_desc, showIf = active),
             Switch("saver_home_only", R.string.saver_home_only_label, R.string.saver_home_only_desc, showIf = active),
             Buttons(buttons = listOf(Btn(R.string.saver_test, act = "saver_test")), showIf = active),
             Switch("saver_sound", R.string.saver_sound_label, R.string.saver_sound_desc, showIf = listOf(Cond(type, ne = "off"), Cond(type, ne = "dark"))),

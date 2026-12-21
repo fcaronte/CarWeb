@@ -960,6 +960,13 @@
     <string name="wide_sidebar_dark">Oscuro</string>
     <string name="saver_title">Salvapantallas</string>
     <string name="saver_desc">En las pantallas del coche (Android Auto y modo directo), no en el teléfono. Fotos, vídeos y direcciones son los mismos en todas partes.</string>
+    <string name="now_playing_bar_label">Barra de música en el inicio</string>
+    <string name="now_playing_bar_desc">Lo que suena en el teléfono, con controles, sobre los botones inferiores (necesita acceso a las notificaciones). No con Android Auto: ya tiene su reproductor.</string>
+    <string name="now_playing_bar_direct">Solo modo directo</string>
+    <string name="now_playing_bar_device">También en smartphone y radio Android</string>
+    <string name="now_playing_bar_off">Desactivada</string>
+    <string name="saver_on_device_label">También en la pantalla de este dispositivo</string>
+    <string name="saver_on_device_desc">Se activa sola también en la pantalla del dispositivo donde funciona CarWeb (smartphone, radio Android), no solo en las del coche.</string>
     <string name="saver_scope_label">Activo en</string>
     <string name="saver_scope_desc">Elige dónde se activa el salvapantallas. Los ajustes son los mismos para ambas.</string>
     <string name="saver_scope_both">Ambas</string>

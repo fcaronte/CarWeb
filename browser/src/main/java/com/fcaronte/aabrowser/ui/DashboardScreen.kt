@@ -87,6 +87,8 @@ fun DashboardScreen(
     onOpenWide: (() -> Unit)? = null,
     onVirtualAppSelected: (String) -> Unit = {},
     onOpenAndroidAuto: () -> Unit = {},
+    /** Lo schermo è quello del dispositivo (smartphone o stereo Android), non uno schermo dell'auto di Android Auto o della modalità diretta. */
+    onDevice: Boolean = false,
 ) {
     val favorites = viewModel.favorites
     var isEditMode by remember { mutableStateOf(value = false) }
@@ -394,8 +396,10 @@ fun DashboardScreen(
                 }
             }
 
-            // In modalità diretta non c'è il cockpit di Android Auto con il brano in corso: la barra fa le sue veci
-            if (com.fcaronte.aabrowser.direct.DirectState.active.value) {
+            // In modalità diretta non c'è il cockpit di Android Auto con il brano in corso: la barra fa le sue veci. Sul dispositivo
+            // stesso (smartphone, stereo Android) solo se l'utente lo sceglie; con Android Auto no, c'è il suo player
+            val barMode = AppSettings.nowPlayingBar.value
+            if (barMode != "off" && (com.fcaronte.aabrowser.direct.DirectState.active.value || (barMode == "device" && onDevice))) {
                 NowPlayingBar(modifier = Modifier.padding(top = 4.dp))
             }
 

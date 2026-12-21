@@ -963,6 +963,13 @@
     <string name="wide_sidebar_dark">Тёмный</string>
     <string name="saver_title">Заставка</string>
     <string name="saver_desc">На экранах автомобиля (Android Auto и прямой режим), не на телефоне. Фото, видео и адреса одинаковы везде.</string>
+    <string name="now_playing_bar_label">Панель музыки на главной</string>
+    <string name="now_playing_bar_desc">Что играет на телефоне, с кнопками управления, над нижними кнопками (нужен доступ к уведомлениям). Не с Android Auto: у него свой плеер.</string>
+    <string name="now_playing_bar_direct">Только прямой режим</string>
+    <string name="now_playing_bar_device">Также на смартфоне и Android-магнитоле</string>
+    <string name="now_playing_bar_off">Выключена</string>
+    <string name="saver_on_device_label">Также на экране этого устройства</string>
+    <string name="saver_on_device_desc">Запускается сама и на экране устройства, где работает CarWeb (смартфон, Android-магнитола), а не только на экранах автомобиля.</string>
     <string name="saver_scope_label">Включить на</string>
     <string name="saver_scope_desc">Выберите, где запускается заставка. Настройки одинаковы для обоих экранов.</string>
     <string name="saver_scope_both">Оба</string>

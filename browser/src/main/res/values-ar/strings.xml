@@ -967,6 +967,13 @@
     <string name="wide_sidebar_dark">داكن</string>
     <string name="saver_title">شاشة التوقف</string>
     <string name="saver_desc">على شاشات السيارة (أندرويد أوتو والوضع المباشر)، وليس على الهاتف. الصور والفيديوهات والعناوين هي نفسها في كل مكان.</string>
+    <string name="now_playing_bar_label">شريط الموسيقى في الصفحة الرئيسية</string>
+    <string name="now_playing_bar_desc">ما يُشغَّل على الهاتف مع أزرار التحكم، فوق الأزرار السفلية (يحتاج إلى إذن الإشعارات). ليس مع أندرويد أوتو: لديه مشغّله الخاص.</string>
+    <string name="now_playing_bar_direct">الوضع المباشر فقط</string>
+    <string name="now_playing_bar_device">أيضًا على الهاتف وراديو أندرويد</string>
+    <string name="now_playing_bar_off">متوقف</string>
+    <string name="saver_on_device_label">أيضًا على شاشة هذا الجهاز</string>
+    <string name="saver_on_device_desc">يبدأ تلقائيًا أيضًا على شاشة الجهاز الذي يعمل عليه CarWeb (الهاتف، راديو أندرويد)، وليس فقط على شاشات السيارة.</string>
     <string name="saver_scope_label">مفعّل على</string>
     <string name="saver_scope_desc">اختر أين يعمل شاشة التوقف. الإعدادات نفسها للاثنين.</string>
     <string name="saver_scope_both">كلاهما</string>

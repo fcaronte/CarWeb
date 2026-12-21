@@ -958,6 +958,13 @@
     <string name="wide_sidebar_dark">深色</string>
     <string name="saver_title">屏幕保护</string>
     <string name="saver_desc">用于车载屏幕（Android Auto 和直连模式），不用于手机。照片、视频和地址在各处相同。</string>
+    <string name="now_playing_bar_label">主页音乐栏</string>
+    <string name="now_playing_bar_desc">显示手机上正在播放的内容及控制按钮，位于底部按钮上方（需要通知访问权限）。Android Auto 下不显示：它有自己的播放器。</string>
+    <string name="now_playing_bar_direct">仅直连模式</string>
+    <string name="now_playing_bar_device">也用于智能手机和安卓车机</string>
+    <string name="now_playing_bar_off">关闭</string>
+    <string name="saver_on_device_label">也用于此设备的屏幕</string>
+    <string name="saver_on_device_desc">也会在运行 CarWeb 的设备屏幕（智能手机、安卓车机）上自动启动，而不只是车载屏幕。</string>
     <string name="saver_scope_label">启用于</string>
     <string name="saver_scope_desc">选择屏保在哪里运行。两者的设置相同。</string>
     <string name="saver_scope_both">两者</string>

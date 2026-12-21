@@ -889,6 +889,7 @@ fun MainScreen(
 
                     is Screen.Dashboard -> {
                         DashboardScreen(
+                            onDevice = !isAutomotive,
                             currentWebView = activeWebView,
                             carInputManager = carInputManager,
                             inputHostView = inputHostView,
@@ -1154,7 +1155,7 @@ fun MainScreen(
                     val appOnScreen = VirtualApps.isAppUrl(tabUrl) || tabUrl == HeadUnitState.URL || TabManager.isSideBySideOn() ||
                             (AppSettings.virtualSplitEnabled.value && TabManager.tabs.any { VirtualApps.isAppUrl(it.url) })
                     ScreenSaverOverlay(
-                        automatic = isAutomotive && !resumeOnly,
+                        automatic = (isAutomotive || SaverSettings.onDevice(context)) && !resumeOnly,
                         blocked = (currentScreen != Screen.Dashboard && currentScreen != Screen.Browser) ||
                                 (currentScreen != Screen.Dashboard && SaverSettings.homeOnly(context, SaverScreen.MAIN)) ||
                                 (currentScreen == Screen.Browser && (isFullScreen || appOnScreen)) ||

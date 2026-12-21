@@ -7,3 +7,4 @@
 - Schermate: `car/WideSaver.kt` (Wide; agganci in `WideScreen`, `WideNavigation`, `WideDock`, `WideBluetooth`),
   `ui/ScreenSaverOverlay.kt` (Main; agganci in `MainScreen`, `CarKnobFrame`); mouse e tastiera Bluetooth in `input/BtInputRouter.kt`.
 - Impostazioni: sezione sola «Salvaschermo» (`saver()` in `pages/SettingsSchema.kt`): opzioni in comune per Main e Wide, «Attivo su» = `scope` (both|main|wide) in `SaverSettings`, che migra da sé le vecchie chiavi `*_main`/`*_wide`; file e indirizzo solo dal telefono (`ui/SettingsPhoneActions.kt`).
+- Sullo schermo del dispositivo (smartphone, stereo Android) parte da solo solo con `saver_on_device` (`SaverSettings.onDevice`, agganciato in `MainScreen`); barra della musica nella home: `now_playing_bar` (`AppSettings.nowPlayingBar`, `DashboardScreen`).

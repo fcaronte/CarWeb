@@ -61,6 +61,10 @@ object SaverSettings {
     fun chosenType(context: Context) = SaverType.of(prefs(context).getString("type", null))
     fun setType(context: Context, value: SaverType) = prefs(context).edit { putString("type", value.key) }
 
+    /** Parte da solo anche sullo schermo del dispositivo (smartphone, stereo Android), non solo su quelli dell'auto: spento di serie. */
+    fun onDevice(context: Context) = prefs(context).getBoolean("on_device", false)
+    fun setOnDevice(context: Context, value: Boolean) = prefs(context).edit { putBoolean("on_device", value) }
+
     val SCOPES = listOf("both", "main", "wide")
     fun scope(context: Context) = prefs(context).getString("scope", null)?.takeIf { it in SCOPES } ?: "both"
     fun setScope(context: Context, value: String) = prefs(context).edit { putString("scope", value) }

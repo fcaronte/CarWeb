@@ -959,6 +959,13 @@
     <string name="wide_sidebar_dark">Dunkel</string>
     <string name="saver_title">Bildschirmschoner</string>
     <string name="saver_desc">Auf den Fahrzeugbildschirmen (Android Auto und Direktmodus), nicht auf dem Telefon. Fotos, Videos und Adressen sind überall gleich.</string>
+    <string name="now_playing_bar_label">Musikleiste auf der Startseite</string>
+    <string name="now_playing_bar_desc">Was auf dem Telefon läuft, mit Steuerung, über den unteren Tasten (braucht Benachrichtigungszugriff). Nicht mit Android Auto: es hat einen eigenen Player.</string>
+    <string name="now_playing_bar_direct">Nur Direktmodus</string>
+    <string name="now_playing_bar_device">Auch auf Smartphone und Android-Autoradio</string>
+    <string name="now_playing_bar_off">Aus</string>
+    <string name="saver_on_device_label">Auch auf dem Bildschirm dieses Geräts</string>
+    <string name="saver_on_device_desc">Startet von selbst auch auf dem Bildschirm des Geräts, auf dem CarWeb läuft (Smartphone, Android-Autoradio), nicht nur auf den Fahrzeugbildschirmen.</string>
     <string name="saver_scope_label">Aktiv auf</string>
     <string name="saver_scope_desc">Wähle, wo der Bildschirmschoner läuft. Die Einstellungen gelten für beide.</string>
     <string name="saver_scope_both">Beide</string>

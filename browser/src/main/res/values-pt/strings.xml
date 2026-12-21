@@ -960,6 +960,13 @@
     <string name="wide_sidebar_dark">Escuro</string>
     <string name="saver_title">Proteção de tela</string>
     <string name="saver_desc">Nos ecrãs do carro (Android Auto e modo direto), não no telemóvel. Fotos, vídeos e endereços são os mesmos em todo o lado.</string>
+    <string name="now_playing_bar_label">Barra de música no início</string>
+    <string name="now_playing_bar_desc">O que toca no telemóvel, com controlos, acima dos botões inferiores (precisa de acesso às notificações). Não com o Android Auto: tem o seu próprio leitor.</string>
+    <string name="now_playing_bar_direct">Só modo direto</string>
+    <string name="now_playing_bar_device">Também em smartphone e rádio Android</string>
+    <string name="now_playing_bar_off">Desligada</string>
+    <string name="saver_on_device_label">Também no ecrã deste dispositivo</string>
+    <string name="saver_on_device_desc">Começa sozinho também no ecrã do dispositivo onde o CarWeb funciona (smartphone, rádio Android), não só nos do carro.</string>
     <string name="saver_scope_label">Ativo em</string>
     <string name="saver_scope_desc">Escolha onde o protetor de ecrã começa. As definições são as mesmas para ambos.</string>
     <string name="saver_scope_both">Ambos</string>

@@ -959,6 +959,13 @@
     <string name="wide_sidebar_dark">गहरा</string>
     <string name="saver_title">स्क्रीनसेवर</string>
     <string name="saver_desc">कार की स्क्रीन पर (Android Auto और डायरेक्ट मोड), फ़ोन पर नहीं। फ़ोटो, वीडियो और पते हर जगह समान हैं।</string>
+    <string name="now_playing_bar_label">होम पर म्यूज़िक बार</string>
+    <string name="now_playing_bar_desc">फ़ोन पर जो चल रहा है, कंट्रोल के साथ, नीचे के बटनों के ऊपर (नोटिफ़िकेशन एक्सेस चाहिए)। Android Auto के साथ नहीं: उसका अपना प्लेयर है।</string>
+    <string name="now_playing_bar_direct">केवल डायरेक्ट मोड</string>
+    <string name="now_playing_bar_device">स्मार्टफ़ोन और Android स्टीरियो पर भी</string>
+    <string name="now_playing_bar_off">बंद</string>
+    <string name="saver_on_device_label">इस डिवाइस की स्क्रीन पर भी</string>
+    <string name="saver_on_device_desc">CarWeb जिस डिवाइस पर चलता है (स्मार्टफ़ोन, Android स्टीरियो) उसकी स्क्रीन पर भी अपने आप शुरू होता है, केवल कार की स्क्रीन पर नहीं।</string>
     <string name="saver_scope_label">इन पर चालू</string>
     <string name="saver_scope_desc">चुनें कि स्क्रीन सेवर कहाँ चले। सेटिंग्स दोनों के लिए समान हैं।</string>
     <string name="saver_scope_both">दोनों</string>

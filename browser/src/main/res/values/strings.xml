@@ -969,6 +969,13 @@
     <string name="wide_sidebar_dark">Dark</string>
     <string name="saver_title">Screensaver</string>
     <string name="saver_desc">On the car screens (Android Auto and direct mode), not on the phone. Photos, videos and addresses are the same everywhere.</string>
+    <string name="now_playing_bar_label">Music bar on the home</string>
+    <string name="now_playing_bar_desc">What is playing on the phone, with controls, above the bottom buttons (needs notification access). Not with Android Auto: it has its own player.</string>
+    <string name="now_playing_bar_direct">Direct mode only</string>
+    <string name="now_playing_bar_device">Also on smartphone and Android stereo</string>
+    <string name="now_playing_bar_off">Off</string>
+    <string name="saver_on_device_label">Also on this device’s screen</string>
+    <string name="saver_on_device_desc">Starts by itself also on the screen of the device CarWeb runs on (smartphone, Android stereo), not only on the car screens.</string>
     <string name="saver_scope_label">Active on</string>
     <string name="saver_scope_desc">Choose where the screen saver runs. The settings are the same for both.</string>
     <string name="saver_scope_both">Both</string>
