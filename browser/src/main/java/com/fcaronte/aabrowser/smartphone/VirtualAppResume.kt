@@ -21,11 +21,14 @@ object VirtualAppResume {
     private const val TAG = "VirtualAppResume"
     private const val FORGET_MS = 6_000L
     private const val PLAY_DELAY_MS = 4_000L
+    private const val LEFT_SILENT_MS = 2_000L
     private val handler = Handler(Looper.getMainLooper())
 
     /** Le sessioni sull'auto che sono davanti adesso (la più recente per ultima). */
     private val inFront = LinkedHashSet<String>()
     private var silentSince = 0L
+    private var lastTickAt = 0L
+    private var appContext: Context? = null
 
     /** L'auto è scollegata: il silenzio di un'app messa in pausa allora non la fa dimenticare. */
     var carGone = false
@@ -38,6 +41,16 @@ object VirtualAppResume {
     fun setInFront(packageName: String, now: Boolean) {
         if (packageName == VirtualApps.HOME) return
         if (now) { inFront.remove(packageName); inFront.add(packageName) } else inFront.remove(packageName)
+        // L'app esce dallo schermo che era già muta da un po' (l'utente l'ha fermata e poi chiusa): niente da riprendere. Se invece
+        // suonava ancora (l'auto si è staccata) il punto resta. Prima restava per sempre: chiusa dopo meno di 6 s di silenzio, si
+        // riapriva a ogni collegamento (registro del 21/12/2026)
+        val context = appContext
+        if (!now && !carGone && context != null && silentSince != 0L && lastTickAt - silentSince >= LEFT_SILENT_MS &&
+            AppSettings.resumeApp.value == packageName
+        ) {
+            forget(context)
+            Log.i(TAG, "the app was closed while silent: forgotten")
+        }
         silentSince = 0L
     }
 
@@ -46,6 +59,8 @@ object VirtualAppResume {
      * dopo [FORGET_MS] di silenzio con l'app ancora davanti si dimentica. [browserPlaying]: suona il browser, non l'app.
      */
     fun tick(context: Context, otherPlaying: Boolean, browserPlaying: Boolean, now: Long) {
+        appContext = context.applicationContext
+        lastTickAt = now
         if (carGone || !AppSettings.autoplayMedia.value) return
         val front = inFront.lastOrNull() ?: return
         if (otherPlaying && !browserPlaying) {
