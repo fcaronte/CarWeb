@@ -77,6 +77,14 @@ class DirectModeService : Service() {
             }
             return START_STICKY
         }
+        if (intent?.action == ACTION_PROMOTE_MIC) {
+            // Il servizio era partito dallo sfondo (dopo un'installazione, un riavvio) senza il tipo «microfono»: con l'app
+            // davanti Android lo concede, e senza il riconoscimento vocale dà subito l'errore 9 (registro del 21/12/2026)
+            if (micType) return START_STICKY
+            Log.i(TAG, "the app is in front: asking for the microphone type again")
+            startInForeground()
+            return START_STICKY
+        }
         if (intent?.action == ACTION_REFRESH_AUDIO) {
             // «Attiva l'audio» della notifica: niente senza una sessione già in corso (notifica rimasta da una chiusa)
             if (current == null) {
@@ -106,6 +114,10 @@ class DirectModeService : Service() {
 
     @Volatile
     private var wirelessRunning = false
+
+    // Il servizio è in primo piano con il tipo «microfono» (serve al riconoscimento vocale con l'app non davanti)
+    @Volatile
+    private var micType = false
 
     @Volatile
     private var stopRequested = false
@@ -314,11 +326,13 @@ class DirectModeService : Service() {
         // Conta anche se poi non la usa (Shizuku pronto): l'aritmetica è innocua, e così non toglie la proiezione
         // a un mirroring di Altre App che la stesse usando insieme a questa sessione (ProjectionAudio.releaseRef)
         ProjectionAudio.acquire()
+        running = true
     }
 
     override fun onDestroy() {
         stopServer()
         ProjectionAudio.releaseRef()
+        running = false
         super.onDestroy()
     }
 
@@ -365,6 +379,7 @@ class DirectModeService : Service() {
             }
             try {
                 startForeground(NOTIFICATION_ID, notification, type)
+                micType = micGranted && Build.VERSION.SDK_INT >= 34
                 android.util.Log.i("DirectModeService", "foreground with the screen sharing type")
                 ProjectionAudio.adopt(this)
                 // Senza Shizuku il mirroring di Altre App usa questo stesso consenso: va preparato subito, o scade
@@ -392,8 +407,10 @@ class DirectModeService : Service() {
             try {
                 if (!micGranted) throw SecurityException("no RECORD_AUDIO")
                 startForeground(NOTIFICATION_ID, notification, base or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+                micType = true
                 android.util.Log.i("DirectModeService", "foreground with the microphone type")
             } catch (error: Exception) {
+                micType = false
                 android.util.Log.i("DirectModeService", "foreground without the microphone type: ${error.javaClass.simpleName}")
                 startForeground(NOTIFICATION_ID, notification, base)
             }
@@ -489,6 +506,7 @@ class DirectModeService : Service() {
         const val EXTRA_WIRELESS = "wireless_address"
         const val ACTION_STOP = "com.fcaronte.aabrowser.direct.STOP"
         const val ACTION_REFRESH_AUDIO = "com.fcaronte.aabrowser.direct.REFRESH_AUDIO"
+        const val ACTION_PROMOTE_MIC = "com.fcaronte.aabrowser.direct.PROMOTE_MIC"
         const val ACTION_RECONNECT_NOW = "com.fcaronte.aabrowser.direct.RECONNECT_NOW"
         // CarWeb: WIRELESS_ATTEMPTS resta solo un tetto di sicurezza (vedi WIRELESS_DEADLINE_MS qui sotto, che di
         // solito ferma il giro prima): con un tentativo che fallisce da solo in 2-3 s, 20 tentativi duravano in
@@ -503,6 +521,21 @@ class DirectModeService : Service() {
         private const val WIRELESS_RECONNECT_MS = 2 * 60_000L
         private const val WIRELESS_RECONNECT_FIRST_MS = 2_000L
         private const val RESUME_AFTER_DROP_MS = 3_000L
+
+        /** Con l'app davanti: se il servizio è in corso senza il tipo «microfono», lo richiede (Android lo concede solo da qui). */
+        fun promoteMic(context: Context) {
+            if (!AppSettings.directMode.value || !running) return
+            try {
+                context.applicationContext.startForegroundService(
+                    Intent(context.applicationContext, DirectModeService::class.java).setAction(ACTION_PROMOTE_MIC)
+                )
+            } catch (error: Exception) {
+                AppLog.w(TAG, "cannot promote the microphone type: ${error.javaClass.simpleName}")
+            }
+        }
+
+        @Volatile
+        private var running = false
 
         /** Avvia il collegamento wireless con [address]. Vero se il servizio è partito (Android può rifiutarlo dallo sfondo). */
         fun connectWireless(context: Context, address: String): Boolean {

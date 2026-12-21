@@ -165,6 +165,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         AppSettings.enableWeatherByDefaultIfLocationGranted(this)
+        com.fcaronte.aabrowser.direct.DirectModeService.promoteMic(this)
         // Riportata avanti dalla shell (un'app già aperta riceve solo il suo task davanti, senza un nuovo intento): ripresa e ritorno dietro
         if (com.fcaronte.aabrowser.ui.MainResume.consumeBehind()) {
             Log.i(RESUME_TAG, "Phone screen brought to the front by the shell for the media resume")
