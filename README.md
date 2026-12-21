@@ -131,13 +131,13 @@ from the misuse of this application. Use at your own risk.
   computer browser (Esc or Alt+← back, F5 reload, Ctrl+L search, Ctrl+T, Ctrl+W and Ctrl+Tab for tabs). It works in CarWeb and CarWebWide,
   and, like everything else on the car screen, only while the car is parked (or with Passenger mode). The pointer speed is a choice in Settings.
 
-  <img src="assets/shortcut-menu.jpg" alt="Long-press the CarWeb icon for quick actions" width="280">
+  <img src="assets/shortcut-menu.png" alt="Long-press the CarWeb icon for quick actions" width="280">
 
 * **Quick settings tiles:** CarWeb adds two tiles you can put in the phone's quick settings panel (swipe down, pencil icon, drag them in):
   **Connect to car** (the globe in the picture) starts the direct-mode connection right away, and **Trackpad** (the mouse) opens the phone-as-trackpad screen. Settings > Direct mode
   has an "Add to quick settings" button for the first one.
 
-  <img src="assets/quick-settings-tiles.jpg" alt="CarWeb tiles in the phone's quick settings" width="280">
+  <img src="assets/quick-settings-tiles.png" alt="CarWeb tiles in the phone's quick settings" width="280">
 
 * **Direct mode (new in 3.0, beta; much easier and more stable since 3.1):** CarWeb can take Android Auto's place on the phone and talk to the car's head unit
   itself, over USB or over Wi-Fi after pairing the car's Bluetooth once, with real touches and none of the Android Auto limits
@@ -511,13 +511,13 @@ proprio rischio e pericolo.
   CarWeb e in CarWebWide e, come tutto il resto sullo schermo dell'auto, solo a veicolo fermo (o con la Modalità passeggero). La velocità del
   puntatore si sceglie nelle Impostazioni.
 
-  <img src="assets/shortcut-menu.jpg" alt="Pressione prolungata sull'icona di CarWeb per le azioni rapide" width="280">
+  <img src="assets/shortcut-menu.png" alt="Pressione prolungata sull'icona di CarWeb per le azioni rapide" width="280">
 
 * **Riquadri nei pannelli rapidi:** CarWeb aggiunge due riquadri da mettere nei pannelli rapidi del telefono (scorri giù, matita, trascinali dentro):
   **Collega auto** (il globo nella foto) avvia subito il collegamento della modalità diretta e **Trackpad** (il mouse) apre la schermata del telefono come trackpad. In
   Impostazioni > Modalità diretta c'è il pulsante «Aggiungi ai pannelli rapidi» per il primo.
 
-  <img src="assets/quick-settings-tiles.jpg" alt="I riquadri di CarWeb nei pannelli rapidi del telefono" width="280">
+  <img src="assets/quick-settings-tiles.png" alt="I riquadri di CarWeb nei pannelli rapidi del telefono" width="280">
 
 * **Modalità diretta (novità 3.0, beta; molto più facile e stabile dalla 3.1):** CarWeb può prendere il posto di Android Auto sul telefono e parlare
   direttamente con l'autoradio, via USB o via Wi-Fi dopo aver associato una volta il Bluetooth dell'auto, con tocchi
