@@ -277,9 +277,14 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).setPackage(packageName)
         val search = Intent(Intent.ACTION_SEARCH).putExtra(android.app.SearchManager.QUERY, text).setPackage(packageName)
         val flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        // Il controllo da solo diceva «no» anche per ChatGPT e Claude (registro del 21/12/2026: sempre «opened»): le attività
+        // esportate si provano comunque, e se il sistema non le risolve (-91) si passa al modo dopo
+        val sendOk = accepts(send)
+        val searchOk = accepts(search)
+        Log.i(TAG, "askApp: exported handlers send=$sendOk search=$searchOk")
         val attempts = buildList {
-            if (accepts(send)) add("sent" to send)
-            if (accepts(search)) add("search" to search)
+            add("sent" to send)
+            add("search" to search)
             pm.getLaunchIntentForPackage(packageName)?.let { add("opened" to it) }
         }
         if (attempts.isEmpty()) return "ERROR:no launcher"
