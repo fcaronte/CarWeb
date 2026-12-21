@@ -164,7 +164,7 @@ class VirtualAppSession(
             appContext, surface, width, height, this.dpi,
             // Sempre un display protetto, se il sistema lo concede (poi senza, in silenzio): così le app con finestre
             // protette si vedono quando il telefono lo permette, senza chiedere niente all'utente
-            keyboardOnDisplay = inCar, secure = true, decorations = homeMode
+            keyboardOnDisplay = shownOnCar(), secure = true, decorations = homeMode
         ) { id, message ->
             creating = false
             if (closed) {
@@ -182,7 +182,7 @@ class VirtualAppSession(
             if (this.surface !== createdWith) {
                 ShizukuAppBridge.updateDisplay(appContext, id, this.surface, this.width, this.height, this.dpi)
             }
-            if (inCar) {
+            if (shownOnCar()) {
                 ShizukuAppBridge.phoneGroup(appContext, id) { group ->
                     sharesPhoneGroup = group != 0
                     Log.i(TAG, "display $id phone group=$group")
@@ -192,6 +192,13 @@ class VirtualAppSession(
             if (homeMode) launchHome() else launchApp()
         }
     }
+
+    /**
+     * L'app è mostrata sull'auto: con Android Auto (la Main in auto) o in modalità diretta, dove la Main gira sul telefono e
+     * `inCar` è falso. La tastiera deve stare sul display virtuale, non sul telefono (segnalazione dell'utente, 21/12/2026: il
+     * tasto tastiera apriva la tastiera sul telefono e in auto niente).
+     */
+    private fun shownOnCar() = inCar || com.fcaronte.aabrowser.direct.DirectState.active.value
 
     /** La vista non ha più la superficie (scheda nascosta, schermata chiusa): l'app continua, il display non disegna. */
     fun detach() {
@@ -463,7 +470,12 @@ class VirtualAppSession(
             inUseListener?.invoke(now)
             VirtualAppResume.setInFront(packageName, now)
         }
-        val needsPhone = now && sharesPhoneGroup
+        // In modalità diretta l'app è sul display virtuale e la sessione risulta «non in auto» (la Main gira sul telefono): senza
+        // questo il telefono non restava sveglio con la schermata di attesa e dopo un po' andava in standby, l'auto nera
+        // (registro del 21/12/2026, 13:58 e 14:00: `inCar=false` per tutta la sessione, nessuna riga di VirtualScreenPower)
+        val shownInDirect = com.fcaronte.aabrowser.direct.DirectState.active.value && !closed &&
+            (phase == Phase.STARTING || phase == Phase.RUNNING) && surface != null
+        val needsPhone = (now || shownInDirect) && sharesPhoneGroup
         if (needsPhone != powered) {
             powered = needsPhone
             VirtualScreenPower.setInUse(appContext, this, needsPhone)

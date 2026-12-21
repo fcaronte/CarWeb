@@ -109,6 +109,7 @@ internal class DirectSession(
         object : AapSession.Callbacks {
             override fun onServiceDiscovery(session: AapSession, response: ServiceDiscoveryResponse): List<ServiceChannel> {
                 logVideoSinks(response)
+                logAllServices(response)
                 val mainVideo = mainVideoService(response)
                 return response.channelsList.mapNotNull { service ->
                     when {
@@ -570,6 +571,51 @@ internal class DirectSession(
      * display (principale, cluster, ausiliario). Serve a sapere se la sua autoradio offre un canale video per il cluster.
      * Solo log: oggi ogni servizio video diventa un [VideoChannel] e l'ultimo prende il posto di [video].
      */
+    /**
+     * Diagnostica (21/12/2026, idea dell'utente: leggere la radio dell'auto): tutti i servizi che l'autoradio dichiara, per tipo,
+     * e per la radio le bande e le proprietà. Solo log, nessun dato personale. Serve a sapere se la sua autoradio espone
+     * FM/DAB/HD al telefono (e con quali messaggi) prima di costruire qualcosa.
+     */
+    private fun logAllServices(response: ServiceDiscoveryResponse) {
+        val counts = sortedMapOf<String, Int>()
+        for (service in response.channelsList) {
+            val kinds = buildList {
+                if (service.hasSensorSourceService()) add("sensors")
+                if (service.hasMediaSinkService()) add(if (service.mediaSinkService.videoConfigsCount > 0) "video" else "audio-sink")
+                if (service.hasInputSourceService()) add("input")
+                if (service.hasMediaSourceService()) add("mic")
+                if (service.hasBluetoothService()) add("bluetooth")
+                if (service.hasRadioService()) add("RADIO")
+                if (service.hasNavigationStatusService()) add("navigation-status")
+                if (service.hasMediaPlaybackService()) add("media-playback")
+                if (service.hasPhoneStatusService()) add("phone-status")
+                if (service.hasMediaBrowserService()) add("media-browser")
+                if (service.hasVendorExtensionService()) add("vendor")
+                if (service.hasGenericNotificationService()) add("notifications")
+                if (service.hasWifiProjectionService()) add("wifi")
+                if (service.hasCarControlService()) add("car-control")
+                if (service.hasCarLocalMediaService()) add("car-local-media")
+                if (service.hasBufferedMediaService()) add("buffered-media")
+                if (service.hasCarIntentService()) add("car-intent")
+            }
+            (kinds.ifEmpty { listOf("other") }).forEach { counts[it] = (counts[it] ?: 0) + 1 }
+        }
+        Log.i(TAG, "head unit services: ${counts.entries.joinToString { "${it.key}=${it.value}" }}")
+        val radios = response.channelsList.filter { it.hasRadioService() }
+        if (radios.isEmpty()) {
+            Log.i(TAG, "head unit radio: not declared")
+            return
+        }
+        radios.forEach { service ->
+            val radio = service.radioService
+            val bands = radio.radioConfiguration.bandConfigsList.joinToString("; ") { group -> group.bandsList.joinToString("/") { it.name.removePrefix("RADIO_BAND_") } }
+            val props = radio.radioPropertiesList.joinToString("; ") {
+                "${if (it.hasType()) it.type.name else "?"} region=${if (it.hasRegion()) it.region.name else "?"} rds=${if (it.hasRds()) it.rds.name else "?"} mute=${it.muteCapability} presets=${it.stationPresetsAccess}"
+            }
+            Log.i(TAG, "head unit radio: declared, bands=[${bands}] properties=${radio.radioPropertiesCount} [$props]")
+        }
+    }
+
     private fun logVideoSinks(response: ServiceDiscoveryResponse) {
         val sinks = response.channelsList.filter { it.hasMediaSinkService() && it.mediaSinkService.videoConfigsCount > 0 }
         Log.i(TAG, "video services declared: ${sinks.size}")
