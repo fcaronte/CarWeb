@@ -17,3 +17,6 @@ GPL-3.0-or-later; le modifiche di AARE sono spiegate in `src/main/proto/NOTICE.m
 - Il modulo è Kotlin puro (JVM 17): niente Android qui dentro. Quello che serve ad Android (USB, MediaCodec, display, Shizuku)
   sta nel pacchetto `com.fcaronte.aabrowser.direct` dell'app.
 - Si prova sul PC: `./gradlew :aap:test`; `./gradlew :aap:runPhoneSim` avvia un «telefono» da scrivania sulla porta TCP 5277.
+
+## Aggiornamenti dall'origine
+Cosa è stato riportato da AARE dopo la copia, cosa no e fino a quale commit l'abbiamo guardato: `docs/aare-upstream.md`.

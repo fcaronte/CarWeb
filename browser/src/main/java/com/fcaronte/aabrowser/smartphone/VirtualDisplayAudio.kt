@@ -74,9 +74,18 @@ internal fun VirtualDisplayService.fillShellAppInfo() {
         val dataClass = Class.forName("android.app.ActivityThread\$AppBindData")
         val constructor = dataClass.getDeclaredConstructor().apply { isAccessible = true }
         val data = constructor.newInstance()
-        val info = android.content.pm.ApplicationInfo().apply { packageName = "com.android.shell" }
+        val info = android.content.pm.ApplicationInfo().apply { packageName = "com.android.shell"; uid = VirtualDisplayService.SHELL_UID }
         dataClass.getDeclaredField("appInfo").apply { isAccessible = true }.set(data, info)
         threadClass.getDeclaredField("mBoundApplication").apply { isAccessible = true }.set(thread, data)
+        // Come AARE (30/11/2026, Android 16): senza un'applicazione che dica «la shell» il registratore della politica audio prende il
+        // pacchetto del processo (CarWeb) e Android 16 lo rifiuta per l'uid della shell: si fa risultare anche l'applicazione iniziale
+        runCatching {
+            val app = android.app.Application()
+            android.content.ContextWrapper::class.java.getDeclaredMethod("attachBaseContext", android.content.Context::class.java)
+                .apply { isAccessible = true }.invoke(app, context)
+            threadClass.getDeclaredField("mInitialApplication").apply { isAccessible = true }.set(thread, app)
+        }.onFailure { appInfoFilled = "partial ${it.javaClass.simpleName}" }
+        if (appInfoFilled != "no" && appInfoFilled.startsWith("partial")) return
         appInfoFilled = "yes"
     } catch (error: Throwable) {
         appInfoFilled = "failed ${error.javaClass.simpleName}"

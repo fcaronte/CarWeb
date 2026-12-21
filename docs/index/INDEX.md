@@ -30,6 +30,7 @@ indice dice DOVE sta il codice, quei due file dicono PERCHÉ è fatto così e co
 | Compilare, testare, provare | [testing-build.md](testing-build.md) | comandi gradle, test JS/Kotlin, come provare una pagina senza l'emulatore |
 
 ## Altri documenti utili (non duplicati qui)
+- `docs/aare-upstream.md`: origine del protocollo (AARE), cosa abbiamo riportato e come cercare le novità del progetto di origine.
 - `docs/modalita-diretta.md`: stato e tappe della modalità diretta (storico del progetto, non un indice del codice).
 - `docs/struttura-codice.md`: cosa si è spostato dove nel riordino del 27-28/11/2026 (file grandi spezzati per argomento).
 - `PROJECT_MEMORY_ARCHIVE.md`: storico completo dei lavori passati, con data/richiesta/commit.

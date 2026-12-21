@@ -26,7 +26,7 @@ object ShizukuAppBridge {
     private const val TAG = "ShizukuAppBridge"
 
     // Da alzare a ogni modifica di VirtualDisplayService: Shizuku altrimenti riusa il processo di prima con il codice vecchio
-    private const val SERVICE_VERSION = 35
+    private const val SERVICE_VERSION = 36
     private const val CONNECT_TIMEOUT_SECONDS = 20L
 
     private val thread = HandlerThread("carweb-virtual-apps").apply { start() }
@@ -237,7 +237,7 @@ object ShizukuAppBridge {
     fun startAudioCapture(context: Context, kind: Int, sampleRate: Int, channels: Int, onResult: (android.os.ParcelFileDescriptor?) -> Unit) {
         run(context.applicationContext, onFailure = { main.post { onResult(null) } }) { service ->
             val pipe = service.startAudioCapture(kind, sampleRate, channels)
-            Log.i(TAG, "startAudioCapture($kind, $sampleRate, $channels) -> ${if (pipe != null) "pipe" else "refused: " + runCatching { service.audioError() }.getOrDefault("?")}")
+            Log.i(TAG, "startAudioCapture($kind, $sampleRate, $channels) -> ${if (pipe != null) "pipe (" + runCatching { service.audioError() }.getOrDefault("?").take(200) + ")" else "refused: " + runCatching { service.audioError() }.getOrDefault("?")}")
             main.post { onResult(pipe) }
         }
     }

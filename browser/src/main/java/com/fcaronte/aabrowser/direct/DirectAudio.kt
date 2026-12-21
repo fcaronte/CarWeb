@@ -103,6 +103,7 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
         val shizuku = ShizukuManager.status(context) == ShizukuManager.Status.READY
         if (!shizuku && !ProjectionAudio.isActive()) {
             Log.i(TAG, "no audio: Shizuku is not ready (${ShizukuManager.status(context)}) and there is no screen sharing")
+            scheduleRetry(kind)
             return
         }
         stop(kind)
@@ -113,7 +114,13 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
             if (pipe == null || !feed.running) {
                 Log.i(TAG, if (shizuku) "no audio: the system refused the audio policy" else "no audio from the screen sharing for stream $kind")
                 pipe?.close()
+                // Rifiutata davvero (non il doppione sostituito da una richiesta nuova): si riprova, il canale non resta sul telefono
+                if (pipe == null && feed.running) {
+                    synchronized(this) { if (feeds[kind] === feed) feeds.remove(kind) }
+                    scheduleRetry(kind)
+                }
             } else {
+                attempts.remove(kind)
                 feed.pipe = pipe
                 Log.i(TAG, "capture $kind running: the app's sound now goes to the head unit")
                 Thread({ pump(feed, ParcelFileDescriptor.AutoCloseInputStream(pipe)) }, "carweb-direct-audio-$kind").start()
@@ -121,6 +128,30 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
         }
         if (shizuku) ShizukuAppBridge.startAudioCapture(context, kind, rate, channels) { onPipe(it) }
         else onPipe(ProjectionAudio.capture(kind, rate, channels))
+    }
+
+    // Shizuku che non ha ancora ripreso a girare (riavvii di prova, processo appena avviato dall'auto) o un rifiuto passeggero: il
+    // canale restava senza cattura e il suono usciva dal telefono (utente con la Škoda, 21/12/2026). Si riprova qualche volta,
+    // con attese crescenti, finché la sessione c'è
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val attempts = HashMap<Int, Int>()
+
+    @Synchronized
+    private fun scheduleRetry(kind: Int) {
+        val n = attempts[kind] ?: 0
+        if (n >= RETRY_WAITS_MS.size) {
+            Log.i(TAG, "stream $kind: no audio after $n attempts, giving up")
+            return
+        }
+        attempts[kind] = n + 1
+        handler.postDelayed({
+            synchronized(this) {
+                val pending = lastRequest[kind] ?: return@postDelayed
+                if (feeds.containsKey(kind) || relays.containsKey(kind)) return@postDelayed
+                Log.i(TAG, "stream $kind: trying the audio capture again (attempt ${n + 1} of ${RETRY_WAITS_MS.size})")
+                start(kind, pending.channel, pending.rate, pending.channels)
+            }
+        }, RETRY_WAITS_MS[n])
     }
 
     @Synchronized
@@ -136,6 +167,8 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
         relays.values.forEach { it.feed.running = false }
         relays.clear()
         if (active === this) active = null
+        handler.removeCallbacksAndMessages(null)
+        attempts.clear()
         for (kind in feeds.keys.toList()) stop(kind)
         lastRequest.clear()
     }
@@ -158,15 +191,33 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
         var open = false
         var lastSound = 0L
         val lane = DirectDelay.Lane()
+        // Per capire dai registri se arriva qualcosa dal telefono (utente con la Škoda, 21/12/2026: «il suono usciva dal telefono» e
+        // nel registro non c'era mai «sound on stream»): ogni 20 s il picco letto, al massimo 6 righe per canale
+        var peak = 0
+        var nextReport = startedAt + REPORT_NS
+        var reports = 0
         try {
             while (feed.running) {
                 var filled = 0
                 while (filled < chunk) {
                     val read = input.read(data, filled, chunk - filled)
-                    if (read < 0) return
+                    if (read < 0) {
+                        // La cattura del servizio Shizuku è finita da sola (il suo registro è fuori da quello dell'app): si dice
+                        if (feed.running) Log.i(TAG, "stream ${feed.kind}: the capture ended by itself (the pipe closed)")
+                        return
+                    }
                     filled += read
                 }
                 val now = System.nanoTime()
+                if (reports < MAX_REPORTS) {
+                    peak = maxOf(peak, peakOf(data, chunk))
+                    if (now >= nextReport) {
+                        Log.i(TAG, "stream ${feed.kind}: peak $peak of 32767 in the last 20 s (sound above $SOUND_THRESHOLD), channel ${if (open) "open" else "closed"}")
+                        reports++
+                        peak = 0
+                        nextReport = now + REPORT_NS
+                    }
+                }
                 // Ritardo del suono rispetto all'immagine (impostazione): i pacchetti partono in ordine, spostati di [delay] ms
                 val delay = com.fcaronte.aabrowser.settings.AppSettings.directAvOffsetMs.value.coerceAtLeast(0).toLong()
                 if (hasSound(data, chunk)) {
@@ -199,6 +250,17 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
         }
     }
 
+    private fun peakOf(data: ByteArray, length: Int): Int {
+        var best = 0
+        var i = 0
+        while (i + 1 < length) {
+            val sample = (data[i].toInt() and 0xFF) or (data[i + 1].toInt() shl 8)
+            best = maxOf(best, abs(sample.toShort().toInt()))
+            i += 2
+        }
+        return best
+    }
+
     /** Qualcosa sopra il rumore di fondo (campioni a 16 bit little-endian). */
     private fun hasSound(data: ByteArray, length: Int): Boolean {
         var i = 0
@@ -211,6 +273,10 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
     }
 
     companion object {
+        private val RETRY_WAITS_MS = longArrayOf(2_000, 4_000, 8_000, 15_000, 30_000, 60_000)
+        private const val REPORT_NS = 20_000_000_000L
+        private const val MAX_REPORTS = 6
+
         /** L'audio del collegamento diretto di ora (null senza). */
         @Volatile
         var active: DirectAudio? = null

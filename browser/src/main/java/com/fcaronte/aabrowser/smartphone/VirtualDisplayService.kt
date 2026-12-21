@@ -541,15 +541,27 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
                 lastAudioError = "registerAudioPolicy returned $registered"
                 return null
             }
-            val record = policyClass.getMethod("createAudioRecordSink", Class.forName("android.media.audiopolicy.AudioMix"))
-                .invoke(policy, mix) as android.media.AudioRecord
+            val mixClass = Class.forName("android.media.audiopolicy.AudioMix")
+            // Dove c'è (Android 12+) il registratore con la nostra attribuzione («la shell») e 160 ms di memoria invece dei ~60 della
+            // politica (come AARE); altrimenti quello di sempre, che prende il pacchetto del processo (vedi fillShellAppInfo)
+            val withBuilder = if (android.os.Build.VERSION.SDK_INT >= 31)
+                runCatching { policyClass.getMethod("createAudioRecordSink", mixClass, android.media.AudioRecord.Builder::class.java) }.getOrNull()
+            else null
+            val record = (if (withBuilder != null) {
+                withBuilder.invoke(
+                    policy, mix,
+                    android.media.AudioRecord.Builder().setContext(this@VirtualDisplayService.context)
+                        .setBufferSizeInBytes((sampleRate * channels * 2 * 16 / 100).coerceAtLeast(4096))
+                )
+            } else policyClass.getMethod("createAudioRecordSink", mixClass).invoke(policy, mix)) as android.media.AudioRecord
+            // Si parte qui: se il sistema rifiuta la registrazione si cade nel ripiego (e il motivo resta in lastAudioError)
+            record.startRecording()
             val pipe = ParcelFileDescriptor.createPipe()
             val out = ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])
             val running = java.util.concurrent.atomic.AtomicBoolean(true)
             val chunk = ByteArray(sampleRate * channels * 2 / 50) // 20 ms
             val thread = Thread({
                 try {
-                    record.startRecording()
                     while (running.get()) {
                         val read = record.read(chunk, 0, chunk.size)
                         if (read <= 0) continue
@@ -566,6 +578,7 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
             captures[kind] = Capture(policy, audioManager, record, thread, running)
             thread.start()
             Log.i(TAG, "audio capture $kind started ${sampleRate}Hz x$channels")
+            lastAudioError = "policy capture $kind started (appinfo=$appInfoFilled, ${if (withBuilder != null) "builder" else "plain"} record)"
             pipe[0]
         } catch (error: Throwable) {
             Log.w(TAG, "startAudioCapture failed", error)

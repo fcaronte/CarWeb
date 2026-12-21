@@ -1,5 +1,6 @@
 # Modalità diretta (AAP: CarWeb come "head unit" del telefono)
 
+Origine del protocollo e aggiornamenti di AARE: `docs/aare-upstream.md` (leggerlo prima di toccare `aap/` o `direct/wireless/`).
 Storico e tappe: `docs/modalita-diretta.md` (leggerlo prima di un lavoro grosso in quest'area). Qui solo "dove sta
 il codice". Percorsi relativi a `browser/src/main/java/com/fcaronte/aabrowser/direct/` salvo indicazione diversa.
 
