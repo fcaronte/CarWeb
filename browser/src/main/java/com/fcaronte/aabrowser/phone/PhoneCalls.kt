@@ -242,6 +242,9 @@ object PhoneCalls {
         if (clean.isEmpty()) return
         hint = clean
         hintAt = android.os.SystemClock.elapsedRealtime()
+        // Solo lo stato, mai chi chiama: serve a capire sui vari telefoni se una chiamata di un'app (WhatsApp) passa da Android
+        // come chiamata normale (scheda in auto) o resta solo una notifica (21/12/2026)
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i("PhoneCalls", "call notification seen: the phone's call state is $state")
         if (state != State.IDLE) publish()
     }
 

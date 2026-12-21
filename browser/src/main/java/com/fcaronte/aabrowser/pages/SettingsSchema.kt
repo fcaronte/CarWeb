@@ -920,6 +920,8 @@ internal object SettingsSchema {
                     ),
                 )
             )
+            // Shizuku spento (cade quando si collega l'USB): un tasto per aprire la sua app e avviarlo, senza cercarla (21/12/2026)
+            add(Buttons(buttons = listOf(Btn(R.string.vapp_open_shizuku, nat = "open_shizuku", outline = true, notPhone = R.string.not_available_in_car))))
             // Prove senza un'auto
             addAll(
                 listOf(

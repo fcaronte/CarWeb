@@ -10,6 +10,15 @@ Protected video (Netflix and the like, Widevine L1) cannot be drawn on a virtual
 **Do I need Shizuku?**
 Not for the browser. [Shizuku](https://shizuku.rikka.app) is needed to use the phone's apps on the car screen the nice way (touch, side bar, keyboard). Without it, "Other Apps" uses Android's own screen mirroring: see "Screen mirroring (without Shizuku)" in the [README](README.md).
 
+**What can't I do without Shizuku in direct mode?**
+Direct mode works without Shizuku, but with limits that come from Android, not from CarWeb:
+* **Some apps play no sound in the car.** Without Shizuku the sound is taken through screen sharing, and Android lets each app refuse that: Spotify and some other music apps do, so they stay silent in the car (CarWeb shows a notice when it sees this). With Shizuku they are heard.
+* **The voice of navigation apps** (Waze, Maps) cannot be taken to the car: it stays on the phone.
+* **Some apps stay black** (protected content, banks): see the answer above; a limit of Android that Shizuku does not remove.
+* **Spotify on the web works**: open it in CarWeb's browser (open.spotify.com) and it is heard in the car without Shizuku.
+* The title and cover of what is playing reach the car's display in any case.
+If Shizuku drops when you plug in the USB cable, start it again: Settings > Direct mode has an "Open Shizuku" button, and the audio comes back by itself when it is running.
+
 **The installation is "blocked" when I open the APK from Chrome.**
 Don't open the APK from the browser. Open [KingInstaller](https://github.com/fcaronte/KingInstaller/releases), select the APK from inside it and install from there (unless you only use direct mode, which needs neither KingInstaller nor the Android Auto "unlocking").
 
@@ -83,6 +92,15 @@ I video protetti (Netflix e simili, Widevine L1) non si possono disegnare su uno
 
 **Serve Shizuku?**
 Per il browser no. [Shizuku](https://shizuku.rikka.app) serve a usare le app del telefono sullo schermo dell'auto nel modo migliore (tocco, barra laterale, tastiera). Senza, «Altre App» usa il mirroring di Android: vedi «Mirroring (senza Shizuku)» nel [README](README.md).
+
+**Cosa non si può fare senza Shizuku in modalità diretta?**
+La modalità diretta funziona anche senza Shizuku, ma con dei limiti che vengono da Android, non da CarWeb:
+* **Alcune app non si sentono in auto.** Senza Shizuku il suono si prende con la condivisione dello schermo, e Android lascia a ogni app la scelta di rifiutarla: Spotify e altre app di musica lo fanno, quindi in auto restano mute (CarWeb mostra un avviso quando se ne accorge). Con Shizuku si sentono.
+* **La voce delle app di navigazione** (Waze, Maps) non si può portare in auto: resta sul telefono.
+* **Alcune app restano nere** (contenuti protetti, banche): vedi la risposta sopra; è un limite di Android che Shizuku non toglie.
+* **Spotify sul web funziona**: aprilo nel browser di CarWeb (open.spotify.com) e si sente in auto anche senza Shizuku.
+* Titolo e copertina di quello che suona arrivano comunque al display dell'auto.
+Se Shizuku si chiude quando colleghi il cavo USB, riavvialo: in Impostazioni > Modalità diretta c'è il tasto «Apri Shizuku», e l'audio torna da solo quando è in esecuzione.
 
 **L'installazione è «bloccata» quando apro l'APK da Chrome.**
 Non aprire l'APK dal browser. Apri [KingInstaller](https://github.com/fcaronte/KingInstaller/releases), seleziona l'APK da dentro e installa da lì (salvo che tu usi solo la modalità diretta, che non usa né KingInstaller né lo «sblocco» di Android Auto).

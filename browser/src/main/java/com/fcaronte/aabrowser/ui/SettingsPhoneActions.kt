@@ -231,6 +231,10 @@ internal fun SettingsPhoneActions(native: SettingsNative, onFeedback: (String) -
                 "saver_file_rename" -> dialog = PhoneDialog.SaverName(arg)
                 // Mouse e tastiera Bluetooth del telefono per lo schermo dell'auto: una schermata da lasciare aperta
                 // (dall'Activity: il contesto di MainScreen non lo è, e senza una nuova attività non può avviarne altre)
+                // Apre l'app di Shizuku perché si avvii da lì (CarWeb non può avviarlo: Shizuku non ha un comando per farlo)
+                "open_shizuku" -> if (!com.fcaronte.aabrowser.smartphone.ShizukuManager.openApp(context)) {
+                    android.widget.Toast.makeText(context, com.fcaronte.aabrowser.R.string.apps_shizuku_missing, android.widget.Toast.LENGTH_SHORT).show()
+                }
                 "bt_input" -> activity?.startActivity(Intent(activity, BtInputActivity::class.java))
             }
         }

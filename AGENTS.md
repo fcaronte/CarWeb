@@ -67,3 +67,22 @@ Controllare anche che il ripristino non perda le scelte nuove (prova: esporta, c
   (`GitHubRepo.faqUrl`): **deve essere già su GitHub (`main`) prima di una release**. Una risposta nuova che si ripete va aggiunta lì.
 - La modalità diretta e il suo codice di AARE: `docs/aare-upstream.md` (cosa è copiato, cosa è stato riportato, come controllare le novità
   del progetto di origine). Va aggiornato ogni volta che si guarda AARE.
+
+## Come si pubblica una release (procedura usata per la 3.3, 21/12/2026)
+Funziona senza `gh` (non è installato): solo `git` e Python. L'utente ha detto (21/12/2026) che le note e la pubblicazione le fa l'agente da solo
+**quando lui dà il via** (la 3.4 aspetta i riscontri di architettorei e della prova sulla Škoda/Pixel 7); senza il via non si tocca GitHub.
+1. **Versione**: `browser/build.gradle` (`versionCode` +1, `versionName` nuovo, per esempio 3.4). README: l'etichetta «novità di» passa alla versione nuova.
+2. **Novità nell'app**: cartella `browser/src/main/assets/whatsnew/<versione>/` con `it.txt` e `en.txt` (punti con «• », come la 3.3; chi ha provato va citato, senza chiocciola).
+3. **Note di GitHub**: file `/mnt/Code-Server/Progetti/CarWeb-release/RELEASE-NOTES-<versione>.md` nel formato fisso di `CarWeb.md` («Release Changelog
+   Generation Standard»): scarica, FAQ, avviso KingInstaller, italiano poi inglese, sostegno al progetto. Il link è
+   `https://github.com/fcaronte/CarWeb/releases/download/<versione>/CarWeb-v<versione>.apk`.
+4. **Controlli**: `./gradlew --offline -q :browser:testDebugUnitTest :browser:assembleRelease` e `node --test browser/src/test/js/`; l'APK è
+   `browser/build/outputs/apk/release/CarWeb-v<versione>.apk`, **firmato con la chiave dell'utente** (variabili `KEYSTORE_*` di `browser/build.gradle`; stessa dell'app installata: un'altra
+   chiave, per esempio quella di debug, non aggiornerebbe: controllare il certificato con `apksigner verify --print-certs`); copiarlo in `CarWeb-release/` con quel nome. `FAQ.md` deve essere già su `main` di GitHub.
+5. **Commit e push**: commit «CarWeb <versione>: versione N e Novità in app», `git push gitea main`, poi (solo con il via) `git push github main`.
+6. **Pubblicazione** (API di GitHub, credenziale da `git credential fill` con `protocol=https`, `host=github.com`: mai stampare né salvare il token):
+   `GET /repos/fcaronte/CarWeb/releases/tags/<versione precedente>` per copiare il nome della release (si cambia solo il numero), poi `POST /releases`
+   come **bozza** (`tag_name`, `name`, `body` = le note), `POST` dell'APK all'`upload_url` (`?name=CarWeb-v<versione>.apk`, tipo
+   `application/vnd.android.package-archive`), controllo di dimensione e stato dell'asset, `PATCH` con `draft:false` e `make_latest:"true"`.
+7. **Verifica finale**: scaricare dall'indirizzo pubblico e confrontare dimensione e SHA-256 con il file locale; dire all'utente il link della release.
+Il tag lo crea la pubblicazione (sul ramo predefinito: per questo `main` va spinto prima). Il workflow `build.yml` (avvio a mano, segreti della chiave) non è stato usato per la 3.3: la via è l'APK costruito qui. Una release è visibile a tutti e il tag non si cambia: in caso di dubbio fermarsi prima del passo 6.
