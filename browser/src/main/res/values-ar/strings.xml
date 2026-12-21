@@ -1032,4 +1032,5 @@
     <string name="voice_say_time">الساعة %s</string>
     <string name="voice_say_weather">%1$d درجة، %2$s</string>
     <string name="voice_say_weather_none">لا أرى الطقس: فعّله من الإعدادات</string>
+    <string name="direct_audio_no_shizuku">Shizuku غير نشط: يبقى الصوت في الهاتف. شغّله وسيعود الصوت تلقائيًا.</string>
 </resources>

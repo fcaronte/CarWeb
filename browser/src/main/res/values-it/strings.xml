@@ -983,4 +983,5 @@
     <string name="voice_say_time">Sono le %s</string>
     <string name="voice_say_weather">%1$d gradi, %2$s</string>
     <string name="voice_say_weather_none">Non vedo il meteo: accendilo dalle Impostazioni</string>
+    <string name="direct_audio_no_shizuku">Shizuku non è attivo: l’audio resta sul telefono. Avvialo e l’audio riprende da solo.</string>
 </resources>

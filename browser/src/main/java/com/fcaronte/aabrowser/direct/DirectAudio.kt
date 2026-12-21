@@ -98,6 +98,7 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
     @Synchronized
     fun start(kind: Int, channel: AudioChannel, rate: Int, channels: Int) {
         lastRequest[kind] = Pending(channel, rate, channels)
+        watchPlayback()
         // Il canale lo sta usando Android Auto
         if (relays.containsKey(kind)) return
         val shizuku = ShizukuManager.status(context) == ShizukuManager.Status.READY
@@ -140,7 +141,8 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
     private fun scheduleRetry(kind: Int) {
         val n = attempts[kind] ?: 0
         if (n >= RETRY_WAITS_MS.size) {
-            Log.i(TAG, "stream $kind: no audio after $n attempts, giving up")
+            Log.i(TAG, "stream $kind: no audio after $n attempts, giving up (it tries again when something plays or Shizuku comes back)")
+            tellNoShizuku()
             return
         }
         attempts[kind] = n + 1
@@ -152,6 +154,52 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
                 start(kind, pending.channel, pending.rate, pending.channels)
             }
         }, RETRY_WAITS_MS[n])
+    }
+
+    private var lastNotice = 0L
+
+    /** Dice all'utente (una volta ogni 2 minuti) che l'audio non passa perché Shizuku non è attivo. */
+    private fun tellNoShizuku() {
+        if (ShizukuManager.status(context) == ShizukuManager.Status.READY) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (lastNotice != 0L && now - lastNotice < 120_000L) return
+        lastNotice = now
+        val text = com.fcaronte.aabrowser.settings.AppLocale.wrap(context).getString(com.fcaronte.aabrowser.R.string.direct_audio_no_shizuku)
+        handler.post { DirectState.notice.value = text }
+    }
+
+    // Chi comincia a suonare mentre un canale è senza audio: si riprova subito, anche dopo i tentativi finiti (Shizuku si chiude un
+    // momento quando si collega l'USB e torna dopo; registro del 21/12/2026: video avviato dopo, audio mai preso)
+    private var lastPlaybackRetry = 0L
+    private val playbackCallback = object : android.media.AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(configs: MutableList<android.media.AudioPlaybackConfiguration>?) {
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - lastPlaybackRetry < 3_000L) return
+            val missing = synchronized(this@DirectAudio) {
+                lastRequest.keys.any { !feeds.containsKey(it) && !relays.containsKey(it) }
+            }
+            if (!missing || configs.isNullOrEmpty()) return
+            lastPlaybackRetry = now
+            Log.i(TAG, "something plays and the audio is not captured: trying again")
+            synchronized(this@DirectAudio) { attempts.clear() }
+            retry()
+            if (synchronized(this@DirectAudio) { lastRequest.keys.any { !feeds.containsKey(it) && !relays.containsKey(it) } }) tellNoShizuku()
+        }
+    }
+    private var watching = false
+
+    private fun watchPlayback() {
+        if (watching) return
+        watching = true
+        context.getSystemService(android.media.AudioManager::class.java)?.registerAudioPlaybackCallback(playbackCallback, handler)
+    }
+
+    /** Shizuku è tornato: si riprendono i canali senza audio. */
+    fun shizukuBack() {
+        handler.post {
+            synchronized(this) { attempts.clear() }
+            retry()
+        }
     }
 
     @Synchronized
@@ -168,6 +216,10 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
         relays.clear()
         if (active === this) active = null
         handler.removeCallbacksAndMessages(null)
+        if (watching) {
+            watching = false
+            runCatching { context.getSystemService(android.media.AudioManager::class.java)?.unregisterAudioPlaybackCallback(playbackCallback) }
+        }
         attempts.clear()
         for (kind in feeds.keys.toList()) stop(kind)
         lastRequest.clear()

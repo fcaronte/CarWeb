@@ -73,6 +73,7 @@ internal class DirectSession(
     private var encoder: DirectVideo? = null
     @Volatile private var useHevc = false
     private var video: VideoChannel? = null
+    private var nowPlaying: DirectNowPlaying? = null
     private var inputChannel: InputChannel? = null
 
     /** Manopola e touchpad dell'autoradio (vedi [KnobPointer]). */
@@ -184,7 +185,10 @@ internal class DirectSession(
                             Log.i(TAG, "navigation status service: cluster type=$type minInterval=${nav.minimumIntervalMs}ms imageOptions=$images")
                             NavigationStatusChannel(service)
                         }
-                        service.hasMediaPlaybackService() -> MediaPlaybackChannel(service)
+                        service.hasMediaPlaybackService() -> MediaPlaybackChannel(service).also { channel ->
+                            nowPlaying?.stop()
+                            nowPlaying = DirectNowPlaying(context, channel).also { it.start() }
+                        }
                         // Solo a cavo: un'Audi stacca il Bluetooth finché il telefono non si presenta (ipotesi, 20/12/2026).
                         // In wireless il collegamento parte già dal Bluetooth e funziona: non si tocca
                         usb && service.hasBluetoothService() -> BluetoothChannel(service, null, object : BluetoothChannel.Listener {
@@ -281,6 +285,9 @@ internal class DirectSession(
 
     /** Ritenta i canali audio già aperti ma rimasti muti (Shizuku o la condivisione dello schermo non erano ancora pronti). */
     fun retryAudio() = audio.retry()
+
+    /** Shizuku è tornato (si chiude un momento collegando l'USB): i canali senza audio riprovano. */
+    fun audioBack() = audio.shizukuBack()
 
     fun stop() {
         session.stop()
@@ -523,6 +530,8 @@ internal class DirectSession(
             btTarget.release()
             DirectAndroidAuto.takeBack(context)
             audio.stopAll()
+            nowPlaying?.stop()
+            nowPlaying = null
             stats?.stop()
             encoder?.stop()
             encoder = null

@@ -1023,4 +1023,5 @@
     <string name="voice_say_time">现在是 %s</string>
     <string name="voice_say_weather">%1$d 度，%2$s</string>
     <string name="voice_say_weather_none">看不到天气：请在设置中开启</string>
+    <string name="direct_audio_no_shizuku">Shizuku 未运行：声音会留在手机上。启动 Shizuku 后声音会自动恢复。</string>
 </resources>

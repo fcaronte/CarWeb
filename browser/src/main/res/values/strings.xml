@@ -1035,4 +1035,5 @@
     <string name="voice_say_time">It\'s %s</string>
     <string name="voice_say_weather">%1$d degrees, %2$s</string>
     <string name="voice_say_weather_none">I can\'t see the weather: turn it on in Settings</string>
+    <string name="direct_audio_no_shizuku">Shizuku is not active: the sound stays on the phone. Start Shizuku and the audio will come back by itself.</string>
 </resources>

@@ -69,8 +69,16 @@ class DirectModeService : Service() {
             // Un'impostazione che si vede solo al prossimo collegamento (i DPI): si chiude la sessione wireless in corso
             // e si riconnette subito, senza la pausa di `reconnectAfterDrop` (richiesta dell'utente, 29/11/2026)
             val address = sessionWireless
-            if (address == null) {
-                Log.i(TAG, "reconnect now ignored: no wireless session running")
+            val usb = sessionAccessory
+            if (address == null && usb != null && current != null) {
+                // Col cavo: si chiude la sessione e si riapre lo stesso accessorio (prima «ignored»: i DPI cambiati non si applicavano,
+                // registro del 21/12/2026). Non si sa se ogni autoradio accetta una sessione nuova senza staccare il cavo.
+                Log.i(TAG, "reconnect now over USB: closing the session and opening the same accessory again")
+                synchronized(this) { current?.stop() }
+                val app = applicationContext
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ startUsb(app, usb) }, 1500L)
+            } else if (address == null) {
+                Log.i(TAG, "reconnect now ignored: no session running")
             } else {
                 immediateReconnect = true
                 synchronized(this) { current?.stop() }
@@ -114,6 +122,8 @@ class DirectModeService : Service() {
 
     @Volatile
     private var wirelessRunning = false
+
+    private var removeShizukuListeners: (() -> Unit)? = null
 
     // Il servizio è in primo piano con il tipo «microfono» (serve al riconoscimento vocale con l'app non davanti)
     @Volatile
@@ -246,8 +256,13 @@ class DirectModeService : Service() {
             return
         }
         AppLog.i(TAG, "head unit connected over USB")
+        sessionAccessory = accessory
         begin(transport)
     }
+
+    /** L'accessorio USB della sessione in corso (per riaprirla quando cambia un'impostazione che vale al collegamento). */
+    @Volatile
+    private var sessionAccessory: UsbAccessory? = null
 
     /** L'auto wireless della sessione in corso (null con il cavo o la prova da PC): serve a riconnettere se il collegamento cade. */
     @Volatile
@@ -327,12 +342,21 @@ class DirectModeService : Service() {
         // a un mirroring di Altre App che la stesse usando insieme a questa sessione (ProjectionAudio.releaseRef)
         ProjectionAudio.acquire()
         running = true
+        // Collegando l'USB Shizuku si chiude un momento e poi torna: da lì si riprende l'audio dei canali rimasti muti
+        removeShizukuListeners = com.fcaronte.aabrowser.smartphone.ShizukuManager.registerListeners(
+            onPermissionResult = { _, _ -> },
+            onBinderReceived = {
+                Log.i(TAG, "Shizuku is back: trying the audio again")
+                synchronized(this) { current?.audioBack() }
+            }
+        )
     }
 
     override fun onDestroy() {
         stopServer()
         ProjectionAudio.releaseRef()
         running = false
+        removeShizukuListeners?.invoke()
         super.onDestroy()
     }
 

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -54,7 +55,7 @@ import com.fcaronte.aabrowser.utils.DiagnosticLog
  * scrive niente, e nel registro non finiscono i titoli.
  */
 internal object NowPlaying {
-    class Info(val title: String, val artist: String, val art: Bitmap?, val playing: Boolean, val app: String = "")
+    class Info(val title: String, val artist: String, val art: Bitmap?, val playing: Boolean, val app: String = "", val pkg: String = "")
 
     val info = mutableStateOf<Info?>(null)
 
@@ -76,7 +77,14 @@ internal object NowPlaying {
         main.post { track(list.orEmpty()) }
     }
 
+    // Chi ascolta: la barra della home e, in modalità diretta, la sessione che manda il brano all'auto
+    private var users = 0
+
+    /** Chi vuole sapere quando cambia il brano senza stare in una composizione (la sessione diretta). Dal thread principale. */
+    val listeners = java.util.concurrent.CopyOnWriteArrayList<(Info?) -> Unit>()
+
     fun start(context: Context) {
+        users++
         if (started) return
         if (!PhoneApi.hasAccess(context)) {
             DiagnosticLog.i("NowPlaying", "no notification access: the music bar stays hidden")
@@ -99,7 +107,8 @@ internal object NowPlaying {
     }
 
     fun stop() {
-        if (!started) return
+        if (users > 0) users--
+        if (users > 0 || !started) return
         started = false
         manager?.removeOnActiveSessionsChangedListener(sessionsListener)
         controllers.forEach { runCatching { it.unregisterCallback(callback) } }
@@ -118,16 +127,29 @@ internal object NowPlaying {
 
     private fun track(list: List<MediaController>) {
         controllers.forEach { runCatching { it.unregisterCallback(callback) } }
-        // La sessione di CarWeb stesso (la sua pagina o il suo lettore) non è «la musica del telefono»
-        controllers = list.filter { it.packageName != ownPackage }
+        // Tutte le sessioni: quella di CarWeb stesso (la sua pagina o il suo lettore) si tiene o si scarta in [visible]
+        controllers = list
         controllers.forEach { it.registerCallback(callback, main) }
         refresh()
     }
 
+    /**
+     * La sessione di CarWeb stesso (il video di YouTube in una scheda, CarWeb Media) non è «la musica del telefono», e con
+     * Android Auto lo mostra già il suo player. In modalità diretta non c'è il cockpit: la barra, il salvaschermo e l'auto la
+     * vogliono (richiesta dell'utente, 21/12/2026: il video di YouTube non mostrava niente né con i tasti).
+     */
+    private fun visible(list: List<MediaController>): List<MediaController> =
+        if (com.fcaronte.aabrowser.direct.DirectState.active.value) list else list.filter { it.packageName != ownPackage }
+
+    /** Ricalcola cosa mostrare (per esempio quando la modalità diretta comincia). Dal thread principale. */
+    fun recompute() { if (started) refresh() }
+
     private fun refresh() {
-        val pick = pickOf(controllers)
+        val pick = pickOf(visible(controllers))
         chosen = pick
         info.value = pick?.let { describe(appContext, it) }
+        val now = info.value
+        listeners.forEach { runCatching { it(now) } }
     }
 
     private var appContext: Context? = null
@@ -164,6 +186,7 @@ internal object NowPlaying {
             art = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ART),
             playing = pick.playbackState?.state == PlaybackState.STATE_PLAYING,
             app = app,
+            pkg = pick.packageName,
         )
     }
 
@@ -176,7 +199,7 @@ internal object NowPlaying {
         val app = context.applicationContext
         return runCatching {
             val m = app.getSystemService(MediaSessionManager::class.java)
-            val list = m.getActiveSessions(ComponentName(app, MessageListener::class.java)).filter { it.packageName != app.packageName }
+            val list = m.getActiveSessions(ComponentName(app, MessageListener::class.java)).let { all -> if (com.fcaronte.aabrowser.direct.DirectState.active.value) all else all.filter { it.packageName != app.packageName } }
             pickOf(list, onlyPlaying = true)?.let { describe(app, it) }
         }.getOrNull()
     }
@@ -220,7 +243,7 @@ internal object NowPlaying {
 
 /** La barra «in riproduzione» della home: solo in modalità diretta, solo se qualcosa è in riproduzione o in pausa sul telefono. */
 @Composable
-internal fun NowPlayingBar(modifier: Modifier = Modifier) {
+internal fun NowPlayingBar(modifier: Modifier = Modifier, onOpen: (NowPlaying.Info) -> Unit = {}) {
     val context = LocalContext.current
     DisposableEffect(Unit) {
         NowPlaying.start(context)
@@ -236,6 +259,11 @@ internal fun NowPlayingBar(modifier: Modifier = Modifier) {
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Il tocco sulla copertina e sul titolo apre la scheda o l'app che sta suonando
+        Row(
+            modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable { onOpen(now) },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
         now.art?.let {
             Image(
                 bitmap = it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop,
@@ -252,6 +280,7 @@ internal fun NowPlayingBar(modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
             }
+        }
         }
         val tint = MaterialTheme.colorScheme.onSurfaceVariant
         IconButton(onClick = { NowPlaying.previous() }) { Icon(Icons.Default.SkipPrevious, null, tint = tint) }

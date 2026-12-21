@@ -223,6 +223,12 @@ fun MainScreen(
         }
     }
 
+    val directNotice by com.fcaronte.aabrowser.direct.DirectState.notice
+    LaunchedEffect(directNotice) {
+        val text = directNotice ?: return@LaunchedEffect
+        feedbackMessage = text
+        com.fcaronte.aabrowser.direct.DirectState.notice.value = null
+    }
     LaunchedEffect(feedbackMessage) {
         val message = feedbackMessage ?: return@LaunchedEffect
         // I messaggi lunghi (es. cosa concedere dal telefono) restano il tempo di leggerli
@@ -908,7 +914,19 @@ fun MainScreen(
                             onOpenWide = openWide,
                             onShowFeedback = { feedbackMessage = it },
                             onVirtualAppSelected = openVirtualApp,
-                            onOpenAndroidAuto = openHeadUnit
+                            onOpenAndroidAuto = openHeadUnit,
+                            onOpenNowPlaying = { pkg ->
+                                if (pkg == context.packageName) {
+                                    // Una pagina di CarWeb: la scheda che ha il player (altrimenti l'ultima aperta)
+                                    val key = com.fcaronte.aabrowser.mediaservice.MediaFocusManager.activeTabKey()
+                                    val index = TabManager.tabs.indexOfFirst { it.id == key }
+                                    if (index >= 0) TabManager.switchTab(index)
+                                    currentScreen = Screen.Browser
+                                } else if (pkg.isNotEmpty()) {
+                                    // Un'app del telefono: sullo schermo dell'auto con Shizuku, come dalla pagina Altre App
+                                    openVirtualApp(pkg)
+                                }
+                            }
                         )
 
                         if (showDashboardSearch) {

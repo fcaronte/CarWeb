@@ -7,6 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 object DirectState {
     val active = mutableStateOf(false)
 
+    /** Un avviso per l'utente dalla modalità diretta (per esempio «Shizuku non è attivo»): la Main lo mostra una volta e lo azzera. */
+    val notice = mutableStateOf<String?>(null)
+
     /** L'indirizzo Bluetooth dell'auto della sessione in corso (null col cavo o la prova da PC): usato per i DPI per auto. */
     @Volatile
     var connectedCarAddress: String? = null

@@ -40,6 +40,10 @@ object MediaFocusManager {
     /**
      * Restituisce true se dopo la chiamata il player appartiene a [client].
      */
+    /** La scheda (Main) della pagina che ha il player in questo momento; null se è la Wide o nessuno. */
+    @Synchronized
+    fun activeTabKey(): String? = activeClient?.tabKey
+
     @Synchronized
     fun requestMediaFocus(client: MediaClient): Boolean {
         val prevClient = activeClient

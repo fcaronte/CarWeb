@@ -1028,4 +1028,5 @@
     <string name="voice_say_time">Сейчас %s</string>
     <string name="voice_say_weather">%1$d градусов, %2$s</string>
     <string name="voice_say_weather_none">Не вижу погоду: включите её в настройках</string>
+    <string name="direct_audio_no_shizuku">Shizuku не запущен: звук остаётся на телефоне. Запустите его, и звук вернётся сам.</string>
 </resources>

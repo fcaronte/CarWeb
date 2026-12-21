@@ -1024,4 +1024,5 @@
     <string name="voice_say_time">अभी %s बजे हैं</string>
     <string name="voice_say_weather">%1$d डिग्री, %2$s</string>
     <string name="voice_say_weather_none">मौसम नहीं दिख रहा: सेटिंग्स में चालू करें</string>
+    <string name="direct_audio_no_shizuku">Shizuku चालू नहीं है: आवाज़ फ़ोन पर ही रहेगी। इसे चालू करें, आवाज़ अपने-आप लौट आएगी।</string>
 </resources>

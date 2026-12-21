@@ -1024,4 +1024,5 @@
     <string name="voice_say_time">%s van</string>
     <string name="voice_say_weather">%1$d fok, %2$s</string>
     <string name="voice_say_weather_none">Nem látom az időjárást: kapcsold be a Beállításokban</string>
+    <string name="direct_audio_no_shizuku">A Shizuku nem aktív: a hang a telefonon marad. Indítsd el, és a hang magától visszatér.</string>
 </resources>

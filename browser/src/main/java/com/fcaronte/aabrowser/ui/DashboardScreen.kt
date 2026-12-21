@@ -87,6 +87,8 @@ fun DashboardScreen(
     onOpenWide: (() -> Unit)? = null,
     onVirtualAppSelected: (String) -> Unit = {},
     onOpenAndroidAuto: () -> Unit = {},
+    /** Il tocco sulla barra «in riproduzione»: il pacchetto di chi suona (CarWeb stesso o un'app del telefono). */
+    onOpenNowPlaying: (String) -> Unit = {},
     /** Lo schermo è quello del dispositivo (smartphone o stereo Android), non uno schermo dell'auto di Android Auto o della modalità diretta. */
     onDevice: Boolean = false,
 ) {
@@ -400,7 +402,7 @@ fun DashboardScreen(
             // stesso (smartphone, stereo Android) solo se l'utente lo sceglie; con Android Auto no, c'è il suo player
             val barMode = AppSettings.nowPlayingBar.value
             if (barMode != "off" && (com.fcaronte.aabrowser.direct.DirectState.active.value || (barMode == "device" && onDevice))) {
-                NowPlayingBar(modifier = Modifier.padding(top = 4.dp))
+                NowPlayingBar(modifier = Modifier.padding(top = 4.dp), onOpen = { onOpenNowPlaying(it.pkg) })
             }
 
             // Bottom Actions
