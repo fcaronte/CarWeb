@@ -10,6 +10,7 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
@@ -131,10 +132,23 @@ internal object NowPlaying {
 
     private var appContext: Context? = null
 
-    /** Quello che suona; se nessuno, l'ultimo con un brano (in pausa si può riprendere). */
-    private fun pickOf(list: List<MediaController>): MediaController? =
+    /**
+     * Quello che suona; se nessuno, uno in pausa da poco (si può riprendere). Una sessione ferma, finita o in pausa da molto non
+     * conta: Android tiene in memoria anche il video di YouTube chiuso, e mostrarlo sembrava un brano in corso (21/12/2026).
+     * [onlyPlaying]: solo quello che suona adesso (salvaschermo).
+     */
+    private fun pickOf(list: List<MediaController>, onlyPlaying: Boolean = false): MediaController? =
         list.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-            ?: list.firstOrNull { it.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) != null }
+            ?: if (onlyPlaying) null else list.firstOrNull { recentlyPaused(it) }
+
+    private fun recentlyPaused(controller: MediaController): Boolean {
+        val state = controller.playbackState ?: return false
+        if (state.state != PlaybackState.STATE_PAUSED) return false
+        if (controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) == null) return false
+        return SystemClock.elapsedRealtime() - state.lastPositionUpdateTime < PAUSED_SHOWN_MS
+    }
+
+    private const val PAUSED_SHOWN_MS = 10 * 60_000L
 
     private fun describe(context: Context?, pick: MediaController): Info? {
         val metadata = pick.metadata
@@ -163,7 +177,7 @@ internal object NowPlaying {
         return runCatching {
             val m = app.getSystemService(MediaSessionManager::class.java)
             val list = m.getActiveSessions(ComponentName(app, MessageListener::class.java)).filter { it.packageName != app.packageName }
-            pickOf(list)?.let { describe(app, it) }
+            pickOf(list, onlyPlaying = true)?.let { describe(app, it) }
         }.getOrNull()
     }
 

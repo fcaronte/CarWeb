@@ -122,19 +122,22 @@
         // con scritto cosa accendere prima; se la condizione non dipende da una riga (un dato dell'app) resta nascosta
         const controllers = {};
         const collect = (rows) => (rows || []).forEach((row) => {
-            if (row.key && row.label && !controllers[row.key]) controllers[row.key] = row.label;
+            if (row.key && row.label && !controllers[row.key]) controllers[row.key] = row;
             collect(row.rows);
         });
         (sections || []).forEach((section) => section.cards.forEach((card) => collect(card.rows)));
-        // Le righe da accendere prima, o null se non si sa dire quali
-        const unmet = (conds) => {
-            const labels = [];
+        // Le chiavi da accendere prima (anche quelle da cui dipende a sua volta chi comanda), o null se non si sa dire
+        const unmet = (conds, depth) => {
+            const keys = [];
             for (const cond of conds || []) {
                 if (holds(cond, values)) continue;
-                if (!controllers[cond.k]) return null;
-                if (!labels.includes(controllers[cond.k])) labels.push(controllers[cond.k]);
+                const controller = controllers[cond.k];
+                if (!controller || (depth || 0) > 4) return null;
+                const deeper = unmet(controller.showIf, (depth || 0) + 1);
+                if (deeper === null) return null;
+                deeper.concat(cond.k).forEach((key) => { if (!keys.includes(key)) keys.push(key); });
             }
-            return labels;
+            return keys;
         };
         const rowsFor = (rows, context, inherited) => {
             const out = [];
@@ -143,7 +146,7 @@
             rows.forEach((row) => {
                 const own = unmet(row.showIf);
                 if (own === null) return;
-                const needs = inherited.concat(own.filter((label) => !inherited.includes(label)));
+                const needs = inherited.concat(own.filter((key) => !inherited.includes(key)));
                 if (row.type === 'heading') {
                     heading = row;
                     underHeading = matches(context + ' ' + textsOf(row, data));
@@ -153,7 +156,11 @@
                     }
                     return;
                 }
-                const shown = needs.length ? Object.assign({}, row, { needs: needs }) : row;
+                const shown = needs.length ? Object.assign({}, row, {
+                    needs: needs.map((key) => controllers[key].label),
+                    // Le righe da accendere che si possono accendere adesso: la ricerca le mostra sopra, per farlo subito
+                    enable: needs.filter((key) => visible(controllers[key].showIf, values)).map((key) => controllers[key]),
+                }) : row;
                 let found = underHeading || matches(context + ' ' + textsOf(row, data)) ? [shown] : [];
                 if (!found.length && row.type === 'group') found = rowsFor(row.rows, context, needs);
                 if (!found.length) return;
@@ -175,6 +182,22 @@
                 .filter((card) => card.rows.length);
             if (cards.length) result.push({ id: section.id, title: title, cards: cards });
         });
+        // Sopra una riga spenta, quella che la accende (una volta sola, e non se è già tra i risultati)
+        const present = new Set();
+        result.forEach((section) => section.cards.forEach((card) => card.rows.forEach((row) => {
+            if (row.key && !row.needs) present.add(row.key);
+        })));
+        result.forEach((section) => section.cards.forEach((card) => {
+            card.rows = card.rows.flatMap((row) => {
+                const before = [];
+                (row.enable || []).forEach((controller) => {
+                    if (present.has(controller.key)) return;
+                    present.add(controller.key);
+                    before.push(controller);
+                });
+                return before.concat(row);
+            });
+        }));
         return result;
     }
 

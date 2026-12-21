@@ -163,11 +163,15 @@ test('una riga nascosta da un\'altra opzione si trova, e dice cosa accendere pri
     ] }] }];
     const rows = (values, query) => search(hidden, values, {}, query).flatMap((s) => s.cards.flatMap((c) => c.rows));
     const off = rows({ direct_mode: '0', dev: '0' }, 'lettura');
-    assert.equal(off.length, 1);
-    assert.deepEqual(off[0].needs, ['Modalità diretta']);
+    assert.deepEqual(off.find((r) => r.label === 'Lettura messaggi').needs, ['Modalità diretta']);
     assert.equal(rows({ direct_mode: '1' }, 'lettura')[0].needs, undefined);
-    // dentro un gruppo nascosto: servono entrambe, la riga del gruppo e la sua
-    assert.deepEqual(rows({ direct_mode: '0', dev: '0' }, 'codec')[0].needs, ['Modalità diretta', 'Sviluppo']);
+    // la riga che la accende compare sopra, per farlo subito
+    assert.deepEqual(search(hidden, { direct_mode: '0', dev: '0' }, {}, 'lettura').flatMap((s) => s.cards.flatMap((c) => c.rows.map((r) => r.label))), ['Modalità diretta', 'Lettura messaggi']);
+    // dentro un gruppo nascosto: servono entrambe, quella del gruppo e la sua (la seconda è nel gruppo, accendibile dopo la prima)
+    const deep = rows({ direct_mode: '0', dev: '0' }, 'codec');
+    assert.deepEqual(deep.find((r) => r.label === 'Codec').needs, ['Modalità diretta', 'Sviluppo']);
+    // se la riga che accende è già tra i risultati non si ripete
+    assert.equal(rows({ direct_mode: '0', dev: '0' }, 'diretta').filter((r) => r.label === 'Modalità diretta').length, 1);
 });
 
 test('il nome di una sezione porta tutte le sue righe', () => {
