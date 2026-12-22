@@ -33,6 +33,7 @@ internal fun WideScreen.toggleDock() {
     if (saver.userActed()) return
     dockVisible = !dockVisible
     closeDockOverflow()
+    navCardListener?.invoke() // la scheda della svolta si allinea alle tessere, con o senza sidebar
     virtualApp.setSidebarVisible(dockVisible)
     otherApp.setSidebarVisible(dockVisible)
     // Se la barra di un'app restasse in vista, il registro dice in che stato era

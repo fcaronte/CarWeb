@@ -178,10 +178,11 @@ internal fun WideScreen.buildNavCard(ctx: Context, dp: Float): LinearLayout {
             now.arrow?.let { arrow.setImageBitmap(it) }
             // Accanto alla sidebar, sotto la fascia dei tasti di Android Auto
             (card.layoutParams as? FrameLayout.LayoutParams)?.let {
-                it.leftMargin = sidebarWidthPx() + (18 * dp).toInt()
-                // Allineata alle tessere dei preferiti della home (utente, 22/12/2026, screenshot: partono ~18 dp dopo la sidebar e ~72 dp
-                // dall'alto, sotto la riga di titolo, ora e meteo); stessi valori nella Main e in modalità diretta (ui/CallOverlay.kt)
-                it.topMargin = (72 * dp).toInt()
+                // Con la sidebar nascosta le tessere partono più a sinistra (screenshot dell'utente, 22/12/2026 18:34)
+                it.leftMargin = if (dockVisible) sidebarWidthPx() + (25 * dp).toInt() else (28 * dp).toInt()
+                // Allineata alle tessere dei preferiti della home (utente, 22/12/2026, screenshot: ritoccata dopo la prova: 25 dp dopo la
+                // sidebar, 64 dp dall'alto nel riquadro della Wide, che comincia sotto la fascia dei tasti dell'host)
+                it.topMargin = (64 * dp).toInt()
                 card.layoutParams = it
             }
             card.visibility = View.VISIBLE
@@ -191,6 +192,12 @@ internal fun WideScreen.buildNavCard(ctx: Context, dp: Float): LinearLayout {
     }
     navCardListener = update
     com.fcaronte.aabrowser.phone.NavCard.listen(update)
+    // Al primo giro la scheda non è ancora nella schermata e non ha parametri di layout dove scrivere i margini: finiva nell'angolo in
+    // alto a sinistra fino al primo aggiornamento (prova dell'utente, 22/12/2026, all'avvio dell'emulatore). Li si applica quando viene aggiunta.
+    card.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) { update() }
+        override fun onViewDetachedFromWindow(v: View) {}
+    })
     update()
     return card
 }
