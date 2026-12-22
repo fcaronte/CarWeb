@@ -178,8 +178,10 @@ internal fun WideScreen.buildNavCard(ctx: Context, dp: Float): LinearLayout {
             now.arrow?.let { arrow.setImageBitmap(it) }
             // Accanto alla sidebar, sotto la fascia dei tasti di Android Auto
             (card.layoutParams as? FrameLayout.LayoutParams)?.let {
-                it.leftMargin = sidebarWidthPx() + (12 * dp).toInt()
-                it.topMargin = (52 * dp).toInt()
+                it.leftMargin = sidebarWidthPx() + (18 * dp).toInt()
+                // Allineata alle tessere dei preferiti della home (utente, 22/12/2026, screenshot: partono ~18 dp dopo la sidebar e ~72 dp
+                // dall'alto, sotto la riga di titolo, ora e meteo); stessi valori nella Main e in modalità diretta (ui/CallOverlay.kt)
+                it.topMargin = (72 * dp).toInt()
                 card.layoutParams = it
             }
             card.visibility = View.VISIBLE

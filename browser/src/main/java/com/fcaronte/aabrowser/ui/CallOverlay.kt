@@ -198,7 +198,7 @@ fun NavCardOverlay(modifier: Modifier = Modifier) {
     if (!com.fcaronte.aabrowser.phone.NavCard.visible(mode, com.fcaronte.aabrowser.settings.AppSettings.navCardWhere.value, surface, now) || now == null) return
     val clockAtStart = com.fcaronte.aabrowser.direct.DirectState.active.value &&
         com.fcaronte.aabrowser.settings.AppSettings.directClock.value == "top_start"
-    Box(modifier = modifier.padding(start = 12.dp, top = if (clockAtStart) 116.dp else 64.dp)) {
+    Box(modifier = modifier.padding(start = 16.dp, top = if (clockAtStart) 116.dp else 72.dp)) {
         Row(
             modifier = Modifier
                 .widthIn(max = 640.dp)
