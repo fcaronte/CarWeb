@@ -293,6 +293,7 @@ object SettingsApi {
                 }
             })
         }
+        flag("car_bottom_margin_on", { AppSettings.carBottomMarginOn.value }) { c, v -> AppSettings.setCarBottomMarginOn(c, v) }
         number("car_bottom_margin", 0..150, 5, { AppSettings.carBottomMargin.value }) { c, n -> AppSettings.setCarBottomMargin(c, n) }
         number("audio_boost", 0..15, 1, { AppSettings.audioBoostDb.value.roundToInt() }) { c, n -> AppSettings.setAudioBoostDb(c, n.toFloat()) }
         flag("autoplay", { AppSettings.autoplayMedia.value }) { c, v -> AppSettings.setAutoplayMedia(c, v) }

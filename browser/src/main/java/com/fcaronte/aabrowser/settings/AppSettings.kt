@@ -327,7 +327,11 @@ object AppSettings {
     val virtualAppScaleSplit: State<Int> = _virtualAppScaleSplit
     // Margine in basso della Main sullo schermo dell'auto (dp): alcune auto (Renault verticali) disegnano la propria barra sopra la
     // superficie senza dichiararla (22/12/2026)
-    private val _carBottomMargin = mutableIntStateOf(0)
+    private val _carBottomMargin = mutableIntStateOf(85)
+    private val _carBottomMarginOn = mutableStateOf(false)
+    val carBottomMarginOn: State<Boolean> = _carBottomMarginOn
+    /** Il margine che vale adesso: 0 con l'interruttore spento (il valore scelto resta salvato). */
+    val carBottomMarginEffective: Int get() = if (_carBottomMarginOn.value) _carBottomMargin.intValue else 0
     val carBottomMargin: State<Int> = _carBottomMargin
     private val _virtualAppScale = mutableIntStateOf(100)
     val virtualAppScale: State<Int> = _virtualAppScale
@@ -528,7 +532,9 @@ object AppSettings {
         _directWirelessReleaseBtCar.value = prefs.getString("direct_wireless_release_bt_car", "") ?: ""
         _virtualAppsEnabled.value = prefs.getBoolean("virtual_apps_enabled", true)
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
-        _carBottomMargin.intValue = prefs.getInt("car_bottom_margin", 0).coerceIn(0, 150)
+        _carBottomMargin.intValue = prefs.getInt("car_bottom_margin", 85).coerceIn(0, 150)
+        // Chi aveva già scelto un valore (build 25-26) lo ritrova acceso
+        _carBottomMarginOn.value = prefs.getBoolean("car_bottom_margin_on", prefs.getInt("car_bottom_margin", 0) > 0)
         _virtualAppScaleSplit.intValue = prefs.getInt("virtual_app_scale_split", 100).coerceIn(50, 200)
         _virtualAppAudioFocus.value = prefs.getBoolean("virtual_app_audio_focus", true)
         _virtualSplitEnabled.value = prefs.getBoolean("virtual_split_enabled", false)
@@ -942,6 +948,11 @@ object AppSettings {
         val value = percent.coerceIn(50, 200)
         _virtualAppScaleSplit.intValue = value
         saveInt(context, "virtual_app_scale_split", value)
+    }
+
+    fun setCarBottomMarginOn(context: Context, on: Boolean) {
+        _carBottomMarginOn.value = on
+        saveBoolean(context, "car_bottom_margin_on", on)
     }
 
     fun setCarBottomMargin(context: Context, dp: Int) {
