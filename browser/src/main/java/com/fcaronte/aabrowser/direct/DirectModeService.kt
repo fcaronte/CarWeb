@@ -256,18 +256,29 @@ class DirectModeService : Service() {
 
     /** Un'autoradio con il cavo: la connessione nuova prende il posto di quella vecchia. */
     @Synchronized
-    private fun startUsb(accessory: UsbAccessory) {
+    private fun startUsb(accessory: UsbAccessory, attempt: Int = 1) {
         val manager = getSystemService(Context.USB_SERVICE) as UsbManager
         if (!UsbAccessoryTransport.isAndroidAuto(accessory)) {
             android.util.Log.i(TAG, "usb accessory ignored: not an Android Auto head unit")
             return
         }
         val openedAt = android.os.SystemClock.elapsedRealtime()
-        android.util.Log.i(TAG, "usb: opening the accessory")
+        android.util.Log.i(TAG, "usb: opening the accessory (attempt $attempt)")
         val transport = try {
             UsbAccessoryTransport(manager, accessory)
         } catch (error: Exception) {
             android.util.Log.w(TAG, "usb accessory not opened: ${error.javaClass.simpleName} ${error.message}")
+            // Prova con il DHU (22/12/2026): il primo attacco dava «cannot open USB accessory» e il secondo, dopo pochi secondi, riusciva
+            // (l'oggetto dell'intent può essere già superato quando l'autoradio rinumera il cavo). Si riprova un paio di volte
+            // con l'accessorio che il sistema elenca adesso, senza bloccare il thread principale
+            if (attempt < USB_OPEN_ATTEMPTS && !stopRequested) {
+                android.os.Handler(mainLooper).postDelayed({
+                    val current = runCatching { manager.accessoryList?.firstOrNull { UsbAccessoryTransport.isAndroidAuto(it) } }.getOrNull()
+                    if (current == null) android.util.Log.i(TAG, "usb: the accessory is gone, no more attempts")
+                    else if (!manager.hasPermission(current)) android.util.Log.i(TAG, "usb: no permission for the accessory now, no more attempts")
+                    else startUsb(current, attempt + 1)
+                }, USB_OPEN_RETRY_MS)
+            }
             return
         }
         android.util.Log.i(TAG, "head unit connected over USB (opened in ${android.os.SystemClock.elapsedRealtime() - openedAt} ms)")
@@ -543,6 +554,8 @@ class DirectModeService : Service() {
     }
 
     companion object {
+        private const val USB_OPEN_ATTEMPTS = 3
+        private const val USB_OPEN_RETRY_MS = 600L
         private const val TAG = "DirectMode"
         private const val CHANNEL = "direct_mode"
         private const val NOTIFICATION_ID = 7310
