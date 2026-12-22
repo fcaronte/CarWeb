@@ -278,6 +278,9 @@ class DirectModeService : Service() {
                 DirectAndroidAuto.state(applicationContext) != DirectAndroidAuto.State.MISSING &&
                 com.fcaronte.aabrowser.smartphone.ShizukuManager.status(applicationContext) ==
                 com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.NOT_RUNNING
+            // Anche all'ultimo tentativo (prova sul Samsung, 22/12 18:00: Shizuku pronto 0,1 s prima del sesto tentativo, che cadeva fuori
+            // dal limite e rinunciava senza provare la sequenza): la sequenza si tenta prima di decidere se riprovare o rinunciare
+            if (!stopRequested && restartUsbWithShizuku()) return
             if (attempt < (if (waitingForShizuku) USB_SHIZUKU_WAIT_ATTEMPTS else USB_OPEN_ATTEMPTS) && !stopRequested) {
                 val retry = {
                     android.os.Handler(mainLooper).postDelayed({
@@ -293,7 +296,6 @@ class DirectModeService : Service() {
                 // vince (prova col DHU, 22/12/2026: aperto in 0 ms). Disattivarlo o sospenderlo non libera l'accessorio e uccide CarWeb
                 // (provato). Una volta sola ogni minuto, mai in ciclo.
                 // L'opzione serve proprio a non far vincere mai Android Auto (utente, 22/12/2026): vale a ogni attacco, non solo con «Collega ora»
-                if (restartUsbWithShizuku()) return
                 retry()
             } else if (!stopRequested) {
                 android.util.Log.w(TAG, "usb: the accessory could not be opened, Android Auto probably holds it")
