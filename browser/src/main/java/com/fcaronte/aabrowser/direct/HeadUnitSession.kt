@@ -186,7 +186,7 @@ class HeadUnitSession(
     private const val MAX_HANDSHAKE_MESSAGES = 20
     private const val IDLE_SOCKET_TIMEOUT_MS = 4000
     private const val VERSION_TIMEOUT_MS = 10_000
-    private const val SERVER_WAIT_MS = 30_000L
+    private const val SERVER_WAIT_MS = 75_000L
     private const val SERVER_KNOCK_MS = 1000L
     private const val BYE_WAIT_MS = 1000L
     private const val STATS_MS = 5000L
