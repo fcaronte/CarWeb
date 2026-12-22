@@ -186,6 +186,8 @@ private const val RECONNECT_MS = 2500L
 private const val RETRIES = 3
 private const val RETRY_MS = 2000L
 private const val EARLY_START_MS = 10_000L
+private const val EARLY_START_RETRY_MS = 15_000L
+private const val EARLY_START_TRIES = 3
 private const val VIEW_WAIT_MS = 5000L
 
 @Composable
@@ -223,7 +225,9 @@ fun HeadUnitTab(
     var locked by remember { mutableStateOf(false) }
     var retryOnUnlock by remember { mutableStateOf(false) }
     // [restart]: il server bloccato (collegato ma muto) si riprende solo chiudendo Android Auto e riaccendendolo
-    fun startServer(restart: Boolean) {
+    // [keepSession]: la sessione che bussa alla porta è ancora viva (avvio anticipato): non va rifatta, altrimenti si chiude a metà
+    // della stretta di mano proprio quando il server si apre, e il server di Android Auto, che serve un collegamento solo, resta muto
+    fun startServer(restart: Boolean, keepSession: Boolean = false) {
         if (starting) return
         starting = true
         val app = context.applicationContext
@@ -233,7 +237,7 @@ fun HeadUnitTab(
                 if (ok) retryOnUnlock = false
                 starting = false
                 retries = 0
-                attempt++
+                if (!keepSession) attempt++
             }
         }
         if (restart) {
@@ -338,11 +342,17 @@ fun HeadUnitTab(
             // EARLY_START_MS la porta non risponde ancora si accende subito (architettorei, 22/12/2026 18:40: server acceso solo dopo
             // 84 s, a fine attesa). Accenderlo è innocuo se si sta già accendendo da solo («already on»).
             LaunchedEffect(attempt, size) {
-                delay(EARLY_START_MS)
-                if (state == HeadUnitSession.State.CONNECTING && shizuku && !autoStarted && !starting && !lending && !locked) {
-                    Log.i("HeadUnitTab", "the server does not answer after ${EARLY_START_MS / 1000} s: starting it now")
-                    autoStarted = true
-                    startServer(false)
+                // Fino a tre tentativi (10 s, poi ogni 15 s): subito dopo l'arresto forzato di Android Auto per l'USB il suo menu può non
+                // essere ancora pronto (registro 22/12/2026 19:13: «the menu item was tapped but the server did not change»)
+                var tries = 0
+                while (tries < EARLY_START_TRIES) {
+                    delay(if (tries == 0) EARLY_START_MS else EARLY_START_RETRY_MS)
+                    while (starting) delay(500)
+                    if (state != HeadUnitSession.State.CONNECTING || !shizuku || lending || locked) return@LaunchedEffect
+                    tries++
+                    Log.i("HeadUnitTab", "the server does not answer after ${EARLY_START_MS / 1000} s: starting it now (try $tries)")
+                    startServer(false, keepSession = true)
+                    while (starting) delay(500)
                 }
             }
             LaunchedEffect(state, lending) {

@@ -263,8 +263,8 @@
     <string name="desktop_mode_required_notice">Questa pagina richiede la modalità desktop</string>
     <string name="audio_boost_label">Potenziamento audio</string>
     <string name="audio_boost_desc">Aumenta allo stesso modo tutte le frequenze delle pagine e dei contenuti multimediali compatibili. Potrebbe non funzionare sui contenuti protetti; livelli alti possono distorcere il suono. Il limite di +15 dB non garantisce un ascolto sicuro.</string>
-    <string name="car_bottom_margin_label">Margine in basso (auto)</string>
-    <string name="car_bottom_margin_desc">Alcune auto disegnano una barra propria sopra il fondo dello schermo senza dirlo all\'app (per esempio certi schermi verticali Renault): tastiera, tasti e video finiscono sotto. Alza il valore finché tutto resta sopra la barra. 0 = spento. Solo in CarWeb sullo schermo dell\'auto.</string>
+    <string name="car_bottom_margin_label">Margine in basso</string>
+    <string name="car_bottom_margin_desc">Alcune auto disegnano una barra propria sopra il fondo dello schermo senza dirlo all\'app (per esempio certi schermi verticali Renault): tastiera, tasti e video finiscono sotto. Accendi e alza il valore finché tutto resta sopra la barra. Vale solo in CarWeb sullo schermo dell\'auto.</string>
     <string name="car_bottom_margin_value">%1$d dp</string>
     <string name="audio_boost_value">%1$d dB</string>
     <string name="grant_permissions_button">Concedi Permessi e Inizia</string>

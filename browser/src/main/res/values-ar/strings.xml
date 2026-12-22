@@ -308,8 +308,8 @@
     <string name="desktop_mode_required_notice">تتطلب هذه الصفحة وضع سطح المكتب</string>
     <string name="audio_boost_label">تعزيز الصوت</string>
     <string name="audio_boost_desc">يعزز جميع الترددات بالتساوي في الصفحات والوسائط عند دعم ذلك. قد لا يعمل مع صوت DRM، وقد تسبب المستويات العالية تشويشًا. حد +15 ديسيبل لا يضمن الاستماع بأمان.</string>
-    <string name="car_bottom_margin_label">الهامش السفلي (السيارة)</string>
-    <string name="car_bottom_margin_desc">ترسم بعض السيارات شريطها الخاص فوق أسفل الشاشة دون إبلاغ التطبيق (مثل بعض شاشات رينو العمودية): فتصبح لوحة المفاتيح والأزرار والفيديو تحته. ارفع القيمة حتى يبقى كل شيء فوق الشريط. 0 = متوقف. فقط في CarWeb على شاشة السيارة.</string>
+    <string name="car_bottom_margin_label">الهامش السفلي</string>
+    <string name="car_bottom_margin_desc">ترسم بعض السيارات شريطها الخاص فوق أسفل الشاشة دون إبلاغ التطبيق (مثل بعض شاشات رينو العمودية): فتصبح لوحة المفاتيح والأزرار والفيديو تحته. فعّل الخيار وارفع القيمة حتى يبقى كل شيء فوق الشريط. فقط في CarWeb على شاشة السيارة.</string>
     <string name="car_bottom_margin_value">%1$d dp</string>
     <string name="audio_boost_value">%1$d dB</string>
     <string name="grant_permissions_button">منح الأذونات والبدء</string>

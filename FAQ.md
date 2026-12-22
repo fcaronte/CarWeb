@@ -84,7 +84,7 @@ They are limits set by Google for Android Auto apps: the host gives no finger po
 Not every phone allows everything: the status of Shizuku and of the phone is at the top of the "Other Apps" page. Xiaomi / POCO / Redmi work too; whether KingInstaller needs Shizuku there is not certain, so try both ways.
 
 **My car draws its own bar over the bottom of CarWeb (keyboard, round button or videos end up under it).**
-Some cars (for example some vertical Renault screens) draw a bar of their own without telling the app. Raise Settings > "Bottom margin (car)" until everything stays above the bar: 85-90 dp is a good start, steps of 5.
+Some cars (for example some vertical Renault screens) draw a bar of their own without telling the app. Turn on Settings > "Bottom margin" and raise the value until everything stays above the bar: 85-90 dp is a good start, steps of 5.
 
 **Where do I find the latest version?**
 On the [releases page](https://github.com/fcaronte/CarWeb/releases/latest). The app also checks for updates by itself.
@@ -173,7 +173,7 @@ Sono limiti che Google impone alle app di Android Auto: l'host non dà la posizi
 Non tutti i telefoni permettono tutto: lo stato di Shizuku e del telefono è in alto nella pagina «Altre App». Xiaomi / POCO / Redmi funzionano; se lì KingInstaller richieda Shizuku non è certo, quindi prova in entrambi i modi.
 
 **La mia auto disegna una barra sopra il fondo di CarWeb (tastiera, tasto rotondo o video finiscono sotto).**
-Alcune auto (per esempio certi schermi verticali Renault) disegnano una barra propria senza dirlo all'app. Alza «Margine in basso (auto)» nelle Impostazioni finché tutto resta sopra la barra: 85-90 dp è un buon punto di partenza, a passi di 5.
+Alcune auto (per esempio certi schermi verticali Renault) disegnano una barra propria senza dirlo all'app. Accendi «Margine in basso» nelle Impostazioni e alza il valore finché tutto resta sopra la barra: 85-90 dp è un buon punto di partenza, a passi di 5.
 
 **Dove trovo l'ultima versione?**
 Nella [pagina delle release](https://github.com/fcaronte/CarWeb/releases/latest). L'app controlla gli aggiornamenti anche da sola.

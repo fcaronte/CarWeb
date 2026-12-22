@@ -305,8 +305,8 @@
     <string name="desktop_mode_required_notice">Cette page nécessite le mode bureau</string>
     <string name="audio_boost_label">Amplification audio</string>
     <string name="audio_boost_desc">Amplifie uniformément toutes les fréquences des pages et des médias compatibles. Le contenu DRM peut ne pas être amplifié ; les niveaux élevés peuvent déformer le son. La limite de +15 dB ne garantit pas une écoute sans risque.</string>
-    <string name="car_bottom_margin_label">Marge en bas (voiture)</string>
-    <string name="car_bottom_margin_desc">Certaines voitures dessinent leur propre barre par-dessus le bas de l\'écran sans le signaler à l\'application (par exemple certains écrans verticaux Renault) : clavier, boutons et vidéos passent dessous. Augmentez la valeur jusqu\'à ce que tout reste au-dessus de la barre. 0 = désactivé. Uniquement dans CarWeb sur l\'écran de la voiture.</string>
+    <string name="car_bottom_margin_label">Marge en bas</string>
+    <string name="car_bottom_margin_desc">Certaines voitures dessinent leur propre barre par-dessus le bas de l\'écran sans le signaler à l\'application (par exemple certains écrans verticaux Renault) : clavier, boutons et vidéos passent dessous. Activez l\'option et augmentez la valeur jusqu\'à ce que tout reste au-dessus de la barre. Uniquement dans CarWeb sur l\'écran de la voiture.</string>
     <string name="car_bottom_margin_value">%1$d dp</string>
     <string name="audio_boost_value">%1$d dB</string>
     <string name="grant_permissions_button">Accorder les autorisations et démarrer</string>

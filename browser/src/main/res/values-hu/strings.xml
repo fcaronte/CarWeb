@@ -304,8 +304,8 @@
     <string name="desktop_mode_required_notice">Ez az oldal asztali módot igényel</string>
     <string name="audio_boost_label">Hangkiemelés</string>
     <string name="audio_boost_desc">Támogatás esetén egyformán növeli az oldalak és a média minden frekvenciáját. DRM-hangot nem feltétlenül erősít; magas szinten torzíthat. A +15 dB-es korlát nem garantálja a biztonságos zenehallgatást.</string>
-    <string name="car_bottom_margin_label">Alsó margó (autó)</string>
-    <string name="car_bottom_margin_desc">Egyes autók saját sávot rajzolnak a képernyő aljára anélkül, hogy szólnának az alkalmazásnak (például bizonyos álló Renault kijelzők): a billentyűzet, a gombok és a videók alá kerülnek. Növeld az értéket, amíg minden a sáv fölött marad. 0 = ki. Csak a CarWebben az autó képernyőjén.</string>
+    <string name="car_bottom_margin_label">Alsó margó</string>
+    <string name="car_bottom_margin_desc">Egyes autók saját sávot rajzolnak a képernyő aljára anélkül, hogy szólnának az alkalmazásnak (például bizonyos álló Renault kijelzők): a billentyűzet, a gombok és a videók alá kerülnek. Kapcsold be, és növeld az értéket, amíg minden a sáv fölött marad. Csak a CarWebben az autó képernyőjén.</string>
     <string name="car_bottom_margin_value">%1$d dp</string>
     <string name="audio_boost_value">%1$d dB</string>
     <string name="grant_permissions_button">Engedélyek megadása és indítás</string>
