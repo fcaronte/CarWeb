@@ -308,6 +308,9 @@
     <string name="desktop_mode_required_notice">This page requires desktop mode</string>
     <string name="audio_boost_label">Audio boost</string>
     <string name="audio_boost_desc">Boost page and media audio equally across frequencies when supported. DRM audio may not be boosted; high levels can distort sound. The +15 dB cap does not guarantee safe listening.</string>
+    <string name="car_bottom_margin_label">Bottom margin (car)</string>
+    <string name="car_bottom_margin_desc">Some cars draw their own bar over the bottom of the screen without telling the app (for example some vertical Renault screens): keyboard, buttons and videos end up under it. Raise this value until everything stays above the bar. 0 = off. Only in CarWeb on the car screen.</string>
+    <string name="car_bottom_margin_value">%1$d dp</string>
     <string name="audio_boost_value">%1$d dB</string>
     <string name="grant_permissions_button">Grant Permissions &amp; Start</string>
     <string name="skip_onboarding_button">I know what I\'m doing (Skip)</string>

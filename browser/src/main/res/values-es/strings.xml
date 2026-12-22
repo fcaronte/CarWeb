@@ -305,6 +305,9 @@
     <string name="desktop_mode_required_notice">Esta página requiere el modo escritorio</string>
     <string name="audio_boost_label">Refuerzo de audio</string>
     <string name="audio_boost_desc">Aumenta por igual todas las frecuencias del audio de páginas y contenido multimedia cuando es compatible. Puede no funcionar con audio DRM; los niveles altos pueden distorsionar el sonido. El límite de +15 dB no garantiza una escucha segura.</string>
+    <string name="car_bottom_margin_label">Margen inferior (coche)</string>
+    <string name="car_bottom_margin_desc">Algunos coches dibujan su propia barra sobre la parte inferior de la pantalla sin avisar a la app (por ejemplo ciertas pantallas verticales de Renault): teclado, botones y vídeos quedan debajo. Sube el valor hasta que todo quede por encima de la barra. 0 = desactivado. Solo en CarWeb en la pantalla del coche.</string>
+    <string name="car_bottom_margin_value">%1$d dp</string>
     <string name="audio_boost_value">%1$d dB</string>
     <string name="grant_permissions_button">Conceder permisos e iniciar</string>
     <string name="skip_onboarding_button">Sé lo que hago (Omitir)</string>

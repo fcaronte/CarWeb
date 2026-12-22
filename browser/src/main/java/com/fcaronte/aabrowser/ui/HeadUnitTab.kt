@@ -185,6 +185,7 @@ private const val RESIZE_MAX_WAIT_MS = 8000L
 private const val RECONNECT_MS = 2500L
 private const val RETRIES = 3
 private const val RETRY_MS = 2000L
+private const val EARLY_START_MS = 10_000L
 private const val VIEW_WAIT_MS = 5000L
 
 @Composable
@@ -330,6 +331,17 @@ fun HeadUnitTab(
             LaunchedEffect(locked, starting) {
                 if (!locked && !starting && retryOnUnlock && shizuku && state != HeadUnitSession.State.SHOWING) {
                     retryOnUnlock = false
+                    startServer(false)
+                }
+            }
+            // Con Shizuku non si aspettano tutti i SERVER_WAIT_MS della sessione (75 s) prima di accendere il server: se dopo
+            // EARLY_START_MS la porta non risponde ancora si accende subito (architettorei, 22/12/2026 18:40: server acceso solo dopo
+            // 84 s, a fine attesa). Accenderlo è innocuo se si sta già accendendo da solo («already on»).
+            LaunchedEffect(attempt, size) {
+                delay(EARLY_START_MS)
+                if (state == HeadUnitSession.State.CONNECTING && shizuku && !autoStarted && !starting && !lending && !locked) {
+                    Log.i("HeadUnitTab", "the server does not answer after ${EARLY_START_MS / 1000} s: starting it now")
+                    autoStarted = true
                     startServer(false)
                 }
             }

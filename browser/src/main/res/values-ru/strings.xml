@@ -306,6 +306,9 @@
     <string name="desktop_mode_required_notice">Для этой страницы требуется режим ПК</string>
     <string name="audio_boost_label">Усиление звука</string>
     <string name="audio_boost_desc">Равномерно усиливает все частоты звука страниц и медиа, если это поддерживается. Для DRM-аудио функция может не работать; высокий уровень может вызвать искажения. Ограничение +15 дБ не гарантирует безопасное прослушивание.</string>
+    <string name="car_bottom_margin_label">Нижний отступ (авто)</string>
+    <string name="car_bottom_margin_desc">Некоторые автомобили рисуют собственную панель поверх нижней части экрана, не сообщая об этом приложению (например, некоторые вертикальные экраны Renault): клавиатура, кнопки и видео оказываются под ней. Увеличивайте значение, пока всё не окажется над панелью. 0 = выключено. Только в CarWeb на экране автомобиля.</string>
+    <string name="car_bottom_margin_value">%1$d dp</string>
     <string name="audio_boost_value">%1$d дБ</string>
     <string name="grant_permissions_button">Предоставить разрешения и начать</string>
     <string name="skip_onboarding_button">Я знаю, что делаю (Пропустить)</string>

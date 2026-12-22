@@ -305,6 +305,9 @@
     <string name="desktop_mode_required_notice">Esta página requer o modo de ambiente de trabalho</string>
     <string name="audio_boost_label">Reforço de áudio</string>
     <string name="audio_boost_desc">Aumenta igualmente todas as frequências do áudio das páginas e dos conteúdos multimédia quando compatível. Pode não funcionar com áudio DRM; níveis altos podem distorcer o som. O limite de +15 dB não garante uma audição segura.</string>
+    <string name="car_bottom_margin_label">Margem inferior (carro)</string>
+    <string name="car_bottom_margin_desc">Alguns carros desenham a sua própria barra sobre a parte inferior do ecrã sem avisar a aplicação (por exemplo certos ecrãs verticais da Renault): teclado, botões e vídeos ficam por baixo. Aumente o valor até tudo ficar acima da barra. 0 = desativado. Apenas no CarWeb no ecrã do carro.</string>
+    <string name="car_bottom_margin_value">%1$d dp</string>
     <string name="audio_boost_value">%1$d dB</string>
     <string name="grant_permissions_button">Conceder permissões e iniciar</string>
     <string name="skip_onboarding_button">Sei o que estou a fazer (Ignorar)</string>

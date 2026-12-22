@@ -304,6 +304,9 @@
     <string name="desktop_mode_required_notice">Diese Seite erfordert den Desktop-Modus</string>
     <string name="audio_boost_label">Audioverstärkung</string>
     <string name="audio_boost_desc">Verstärkt alle Frequenzen von Seiten und Medien gleichmäßig, sofern unterstützt. DRM-Audio wird möglicherweise nicht verstärkt; hohe Werte können den Klang verzerren. Die Grenze von +15 dB garantiert kein sicheres Hören.</string>
+    <string name="car_bottom_margin_label">Unterer Rand (Auto)</string>
+    <string name="car_bottom_margin_desc">Manche Autos zeichnen eine eigene Leiste über den unteren Bildschirmrand, ohne es der App mitzuteilen (z. B. manche vertikalen Renault-Displays): Tastatur, Tasten und Videos liegen dann darunter. Erhöhe den Wert, bis alles über der Leiste bleibt. 0 = aus. Nur in CarWeb auf dem Autobildschirm.</string>
+    <string name="car_bottom_margin_value">%1$d dp</string>
     <string name="audio_boost_value">%1$d dB</string>
     <string name="grant_permissions_button">Berechtigungen erteilen &amp; Starten</string>
     <string name="skip_onboarding_button">Ich weiß, was ich tue (Überspringen)</string>

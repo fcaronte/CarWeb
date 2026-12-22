@@ -539,6 +539,7 @@ fun MainScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (inPip) Modifier else Modifier.statusBarsPadding().navigationBarsPadding())
+                    .then(if (isAutomotive) Modifier.padding(bottom = AppSettings.carBottomMargin.value.dp) else Modifier)
                     .saverTouches()
                     .pointerInput(isNavMenuOpen) {
                         awaitPointerEventScope {

@@ -53,7 +53,12 @@ import com.fcaronte.aabrowser.input.PassengerKeyboard
  * Altezza delle righe di tasti: al massimo [share] dello spazio [available] (le righe sono sempre 5), ma mai tasti
  * troppo piccoli da toccare in auto o così grandi da coprire tutta la pagina.
  */
-fun passengerKeyHeight(available: Dp, share: Float): Dp = (available * share / 5).coerceIn(36.dp, 56.dp)
+fun passengerKeyHeight(available: Dp, share: Float): Dp {
+    // Su uno schermo molto basso (alcune Renault in verticale, segnalazione del 22/12/2026) 5 file da almeno 36 dp più la riga del testo
+    // (~56 dp) non stavano: la tastiera, ancorata in basso, usciva dall'alto. Le file si stringono (fino a 20 dp) pur di starci.
+    val fit = ((available - 56.dp) / 5).coerceAtLeast(20.dp)
+    return (available * share / 5).coerceIn(36.dp, 56.dp).coerceAtMost(fit)
+}
 
 /**
  * Tasti della tastiera passeggero (Main in auto, al posto di quella di Android Auto). Lettere, maiuscola e pagine

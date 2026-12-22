@@ -458,6 +458,8 @@ internal object SettingsSchema {
                 ),
                 showIf = listOf(on("tab_bar_enabled"))
             ),
+            // Auto che disegnano la propria barra sopra la Main (Renault verticali): margine in basso a mano
+            Card(listOf(Stepper("car_bottom_margin", 0, 150, 5, label = R.string.car_bottom_margin_label, desc = R.string.car_bottom_margin_desc, format = R.string.car_bottom_margin_value))),
             // La sidebar (il dock della Wide) anche nella Main, e i suoi tasti
             Card(
                 listOf(

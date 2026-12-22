@@ -303,6 +303,9 @@
     <string name="desktop_mode_required_notice">此页面需要桌面模式</string>
     <string name="audio_boost_label">音频增强</string>
     <string name="audio_boost_desc">在支持的情况下均衡增强网页和媒体音频的所有频率。DRM 音频可能无法增强；较高的设置可能导致声音失真。+15 dB 上限并不保证聆听安全。</string>
+    <string name="car_bottom_margin_label">底部边距（车机）</string>
+    <string name="car_bottom_margin_desc">有些车机会在屏幕底部自行绘制一条栏而不告知应用（例如某些竖屏雷诺）：键盘、按钮和视频会被挡在下面。请调高该值，直到所有内容都位于栏的上方。0 = 关闭。仅适用于车机屏幕上的 CarWeb。</string>
+    <string name="car_bottom_margin_value">%1$d dp</string>
     <string name="audio_boost_value">%1$d dB</string>
     <string name="grant_permissions_button">授予权限并开始</string>
     <string name="skip_onboarding_button">我知道我在做什么 (跳过)</string>

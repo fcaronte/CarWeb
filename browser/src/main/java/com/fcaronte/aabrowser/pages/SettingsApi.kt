@@ -293,6 +293,7 @@ object SettingsApi {
                 }
             })
         }
+        number("car_bottom_margin", 0..150, 5, { AppSettings.carBottomMargin.value }) { c, n -> AppSettings.setCarBottomMargin(c, n) }
         number("audio_boost", 0..15, 1, { AppSettings.audioBoostDb.value.roundToInt() }) { c, n -> AppSettings.setAudioBoostDb(c, n.toFloat()) }
         flag("autoplay", { AppSettings.autoplayMedia.value }) { c, v -> AppSettings.setAutoplayMedia(c, v) }
         // Il lettore multimediale e il meteo si applicano al riavvio dell'app: la pagina lo chiede dove può (telefono)

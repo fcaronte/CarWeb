@@ -325,6 +325,10 @@ object AppSettings {
     // La dimensione delle app sullo schermo virtuale in percentuale (la densità del display: più alta = app più grandi)
     private val _virtualAppScaleSplit = mutableIntStateOf(100)
     val virtualAppScaleSplit: State<Int> = _virtualAppScaleSplit
+    // Margine in basso della Main sullo schermo dell'auto (dp): alcune auto (Renault verticali) disegnano la propria barra sopra la
+    // superficie senza dichiararla (22/12/2026)
+    private val _carBottomMargin = mutableIntStateOf(0)
+    val carBottomMargin: State<Int> = _carBottomMargin
     private val _virtualAppScale = mutableIntStateOf(100)
     val virtualAppScale: State<Int> = _virtualAppScale
 
@@ -524,6 +528,7 @@ object AppSettings {
         _directWirelessReleaseBtCar.value = prefs.getString("direct_wireless_release_bt_car", "") ?: ""
         _virtualAppsEnabled.value = prefs.getBoolean("virtual_apps_enabled", true)
         _virtualAppScale.intValue = prefs.getInt("virtual_app_scale", 100).coerceIn(50, 200)
+        _carBottomMargin.intValue = prefs.getInt("car_bottom_margin", 0).coerceIn(0, 150)
         _virtualAppScaleSplit.intValue = prefs.getInt("virtual_app_scale_split", 100).coerceIn(50, 200)
         _virtualAppAudioFocus.value = prefs.getBoolean("virtual_app_audio_focus", true)
         _virtualSplitEnabled.value = prefs.getBoolean("virtual_split_enabled", false)
@@ -937,6 +942,12 @@ object AppSettings {
         val value = percent.coerceIn(50, 200)
         _virtualAppScaleSplit.intValue = value
         saveInt(context, "virtual_app_scale_split", value)
+    }
+
+    fun setCarBottomMargin(context: Context, dp: Int) {
+        val value = dp.coerceIn(0, 150)
+        _carBottomMargin.intValue = value
+        saveInt(context, "car_bottom_margin", value)
     }
 
     fun setVirtualAppScale(context: Context, percent: Int) {
