@@ -612,8 +612,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">Kábellel az Android megkérdezi, melyik alkalmazást használja az autó csatlakoztatásakor: válaszd a CarWebet és az «Mindig» lehetőséget. Ha az Android Auto mégis megnyílik, kapcsold ki (Shizukuval, visszafordítható) vagy nyisd meg a beállításait.</string>
     <string name="direct_aa_open">Android Auto beállításai</string>
-    <string name="direct_aa_temp_label">Az Android Auto ideiglenes kikapcsolása</string>
-    <string name="direct_aa_temp_desc">Segíti a CarWeb indulását közvetlen módban: amikor az autó Bluetoothon (vagy a Csatlakozás most gombbal) csatlakozik, az Android Auto Shizukuval kikapcsol, majd visszakapcsol, amint a CarWeb csatlakozott. Ha te kapcsoltad ki, kikapcsolva marad. Kábellel a Bluetooth csatlakozása után dugd be.</string>
+    <string name="direct_aa_temp_label">A kapcsolat felszabadítása az Android Autótól</string>
+    <string name="direct_aa_temp_desc">Shizuku szükséges. Bluetooth vagy a „Csatlakozás most” esetén az Android Auto ki van kapcsolva, amíg a CarWeb csatlakozik. Kábelnél, ha az Android Auto tartja a kapcsolatot, bezárul, a kábelt pedig szimulálva kihúzza és visszadugja. Az autó képernyője néhány másodpercre elsötétül, az Android Autót használó alkalmazások bezárulhatnak. Az Android Auto leállítva marad, amíg te nem nyitod meg. A natív Android Auto használatához kapcsold ki a beállítást.</string>
     <string name="direct_aa_disable">Android Auto kikapcsolása</string>
     <string name="direct_aa_enable">Android Auto visszakapcsolása</string>
     <string name="direct_aa_suspend">Android Auto felfüggesztése</string>
@@ -1034,9 +1034,11 @@
     <string name="nav_card_off">Ki</string>
     <string name="nav_card_where_label">Hol jelenik meg</string>
     <string name="nav_card_where_desc">Hol jelenjen meg a következő kanyar kártyája.</string>
-    <string name="nav_card_where_default">Wide és közvetlen mód (az Android Autónak a CarWebben már van saját kártyája)</string>
-    <string name="nav_card_where_everywhere">Mindenhol, a CarWeb Android Autóval is</string>
+    <string name="nav_card_where_default">CarWebWide és közvetlen mód (nem a CarWeb az Android Autóban, amelynek már van saját kártyája)</string>
+    <string name="nav_card_where_everywhere">Mindenhol, az Android Autós CarWebben is</string>
     <string name="nav_card_where_wide">Csak a CarWebWide</string>
     <string name="saver_on_cockpit_label">A műszerfalon is</string>
     <string name="saver_on_cockpit_desc">Ha az autónak van műszerfal-kijelzője (cockpit), és az utas mód be van kapcsolva, a képernyővédő ott is megjelenik. Csak utasoknak: a vezető ne használja.</string>
+    <string name="direct_usb_connecting">USB-kapcsolat keresése…</string>
+    <string name="direct_usb_held">Az Android Auto már átvette a kapcsolatot: húzd ki és dugd vissza a kábelt</string>
 </resources>

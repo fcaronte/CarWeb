@@ -616,8 +616,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">عبر الكابل يسأل Android عن التطبيق الذي يُستخدم عند توصيل السيارة: اختر CarWeb و«دائمًا». إذا استمر Android Auto في الفتح فعطّله (عبر Shizuku، قابل للتراجع) أو افتح إعداداته.</string>
     <string name="direct_aa_open">إعدادات Android Auto</string>
-    <string name="direct_aa_temp_label">تعطيل Android Auto مؤقتًا</string>
-    <string name="direct_aa_temp_desc">يساعد CarWeb على البدء في الوضع المباشر: عند اتصال السيارة عبر Bluetooth (أو عبر «اتصل الآن») يُعطَّل Android Auto بواسطة Shizuku ثم يُعاد تفعيله بمجرد اتصال CarWeb. إذا كنت قد عطّلته بنفسك فسيبقى معطّلًا. مع الكابل، وصّله بعد اتصال Bluetooth.</string>
+    <string name="direct_aa_temp_label">تحرير الاتصال من Android Auto</string>
+    <string name="direct_aa_temp_desc">يتطلب Shizuku. مع البلوتوث أو «اتصل الآن» يُعطَّل Android Auto حتى يتصل CarWeb. مع الكابل، إذا كان Android Auto ممسكًا بالاتصال يُغلق ويُفصل الكابل ويُعاد توصيله بشكل محاكى. تنطفئ شاشة السيارة لبضع ثوانٍ وقد تُغلق التطبيقات التي تستخدم Android Auto. يبقى Android Auto متوقفًا حتى تفتحه بنفسك. لاستخدام Android Auto الأصلي أوقف هذا الخيار.</string>
     <string name="direct_aa_disable">تعطيل Android Auto</string>
     <string name="direct_aa_enable">إعادة تفعيل Android Auto</string>
     <string name="direct_aa_suspend">تعليق Android Auto</string>
@@ -1042,9 +1042,11 @@
     <string name="nav_card_off">متوقف</string>
     <string name="nav_card_where_label">أين تظهر</string>
     <string name="nav_card_where_desc">أين تظهر بطاقة المنعطف التالي.</string>
-    <string name="nav_card_where_default">Wide والوضع المباشر (لدى Android Auto بطاقته الخاصة في CarWeb)</string>
-    <string name="nav_card_where_everywhere">في كل مكان، بما في ذلك CarWeb مع Android Auto</string>
+    <string name="nav_card_where_default">CarWebWide والوضع المباشر (وليس CarWeb داخل Android Auto الذي لديه بطاقته الخاصة)</string>
+    <string name="nav_card_where_everywhere">في كل مكان، بما في ذلك CarWeb داخل Android Auto</string>
     <string name="nav_card_where_wide">CarWebWide فقط</string>
     <string name="saver_on_cockpit_label">على لوحة العدادات أيضًا</string>
     <string name="saver_on_cockpit_desc">إذا كان في السيارة شاشة لوحة عدادات (كوكبيت) وكان وضع الراكب مفعّلًا، تظهر شاشة التوقف هناك أيضًا. للركاب فقط: يجب ألا يستخدمها السائق.</string>
+    <string name="direct_usb_connecting">جارٍ البحث عن اتصال USB…</string>
+    <string name="direct_usb_held">استحوذ Android Auto على الاتصال بالفعل: افصل الكابل ثم أعد توصيله</string>
 </resources>

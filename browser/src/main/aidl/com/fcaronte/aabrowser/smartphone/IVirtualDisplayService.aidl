@@ -164,4 +164,10 @@ interface IVirtualDisplayService {
 
     /** Simula lo stacca e attacca del cavo USB (svc usb resetUsbGadget): l'autoradio rifà il collegamento da capo. "OK" o "ERROR:<motivo>". */
     String replugUsb() = 37;
+
+    /**
+     * Chiude Android Auto (force-stop) e dopo un secondo simula lo stacca e attacca del cavo, in un processo staccato: il
+     * force-stop può uccidere anche l'app e con lei questo servizio. "OK" appena parte, o "ERROR:<motivo>".
+     */
+    String restartUsbFromAndroidAuto() = 38;
 }

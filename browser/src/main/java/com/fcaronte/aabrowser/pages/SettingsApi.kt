@@ -756,6 +756,12 @@ object SettingsApi {
                 Outcome(notice = app.getString(R.string.direct_share_copied))
             }
             "direct_wireless_connect" -> {
+                // Cavo già collegato: lo si apre adesso, senza un'autoradio Bluetooth scelta
+                val usbAccessory = if (AppSettings.directMode.value) DirectModeService.attachedUsbAccessory(context) else null
+                if (usbAccessory != null) {
+                    DirectModeService.startUsb(context, usbAccessory, manual = true)
+                    return Outcome(notice = app.getString(R.string.direct_usb_connecting))
+                }
                 val address = AppSettings.directWirelessDevice.value
                 val missing = com.fcaronte.aabrowser.direct.wireless.WirelessConnector(context, com.fcaronte.aabrowser.direct.DirectLog).missingPermissions()
                 // Con «disattiva temporaneamente» Android Auto (anche se è lui il collegato adesso) si spegne prima di collegare

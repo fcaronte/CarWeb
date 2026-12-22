@@ -773,6 +773,8 @@ internal object SettingsSchema {
                             Btn(R.string.direct_tile_add, nat = "direct_add_tile", outline = true, notPhone = R.string.not_available_in_car),
                         ),
                     ),
+                    // Era in fondo tra i tasti di Android Auto; con il cavo decide se la connessione parte da sola (22/12/2026)
+                    Switch("direct_aa_temporary", R.string.direct_aa_temp_label, R.string.direct_aa_temp_desc),
                 ),
                 showIf = listOf(on("direct_mode")),
             ),
@@ -922,7 +924,6 @@ internal object SettingsSchema {
             // Android Auto e CarWeb vogliono lo stesso accessorio USB
             addAll(
                 listOf(
-                    Switch("direct_aa_temporary", R.string.direct_aa_temp_label, R.string.direct_aa_temp_desc),
                     Buttons(
                         label = R.string.direct_aa_title, descKey = "direct_aa_info",
                         buttons = listOf(

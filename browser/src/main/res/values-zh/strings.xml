@@ -611,8 +611,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">使用数据线时，Android 会询问连接汽车时用哪个应用：选择 CarWeb 并点“始终”。如果 Android Auto 仍然打开，请将其停用（通过 Shizuku，可恢复）或打开它的设置。</string>
     <string name="direct_aa_open">Android Auto 设置</string>
-    <string name="direct_aa_temp_label">临时停用 Android Auto</string>
-    <string name="direct_aa_temp_desc">帮助 CarWeb 在直连模式下启动：汽车通过蓝牙连接（或点“立即连接”）时，用 Shizuku 停用 Android Auto，CarWeb 一连上就重新启用。如果是你自己停用的，则保持停用。使用数据线时，请在蓝牙连接之后再插线。</string>
+    <string name="direct_aa_temp_label">从 Android Auto 释放连接</string>
+    <string name="direct_aa_temp_desc">需要 Shizuku。使用蓝牙或“立即连接”时，Android Auto 会被关闭，直到 CarWeb 连接成功。使用数据线时，若 Android Auto 已占用连接，它会被关闭，并模拟拔下再插上数据线。车机屏幕会熄灭几秒钟，使用 Android Auto 的应用可能会关闭。Android Auto 会保持停止，直到你自己打开它。要使用原生 Android Auto，请关闭此选项。</string>
     <string name="direct_aa_disable">停用 Android Auto</string>
     <string name="direct_aa_enable">重新启用 Android Auto</string>
     <string name="direct_aa_suspend">暂停 Android Auto</string>
@@ -1033,9 +1033,11 @@
     <string name="nav_card_off">关闭</string>
     <string name="nav_card_where_label">在哪里显示</string>
     <string name="nav_card_where_desc">下一个转弯卡片显示的位置。</string>
-    <string name="nav_card_where_default">Wide 和直连模式（CarWeb 中 Android Auto 已有自己的卡片）</string>
-    <string name="nav_card_where_everywhere">所有地方，包括使用 Android Auto 的 CarWeb</string>
+    <string name="nav_card_where_default">CarWebWide 和直连模式（不含 Android Auto 内的 CarWeb，它已有自己的卡片）</string>
+    <string name="nav_card_where_everywhere">所有位置，包括 Android Auto 内的 CarWeb</string>
     <string name="nav_card_where_wide">仅 CarWebWide</string>
     <string name="saver_on_cockpit_label">也在仪表盘上显示</string>
     <string name="saver_on_cockpit_desc">如果汽车有仪表盘屏幕（cockpit）且乘客模式已开启，屏保也会显示在那里。仅供乘客使用：驾驶员不得使用。</string>
+    <string name="direct_usb_connecting">正在查找 USB 连接…</string>
+    <string name="direct_usb_held">Android Auto 已占用该连接：请拔下数据线并重新插上</string>
 </resources>

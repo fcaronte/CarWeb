@@ -614,8 +614,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">При подключении по кабелю Android спрашивает, какое приложение использовать: выберите CarWeb и «Всегда». Если Android Auto всё равно открывается, отключите его (через Shizuku, обратимо) или откройте его настройки.</string>
     <string name="direct_aa_open">Настройки Android Auto</string>
-    <string name="direct_aa_temp_label">Временно отключать Android Auto</string>
-    <string name="direct_aa_temp_desc">Помогает CarWeb запуститься в прямом режиме: когда автомобиль подключается по Bluetooth (или по кнопке «Подключить сейчас»), Android Auto отключается через Shizuku и включается снова, как только CarWeb подключён. Если вы отключили его сами, он останется отключённым. С кабелем подключайте его после соединения по Bluetooth.</string>
+    <string name="direct_aa_temp_label">Освободить подключение от Android Auto</string>
+    <string name="direct_aa_temp_desc">Нужен Shizuku. При Bluetooth или «Подключить сейчас» Android Auto отключается, пока не подключится CarWeb. При кабеле, если Android Auto держит подключение, он закрывается, а кабель имитационно отсоединяется и подключается снова. Экран автомобиля гаснет на несколько секунд, а приложения, использующие Android Auto, могут закрыться. Android Auto остаётся остановленным, пока вы сами его не откроете. Чтобы использовать обычный Android Auto, отключите опцию.</string>
     <string name="direct_aa_disable">Отключить Android Auto</string>
     <string name="direct_aa_enable">Снова включить Android Auto</string>
     <string name="direct_aa_suspend">Приостановить Android Auto</string>
@@ -1038,9 +1038,11 @@
     <string name="nav_card_off">Выкл.</string>
     <string name="nav_card_where_label">Где показывать</string>
     <string name="nav_card_where_desc">Где появляется карточка следующего манёвра.</string>
-    <string name="nav_card_where_default">Wide и прямой режим (в CarWeb у Android Auto уже есть своя карточка)</string>
-    <string name="nav_card_where_everywhere">Везде, включая CarWeb с Android Auto</string>
+    <string name="nav_card_where_default">CarWebWide и прямой режим (не CarWeb внутри Android Auto, где уже есть своя карточка)</string>
+    <string name="nav_card_where_everywhere">Везде, в том числе CarWeb внутри Android Auto</string>
     <string name="nav_card_where_wide">Только CarWebWide</string>
     <string name="saver_on_cockpit_label">Также на приборной панели</string>
     <string name="saver_on_cockpit_desc">Если в машине есть экран приборной панели (cockpit) и включён режим пассажира, заставка показывается и там. Только для пассажиров: водитель не должен этим пользоваться.</string>
+    <string name="direct_usb_connecting">Ищу USB-подключение…</string>
+    <string name="direct_usb_held">Android Auto уже занял подключение: отсоедините кабель и подключите снова</string>
 </resources>

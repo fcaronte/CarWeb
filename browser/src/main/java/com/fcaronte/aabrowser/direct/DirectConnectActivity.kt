@@ -24,7 +24,14 @@ class DirectConnectActivity : Activity() {
         AppSettings.init(applicationContext)
         getSystemService(android.app.NotificationManager::class.java)?.cancel(DirectBluetoothReceiver.TAP_NOTIFICATION_ID)
         val chosen = DirectCars.target().orEmpty()
-        if (!AppSettings.directMode.value || chosen.isEmpty()) {
+        // Con il cavo già collegato (22/12/2026: l'accessorio c'è ma nessuno l'ha aperto, o Android Auto l'ha lasciato) lo si apre
+        // adesso, senza bisogno di un'autoradio Bluetooth scelta. Da shell: am start -n <pacchetto>/.direct.DirectConnectActivity
+        val usb = if (AppSettings.directMode.value) DirectModeService.attachedUsbAccessory(this) else null
+        if (usb != null) {
+            Log.i("DirectMode", "connect shortcut: a USB accessory is attached, opening it")
+            toast(R.string.direct_usb_connecting)
+            DirectModeService.startUsb(this, usb, manual = true)
+        } else if (!AppSettings.directMode.value || chosen.isEmpty()) {
             Log.i("DirectMode", "connect shortcut: direct mode off or no head unit chosen")
             // Dal tasto rapido o dai pannelli rapidi senza configurazione non succederebbe niente, senza dire perché
             toast(if (!AppSettings.directMode.value) R.string.direct_tile_off else R.string.direct_wireless_no_device)

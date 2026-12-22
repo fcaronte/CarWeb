@@ -620,8 +620,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">Over the cable Android asks which app to use when you plug the car in: choose CarWeb and «Always». If Android Auto still opens, turn it off (with Shizuku, reversible) or open its settings.</string>
     <string name="direct_aa_open">Android Auto settings</string>
-    <string name="direct_aa_temp_label">Turn off Android Auto temporarily</string>
-    <string name="direct_aa_temp_desc">Helps CarWeb start in direct mode: when the car connects over Bluetooth (or with Connect now) Android Auto is turned off with Shizuku, and turned on again as soon as CarWeb is connected. It stays off if you had turned it off yourself. With the cable, plug it in after the Bluetooth has connected.</string>
+    <string name="direct_aa_temp_label">Free the connection from Android Auto</string>
+    <string name="direct_aa_temp_desc">Needs Shizuku. With Bluetooth or Connect now, Android Auto is turned off until CarWeb is connected. With a cable, if Android Auto holds the connection it is closed and the cable is unplugged and plugged in again (simulated). The car screen goes off for a few seconds and apps that use Android Auto may close. Android Auto stays stopped until you open it yourself. Turn the option off to use native Android Auto.</string>
     <string name="direct_aa_disable">Turn off Android Auto</string>
     <string name="direct_aa_enable">Turn Android Auto on again</string>
     <string name="direct_aa_suspend">Suspend Android Auto</string>
@@ -1045,9 +1045,11 @@
     <string name="nav_card_off">Off</string>
     <string name="nav_card_where_label">Where it shows</string>
     <string name="nav_card_where_desc">Where the next turn card appears.</string>
-    <string name="nav_card_where_default">Wide and direct mode (Android Auto already has its own card in CarWeb)</string>
-    <string name="nav_card_where_everywhere">Everywhere, also CarWeb with Android Auto</string>
+    <string name="nav_card_where_default">CarWebWide and direct mode (not CarWeb inside Android Auto, which already has its own card)</string>
+    <string name="nav_card_where_everywhere">Everywhere, also CarWeb inside Android Auto</string>
     <string name="nav_card_where_wide">Only CarWebWide</string>
     <string name="saver_on_cockpit_label">Also on the instrument cluster</string>
     <string name="saver_on_cockpit_desc">If the car has an instrument cluster (cockpit) and Passenger mode is on, the screen saver also shows there. Only for passengers: the driver must not use it.</string>
+    <string name="direct_usb_connecting">Looking for the USB connection…</string>
+    <string name="direct_usb_held">Android Auto already took the connection: unplug the cable and plug it in again</string>
 </resources>

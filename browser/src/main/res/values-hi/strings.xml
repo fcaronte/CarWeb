@@ -612,8 +612,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">केबल से कार जोड़ने पर Android पूछता है कि कौन-सा ऐप इस्तेमाल करना है: CarWeb और «हमेशा» चुनें। अगर Android Auto फिर भी खुले तो उसे बंद करें (Shizuku से, वापस हो सकता है) या उसकी सेटिंग्स खोलें।</string>
     <string name="direct_aa_open">Android Auto सेटिंग्स</string>
-    <string name="direct_aa_temp_label">Android Auto को अस्थायी रूप से बंद करें</string>
-    <string name="direct_aa_temp_desc">डायरेक्ट मोड में CarWeb शुरू होने में मदद करता है: कार के Bluetooth से जुड़ने पर (या «अभी कनेक्ट करें» से) Android Auto को Shizuku से बंद किया जाता है और CarWeb के जुड़ते ही फिर चालू किया जाता है। अगर आपने खुद बंद किया था तो वह बंद रहता है। केबल के साथ, Bluetooth जुड़ने के बाद केबल लगाएँ।</string>
+    <string name="direct_aa_temp_label">Android Auto से कनेक्शन मुक्त करें</string>
+    <string name="direct_aa_temp_desc">Shizuku आवश्यक है। ब्लूटूथ या “अभी कनेक्ट करें” के साथ, CarWeb के कनेक्ट होने तक Android Auto बंद रहता है। केबल के साथ, अगर Android Auto कनेक्शन पकड़े हो तो उसे बंद कर दिया जाता है और केबल को नकली तरीके से निकालकर दोबारा लगाया जाता है। कार की स्क्रीन कुछ सेकंड के लिए बंद हो जाती है और Android Auto इस्तेमाल करने वाले ऐप बंद हो सकते हैं। जब तक आप खुद नहीं खोलते, Android Auto रुका रहता है। सामान्य Android Auto के लिए विकल्प बंद करें।</string>
     <string name="direct_aa_disable">Android Auto बंद करें</string>
     <string name="direct_aa_enable">Android Auto फिर से चालू करें</string>
     <string name="direct_aa_suspend">Android Auto निलंबित करें</string>
@@ -1034,9 +1034,11 @@
     <string name="nav_card_off">बंद</string>
     <string name="nav_card_where_label">कहाँ दिखे</string>
     <string name="nav_card_where_desc">अगले मोड़ का कार्ड कहाँ दिखे।</string>
-    <string name="nav_card_where_default">Wide और सीधा मोड (CarWeb में Android Auto का अपना कार्ड पहले से है)</string>
-    <string name="nav_card_where_everywhere">हर जगह, Android Auto वाला CarWeb भी</string>
+    <string name="nav_card_where_default">CarWebWide और डायरेक्ट मोड (Android Auto के अंदर CarWeb नहीं, जिसमें पहले से अपना कार्ड है)</string>
+    <string name="nav_card_where_everywhere">हर जगह, Android Auto के अंदर CarWeb में भी</string>
     <string name="nav_card_where_wide">केवल CarWebWide</string>
     <string name="saver_on_cockpit_label">इंस्ट्रूमेंट क्लस्टर पर भी</string>
     <string name="saver_on_cockpit_desc">अगर कार में इंस्ट्रूमेंट क्लस्टर (कॉकपिट) है और यात्री मोड चालू है, तो स्क्रीन सेवर वहाँ भी दिखता है। केवल यात्रियों के लिए: चालक इसका उपयोग न करें।</string>
+    <string name="direct_usb_connecting">USB कनेक्शन खोजा जा रहा है…</string>
+    <string name="direct_usb_held">Android Auto ने कनेक्शन पहले ही ले लिया है: केबल निकालकर दोबारा लगाएँ</string>
 </resources>

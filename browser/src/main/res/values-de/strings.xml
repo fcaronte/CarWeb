@@ -612,8 +612,8 @@
     <string name="direct_aa_title">Android Auto</string>
     <string name="direct_aa_desc">Per Kabel fragt Android, welche App beim Anschließen des Autos genutzt wird: wähle CarWeb und «Immer». Öffnet sich weiterhin Android Auto, deaktiviere es (mit Shizuku, umkehrbar) oder öffne seine Einstellungen.</string>
     <string name="direct_aa_open">Android-Auto-Einstellungen</string>
-    <string name="direct_aa_temp_label">Android Auto vorübergehend deaktivieren</string>
-    <string name="direct_aa_temp_desc">Hilft CarWeb beim Start im Direktmodus: Verbindet sich das Auto per Bluetooth (oder mit Jetzt verbinden), wird Android Auto mit Shizuku deaktiviert und wieder aktiviert, sobald CarWeb verbunden ist. Hattest du es selbst deaktiviert, bleibt es aus. Mit Kabel: erst einstecken, wenn Bluetooth verbunden ist.</string>
+    <string name="direct_aa_temp_label">Verbindung von Android Auto freimachen</string>
+    <string name="direct_aa_temp_desc">Benötigt Shizuku. Bei Bluetooth oder „Jetzt verbinden“ wird Android Auto ausgeschaltet, bis CarWeb verbunden ist. Bei Kabel: Hält Android Auto die Verbindung, wird es beendet und das Kabel simuliert ab- und wieder angesteckt. Der Autobildschirm geht einige Sekunden aus, und Apps, die Android Auto nutzen, können sich schließen. Android Auto bleibt gestoppt, bis du es selbst öffnest. Für das normale Android Auto die Option ausschalten.</string>
     <string name="direct_aa_disable">Android Auto deaktivieren</string>
     <string name="direct_aa_enable">Android Auto wieder aktivieren</string>
     <string name="direct_aa_suspend">Android Auto anhalten</string>
@@ -1034,9 +1034,11 @@
     <string name="nav_card_off">Aus</string>
     <string name="nav_card_where_label">Wo sie erscheint</string>
     <string name="nav_card_where_desc">Wo die Karte für die nächste Abbiegung erscheint.</string>
-    <string name="nav_card_where_default">Wide und direkter Modus (Android Auto hat in CarWeb schon seine eigene Karte)</string>
-    <string name="nav_card_where_everywhere">Überall, auch CarWeb mit Android Auto</string>
+    <string name="nav_card_where_default">CarWebWide und Direktmodus (nicht CarWeb in Android Auto, das schon eine eigene Karte hat)</string>
+    <string name="nav_card_where_everywhere">Überall, auch CarWeb in Android Auto</string>
     <string name="nav_card_where_wide">Nur CarWebWide</string>
     <string name="saver_on_cockpit_label">Auch im Kombiinstrument</string>
     <string name="saver_on_cockpit_desc">Hat das Auto ein Kombiinstrument (Cockpit) und ist der Beifahrermodus an, erscheint der Bildschirmschoner auch dort. Nur für Beifahrer: Fahrer dürfen ihn nicht nutzen.</string>
+    <string name="direct_usb_connecting">Suche die USB-Verbindung…</string>
+    <string name="direct_usb_held">Android Auto hat die Verbindung bereits übernommen: Kabel abziehen und wieder einstecken</string>
 </resources>

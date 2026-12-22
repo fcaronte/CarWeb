@@ -123,7 +123,7 @@ class DirectModeService : Service() {
             return START_NOT_STICKY
         }
         startInForeground()
-        if (accessory != null) startUsb(accessory)
+        if (accessory != null) startUsb(accessory, 1, intent?.getBooleanExtra(EXTRA_USB_MANUAL, false) == true)
         if (wirelessAddress != null) connectWireless(wirelessAddress)
         if (AppSettings.directDevServer.value) startServer()
         return START_STICKY
@@ -256,7 +256,7 @@ class DirectModeService : Service() {
 
     /** Un'autoradio con il cavo: la connessione nuova prende il posto di quella vecchia. */
     @Synchronized
-    private fun startUsb(accessory: UsbAccessory, attempt: Int = 1) {
+    private fun startUsb(accessory: UsbAccessory, attempt: Int = 1, manual: Boolean = false) {
         val manager = getSystemService(Context.USB_SERVICE) as UsbManager
         if (!UsbAccessoryTransport.isAndroidAuto(accessory)) {
             android.util.Log.i(TAG, "usb accessory ignored: not an Android Auto head unit")
@@ -271,19 +271,63 @@ class DirectModeService : Service() {
             // Prova con il DHU (22/12/2026): il primo attacco dava «cannot open USB accessory» e il secondo, dopo pochi secondi, riusciva
             // (l'oggetto dell'intent può essere già superato quando l'autoradio rinumera il cavo). Si riprova un paio di volte
             // con l'accessorio che il sistema elenca adesso, senza bloccare il thread principale
-            if (attempt < USB_OPEN_ATTEMPTS && !stopRequested) {
-                android.os.Handler(mainLooper).postDelayed({
-                    val current = runCatching { manager.accessoryList?.firstOrNull { UsbAccessoryTransport.isAndroidAuto(it) } }.getOrNull()
-                    if (current == null) android.util.Log.i(TAG, "usb: the accessory is gone, no more attempts")
-                    else if (!manager.hasPermission(current)) android.util.Log.i(TAG, "usb: no permission for the accessory now, no more attempts")
-                    else startUsb(current, attempt + 1)
-                }, USB_OPEN_RETRY_MS)
+            // Avvio a freddo (prova sul Samsung, 22/12/2026 17:35): il cavo fa nascere il processo e Shizuku risponde 2 s dopo il primo
+            // errore, a tentativi già finiti. Con l'opzione accesa e Shizuku installato ma non ancora collegato si continua a riprovare
+            // (ogni 600 ms, fino a ~7 s) in attesa che sia pronto, poi parte la sequenza.
+            val waitingForShizuku = AppSettings.directAndroidAutoTemporary.value &&
+                DirectAndroidAuto.state(applicationContext) != DirectAndroidAuto.State.MISSING &&
+                com.fcaronte.aabrowser.smartphone.ShizukuManager.status(applicationContext) ==
+                com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.NOT_RUNNING
+            if (attempt < (if (waitingForShizuku) USB_SHIZUKU_WAIT_ATTEMPTS else USB_OPEN_ATTEMPTS) && !stopRequested) {
+                val retry = {
+                    android.os.Handler(mainLooper).postDelayed({
+                        val current = runCatching { manager.accessoryList?.firstOrNull { UsbAccessoryTransport.isAndroidAuto(it) } }.getOrNull()
+                        if (current == null) android.util.Log.i(TAG, "usb: the accessory is gone, no more attempts")
+                        else if (!manager.hasPermission(current)) android.util.Log.i(TAG, "usb: no permission for the accessory now, no more attempts")
+                        else startUsb(current, attempt + 1, manual)
+                    }, USB_OPEN_RETRY_MS)
+                }
+                // Con Android Auto già collegato (selettore alla prima volta, avvio a freddo) l'accessorio è suo e il sistema lo
+                // rifiuta a chiunque altro: i tentativi non servono. Con l'opzione «disattiva temporaneamente Android Auto» e Shizuku
+                // si chiude Android Auto e si simula lo stacca e attacca del cavo: al nuovo attacco Android Auto riparte da zero e CarWeb
+                // vince (prova col DHU, 22/12/2026: aperto in 0 ms). Disattivarlo o sospenderlo non libera l'accessorio e uccide CarWeb
+                // (provato). Una volta sola ogni minuto, mai in ciclo.
+                // L'opzione serve proprio a non far vincere mai Android Auto (utente, 22/12/2026): vale a ogni attacco, non solo con «Collega ora»
+                if (restartUsbWithShizuku()) return
+                retry()
+            } else if (!stopRequested) {
+                android.util.Log.w(TAG, "usb: the accessory could not be opened, Android Auto probably holds it")
+                com.fcaronte.aabrowser.direct.DirectState.notice.value = getString(com.fcaronte.aabrowser.R.string.direct_usb_held)
             }
             return
         }
         android.util.Log.i(TAG, "head unit connected over USB (opened in ${android.os.SystemClock.elapsedRealtime() - openedAt} ms)")
         sessionAccessory = accessory
         begin(transport)
+    }
+
+    @Volatile
+    private var usbRestartAt = 0L
+
+    /**
+     * Android Auto tiene l'accessorio: con l'opzione accesa e Shizuku pronto lo si chiude e si simula lo stacca e attacca.
+     * Torna true se la sequenza è partita (il nuovo attacco arriverà da solo), false se non si può o l'ha già fatta da poco.
+     */
+    private fun restartUsbWithShizuku(): Boolean {
+        val app = applicationContext
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (!AppSettings.directAndroidAutoTemporary.value || DirectAndroidAuto.state(app) == DirectAndroidAuto.State.MISSING ||
+            com.fcaronte.aabrowser.smartphone.ShizukuManager.status(app) != com.fcaronte.aabrowser.smartphone.ShizukuManager.Status.READY ||
+            (usbRestartAt != 0L && now - usbRestartAt < USB_RESTART_GAP_MS)
+        ) return false
+        usbRestartAt = now
+        // Su file e subito: il force-stop può uccidere anche questo processo e le righe del logcat dopo non arrivano
+        com.fcaronte.aabrowser.utils.DiagnosticLog.i(TAG, "usb: Android Auto holds the accessory, closing it and unplugging the cable (simulated)")
+        com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.restartUsbFromAndroidAuto(app) { ok, why ->
+            android.util.Log.i(TAG, "usb: restart from Android Auto started=$ok ${if (ok) "" else why.take(80)}")
+            if (!ok) com.fcaronte.aabrowser.direct.DirectState.notice.value = getString(com.fcaronte.aabrowser.R.string.direct_usb_held)
+        }
+        return true
     }
 
     /** L'accessorio USB della sessione in corso (per riaprirla quando cambia un'impostazione che vale al collegamento). */
@@ -555,6 +599,7 @@ class DirectModeService : Service() {
 
     companion object {
         private const val USB_OPEN_ATTEMPTS = 3
+        private const val USB_SHIZUKU_WAIT_ATTEMPTS = 12
         private const val USB_OPEN_RETRY_MS = 600L
         private const val TAG = "DirectMode"
         private const val CHANNEL = "direct_mode"
@@ -563,6 +608,9 @@ class DirectModeService : Service() {
         const val LOOPBACK_PORT = 5277
 
         const val EXTRA_WIRELESS = "wireless_address"
+        private const val USB_RESTART_GAP_MS = 60_000L
+        /** Il collegamento via cavo l'ha chiesto l'utente («Collega ora»): se Android Auto lo tiene, si può liberare. */
+        const val EXTRA_USB_MANUAL = "com.fcaronte.aabrowser.direct.USB_MANUAL"
         const val ACTION_STOP = "com.fcaronte.aabrowser.direct.STOP"
         const val ACTION_REFRESH_AUDIO = "com.fcaronte.aabrowser.direct.REFRESH_AUDIO"
         const val ACTION_PROMOTE_MIC = "com.fcaronte.aabrowser.direct.PROMOTE_MIC"
@@ -635,11 +683,21 @@ class DirectModeService : Service() {
         }
 
         /** Chiamata da [DirectUsbActivity]: l'autoradio ha portato il telefono in modalità accessorio. */
-        fun startUsb(context: Context, accessory: UsbAccessory) {
+        /** Un accessorio USB di Android Auto già collegato per cui l'app ha il permesso (null se non c'è): serve a «Collega ora» via cavo. */
+        fun attachedUsbAccessory(context: Context): UsbAccessory? {
+            val manager = context.getSystemService(UsbManager::class.java) ?: return null
+            return runCatching {
+                manager.accessoryList?.firstOrNull { UsbAccessoryTransport.isAndroidAuto(it) && manager.hasPermission(it) }
+            }.getOrNull()
+        }
+
+        fun startUsb(context: Context, accessory: UsbAccessory, manual: Boolean = false) {
             val app = context.applicationContext
             if (!AppSettings.directMode.value) return
             try {
-                app.startForegroundService(Intent(app, DirectModeService::class.java).putExtra(UsbManager.EXTRA_ACCESSORY, accessory))
+                app.startForegroundService(
+                    Intent(app, DirectModeService::class.java).putExtra(UsbManager.EXTRA_ACCESSORY, accessory).putExtra(EXTRA_USB_MANUAL, manual)
+                )
             } catch (error: Exception) {
                 AppLog.w(TAG, "cannot start for usb: ${error.javaClass.simpleName}")
             }

@@ -19,6 +19,9 @@ Direct mode works without Shizuku, but with limits that come from Android, not f
 * The title and cover of what is playing reach the car's display in any case.
 If Shizuku drops when you plug in the USB cable, start it again: Settings > Direct mode has an "Open Shizuku" button, and the audio comes back by itself when it is running.
 
+**With the USB cable, Android Auto starts instead of CarWeb's direct mode (or nothing starts).**
+Android Auto and CarWeb both want the same USB connection, and the first one to open it wins. If native Android Auto wins, unplug the cable and plug it in again. To make CarWeb take it: turn on Settings > Direct mode > "Free the connection from Android Auto" (needs Shizuku). If Android Auto holds the connection, CarWeb closes it and simulates unplugging and plugging the cable: the car screen goes off for a few seconds and then direct mode starts (some head units need you to replug the cable by hand). Android Auto then stays stopped until you open it yourself; open the Android Auto app once to get it back.
+
 **The installation is "blocked" when I open the APK from Chrome.**
 Don't open the APK from the browser. Open [KingInstaller](https://github.com/fcaronte/KingInstaller/releases), select the APK from inside it and install from there (unless you only use direct mode, which needs neither KingInstaller nor the Android Auto "unlocking").
 
@@ -101,6 +104,9 @@ La modalità diretta funziona anche senza Shizuku, ma con dei limiti che vengono
 * **Spotify sul web funziona**: aprilo nel browser di CarWeb (open.spotify.com) e si sente in auto anche senza Shizuku.
 * Titolo e copertina di quello che suona arrivano comunque al display dell'auto.
 Se Shizuku si chiude quando colleghi il cavo USB, riavvialo: in Impostazioni > Modalità diretta c'è il tasto «Apri Shizuku», e l'audio torna da solo quando è in esecuzione.
+
+**Con il cavo USB parte Android Auto invece della modalità diretta di CarWeb (o non parte niente).**
+Android Auto e CarWeb vogliono lo stesso collegamento USB, e vince chi lo apre per primo. Se vince Android Auto nativo, scollega e ricollega il cavo. Per far prendere il collegamento a CarWeb: accendi Impostazioni > Modalità diretta > «Libera il collegamento da Android Auto» (serve Shizuku). Se Android Auto tiene il collegamento, CarWeb lo chiude e simula lo stacca e attacca del cavo: lo schermo dell'auto si spegne per qualche secondo e poi parte la modalità diretta (con alcune autoradio devi ricollegare il cavo a mano). Dopo, Android Auto resta fermo finché non lo apri tu: apri una volta l'app Android Auto per riaverlo.
 
 **L'installazione è «bloccata» quando apro l'APK da Chrome.**
 Non aprire l'APK dal browser. Apri [KingInstaller](https://github.com/fcaronte/KingInstaller/releases), seleziona l'APK da dentro e installa da lì (salvo che tu usi solo la modalità diretta, che non usa né KingInstaller né lo «sblocco» di Android Auto).

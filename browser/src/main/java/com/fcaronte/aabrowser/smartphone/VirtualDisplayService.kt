@@ -420,6 +420,23 @@ class VirtualDisplayService @Keep constructor(base: Context?) : IVirtualDisplayS
     }
 
     @Synchronized
+    override fun restartUsbFromAndroidAuto(): String = try {
+        // Staccato (nohup, in background): è la sequenza provata a mano col DHU il 22/12/2026
+        // Su Samsung (One UI) il reset da solo non fa niente: `sys.usb.state` resta «accessory,adb» (prova col DHU, 22/12/2026) e il cavo
+        // non si riattacca; spegnere e riaccendere le funzioni USB invece funziona. Lo si fa solo se, 1 s dopo il reset, l'accessorio
+        // c'è ancora (sul Xiaomi il reset basta e il passo in più rovinerebbe un collegamento già ripartito), senza guardare il produttore.
+        val script = "nohup sh -c 'am force-stop $ANDROID_AUTO; sleep 1; svc usb resetUsbGadget; sleep 1; " +
+            "case \"\$(getprop sys.usb.state)\" in *accessory*) sleep 2; svc usb setFunctions none; sleep 2; svc usb setFunctions;; esac' " +
+            ">/dev/null 2>&1 &"
+        ProcessBuilder("sh", "-c", script).redirectErrorStream(true).start()
+        Log.i(TAG, "restartUsbFromAndroidAuto started")
+        "OK"
+    } catch (error: Throwable) {
+        Log.w(TAG, "restartUsbFromAndroidAuto failed", error)
+        "ERROR:${describe(error)}"
+    }
+
+    @Synchronized
     override fun setAndroidAutoEnabled(enabled: Boolean): String = try {
         val command = if (enabled) arrayOf("pm", "enable", "--user", "0", ANDROID_AUTO) else arrayOf("pm", "disable-user", "--user", "0", ANDROID_AUTO)
         val process = ProcessBuilder(*command).redirectErrorStream(true).start()
