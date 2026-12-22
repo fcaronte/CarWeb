@@ -356,6 +356,7 @@ If you like the project, you can buy me a coffee to support the hours of sleep l
   from there the certificate and private key of a car maker's head unit (JVC Kenwood), only after the user accepts the
   warning. They can also be imported by hand. They are not CarWeb's and nothing of them is in the app or in this repository.
 * Ideas from **AnyAuto** (GPL-3.0) for phone apps on a virtual display: the code was rewritten, not copied.
+* Idea and approach from **[yt-auto](https://github.com/begati/yt-auto)** by Evandro Begati (GPL-3.0) for the turn card: reading the ongoing navigation notification of Maps and Waze (title, text, large icon) to show the next turn in the corner. The code was written from scratch, not copied (checked against its source on 22/12/2026).
 * [Shizuku](https://github.com/RikkaApps/Shizuku-API), [hls.js](https://github.com/video-dev/hls.js) and
   [mpegts.js](https://github.com/xqq/mpegts.js) (Apache 2.0, licenses in the app's assets).
 
@@ -742,6 +743,7 @@ Se ti piace il progetto, puoi offrirmi un caffè per supportare le ore di sonno 
   lì il certificato e la chiave privata dell'autoradio di un costruttore (JVC Kenwood), solo dopo che l'utente ha accettato
   l'avviso. Si possono anche importare a mano. Non sono di CarWeb e niente di loro è nell'app o in questo repository.
 * Idee di **AnyAuto** (GPL-3.0) per le app del telefono su un display virtuale: il codice è stato riscritto, non copiato.
+* Idea e approccio di **[yt-auto](https://github.com/begati/yt-auto)** di Evandro Begati (GPL-3.0) per la scheda della svolta: leggere la notifica fissa di navigazione di Maps e Waze (titolo, testo, icona grande) per mostrare la prossima svolta in un angolo. Il codice è stato scritto da zero, non copiato (confrontato con il suo sorgente il 22/12/2026).
 * [Shizuku](https://github.com/RikkaApps/Shizuku-API), [hls.js](https://github.com/video-dev/hls.js) e
   [mpegts.js](https://github.com/xqq/mpegts.js) (Apache 2.0, licenze negli asset dell'app).
 
