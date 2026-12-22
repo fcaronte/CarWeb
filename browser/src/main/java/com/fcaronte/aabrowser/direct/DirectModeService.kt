@@ -259,18 +259,18 @@ class DirectModeService : Service() {
     private fun startUsb(accessory: UsbAccessory) {
         val manager = getSystemService(Context.USB_SERVICE) as UsbManager
         if (!UsbAccessoryTransport.isAndroidAuto(accessory)) {
-            AppLog.i(TAG, "usb accessory ignored: not an Android Auto head unit")
+            android.util.Log.i(TAG, "usb accessory ignored: not an Android Auto head unit")
             return
         }
         val openedAt = android.os.SystemClock.elapsedRealtime()
-        AppLog.i(TAG, "usb: opening the accessory")
+        android.util.Log.i(TAG, "usb: opening the accessory")
         val transport = try {
             UsbAccessoryTransport(manager, accessory)
         } catch (error: Exception) {
-            AppLog.w(TAG, "usb accessory not opened: ${error.javaClass.simpleName} ${error.message}")
+            android.util.Log.w(TAG, "usb accessory not opened: ${error.javaClass.simpleName} ${error.message}")
             return
         }
-        AppLog.i(TAG, "head unit connected over USB (opened in ${android.os.SystemClock.elapsedRealtime() - openedAt} ms)")
+        android.util.Log.i(TAG, "head unit connected over USB (opened in ${android.os.SystemClock.elapsedRealtime() - openedAt} ms)")
         sessionAccessory = accessory
         begin(transport)
     }

@@ -100,6 +100,7 @@ internal class DirectSession(
     /** Chi mostra lo schermo ora: noi (video proiettato) o l'autoradio (nativo, dopo «Esci»). */
     @Volatile
     private var videoProjected = true
+    private var focusRepeated = false
 
     /** Vero mentre la marcia è la retromarcia: per sapere quando se ne esce (vedi [onSensors] del canale sensori). */
     private var wasReverseGear = false
@@ -265,6 +266,18 @@ internal class DirectSession(
             Log.i(TAG, "video focus: ${if (projected) "projected" else "native"}")
             videoProjected = projected
             if (projected) encoder?.requestKeyFrame()
+            // Audi A6 (architettorei, 22/12/2026, USB): la sessione è già pronta e l'autoradio ha detto «proiettato», ma lo schermo
+            // resta sull'avviso «modifiche sul telefono» finché non si rientra in Android Auto dal menu. Una sola richiesta in
+            // più 2 s dopo la prima conferma, solo su USB (da provare: se non serve si toglie)
+            if (projected && usb && !focusRepeated) {
+                focusRepeated = true
+                main.postDelayed({
+                    if (!closed && videoProjected) {
+                        Log.i(TAG, "video focus: asked again after the first confirmation")
+                        video?.requestProjectedFocus()
+                    }
+                }, FOCUS_REPEAT_DELAY_MS)
+            }
         }
 
         override fun onKeyFrameNeeded() {
@@ -671,6 +684,7 @@ internal class DirectSession(
 
     companion object {
         private const val TAG = "DirectSession"
+        private const val FOCUS_REPEAT_DELAY_MS = 2_000L
         private const val HEADROOM = 10
         private const val INPUT_TAG = "DirectInput"
         private const val INPUT_LOG_LIMIT = 150
