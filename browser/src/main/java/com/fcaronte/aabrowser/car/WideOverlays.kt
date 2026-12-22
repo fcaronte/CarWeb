@@ -167,7 +167,7 @@ internal fun WideScreen.buildNavCard(ctx: Context, dp: Float): LinearLayout {
         val now = com.fcaronte.aabrowser.phone.NavCard.info.value
         val show = com.fcaronte.aabrowser.phone.NavCard.visible(
             com.fcaronte.aabrowser.settings.AppSettings.navCard.value, com.fcaronte.aabrowser.settings.AppSettings.navCardWhere.value,
-            com.fcaronte.aabrowser.phone.NavCard.WIDE, now
+            com.fcaronte.aabrowser.phone.NavCard.WIDE, now, virtualApp.frontPackage ?: otherApp.frontPackage
         )
         if (show && now != null) {
             distance.text = now.distance
@@ -179,7 +179,9 @@ internal fun WideScreen.buildNavCard(ctx: Context, dp: Float): LinearLayout {
             // Accanto alla sidebar, sotto la fascia dei tasti di Android Auto
             (card.layoutParams as? FrameLayout.LayoutParams)?.let {
                 // Con la sidebar nascosta le tessere partono più a sinistra (screenshot dell'utente, 22/12/2026 18:34)
-                it.leftMargin = if (dockVisible) sidebarWidthPx() + (25 * dp).toInt() else (28 * dp).toInt()
+                // In alto al centro (utente, 22/12/2026): così non finisce sotto la sidebar né la barra dell'app
+                it.leftMargin = 0
+                it.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
                 // Allineata alle tessere dei preferiti della home (utente, 22/12/2026, screenshot: ritoccata dopo la prova: 25 dp dopo la
                 // sidebar, 64 dp dall'alto nel riquadro della Wide, che comincia sotto la fascia dei tasti dell'host)
                 it.topMargin = (64 * dp).toInt()

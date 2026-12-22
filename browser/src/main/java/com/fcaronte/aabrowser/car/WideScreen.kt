@@ -1330,7 +1330,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     val btSearch = buildBtSearch(ctx, dp)
                     frame.addView(btSearch, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
                     // La prossima svolta di Maps (stessa scheda della Main), accanto alla sidebar, senza tocchi
-                    frame.addView(buildNavCard(ctx, dp), FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.LEFT))
+                    frame.addView(buildNavCard(ctx, dp), FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
                     // Il puntatore del mouse Bluetooth, sopra a tutto: non prende tocchi, si sposta con translationX/Y
                     val btCursor = BtCursorView(ctx, 24 * dp)
                     btCursorView = btCursor

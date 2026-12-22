@@ -16,7 +16,7 @@ import com.fcaronte.aabrowser.direct.DirectState
  * Waze la scheda non compare. Titoli e vie non vanno mai nel registro.
  */
 object NavCard {
-    class Info(val distance: String, val street: String, val arrow: Bitmap?, val meters: Int?)
+    class Info(val distance: String, val street: String, val arrow: Bitmap?, val meters: Int?, val pkg: String = "", val instruction: String = "")
 
     val info = mutableStateOf<Info?>(null)
     private var key: String? = null
@@ -69,8 +69,12 @@ object NavCard {
         }
     }
 
-    fun visible(mode: String, where: String, surface: String, current: Info?): Boolean =
-        current != null && shouldShow(mode, where, surface, current.meters)
+    /**
+     * [frontApp]: l'app del telefono che è davanti sullo schermo dell'auto (pacchetto). Se è la stessa che manda la svolta (Maps o Waze
+     * aperti in una scheda) la scheda sta zitta: l'app ha già la sua navigazione (utente, 22/12/2026, Ford in modalità diretta).
+     */
+    fun visible(mode: String, where: String, surface: String, current: Info?, frontApp: String? = null): Boolean =
+        current != null && (frontApp == null || current.pkg != frontApp) && shouldShow(mode, where, surface, current.meters)
 
     private val NAV_APPS = setOf("com.google.android.apps.maps", "com.waze")
 
@@ -96,7 +100,10 @@ object NavCard {
         else texts.firstOrNull { !it.startsWith("android.") }.orEmpty()
         val arrow = runCatching { n.getLargeIcon()?.loadDrawable(context)?.let { toBitmap(it) } }.getOrNull()
         key = sbn.key
-        info.value = Info(distance, street, arrow, if (found != null) parseMeters(found) else null)
+        // L'istruzione («Alla rotonda prendi la 2ª uscita…»): Maps la scrive nel titolo dopo la distanza, Waze nel testo
+        val inTitle = found?.let { DISTANCE.replaceFirst(it, "").trim(' ', '\u00B7', '-', '\u2013', ',', ':', '\u00A0') }.orEmpty()
+        val instruction = if (inTitle.length > 3) inTitle else street
+        info.value = Info(distance, street, arrow, if (found != null) parseMeters(found) else null, sbn.packageName, instruction)
         changed()
     }
 

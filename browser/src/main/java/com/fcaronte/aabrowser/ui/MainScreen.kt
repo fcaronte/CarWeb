@@ -1257,7 +1257,7 @@ fun MainScreen(
                     )
                 }
                 // La prossima svolta di Maps (scelta nelle Impostazioni: di serie solo in modalità diretta, vicino alla svolta)
-                if (directScreen || androidAutoScreen) NavCardOverlay(Modifier.zIndex(95f).align(Alignment.TopStart))
+                if (directScreen || androidAutoScreen) NavCardOverlay(Modifier.zIndex(95f).align(Alignment.TopCenter))
                 // Nella home c'è già l'orologio grande
                 if (directScreen && currentScreen !is Screen.Dashboard) ClockOverlay(AppSettings.directClock.value, Modifier.zIndex(94f))
 

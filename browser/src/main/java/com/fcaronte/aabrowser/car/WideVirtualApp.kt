@@ -142,6 +142,13 @@ class WideVirtualApp(
 
     // L'app è quella davanti (anche se le viste non ci sono ancora: la Presentation si può ricreare)
     private var wantShown = false
+        set(value) {
+            field = value
+            // La scheda della svolta tace se l'app di navigazione è davanti (vedi NavCard.visible)
+            com.fcaronte.aabrowser.phone.NavCard.changed()
+        }
+    /** Il pacchetto dell'app mostrata adesso, o null. */
+    val frontPackage: String? get() = if (wantShown) packageName else null
     private var sidebarVisible = true
     private var dpi = 160
     private var surfaceWidth = 0

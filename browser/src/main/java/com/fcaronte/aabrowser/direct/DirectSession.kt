@@ -74,6 +74,7 @@ internal class DirectSession(
     @Volatile private var useHevc = false
     private var video: VideoChannel? = null
     private var nowPlaying: DirectNowPlaying? = null
+    private var navFeed: DirectNavFeed? = null
     private var inputChannel: InputChannel? = null
 
     /** Manopola e touchpad dell'autoradio (vedi [KnobPointer]). */
@@ -184,7 +185,10 @@ internal class DirectSession(
                             val type = if (nav.hasType()) nav.type.name else "not given"
                             val images = if (nav.hasImageOptions()) "${nav.imageOptions.width}x${nav.imageOptions.height} ${nav.imageOptions.colourDepthBits} bit" else "none"
                             Log.i(TAG, "navigation status service: cluster type=$type minInterval=${nav.minimumIntervalMs}ms imageOptions=$images")
-                            NavigationStatusChannel(service)
+                            NavigationStatusChannel(service).also { channel ->
+                                navFeed?.stop()
+                                navFeed = DirectNavFeed(channel).also { it.start() }
+                            }
                         }
                         service.hasMediaPlaybackService() -> MediaPlaybackChannel(service).also { channel ->
                             nowPlaying?.stop()
@@ -556,6 +560,8 @@ internal class DirectSession(
             audio.stopAll()
             nowPlaying?.stop()
             nowPlaying = null
+            navFeed?.stop()
+            navFeed = null
             stats?.stop()
             encoder?.stop()
             encoder = null

@@ -195,10 +195,12 @@ fun NavCardOverlay(modifier: Modifier = Modifier) {
     val now = com.fcaronte.aabrowser.phone.NavCard.info.value
     val mode = com.fcaronte.aabrowser.settings.AppSettings.navCard.value
     val surface = if (com.fcaronte.aabrowser.direct.DirectState.active.value) com.fcaronte.aabrowser.phone.NavCard.DIRECT else com.fcaronte.aabrowser.phone.NavCard.MAIN
-    if (!com.fcaronte.aabrowser.phone.NavCard.visible(mode, com.fcaronte.aabrowser.settings.AppSettings.navCardWhere.value, surface, now) || now == null) return
-    val clockAtStart = com.fcaronte.aabrowser.direct.DirectState.active.value &&
-        com.fcaronte.aabrowser.settings.AppSettings.directClock.value == "top_start"
-    Box(modifier = modifier.padding(start = 16.dp, top = if (clockAtStart) 116.dp else 72.dp)) {
+    val frontApp = com.fcaronte.aabrowser.smartphone.VirtualApps.packageOf(com.fcaronte.aabrowser.model.TabManager.activeTab?.url)
+    if (!com.fcaronte.aabrowser.phone.NavCard.visible(mode, com.fcaronte.aabrowser.settings.AppSettings.navCardWhere.value, surface, now, frontApp) || now == null) return
+    // In alto al centro (utente, 22/12/2026: a sinistra finiva sotto il dock e la barra dell'app); se l'orologio sta lì, sotto di lui
+    val clockOnTop = com.fcaronte.aabrowser.direct.DirectState.active.value &&
+        com.fcaronte.aabrowser.settings.AppSettings.directClock.value == "top_center"
+    Box(modifier = modifier.padding(horizontal = 16.dp).padding(top = if (clockOnTop) 116.dp else 72.dp)) {
         Row(
             modifier = Modifier
                 .widthIn(max = 640.dp)

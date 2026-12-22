@@ -180,6 +180,12 @@ class NavigationStatusChannel(service: Service) : ServiceChannel(service, "navst
         when (msg.id) {
             NavStatusMsg.START -> active = true
             NavStatusMsg.STOP -> active = false
+            // «Messaggio inatteso»: l'autoradio non vuole il tipo di messaggi che usiamo per la sua versione dichiarata (una 1.3 che
+            // legge già i nuovi, o il contrario): si passa all'altro tipo, una volta sola
+            0xff -> if (!switched) {
+                switched = true
+                modernOverride = !modern
+            }
         }
     }
 
@@ -193,7 +199,11 @@ class NavigationStatusChannel(service: Service) : ServiceChannel(service, "navst
     }
 
     /** The head unit reads NavigationState and CurrentPosition (protocol 1.6+), not the old events. */
-    private val modern: Boolean get() = session.headUnitAtLeast(1, 6)
+    private val modern: Boolean get() = modernOverride ?: session.headUnitAtLeast(1, 6)
+    @Volatile private var modernOverride: Boolean? = null
+    @Volatile private var switched = false
+    /** Quale tipo di messaggi sta usando (per il registro). */
+    val usesModernMessages: Boolean get() = modern
 
     /**
      * Sends the current step, rate-limited to what the head unit asked for. A step inside the
