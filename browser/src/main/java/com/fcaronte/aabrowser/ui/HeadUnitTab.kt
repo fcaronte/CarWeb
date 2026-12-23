@@ -224,6 +224,11 @@ fun HeadUnitTab(
     val keyguard = remember { context.getSystemService(android.app.KeyguardManager::class.java) }
     var locked by remember { mutableStateOf(false) }
     var retryOnUnlock by remember { mutableStateOf(false) }
+    // Com'è la sessione che sta bussando (aggiornato più sotto) e quando il server è stato acceso l'ultima volta: servono a non
+    // chiudere a metà una sessione che sta per collegarsi (architettorei, 23/12/2026 12:07, build 43: dopo ogni riavvio «server on»
+    // la vista veniva ricreata e la sessione che aveva già fatto la stretta di mano finiva con «discovery never asked»)
+    var sessionState by remember { mutableStateOf(HeadUnitSession.State.CONNECTING) }
+    var serverOnAt by remember { mutableStateOf(0L) }
     // [restart]: il server bloccato (collegato ma muto) si riprende solo chiudendo Android Auto e riaccendendolo
     // [keepSession]: la sessione che bussa alla porta è ancora viva (avvio anticipato): non va rifatta, altrimenti si chiude a metà
     // della stretta di mano proprio quando il server si apre, e il server di Android Auto, che serve un collegamento solo, resta muto
@@ -235,9 +240,12 @@ fun HeadUnitTab(
             com.fcaronte.aabrowser.smartphone.ShizukuAppBridge.setHeadUnitServer(app, true) { ok, text ->
                 if (ok && text.startsWith("server on")) HeadUnitState.markStarted(context, true)
                 if (ok) retryOnUnlock = false
+                if (ok) serverOnAt = android.os.SystemClock.elapsedRealtime()
                 starting = false
                 retries = 0
-                if (!keepSession) attempt++
+                // La sessione che bussa alla porta (CONNECTING: aspetta fino a 75 s) si collega da sola appena il server risponde:
+                // rifarla qui la chiuderebbe a metà della stretta di mano e il server, che serve un solo collegamento, resterebbe muto
+                if (!keepSession && sessionState != HeadUnitSession.State.CONNECTING) attempt++
             }
         }
         if (restart) {
@@ -311,6 +319,7 @@ fun HeadUnitTab(
                 size = new
             }
             var state by remember(attempt, size) { mutableStateOf(HeadUnitSession.State.CONNECTING) }
+            sessionState = state
             // Senza Shizuku il server lo accende l'utente: si dice subito di farlo e intanto si continua a provare, così ci si
             // collega da soli appena è acceso, senza uscire né ricollegare l'auto
             var waitingServer by remember { mutableStateOf(false) }
@@ -338,6 +347,13 @@ fun HeadUnitTab(
             LaunchedEffect(locked, starting) {
                 if (!locked && !starting && retryOnUnlock && shizuku && state != HeadUnitSession.State.SHOWING) {
                     retryOnUnlock = false
+                    // Un secondo sblocco subito dopo (lo schermo si è rispento da solo e l'utente ha sbloccato di nuovo) non deve
+                    // fermare un server appena acceso (registro 12:07:16: riavvio a un secondo dall'accensione)
+                    val sinceOn = android.os.SystemClock.elapsedRealtime() - serverOnAt
+                    if (serverOnAt != 0L && sinceOn < 45_000L) {
+                        Log.i("HeadUnitTab", "phone unlocked again: the server was started ${sinceOn / 1000} s ago, left as it is")
+                        return@LaunchedEffect
+                    }
                     // Con il telefono bloccato Android Auto accetta il collegamento ma non parte (visto da architettorei, 23/12/2026:
                     // «sblocca il telefono per avviare Android Auto», poi 12 s dopo il riavvio il video): allo sblocco si riavvia
                     Log.i("HeadUnitTab", "phone unlocked: ${if (state == HeadUnitSession.State.SERVER_OFF) "starting" else "restarting"} the server")
