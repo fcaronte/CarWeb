@@ -318,6 +318,9 @@ fun HeadUnitTab(
             // di dire «server spento» si riprova tre volte
             // Con Shizuku il server si accende da solo, una volta per apertura della scheda (se non va resta il tasto per riprovare)
             var autoStarted by remember { mutableStateOf(false) }
+            // I tentativi dell'avvio anticipato contano per tutta l'apertura: ricreare la sessione (ogni «Read timed out») non li azzera
+            // (architettorei, 23/12/2026: 15 giri di fila, sempre «try 1»)
+            var earlyTries by remember { mutableIntStateOf(0) }
             // E se si blocca si riavvia da solo, una volta finché non si rivede il video
             var restarted by remember { mutableStateOf(false) }
             val lending by com.fcaronte.aabrowser.direct.DirectAndroidAuto.lending
@@ -335,7 +338,10 @@ fun HeadUnitTab(
             LaunchedEffect(locked, starting) {
                 if (!locked && !starting && retryOnUnlock && shizuku && state != HeadUnitSession.State.SHOWING) {
                     retryOnUnlock = false
-                    startServer(false)
+                    // Con il telefono bloccato Android Auto accetta il collegamento ma non parte (visto da architettorei, 23/12/2026:
+                    // «sblocca il telefono per avviare Android Auto», poi 12 s dopo il riavvio il video): allo sblocco si riavvia
+                    Log.i("HeadUnitTab", "phone unlocked: ${if (state == HeadUnitSession.State.SERVER_OFF) "starting" else "restarting"} the server")
+                    startServer(state != HeadUnitSession.State.SERVER_OFF)
                 }
             }
             // Con Shizuku non si aspettano tutti i SERVER_WAIT_MS della sessione (75 s) prima di accendere il server: se dopo
@@ -344,12 +350,12 @@ fun HeadUnitTab(
             LaunchedEffect(attempt, size) {
                 // Fino a tre tentativi (10 s, poi ogni 15 s): subito dopo l'arresto forzato di Android Auto per l'USB il suo menu può non
                 // essere ancora pronto (registro 22/12/2026 19:13: «the menu item was tapped but the server did not change»)
-                var tries = 0
-                while (tries < EARLY_START_TRIES) {
-                    delay(if (tries == 0) EARLY_START_MS else EARLY_START_RETRY_MS)
+                while (earlyTries < EARLY_START_TRIES) {
+                    delay(if (earlyTries == 0) EARLY_START_MS else EARLY_START_RETRY_MS)
                     while (starting) delay(500)
                     if (state != HeadUnitSession.State.CONNECTING || !shizuku || lending || locked) return@LaunchedEffect
-                    tries++
+                    earlyTries++
+                    val tries = earlyTries
                     Log.i("HeadUnitTab", "the server does not answer after ${EARLY_START_MS / 1000} s: starting it now (try $tries)")
                     startServer(false, keepSession = true)
                     while (starting) delay(500)
@@ -437,7 +443,7 @@ fun HeadUnitTab(
                     verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                 ) {
                     val message = when {
-                        locked && shizuku && (starting || shown == HeadUnitSession.State.SERVER_OFF) -> R.string.headunit_unlock
+                        locked && shizuku && shown != HeadUnitSession.State.SHOWING -> R.string.headunit_unlock
                         starting -> R.string.headunit_server_starting
                         shown == HeadUnitSession.State.NO_CERTIFICATE -> R.string.headunit_no_cert
                         shown == HeadUnitSession.State.SERVER_OFF -> R.string.headunit_server_off
