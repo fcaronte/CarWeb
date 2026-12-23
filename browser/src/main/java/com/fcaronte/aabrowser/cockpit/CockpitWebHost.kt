@@ -58,6 +58,9 @@ class CockpitWebHost(
     private val context: Context,
     /** Fuori da Android Auto (modalità diretta) la finestra è di tipo presentazione privata, come quella della Main. */
     private val privateWindow: Boolean = false,
+    /** Android Auto classico: durante una navigazione il cockpit a riposo non disegna. In modalità diretta il quadro è nostro e resta
+     *  sempre libero, con le indicazioni (utente, 23/12/2026): lì la protezione è spenta. */
+    private val navigationGuard: Boolean = true,
 ) {
     private var display: VirtualDisplay? = null
     private var presentation: Presentation? = null
@@ -96,6 +99,7 @@ class CockpitWebHost(
     private val navListener: () -> Unit = { main.post { applyNavigationGuard() } }
 
     private fun applyNavigationGuard() {
+        if (!navigationGuard) return
         val idleDuringNavigation = CockpitSource.url == null &&
             com.fcaronte.aabrowser.phone.NavCard.info.value != null
         val target = display ?: return
