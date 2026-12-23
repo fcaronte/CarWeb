@@ -291,6 +291,27 @@ object PhoneCalls {
         false
     }
 
+    /**
+     * Un collegamento `tel:` toccato in una pagina (il «Chiama» di un negozio trovato con la ricerca): sempre consumato, così la WebView
+     * non prova ad aprirlo (errore di schema sconosciuto); chiama con la nostra gestione (scheda della chiamata sull'auto, rispondi e
+     * riaggancia) solo se è la pagina principale e un tocco vero dell'utente: una pubblicità in un riquadro non fa partire chiamate.
+     * Nel registro mai il numero.
+     */
+    fun fromLink(context: Context, url: String, mainFrame: Boolean, gesture: Boolean): Boolean {
+        if (!url.startsWith("tel:", ignoreCase = true)) return false
+        if (!mainFrame || !gesture) {
+            android.util.Log.i("PhoneCalls", "tel link ignored (mainFrame=$mainFrame, tap=$gesture)")
+            return true
+        }
+        val app = context.applicationContext
+        val number = Uri.decode(url.substring(4)).substringBefore(';').substringBefore('?')
+        if (!call(app, number)) {
+            android.util.Log.i("PhoneCalls", "tel link: call refused (no permission or no valid number)")
+            MessageSpeaker.speak(app, app.getString(com.fcaronte.aabrowser.R.string.phone_say_no_permission))
+        } else android.util.Log.i("PhoneCalls", "tel link: calling")
+        return true
+    }
+
     /** Chiama [target]: solo cifre, più, asterisco e cancelletto. */
     @SuppressLint("MissingPermission") // CALL_PHONE è controllato (granted) prima di arrivare a placeCall
     fun call(context: Context, target: String): Boolean {

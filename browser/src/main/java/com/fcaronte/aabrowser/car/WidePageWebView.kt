@@ -313,6 +313,11 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
         ): Boolean {
             val url = request?.url?.toString() ?: ""
 
+            // «Chiama» di una pagina (tel:): la nostra gestione delle chiamate, solo da un tocco nella pagina principale
+            view?.context?.let {
+                if (com.fcaronte.aabrowser.phone.PhoneCalls.fromLink(it, url, request?.isForMainFrame == true, request?.hasGesture() == true)) return true
+            }
+
             // Un'app del telefono (app://pacchetto): solo dalla home e dalla pagina "Altre App" di CarWeb, dopo
             // un tocco. Da un sito qualunque no: aprirebbe app del telefono a sua scelta
             if (VirtualApps.isAppUrl(url)) {

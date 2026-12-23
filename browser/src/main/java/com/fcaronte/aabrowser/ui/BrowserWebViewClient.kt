@@ -160,6 +160,10 @@ internal class BrowserWebViewClient(
             }
             return true
         }
+        if (com.fcaronte.aabrowser.phone.PhoneCalls.fromLink(
+                context, uri, request?.isForMainFrame == true, request?.hasGesture() == true
+            )
+        ) return true
         if (uri.startsWith("intent://")) {
             // Solo dalla pagina principale e solo verso indirizzi web: un iframe (es. una
             // pubblicità) con ripiego "javascript:" faceva eseguire il suo codice nella pagina
