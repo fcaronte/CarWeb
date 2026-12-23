@@ -32,6 +32,13 @@ object DirectState {
     @Volatile
     var leaveToHeadUnit: (() -> Unit)? = null
 
+    /**
+     * Android Auto dentro CarWeb ha mostrato il primo fotogramma: su USB si ripete la coppia «nativo → proiettato», quella che
+     * l'utente fa a mano con Home dell'MMI e riselezione di Android Auto e che toglie l'avviso «modifiche sul telefono»
+     * (architettorei, 23/12/2026, Audi: il video girava da 4 minuti con l'avviso ancora sopra). Una volta per sessione.
+     */
+    var refocusAfterFirstFrame: (() -> Unit)? = null
+
     /** Applica subito i DPI scelti alla sessione in corso (il display virtuale cambia densità senza riconnettere); null senza sessione. */
     @Volatile
     var applyDensity: (() -> Unit)? = null

@@ -366,6 +366,17 @@ internal class DirectSession(
         com.fcaronte.aabrowser.phone.PhoneMessagesGate.update(context)
         com.fcaronte.aabrowser.mediaservice.ResumeHost.stop("a direct session started")
         com.fcaronte.aabrowser.voice.ResumeGate.reset()
+        if (usb) {
+            var done = false
+            DirectState.refocusAfterFirstFrame = {
+                if (!done && !closed) {
+                    done = true
+                    Log.i(TAG, "first frame of Android Auto: native then projected focus, like Home and reselecting on the head unit")
+                    video?.requestNativeFocus()
+                    main.postDelayed({ if (!closed) video?.requestProjectedFocus() }, 1_200L)
+                }
+            }
+        }
         DirectState.leaveToHeadUnit = {
             Log.i(TAG, "exit: asking the head unit to show its own screen (the link stays up)")
             video?.requestNativeFocus()
@@ -552,6 +563,7 @@ internal class DirectSession(
             DirectState.carNight = null
             com.fcaronte.aabrowser.voice.ResumeGate.directSessionEnded()
             DirectState.leaveToHeadUnit = null
+            DirectState.refocusAfterFirstFrame = null
             DirectState.applyDensity = null
             pointer.hide()
             com.fcaronte.aabrowser.input.BtInputRouter.unregister(btTarget)

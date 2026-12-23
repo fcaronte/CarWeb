@@ -22,7 +22,7 @@ private const val FALLBACK_ACTIVITY = "$AA/.companion.settings.DefaultSettingsAc
 private const val DUMP_FILE = "/data/local/tmp/carweb_aa_ui.xml"
 private const val MENU_ITEM = 3
 private const val PAGE_WAIT_MS = 8000L
-private const val MENU_WAIT_MS = 5000L
+private const val MENU_WAIT_MS = 15000L
 private const val DUMP_PAUSE_MS = 600L
 private const val TAG_HU = "CarWebDisplayService"
 
@@ -118,7 +118,7 @@ private fun VirtualDisplayService.toggleServerOnce(want: Boolean): String {
         if (items.size < MENU_ITEM) return "ERROR:menu has ${items.size} items, need $MENU_ITEM"
         val item = items[MENU_ITEM - 1]
         tap(displayId, item.centerX, item.centerY)
-        val done = waitServer(want, 6000)
+        val done = waitServer(want, if (want) 15000 else 6000)
         Log.i(TAG_HU, "head unit server: want=${if (want) "on" else "off"} items=${items.size} done=$done")
         return if (done) "OK:server ${if (want) "on" else "off"}" else "ERROR:the menu item was tapped but the server did not change (items=${items.size})"
     } finally {

@@ -90,13 +90,36 @@ class CockpitWebHost(
         }
     }
 
+    // Navigazione in corso e nessun video mandato: il cockpit non disegna, così non copre la navigazione (utente, 23/12/2026)
+    private var surface: Surface? = null
+    private var suspendedForNavigation = false
+    private val navListener: () -> Unit = { main.post { applyNavigationGuard() } }
+
+    private fun applyNavigationGuard() {
+        val idleDuringNavigation = CockpitSource.url == null &&
+            com.fcaronte.aabrowser.phone.NavCard.info.value != null
+        val target = display ?: return
+        if (idleDuringNavigation && !suspendedForNavigation) {
+            suspendedForNavigation = true
+            runCatching { target.surface = null }
+            Log.i(TAG, "navigation on: the idle cockpit stops drawing")
+        } else if (!idleDuringNavigation && suspendedForNavigation) {
+            suspendedForNavigation = false
+            surface?.takeIf { it.isValid }?.let { runCatching { target.surface = it } }
+            Log.i(TAG, "navigation over or video sent: the cockpit draws again")
+        }
+    }
+
     /** La superficie del cluster è disponibile (o ha cambiato misure): crea tutto, o la riattacca. */
     fun attach(surface: Surface, width: Int, height: Int, dpi: Int) {
         if (!surface.isValid || width <= 0 || height <= 0) return
+        this.surface = surface
+        com.fcaronte.aabrowser.phone.NavCard.unlisten(navListener)
+        com.fcaronte.aabrowser.phone.NavCard.listen(navListener)
         val existing = display
         if (existing != null) {
             runCatching {
-                existing.surface = surface
+                existing.surface = if (suspendedForNavigation) null else surface
                 existing.resize(width, height, dpi)
             }.onFailure { Log.w(TAG, "attach: swap failed, recreating: $it") }.onSuccess { return }
             release()
@@ -123,6 +146,7 @@ class CockpitWebHost(
         }.also { it.show() }
         CockpitSource.addCommandListener(onCommand)
         Log.i(TAG, "attached ${width}x$height dpi=$dpi")
+        applyNavigationGuard()
     }
 
     /** Mostra la pagina del [CockpitSource] se c'è, altrimenti la schermata a riposo. */
@@ -132,6 +156,7 @@ class CockpitWebHost(
         val generation = if (url == null) 0 else CockpitSource.generation
         if (generation == shownGeneration && view.url != null) return
         shownGeneration = generation
+        main.post { applyNavigationGuard() }
         main.removeCallbacks(readState)
         if (url != null) main.postDelayed(readState, 1000)
         if (url == null) {
@@ -146,10 +171,13 @@ class CockpitWebHost(
     }
 
     fun detach() {
+        surface = null
         runCatching { display?.surface = null }
     }
 
     fun release() {
+        com.fcaronte.aabrowser.phone.NavCard.unlisten(navListener)
+        suspendedForNavigation = false
         CockpitSource.removeCommandListener(onCommand)
         main.removeCallbacksAndMessages(null)
         runCatching { webView?.destroy() }

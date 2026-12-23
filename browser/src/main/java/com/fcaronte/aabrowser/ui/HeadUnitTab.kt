@@ -377,6 +377,7 @@ fun HeadUnitTab(
                 if (state == HeadUnitSession.State.SHOWING) {
                     retries = 0
                     restarted = false
+                    com.fcaronte.aabrowser.direct.DirectState.refocusAfterFirstFrame?.invoke()
                 } else if (state == HeadUnitSession.State.SERVER_OFF && !autoStarted && shizuku) {
                     // Appena riattivato per questa sessione: si aspetta che ci sia
                     if (!lending) {
