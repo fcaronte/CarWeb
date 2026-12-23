@@ -104,6 +104,8 @@ object NavCard {
         val inTitle = found?.let { DISTANCE.replaceFirst(it, "").trim(' ', '\u00B7', '-', '\u2013', ',', ':', '\u00A0') }.orEmpty()
         val instruction = if (inTitle.length > 3) inTitle else street
         info.value = Info(distance, street, arrow, if (found != null) parseMeters(found) else null, sbn.packageName, instruction)
+        // Svolta senza direzione scritta (Waze): si raccoglie la firma dell'icona per studiarla
+        info.value?.let { com.fcaronte.aabrowser.direct.NavArrowSampler.sample(it) }
         changed()
     }
 
