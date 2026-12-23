@@ -96,7 +96,7 @@ internal class DirectCluster private constructor(
         try {
             newEncoder.start()
             val surface = newEncoder.inputSurface ?: return
-            host = CockpitWebHost(context, privateWindow = true, navigationGuard = false).also { it.attach(surface, w, h, dpi) }
+            host = CockpitWebHost(context, privateWindow = true, navigationGuard = false, showNavigation = true).also { it.attach(surface, w, h, dpi) }
             Log.i(TAG, "cluster started ${w}x$h dpi=$dpi $fps fps")
         } catch (error: Exception) {
             Log.w(TAG, "cluster failed: ${error.javaClass.simpleName} ${error.message}")

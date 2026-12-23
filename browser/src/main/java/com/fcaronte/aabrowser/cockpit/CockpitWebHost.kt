@@ -61,6 +61,9 @@ class CockpitWebHost(
     /** Android Auto classico: durante una navigazione il cockpit a riposo non disegna. In modalità diretta il quadro è nostro e resta
      *  sempre libero, con le indicazioni (utente, 23/12/2026): lì la protezione è spenta. */
     private val navigationGuard: Boolean = true,
+    /** Modalità diretta: con il quadro a riposo (ora e data o salvaschermo) la svolta di Maps/Waze si disegna sopra, in grande
+     *  (utente, 23/12/2026). Un video mandato dall'utente resta sopra a tutto. */
+    private val showNavigation: Boolean = false,
 ) {
     private var display: VirtualDisplay? = null
     private var presentation: Presentation? = null
@@ -96,7 +99,76 @@ class CockpitWebHost(
     // Navigazione in corso e nessun video mandato: il cockpit non disegna, così non copre la navigazione (utente, 23/12/2026)
     private var surface: Surface? = null
     private var suspendedForNavigation = false
-    private val navListener: () -> Unit = { main.post { applyNavigationGuard() } }
+    private val navListener: () -> Unit = { main.post { applyNavigationGuard(); updateNavCard() } }
+
+    private var navCard: android.widget.LinearLayout? = null
+    private var navArrow: android.widget.ImageView? = null
+    private var navDistance: android.widget.TextView? = null
+    private var navStreet: android.widget.TextView? = null
+    private var navShown = false
+
+    private fun buildNavCard(ctx: Context, height: Int): android.widget.LinearLayout {
+        val h = height.toFloat()
+        val card = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            visibility = android.view.View.GONE
+            isClickable = false
+            isFocusable = false
+            val pad = (h * 0.05f).toInt()
+            setPadding(pad * 2, pad, pad * 2, pad)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xF2202124.toInt())
+                cornerRadius = h * 0.06f
+            }
+        }
+        val arrow = android.widget.ImageView(ctx)
+        val texts = android.widget.LinearLayout(ctx).apply { orientation = android.widget.LinearLayout.VERTICAL }
+        val distance = android.widget.TextView(ctx).apply {
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.17f)
+            setTextColor(android.graphics.Color.WHITE)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            maxLines = 1
+        }
+        val street = android.widget.TextView(ctx).apply {
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.08f)
+            setTextColor(0xFFBDC1C6.toInt())
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            maxWidth = (h * 1.1f).toInt()
+        }
+        texts.addView(distance)
+        texts.addView(street)
+        val size = (h * 0.42f).toInt()
+        card.addView(arrow, android.widget.LinearLayout.LayoutParams(size, size).apply { rightMargin = (h * 0.05f).toInt() })
+        card.addView(texts)
+        navArrow = arrow
+        navDistance = distance
+        navStreet = street
+        return card
+    }
+
+    /** La scheda della svolta si vede solo a riposo (nessun video mandato) e con una navigazione in corso. */
+    private fun updateNavCard() {
+        val card = navCard ?: return
+        val now = com.fcaronte.aabrowser.phone.NavCard.info.value
+        val show = showNavigation && CockpitSource.url == null && now != null
+        if (show && now != null) {
+            navDistance?.text = now.distance
+            navDistance?.visibility = if (now.distance.isBlank()) android.view.View.GONE else android.view.View.VISIBLE
+            navStreet?.text = now.street
+            navStreet?.visibility = if (now.street.isBlank()) android.view.View.GONE else android.view.View.VISIBLE
+            navArrow?.visibility = if (now.arrow == null) android.view.View.GONE else android.view.View.VISIBLE
+            now.arrow?.let { navArrow?.setImageBitmap(it) }
+            card.visibility = android.view.View.VISIBLE
+        } else {
+            card.visibility = android.view.View.GONE
+        }
+        if (show != navShown) {
+            navShown = show
+            Log.i(TAG, if (show) "navigation on the cockpit: the turn card is drawn" else "navigation card off the cockpit")
+        }
+    }
 
     private fun applyNavigationGuard() {
         if (!navigationGuard) return
@@ -144,8 +216,14 @@ class CockpitWebHost(
                 val view = buildWebView(this.context)
                 webView = view
                 frame.addView(view, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                if (showNavigation) {
+                    val card = buildNavCard(this.context, height)
+                    navCard = card
+                    frame.addView(card, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER))
+                }
                 setContentView(frame)
                 showCurrent()
+                updateNavCard()
             }
         }.also { it.show() }
         CockpitSource.addCommandListener(onCommand)
@@ -160,7 +238,7 @@ class CockpitWebHost(
         val generation = if (url == null) 0 else CockpitSource.generation
         if (generation == shownGeneration && view.url != null) return
         shownGeneration = generation
-        main.post { applyNavigationGuard() }
+        main.post { applyNavigationGuard(); updateNavCard() }
         main.removeCallbacks(readState)
         if (url != null) main.postDelayed(readState, 1000)
         if (url == null) {
@@ -182,6 +260,8 @@ class CockpitWebHost(
     fun release() {
         com.fcaronte.aabrowser.phone.NavCard.unlisten(navListener)
         suspendedForNavigation = false
+        navCard = null
+        navShown = false
         CockpitSource.removeCommandListener(onCommand)
         main.removeCallbacksAndMessages(null)
         runCatching { webView?.destroy() }
