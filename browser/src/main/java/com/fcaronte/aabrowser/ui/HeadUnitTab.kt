@@ -369,10 +369,14 @@ fun HeadUnitTab(
                 while (earlyTries < EARLY_START_TRIES) {
                     delay(if (earlyTries == 0) EARLY_START_MS else EARLY_START_RETRY_MS)
                     while (starting) delay(500)
-                    if (state != HeadUnitSession.State.CONNECTING || !shizuku || lending || locked) return@LaunchedEffect
+                    if (state != HeadUnitSession.State.CONNECTING || !shizuku || lending) return@LaunchedEffect
+                    // A telefono bloccato si prova una volta sola: con «Avvia Android Auto con il telefono bloccato» (impostazione di
+                    // Android Auto, che non si legge) il server parte lo stesso (architettorei, 23/12/2026: acceso a telefono bloccato
+                    // dopo 75 s, 88 s in tutto); senza, il menu non compare e allo sblocco si riavvia comunque
+                    if (locked && earlyTries >= 1) return@LaunchedEffect
                     earlyTries++
                     val tries = earlyTries
-                    Log.i("HeadUnitTab", "the server does not answer after ${EARLY_START_MS / 1000} s: starting it now (try $tries)")
+                    Log.i("HeadUnitTab", "the server does not answer after ${EARLY_START_MS / 1000} s: starting it now (try $tries${if (locked) ", phone locked" else ""})")
                     startServer(false, keepSession = true)
                     while (starting) delay(500)
                 }
