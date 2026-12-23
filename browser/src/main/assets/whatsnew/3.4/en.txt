@@ -7,4 +7,4 @@
 • “Call” links (tel:) in pages now start the call.
 • USB cable: if Android Auto holds the connection, CarWeb frees it by itself (with Shizuku and the “Free the connection from Android Auto” option); otherwise unplug and replug the cable.
 • Fixed several starts of Android Auto inside CarWeb (server already on but mute, unlocks close together).
-• Thanks to architettorei (Audi) and Sofiane (roundabouts) for the many tests.
+• Thanks to architettorei (Audi) and Sofiane (Renault) for the many tests.

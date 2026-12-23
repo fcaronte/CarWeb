@@ -7,4 +7,4 @@
 • I link «Chiama» (tel:) nelle pagine avviano la telefonata.
 • Cavo USB: se Android Auto tiene occupato il collegamento, CarWeb lo libera da sola (con Shizuku e l'opzione «Libera il collegamento da Android Auto»); altrimenti scollega e ricollega il cavo.
 • Corretti vari avvii di Android Auto dentro CarWeb (server già acceso ma muto, sblocchi ravvicinati).
-• Grazie a architettorei (Audi) e a Sofiane (rotonde) per le tante prove.
+• Grazie a architettorei (Audi) e a Sofiane (Renault) per le tante prove.
