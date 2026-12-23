@@ -107,7 +107,7 @@ class CockpitWebHost(
     private var navStreet: android.widget.TextView? = null
     private var navShown = false
 
-    private fun buildNavCard(ctx: Context, height: Int): android.widget.LinearLayout {
+    private fun buildNavCard(ctx: Context, width: Int, height: Int): android.widget.LinearLayout {
         val h = height.toFloat()
         val card = android.widget.LinearLayout(ctx).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
@@ -115,32 +115,35 @@ class CockpitWebHost(
             visibility = android.view.View.GONE
             isClickable = false
             isFocusable = false
-            val pad = (h * 0.05f).toInt()
-            setPadding(pad * 2, pad, pad * 2, pad)
+            val pad = (h * 0.025f).toInt()
+            setPadding(pad * 2, pad, pad * 3, pad)
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(0xF2202124.toInt())
-                cornerRadius = h * 0.06f
+                setColor(0xE6202124.toInt())
+                cornerRadius = h * 0.04f
             }
         }
-        val arrow = android.widget.ImageView(ctx)
+        // La freccia di Maps è un disegno scuro su fondo trasparente: bianca per leggersi sul fondo scuro della scheda
+        val arrow = android.widget.ImageView(ctx).apply { setColorFilter(android.graphics.Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN) }
         val texts = android.widget.LinearLayout(ctx).apply { orientation = android.widget.LinearLayout.VERTICAL }
         val distance = android.widget.TextView(ctx).apply {
-            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.17f)
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.062f)
             setTextColor(android.graphics.Color.WHITE)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            maxWidth = (width * 0.62f).toInt()
         }
         val street = android.widget.TextView(ctx).apply {
-            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.08f)
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * 0.046f)
             setTextColor(0xFFBDC1C6.toInt())
-            maxLines = 2
+            maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
-            maxWidth = (h * 1.1f).toInt()
+            maxWidth = (width * 0.62f).toInt()
         }
         texts.addView(distance)
         texts.addView(street)
-        val size = (h * 0.42f).toInt()
-        card.addView(arrow, android.widget.LinearLayout.LayoutParams(size, size).apply { rightMargin = (h * 0.05f).toInt() })
+        val size = (h * 0.15f).toInt()
+        card.addView(arrow, android.widget.LinearLayout.LayoutParams(size, size).apply { rightMargin = (h * 0.03f).toInt() })
         card.addView(texts)
         navArrow = arrow
         navDistance = distance
@@ -217,9 +220,12 @@ class CockpitWebHost(
                 webView = view
                 frame.addView(view, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 if (showNavigation) {
-                    val card = buildNavCard(this.context, height)
+                    val card = buildNavCard(this.context, width, height)
                     navCard = card
-                    frame.addView(card, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.CENTER))
+                    // In alto al centro, piccola, come il titolo di un brano (utente, 23/12/2026: la prima versione era gigante)
+                    frame.addView(card, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply {
+                        topMargin = (height * 0.05f).toInt()
+                    })
                 }
                 setContentView(frame)
                 showCurrent()
