@@ -1,0 +1,10 @@
+• Direct mode: Maps and Waze directions also reach the car's instrument cluster (tried on a Ford SYNC 3.2), with street, symbol and distance. Where the car has a single roundabout symbol, a roundabout becomes “right, straight, left” by exit.
+• Waze: the turn direction and the roundabout exit number are read from its icon (needs Android Auto inside CarWeb; there is no way to get them otherwise).
+• Turn card with the arrow and distance at the top centre (Main, CarWebWide and the instrument cluster), also over full-screen video in the Wide.
+• Instrument cluster: in direct mode it shows time, date and weather or the screen saver at once, without taking the navigation directions away.
+• Audi: faster start with the phone locked and no manual steps (about 20 seconds from cold, with Android Auto's option to start it with the phone locked); the MMI “changes on the phone” warning clears by itself. The Audi's own map is no longer replaced by the compass.
+• Vertical cars (Renault): new bottom margin, for the car's own bar that covered the keyboard and buttons.
+• “Call” links (tel:) in pages now start the call.
+• USB cable: if Android Auto holds the connection, CarWeb frees it by itself (with Shizuku and the “Free the connection from Android Auto” option); otherwise unplug and replug the cable.
+• Fixed several starts of Android Auto inside CarWeb (server already on but mute, unlocks close together).
+• Thanks to architettorei (Audi) and Sofiane (roundabouts) for the many tests.

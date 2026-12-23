@@ -57,7 +57,7 @@ Controllare anche che il ripristino non perda le scelte nuove (prova: esporta, c
   lo cerca per tag: `AapProtocol`, `DirectMode`, `DirectAudio`, `HeadUnitSession`, `DirectStats`, `ShizukuAppBridge`, `CarMediaService`,
   `AppAudioFocus`, `VirtualAppAudio`. Prima di fidarsi di una diagnosi di un utente, verificarla nel codice e nelle ore del registro.
 - Chi prova e aiuta va citato nelle novità e nelle note di GitHub (senza chiocciola davanti al nome, che su GitHub avvisa la persona):
-  al 21/12/2026 c'è **architettorei** (Xiaomi + Audi via USB).
+  al 23/12/2026 ci sono **architettorei** (Xiaomi + Audi via USB) e **Sofiane** (utente francese: rotonde, Toyota).
 
 ## Release e documenti per gli utenti
 - Formato fisso delle note di GitHub e regole di pubblicazione: sezione «Release Changelog Generation Standard» di `CarWeb.md` (italiano prima, poi

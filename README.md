@@ -149,6 +149,12 @@ from the misuse of this application. Use at your own risk.
   and a Skoda, but still new and not tried in most cars — the driver should not rely on it yet. It can also be tried without
   a real car: turn on the development server in Settings > Direct mode, run `adb forward tcp:5277 localabstract:carweb_hu`
   from a computer, then connect Google's Desktop Head Unit (or the open-source Open Head Unit) to `localhost:5277`.
+* **Directions on the car (new in 3.4, direct mode):** the next turn of Maps or Waze is drawn in a turn card (arrow and distance, top
+  centre of CarWeb, CarWebWide and the instrument cluster) and sent to the car's own navigation display or instrument cluster when it
+  offers one (tried on a Ford SYNC 3.2: street, symbol and distance; a roundabout becomes right, straight or left by exit where the
+  car has a single roundabout symbol). Maps: start it from the phone (CarWeb needs Notification access). Waze posts its notification
+  only inside Android Auto, so open it in the "Android Auto" window of CarWeb: the turn direction and the roundabout exit number are
+  read from its icon. What the cluster shows depends on the car.
 * **Phone and messages in the car (new in 3.0):** two pages, reachable like any favorite from the home screen, show the
   notifications of your messaging apps (WhatsApp, Signal, SMS…) with reading aloud and replies by voice or by keyboard, and
   let you answer, decline, hang up or place calls, search your contacts and see recent calls. Nothing is saved or sent
@@ -532,6 +538,12 @@ proprio rischio e pericolo.
   guida non deve ancora farci affidamento. Si può provare anche senza un'auto vera: accendi il server di sviluppo
   in Impostazioni > Modalità diretta, esegui `adb forward tcp:5277 localabstract:carweb_hu` da un computer, poi
   collega il Desktop Head Unit di Google (o il software libero Open Head Unit) a `localhost:5277`.
+* **Indicazioni in auto (novità 3.4, modalità diretta):** la prossima svolta di Maps o Waze è disegnata in una scheda (freccia e metri,
+  in alto al centro di CarWeb, CarWebWide e quadro strumenti) e mandata al display di navigazione o al quadro strumenti dell'auto,
+  se ce l'ha (provato su una Ford SYNC 3.2: via, simbolo e metri; dove l'auto ha un solo simbolo di rotonda, la rotonda diventa
+  destra, dritto o sinistra secondo l'uscita). Maps: avviala dal telefono (a CarWeb serve l'Accesso alle notifiche). Waze pubblica la
+  notifica solo dentro Android Auto, quindi aprilo nella finestra «Android Auto» di CarWeb: direzione della svolta e numero
+  dell'uscita delle rotonde si leggono dalla sua icona. Cosa mostra il quadro dipende dall'auto.
 * **Telefono e messaggi in auto (novità 3.0):** due pagine, raggiungibili come un preferito qualunque dalla home,
   mostrano le notifiche delle tue app di messaggistica (WhatsApp, Signal, SMS…) con lettura a voce alta e risposte
   vocali o da tastiera, e permettono di rispondere, rifiutare, chiudere o fare chiamate, cercare i contatti e vedere

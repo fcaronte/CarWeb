@@ -1,0 +1,10 @@
+• Modalità diretta: le indicazioni di Maps e Waze arrivano anche sul quadro strumenti dell'auto (provato su Ford SYNC 3.2), con via, simbolo e metri. Dove l'auto ha un solo simbolo di rotonda, la rotonda diventa «destra, dritto, sinistra» secondo l'uscita.
+• Waze: la direzione della svolta e il numero dell'uscita delle rotonde si leggono dall'icona (serve Android Auto dentro CarWeb; non c'è modo di averle fuori).
+• Scheda della svolta con la freccia e i metri in alto al centro (Main, CarWebWide e quadro strumenti), anche sopra i video a schermo intero della Wide.
+• Quadro strumenti: in modalità diretta mostra subito ora, data e meteo o il salvaschermo, senza togliere le indicazioni di navigazione.
+• Audi: avvio con il telefono bloccato più veloce e senza passaggi a mano (circa 20 secondi a freddo; con l'opzione di Android Auto per avviarlo a telefono bloccato); l'avviso «modifiche sul telefono» dell'MMI sparisce da solo. La mappa originale Audi non viene più sostituita dalla bussola.
+• Auto in verticale (Renault): nuovo margine in basso, per la barra propria dell'auto che copriva tastiera e tasti.
+• I link «Chiama» (tel:) nelle pagine avviano la telefonata.
+• Cavo USB: se Android Auto tiene occupato il collegamento, CarWeb lo libera da sola (con Shizuku e l'opzione «Libera il collegamento da Android Auto»); altrimenti scollega e ricollega il cavo.
+• Corretti vari avvii di Android Auto dentro CarWeb (server già acceso ma muto, sblocchi ravvicinati).
+• Grazie a architettorei (Audi) e a Sofiane (rotonde) per le tante prove.

@@ -62,6 +62,12 @@ Android turns Accessibility off by itself every time the app is killed or update
 
 <img src="assets/accessibility-setup.gif" alt="The ten steps to enable CarWeb's Accessibility service" width="320">
 
+**Maps and Waze directions on the car's instrument cluster or in the turn card (direct mode).**
+They come from the navigation notification of the app, so they depend on how it is started. **Maps:** start it from the phone as usual (CarWeb needs Notification access). **Waze:** it posts that notification only when it believes it is in Android Auto, so open it **inside Android Auto in CarWeb** (the "Android Auto" window); started from the phone alone it sends nothing. From Waze's icon CarWeb reads the turn direction and the roundabout exit number. What the cluster shows depends on the car: for example a Ford SYNC 3.2 shows arrows and distance, and a roundabout as right, straight or left by exit; some cars show nothing.
+
+**CarWeb and CarWebWide open together (for example when I start Waze).**
+It comes from the option **"Player tap opens CarWeb"**: when the Wide starts in a way the app takes for the voice command "open CarWeb", it brings the Main to the front too. If it bothers you, turn that option off in Settings (you lose "open CarWeb" by voice from the player card), or open CarWebWide yourself from Android Auto's app menu.
+
 **Can I use it while driving?**
 No. CarWeb works only when the car is parked: while moving the page is covered by a message. The optional "Passenger mode" and "Passenger keyboard" settings are meant for passengers only, never for the driver.
 
@@ -150,6 +156,12 @@ Sono entrambe facoltative: l'accessibilità serve solo al mirroring senza Shizuk
 Android spegne da solo l'Accessibilità ogni volta che l'app viene chiusa del tutto o aggiornata: se il tocco nel mirroring smette di rispondere, riaccendila. Ecco i passaggi con le immagini (da un Pixel; su altri telefoni nomi e posizioni possono cambiare), e l'elenco completo è nel [README](README.md#come-attivare-laccessibilità):
 
 <img src="assets/accessibility-setup.gif" alt="I dieci passaggi per attivare il servizio di Accessibilità di CarWeb" width="320">
+
+**Indicazioni di Maps e Waze sul quadro strumenti dell'auto o nella scheda della svolta (modalità diretta).**
+Arrivano dalla notifica di navigazione dell'app, quindi dipendono da come la si avvia. **Maps:** avviala dal telefono come al solito (a CarWeb serve l'Accesso alle notifiche). **Waze:** pubblica quella notifica solo se crede di essere in Android Auto, quindi aprilo **dentro Android Auto in CarWeb** (la finestra «Android Auto»); avviato solo dal telefono non manda niente. Dall'icona di Waze CarWeb legge la direzione della svolta e il numero dell'uscita delle rotonde. Cosa mostra il quadro dipende dall'auto: per esempio una Ford SYNC 3.2 mostra frecce e metri, e una rotonda come destra, dritto o sinistra secondo l'uscita; alcune auto non mostrano niente.
+
+**CarWeb e CarWebWide si aprono insieme (per esempio quando avvio Waze).**
+Dipende dall'opzione **«Il tocco sul player apre CarWeb»**: quando la Wide parte in un modo che l'app scambia per il comando vocale «apri CarWeb», porta davanti anche la Main. Se ti dà fastidio, spegni quell'opzione nelle Impostazioni (perdi «apri CarWeb» dalla scheda del player), oppure apri CarWebWide a mano dal menu delle app di Android Auto.
 
 **Posso usarlo mentre guido?**
 No. CarWeb funziona solo con l'auto ferma: in movimento la pagina è coperta da un messaggio. Le opzioni «Modalità passeggero» e «Tastiera passeggero» sono pensate solo per i passeggeri, mai per chi guida.

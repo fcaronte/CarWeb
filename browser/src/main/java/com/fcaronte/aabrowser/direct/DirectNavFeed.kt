@@ -74,7 +74,11 @@ class DirectNavFeed(private val channel: NavigationStatusChannel) {
                 active = true
                 channel.status(NavigationStatus.NavigationStatusEnum.ACTIVE)
             }
-            val road = if (now.street.isNotBlank() && now.street != now.instruction) now.street else ""
+            // L'autoradio 1.3 rifiuta (0xff) l'evento senza la via: Waze non la scrive, e la freccia restava ferma sul «dritto»
+            // (Ford via AAWireless, 23/12/2026: Maps con la via accettato, Waze senza via rifiutato a ogni invio). Senza via si manda
+            // il nome dell'app: non è un dato personale e compare solo sul quadro
+            val streetName = if (now.street.isNotBlank() && now.street != now.instruction) now.street else ""
+            val road = streetName.ifEmpty { if (now.pkg.contains("waze")) "Waze" else if (now.pkg.contains("maps")) "Maps" else "-" }
             val step = NavigationStep.newBuilder().setManeuver(
                 NavigationManeuver.newBuilder().setType(maneuver.type).also { b -> maneuver.exitNumber?.let { b.roundaboutExitNumber = it } }
             ).also { if (road.isNotEmpty()) it.setRoad(NavigationRoad.newBuilder().setName(road)) }
@@ -91,18 +95,26 @@ class DirectNavFeed(private val channel: NavigationStatusChannel) {
                 }
                 .also { if (road.isNotEmpty()) it.setCurrentRoad(NavigationRoad.newBuilder().setName(road)) }
                 .build()
+            // Il quadro della Ford (1.3) ha un solo simbolo di rotonda, quello per tornare indietro (utente, 23/12/2026): con le uscite
+            // 1-3 si mostra la direzione (guida a destra: 1 = destra, 2 = dritto, 3 = sinistra), dalla 4 resta la rotonda
+            val legacyType = if (maneuver.type == T.ROUNDABOUT_ENTER_AND_EXIT_CW) when (maneuver.exitNumber) {
+                1 -> T.TURN_NORMAL_RIGHT
+                2 -> T.STRAIGHT
+                3 -> T.TURN_NORMAL_LEFT
+                else -> maneuver.type
+            } else maneuver.type
             // Le auto più vecchie leggono ancora i due eventi di una volta
             val turn = NavigationNextTurnEvent.newBuilder().also {
                 // La via serve: con Android Auto il quadro strumenti della Ford mostra via, simbolo e metri (foto dell'utente, 22/12/2026)
                 if (road.isNotEmpty()) it.road = road
-                it.turnSide = when (maneuver.type) {
+                it.turnSide = when (legacyType) {
                     T.TURN_NORMAL_LEFT, T.TURN_SLIGHT_LEFT, T.TURN_SHARP_LEFT, T.KEEP_LEFT, T.FORK_LEFT, T.U_TURN_LEFT, T.DESTINATION_LEFT ->
                         NavigationNextTurnEvent.TurnSide.LEFT
                     T.UNKNOWN, T.STRAIGHT, T.DESTINATION, T.ROUNDABOUT_ENTER_AND_EXIT_CW -> NavigationNextTurnEvent.TurnSide.UNSPECIFIED
                     else -> NavigationNextTurnEvent.TurnSide.RIGHT
                 }
-                it.event = legacyEvent(maneuver.type)
-                it.turnNumber = maneuver.exitNumber ?: 0
+                it.event = legacyEvent(legacyType)
+                it.turnNumber = if (legacyType == maneuver.type) maneuver.exitNumber ?: 0 else 0
                 it.turnAngle = 0
             }.build()
             // Un'autoradio 1.3 vuole tutti i campi come li manda Android Auto: tempo alla svolta (a ~50 km/h) e distanza da mostrare
@@ -123,10 +135,9 @@ class DirectNavFeed(private val channel: NavigationStatusChannel) {
                         else -> NavigationNextTurnDistanceEvent.DistanceUnits.KILOMETERS_P1
                     }
                 ).build()
-            // Senza la distanza l'autoradio 1.3 rifiuta il messaggio della distanza (0xff, Ford 23/12/2026: restava «0 m»): si manda solo
-            // la svolta
-            channel.update(state, position, turn, if (known == null) null else legacyDistance)
-            val log = "${maneuver.type.name} ${if (known == null) "no distance" else "${meters / 50 * 50} m"} (car asked: ${channel.active}, ${if (channel.usesModernMessages) "new" else "old"} messages)"
+            // Anche solo la svolta, senza la distanza, viene rifiutata (0xff, registro del 23/12/2026): si manda la coppia, con 0 m
+            channel.update(state, position, turn, legacyDistance)
+            val log = "${maneuver.type.name}${if (legacyType != maneuver.type) " as ${legacyType.name} on the old messages" else ""} ${if (known == null) "no distance" else "${meters / 50 * 50} m"} (car asked: ${channel.active}, ${if (channel.usesModernMessages) "new" else "old"} messages)"
             if (log != lastLog) { lastLog = log; Log.i("DirectNav", "sent to the car: $log") }
         }.onFailure { Log.w("DirectNav", "could not send the turn: ${it.javaClass.simpleName}") }
     }
