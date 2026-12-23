@@ -135,6 +135,8 @@ internal fun WideScreen.showCustomView(view: View, callback: WebChromeClient.Cus
     popupOverlayReference?.bringToFront()
     passengerKeyboard?.view?.bringToFront()
     driveLockReference?.bringToFront()
+    // La svolta di Maps/Waze resta visibile anche con un video a schermo intero (utente, 23/12/2026)
+    navCardReference?.bringToFront()
     voiceCardReference?.bringToFront()
     customView = view
     customViewCallback = callback

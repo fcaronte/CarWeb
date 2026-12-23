@@ -350,6 +350,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     // Comandi vocali: scheda "In ascolto…" sulla superficie, tasto della sidebar (rosso mentre ascolta)
     internal var voiceCardReference: LinearLayout? = null
+    internal var navCardReference: LinearLayout? = null
     internal val saver = WideSaver(this)
     internal var voiceDetailReference: TextView? = null
     internal val sidebarVoiceButton: ImageButton? get() = dockButtons[SidebarAction.VOICE]
@@ -1439,6 +1440,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         driveLockReference = null
         driveLockCardReference = null
         voiceCardReference = null
+        navCardReference = null
         saver.release()
         voiceDetailReference = null
         dockButtons.clear()

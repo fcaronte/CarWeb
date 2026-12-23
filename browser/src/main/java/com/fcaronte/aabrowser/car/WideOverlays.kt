@@ -193,6 +193,7 @@ internal fun WideScreen.buildNavCard(ctx: Context, dp: Float): LinearLayout {
         }
     }
     navCardListener = update
+    navCardReference = card
     com.fcaronte.aabrowser.phone.NavCard.listen(update)
     // Al primo giro la scheda non è ancora nella schermata e non ha parametri di layout dove scrivere i margini: finiva nell'angolo in
     // alto a sinistra fino al primo aggiornamento (prova dell'utente, 22/12/2026, all'avvio dell'emulatore). Li si applica quando viene aggiunta.
