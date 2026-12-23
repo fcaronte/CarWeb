@@ -58,6 +58,9 @@ class DirectNavFeed(private val channel: NavigationStatusChannel) {
         }
         runCatching {
             val maneuver = NavManeuver.of(now.instruction)
+            // Waze non scrive la direzione: solo la freccia nell'icona. Prima di fidarsi di una lettura della forma si raccolgono
+            // campioni (solo una firma in piccolo del disegno e una prima stima, mai testi): utente, 23/12/2026
+            if (maneuver.type == T.UNKNOWN) sampleArrow(now)
             // Senza una svolta riconosciuta né una distanza non c'è niente di utile da mostrare: l'auto resterebbe su uno schermo vuoto
             if (maneuver.type == T.UNKNOWN && now.meters == null) {
                 if (active) {
@@ -119,7 +122,9 @@ class DirectNavFeed(private val channel: NavigationStatusChannel) {
                         else -> NavigationNextTurnDistanceEvent.DistanceUnits.KILOMETERS_P1
                     }
                 ).build()
-            channel.update(state, position, turn, legacyDistance)
+            // Senza la distanza l'autoradio 1.3 rifiuta il messaggio della distanza (0xff, Ford 23/12/2026: restava «0 m»): si manda solo
+            // la svolta
+            channel.update(state, position, turn, if (known == null) null else legacyDistance)
             val log = "${maneuver.type.name} ${if (known == null) "no distance" else "${meters / 50 * 50} m"} (car asked: ${channel.active}, ${if (channel.usesModernMessages) "new" else "old"} messages)"
             if (log != lastLog) { lastLog = log; Log.i("DirectNav", "sent to the car: $log") }
         }.onFailure { Log.w("DirectNav", "could not send the turn: ${it.javaClass.simpleName}") }
@@ -134,6 +139,45 @@ class DirectNavFeed(private val channel: NavigationStatusChannel) {
             t.contains("km") -> NavigationDistance.DistanceUnits.KILOMETERS_P1
             meters >= 1000 -> NavigationDistance.DistanceUnits.KILOMETERS_P1
             else -> NavigationDistance.DistanceUnits.METERS
+        }
+    }
+
+    private val sampled = HashSet<String>()
+
+    /** Registra la firma (12x12) dell'icona della svolta e la direzione stimata, una volta per disegno diverso (al massimo 60). */
+    private fun sampleArrow(now: NavCard.Info) {
+        val arrow = now.arrow ?: return
+        if (sampled.size >= 60) return
+        runCatching {
+            val n = 12
+            val small = android.graphics.Bitmap.createScaledBitmap(arrow, n, n, true)
+            val bg = small.getPixel(0, 0)
+            fun content(c: Int): Boolean {
+                val a = android.graphics.Color.alpha(c)
+                if (android.graphics.Color.alpha(bg) < 64) return a > 96
+                val d = Math.abs(android.graphics.Color.red(c) - android.graphics.Color.red(bg)) +
+                    Math.abs(android.graphics.Color.green(c) - android.graphics.Color.green(bg)) +
+                    Math.abs(android.graphics.Color.blue(c) - android.graphics.Color.blue(bg))
+                return d > 120
+            }
+            val bits = StringBuilder()
+            var count = 0
+            var topX = 0.0; var topN = 0; var botX = 0.0; var botN = 0
+            for (y in 0 until n) for (x in 0 until n) {
+                val on = content(small.getPixel(x, y))
+                bits.append(if (on) '1' else '0')
+                if (on) {
+                    count++
+                    if (y < n / 3) { topX += x; topN++ } else if (y >= n * 2 / 3) { botX += x; botN++ }
+                }
+            }
+            val sig = bits.toString().chunked(4).joinToString("") { Integer.toHexString(it.toInt(2)) }
+            if (!sampled.add(sig)) return
+            val guess = if (count < 8 || topN == 0 || botN == 0) "?" else {
+                val diff = topX / topN - botX / botN
+                if (diff > 1.5) "R" else if (diff < -1.5) "L" else "S"
+            }
+            Log.i("DirectNav", "icon sample ${n}x$n sig=$sig pixels=$count guess=$guess meters=${now.meters ?: -1}")
         }
     }
 

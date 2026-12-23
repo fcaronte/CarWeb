@@ -182,9 +182,11 @@ class NavigationStatusChannel(service: Service) : ServiceChannel(service, "navst
             NavStatusMsg.STOP -> active = false
             // «Messaggio inatteso»: l'autoradio non vuole il tipo di messaggi che usiamo per la sua versione dichiarata (una 1.3 che
             // legge già i nuovi, o il contrario): si passa all'altro tipo, una volta sola
-            0xff -> if (!switched) {
+            // Solo dai nuovi ai vecchi: il contrario si è dimostrato dannoso (Ford, 23/12/2026: un 0xff dovuto a un messaggio vecchio
+            // incompleto faceva passare per sempre ai nuovi, che l'autoradio 1.3 rifiuta: la freccia restava ferma a 0 m)
+            0xff -> if (!switched && modern) {
                 switched = true
-                modernOverride = !modern
+                modernOverride = false
             }
         }
     }
