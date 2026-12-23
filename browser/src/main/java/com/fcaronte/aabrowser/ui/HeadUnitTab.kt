@@ -412,7 +412,10 @@ fun HeadUnitTab(
                     retries++
                     attempt++
                 } else if (stuck && shizuku) {
-                    if (retries < 1) {
+                    // Server acceso che accetta il collegamento ma tace (BUSY = «Read timed out»): un secondo tentativo senza riavviare
+                    // non l'ha mai sbloccato (architettorei, 23/12/2026, avvii a caldo: ogni volta altri 12 s di attesa persi), quindi si
+                    // riavvia subito. Per gli altri errori (FAILED) resta un tentativo in più.
+                    if (retries < 1 && state != HeadUnitSession.State.BUSY) {
                         delay(RETRY_MS)
                         retries++
                         attempt++

@@ -35,7 +35,7 @@ internal class DirectCluster private constructor(
         main.post {
             val config = pending
             when {
-                CockpitSource.url == null -> release(keepChannel = true)
+                // Finito il video il quadro torna a ora, data e meteo (non si spegne più: utente, 23/12/2026)
                 host != null -> host?.showCurrent()
                 config != null -> start(config)
             }
@@ -57,8 +57,9 @@ internal class DirectCluster private constructor(
                     counted = true
                     CockpitSource.screenAdded()
                 }
-                // Senza una sorgente il cluster resta com'era prima del cockpit: il canale è aperto ma niente lo disegna
-                if (CockpitSource.url != null) start(config) else Log.i(TAG, "cluster opened, no cockpit source: left idle")
+                // Subito, anche senza un video mandato: il quadro mostra ora, data e meteo (o il salvaschermo scelto) finché non
+                // arriva altro (utente, 23/12/2026: «è lì a fare niente»); un video mandato dall'utente prende il suo posto
+                start(config)
             }
         }
 
