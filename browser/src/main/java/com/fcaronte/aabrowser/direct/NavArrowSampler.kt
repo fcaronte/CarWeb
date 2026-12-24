@@ -44,7 +44,18 @@ object NavArrowSampler {
             minX = minOf(minX, x); maxX = maxOf(maxX, x); minY = minOf(minY, y); maxY = maxOf(maxY, y)
             if (y < N / 3) { topX += x; topN++ } else if (y >= N * 2 / 3) { botX += x; botN++ }
         }
-        if (count >= 24 && maxX - minX >= 6 && maxY - minY >= 6) return NavigationType.ROUNDABOUT_ENTER_AND_EXIT_CW
+        if (count >= 24 && maxX - minX >= 6 && maxY - minY >= 6) {
+            // Anello piccolo con la freccia di uscita a un lato («mezza rotonda» di Waze, senza cifra, registro del 24/12/2026):
+            // la massa dei pezzi è spostata da una parte (12 contro 6), mentre l'anello normale, anche con la cifra, è in equilibrio (10 e 10)
+            var left = 0; var right = 0
+            for (y in 0 until N) {
+                for (x in 0 until N / 2 - 1) if (b[y * N + x]) left++
+                for (x in N / 2 + 1 until N) if (b[y * N + x]) right++
+            }
+            if (right - left >= SIDE_ARROW_MASS) return NavigationType.TURN_NORMAL_RIGHT
+            if (left - right >= SIDE_ARROW_MASS) return NavigationType.TURN_NORMAL_LEFT
+            return NavigationType.ROUNDABOUT_ENTER_AND_EXIT_CW
+        }
         var twoStems = 0
         for (y in N / 2 until N) {
             val runs = ArrayList<IntArray>()
@@ -59,6 +70,8 @@ object NavArrowSampler {
         val diff = topX / topN - botX / botN
         return if (diff > 1.5) NavigationType.TURN_NORMAL_RIGHT else if (diff < -1.5) NavigationType.TURN_NORMAL_LEFT else null
     }
+
+    private const val SIDE_ARROW_MASS = 4
 
     private const val DW = 10
     private const val DH = 14
