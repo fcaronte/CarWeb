@@ -255,6 +255,11 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
         val startedAt = System.nanoTime()
         var open = false
         var lastSound = 0L
+        // Dettatura vocale in corso (altra app): la musica si ferma da sola e riparte alla fine, ma chiudendo il canale l'autoradio
+        // passava alla sua radio (Audi, 24/12/2026); si resta sulla sorgente in silenzio finché dura la registrazione
+        var lastRecording = 0L
+        var nextRecordingCheck = 0L
+        var holdLogged = false
         val lane = DirectDelay.Lane()
         // Per capire dai registri se arriva qualcosa dal telefono (utente con la Škoda, 21/12/2026: «il suono usciva dal telefono» e
         // nel registro non c'era mai «sound on stream»): ogni 20 s il picco letto, al massimo 6 righe per canale
@@ -305,9 +310,20 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
                         Log.i(TAG, "sound on stream ${feed.kind}: channel opened")
                     }
                 } else if (open && now - lastSound > SILENCE_NS) {
-                    if (sources.stop(feed, feed.kind)) feed.channel.stopPlayback()
-                    open = false
-                    Log.i(TAG, "silence on stream ${feed.kind}: channel closed")
+                    if (feed.kind == 0 && now - lastSound < HOLD_MAX_NS && now >= nextRecordingCheck) {
+                        nextRecordingCheck = now + RECORDING_POLL_NS
+                        if (recordingActive()) {
+                            lastRecording = now
+                            if (!holdLogged) { holdLogged = true; Log.i(TAG, "stream ${feed.kind}: silence during a recording, the car keeps this source") }
+                        }
+                    }
+                    if (lastRecording == 0L || now - lastRecording > RECORDING_GRACE_NS) {
+                        if (sources.stop(feed, feed.kind)) feed.channel.stopPlayback()
+                        open = false
+                        holdLogged = false
+                        lastRecording = 0L
+                        Log.i(TAG, "silence on stream ${feed.kind}: channel closed")
+                    }
                 }
                 if (open) {
                     // Senza effetto se è già aperto: lo riapre se l'ha chiuso la sorgente di prima, uscendo (cattura ↔ Android Auto)
@@ -325,6 +341,11 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
             if (open) runCatching { if (sources.stop(feed, feed.kind)) feed.channel.stopPlayback() }
         }
     }
+
+    /** Un'app sta registrando dal microfono del telefono (dettatura, assistente): l'elenco dei sistemi, senza permessi. */
+    private fun recordingActive(): Boolean = runCatching {
+        context.getSystemService(android.media.AudioManager::class.java)?.activeRecordingConfigurations?.isNotEmpty() == true
+    }.getOrDefault(false)
 
     private fun peakOf(data: ByteArray, length: Int): Int {
         var best = 0
@@ -351,6 +372,10 @@ internal class DirectAudio(private val context: Context, onSound: (Boolean) -> U
     companion object {
         private val RETRY_WAITS_MS = longArrayOf(2_000, 4_000, 8_000, 15_000, 30_000, 60_000)
         private const val REPORT_NS = 20_000_000_000L
+        /** Tempo massimo in cui si tiene la sorgente durante un silenzio con una registrazione, e attesa dopo la sua fine. */
+        private const val HOLD_MAX_NS = 120_000_000_000L
+        private const val RECORDING_POLL_NS = 500_000_000L
+        private const val RECORDING_GRACE_NS = 6_000_000_000L
         private const val MAX_REPORTS = 6
 
         /** Quando (elapsedRealtime) l'ultimo suono è andato all'auto: alla fine della sessione dice se il telefono la stava suonando. */
