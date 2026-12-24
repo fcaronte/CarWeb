@@ -95,7 +95,16 @@ object VirtualAppAudio {
         val listening = voiceRecordings(manager)
         val busy = mode != AudioManager.MODE_NORMAL || usages.isNotEmpty() || listening.isNotEmpty()
         val own = if (ignoreOwn) " (own ignored: ${manager.activePlaybackConfigurations.count { isOwn(it) }} of ${manager.activePlaybackConfigurations.size})" else ""
-        logBusy("mode=$mode playing=${usages.sorted()} recording=${listening.sorted()}$own")
+        // Per capire chi tiene occupato l'audio durante una dettatura (24/12/2026): tutti i lettori e tutte le sorgenti di registrazione,
+        // solo numeri di Android (uso, tipo di contenuto, se è di questa app)
+        // Solo per il registro: un errore qui non deve mai cambiare la risposta (vale anche per Android Auto)
+        val detail = runCatching {
+            val players = manager.activePlaybackConfigurations
+                .map { "${it.audioAttributes.usage}/${it.audioAttributes.contentType}${if (isOwn(it)) "o" else ""}" }.sorted()
+            val recordings = manager.activeRecordingConfigurations.map { it.clientAudioSource }.sorted()
+            " players=$players allRecording=$recordings"
+        }.getOrDefault("")
+        logBusy("mode=$mode playing=${usages.sorted()} recording=${listening.sorted()}$own$detail")
         return busy
     }
 

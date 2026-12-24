@@ -57,6 +57,7 @@ object DirectMic {
         val mic = channel ?: return false
         if (carMicFailed || !com.fcaronte.aabrowser.settings.AppSettings.directCarMic.value || rate != 16000 || channels != 1) return false
         relay = sink
+        bytesIn = 0L
         if (!micOpen) {
             runCatching { mic.openMic() }.onFailure { relay = null; return false }
             micOpen = true
@@ -73,6 +74,9 @@ object DirectMic {
     }
 
     internal fun onData(data: ByteArray, offset: Int, length: Int) {
+        // Conta anche quando il suono va ad Android Auto (relay): prima il contatore si fermava all'ultima dettatura di CarWeb
+        // e il registro ripeteva lo stesso numero (architettorei, 24/12/2026)
+        if (relay != null && sink == null) bytesIn += length
         relay?.let { send ->
             val copy = data.copyOfRange(offset, offset + length)
             amplify(copy, 0, copy.size)
