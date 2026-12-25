@@ -143,6 +143,34 @@ object DirectAndroidAuto {
         }
     }
 
+    private var lastRevive = 0L
+
+    /**
+     * La scheda di Android Auto non riesce ad aprire la sua schermata («class not found», -92): Android Auto è spento o sospeso
+     * (utente, 25/12/2026: dopo l'opzione che lo spegne per collegare, restava spento e il server non partiva per 2 minuti). Lo si
+     * riaccende subito (con Shizuku), come [lend]; a sessione finita [takeBack] lo rimette com'era. Non più di una volta al minuto.
+     */
+    fun reviveForTab(context: Context) {
+        val app = context.applicationContext
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastRevive < 60_000L || lending.value) return
+        handler.post {
+            when {
+                state(app) == State.DISABLED -> {
+                    lastRevive = now
+                    com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto is disabled and the tab needs it: turning it on")
+                    lending.value = true
+                    enableForSession(app, LEND_ATTEMPTS)
+                }
+                suspended(app) -> {
+                    lastRevive = now
+                    com.fcaronte.aabrowser.utils.DiagnosticLog.i("DirectMode", "Android Auto is suspended and the tab needs it: waking it")
+                    wake(app)
+                }
+            }
+        }
+    }
+
     // Android Auto era sospeso e CarWeb l'ha risvegliato per mostrarlo al suo interno: poi torna sospeso
     private const val KEY_WOKEN = "woken_from_suspension"
 

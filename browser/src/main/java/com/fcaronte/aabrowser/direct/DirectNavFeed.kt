@@ -77,7 +77,12 @@ class DirectNavFeed(private val context: android.content.Context, private val ch
             // L'autoradio 1.3 rifiuta (0xff) l'evento senza la via: Waze non la scrive, e la freccia restava ferma sul «dritto»
             // (Ford via AAWireless, 23/12/2026: Maps con la via accettato, Waze senza via rifiutato a ogni invio). Senza via si manda
             // il nome dell'app: non è un dato personale e compare solo sul quadro
-            val streetName = if (now.street.isNotBlank() && now.street != now.instruction) now.street else ""
+            // Waze scrive la via nel solo testo della notifica: per lui «via = istruzione» è la via vera (la scheda di CarWeb la mostrava, il
+            // quadro dell'auto restava su «Waze»: utente, 25/12/2026). Non lo è se il testo si legge come un'istruzione di manovra
+            val streetName = if (now.street.isBlank()) ""
+            else if (now.street != now.instruction) now.street
+            else if (now.pkg.contains("waze") && NavManeuver.of(now.street).type == T.UNKNOWN) now.street
+            else ""
             // Alla rotonda con l'uscita letta (cifra) il posto della via, che Waze non dà, dice l'uscita (utente, 25/12/2026): il quadro
             // della Ford ha un solo simbolo di rotonda e il posto per la via restava con il nome dell'app
             // Senza la cifra (la rotonda semplice) il posto dice «Rotonda»
@@ -86,7 +91,11 @@ class DirectNavFeed(private val context: android.content.Context, private val ch
                 if (n != null && n in 1..9) context.getString(com.fcaronte.aabrowser.R.string.direct_nav_exit, n)
                 else context.getString(com.fcaronte.aabrowser.R.string.direct_nav_roundabout)
             }.getOrNull()
-            val road = streetName.ifEmpty { exitText ?: if (now.pkg.contains("waze")) "Waze" else if (now.pkg.contains("maps")) "Maps" else "-" }
+            // Rotonda con la via nota: «Uscita 3 · via…» se sta in una riga corta, altrimenti la sola uscita (il quadro ha un solo simbolo)
+            val road = if (exitText != null && streetName.isNotEmpty()) {
+                val both = "$exitText · $streetName"
+                if (both.length <= 28) both else exitText
+            } else streetName.ifEmpty { exitText ?: if (now.pkg.contains("waze")) "Waze" else if (now.pkg.contains("maps")) "Maps" else "-" }
             val step = NavigationStep.newBuilder().setManeuver(
                 NavigationManeuver.newBuilder().setType(maneuver.type).also { b -> maneuver.exitNumber?.let { b.roundaboutExitNumber = it } }
             ).also { if (road.isNotEmpty()) it.setRoad(NavigationRoad.newBuilder().setName(road)) }

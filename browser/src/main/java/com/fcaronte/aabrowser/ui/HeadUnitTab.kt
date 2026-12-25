@@ -241,6 +241,8 @@ fun HeadUnitTab(
                 if (ok && text.startsWith("server on")) HeadUnitState.markStarted(context, true)
                 if (ok) retryOnUnlock = false
                 if (ok) serverOnAt = android.os.SystemClock.elapsedRealtime()
+                // -92: la schermata di Android Auto non esiste perché Android Auto è spento o sospeso: lo si riaccende subito
+                if (!ok && text.contains("-92")) com.fcaronte.aabrowser.direct.DirectAndroidAuto.reviveForTab(app)
                 starting = false
                 retries = 0
                 // La sessione che bussa alla porta (CONNECTING: aspetta fino a 75 s) si collega da sola appena il server risponde:
