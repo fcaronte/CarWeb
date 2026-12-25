@@ -1045,4 +1045,6 @@
     <string name="saver_on_cockpit_desc">Si el coche tiene cuadro de instrumentos (cockpit) y el modo pasajero está activo, el salvapantallas también aparece allí. Solo para pasajeros: el conductor no debe usarlo.</string>
     <string name="direct_usb_connecting">Buscando la conexión USB…</string>
     <string name="direct_usb_held">Android Auto ya ha tomado la conexión: desconecta el cable y vuelve a conectarlo</string>
+    <string name="direct_nav_exit">Salida %1$d</string>
+    <string name="direct_nav_roundabout">Rotonda</string>
 </resources>

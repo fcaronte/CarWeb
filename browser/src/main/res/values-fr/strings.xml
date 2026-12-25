@@ -1045,4 +1045,6 @@
     <string name="saver_on_cockpit_desc">Si la voiture a un combiné d’instruments (cockpit) et que le mode passager est activé, l’économiseur d’écran s’y affiche aussi. Réservé aux passagers : le conducteur ne doit pas l’utiliser.</string>
     <string name="direct_usb_connecting">Recherche de la connexion USB…</string>
     <string name="direct_usb_held">Android Auto a déjà pris la connexion : débranchez puis rebranchez le câble</string>
+    <string name="direct_nav_exit">Sortie %1$d</string>
+    <string name="direct_nav_roundabout">Rond-point</string>
 </resources>

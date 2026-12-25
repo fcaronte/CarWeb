@@ -1048,4 +1048,6 @@
     <string name="saver_on_cockpit_desc">Если в машине есть экран приборной панели (cockpit) и включён режим пассажира, заставка показывается и там. Только для пассажиров: водитель не должен этим пользоваться.</string>
     <string name="direct_usb_connecting">Ищу USB-подключение…</string>
     <string name="direct_usb_held">Android Auto уже занял подключение: отсоедините кабель и подключите снова</string>
+    <string name="direct_nav_exit">Съезд %1$d</string>
+    <string name="direct_nav_roundabout">Кольцо</string>
 </resources>

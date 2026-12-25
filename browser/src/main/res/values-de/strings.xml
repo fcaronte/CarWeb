@@ -1044,4 +1044,6 @@
     <string name="saver_on_cockpit_desc">Hat das Auto ein Kombiinstrument (Cockpit) und ist der Beifahrermodus an, erscheint der Bildschirmschoner auch dort. Nur für Beifahrer: Fahrer dürfen ihn nicht nutzen.</string>
     <string name="direct_usb_connecting">Suche die USB-Verbindung…</string>
     <string name="direct_usb_held">Android Auto hat die Verbindung bereits übernommen: Kabel abziehen und wieder einstecken</string>
+    <string name="direct_nav_exit">Ausfahrt %1$d</string>
+    <string name="direct_nav_roundabout">Kreisverkehr</string>
 </resources>

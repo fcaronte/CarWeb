@@ -1003,4 +1003,6 @@
     <string name="saver_on_cockpit_desc">Se l’auto ha un quadro strumenti (cockpit) e la modalità passeggero è accesa, il salvaschermo compare anche lì. Solo per i passeggeri: il conducente non deve usarlo.</string>
     <string name="direct_usb_connecting">Cerco il collegamento USB…</string>
     <string name="direct_usb_held">Android Auto ha già preso il collegamento: scollega e ricollega il cavo</string>
+    <string name="direct_nav_exit">Uscita %1$d</string>
+    <string name="direct_nav_roundabout">Rotonda</string>
 </resources>

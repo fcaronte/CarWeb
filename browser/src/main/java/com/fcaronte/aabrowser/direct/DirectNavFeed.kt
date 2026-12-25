@@ -22,7 +22,7 @@ import aap_protobuf.service.navigationstatus.message.NavigationManeuverOuterClas
  * il servizio che l'autoradio dichiara, sempre attivo (utente, 22/12/2026: niente impostazione in più). CarWeb non si dichiara navigatore: riempie solo il canale che
  * l'auto offre. Nel registro mai vie né testi: solo tipo di manovra e metri.
  */
-class DirectNavFeed(private val channel: NavigationStatusChannel) {
+class DirectNavFeed(private val context: android.content.Context, private val channel: NavigationStatusChannel) {
     private var active = false
     private var lastLog = ""
     private val listener: () -> Unit = { update() }
@@ -78,7 +78,15 @@ class DirectNavFeed(private val channel: NavigationStatusChannel) {
             // (Ford via AAWireless, 23/12/2026: Maps con la via accettato, Waze senza via rifiutato a ogni invio). Senza via si manda
             // il nome dell'app: non è un dato personale e compare solo sul quadro
             val streetName = if (now.street.isNotBlank() && now.street != now.instruction) now.street else ""
-            val road = streetName.ifEmpty { if (now.pkg.contains("waze")) "Waze" else if (now.pkg.contains("maps")) "Maps" else "-" }
+            // Alla rotonda con l'uscita letta (cifra) il posto della via, che Waze non dà, dice l'uscita (utente, 25/12/2026): il quadro
+            // della Ford ha un solo simbolo di rotonda e il posto per la via restava con il nome dell'app
+            // Senza la cifra (la rotonda semplice) il posto dice «Rotonda»
+            val exitText = if (maneuver.type != T.ROUNDABOUT_ENTER_AND_EXIT_CW) null else runCatching {
+                val n = maneuver.exitNumber
+                if (n != null && n in 1..9) context.getString(com.fcaronte.aabrowser.R.string.direct_nav_exit, n)
+                else context.getString(com.fcaronte.aabrowser.R.string.direct_nav_roundabout)
+            }.getOrNull()
+            val road = streetName.ifEmpty { exitText ?: if (now.pkg.contains("waze")) "Waze" else if (now.pkg.contains("maps")) "Maps" else "-" }
             val step = NavigationStep.newBuilder().setManeuver(
                 NavigationManeuver.newBuilder().setType(maneuver.type).also { b -> maneuver.exitNumber?.let { b.roundaboutExitNumber = it } }
             ).also { if (road.isNotEmpty()) it.setRoad(NavigationRoad.newBuilder().setName(road)) }

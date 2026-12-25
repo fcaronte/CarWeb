@@ -187,7 +187,7 @@ internal class DirectSession(
                             Log.i(TAG, "navigation status service: cluster type=$type minInterval=${nav.minimumIntervalMs}ms imageOptions=$images")
                             NavigationStatusChannel(service).also { channel ->
                                 navFeed?.stop()
-                                navFeed = DirectNavFeed(channel).also { it.start() }
+                                navFeed = DirectNavFeed(context, channel).also { it.start() }
                             }
                         }
                         service.hasMediaPlaybackService() -> MediaPlaybackChannel(service).also { channel ->

@@ -1044,4 +1044,6 @@
     <string name="saver_on_cockpit_desc">अगर कार में इंस्ट्रूमेंट क्लस्टर (कॉकपिट) है और यात्री मोड चालू है, तो स्क्रीन सेवर वहाँ भी दिखता है। केवल यात्रियों के लिए: चालक इसका उपयोग न करें।</string>
     <string name="direct_usb_connecting">USB कनेक्शन खोजा जा रहा है…</string>
     <string name="direct_usb_held">Android Auto ने कनेक्शन पहले ही ले लिया है: केबल निकालकर दोबारा लगाएँ</string>
+    <string name="direct_nav_exit">निकास %1$d</string>
+    <string name="direct_nav_roundabout">चौराहा (गोलचक्कर)</string>
 </resources>

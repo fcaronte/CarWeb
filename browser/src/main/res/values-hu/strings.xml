@@ -1044,4 +1044,6 @@
     <string name="saver_on_cockpit_desc">Ha az autónak van műszerfal-kijelzője (cockpit), és az utas mód be van kapcsolva, a képernyővédő ott is megjelenik. Csak utasoknak: a vezető ne használja.</string>
     <string name="direct_usb_connecting">USB-kapcsolat keresése…</string>
     <string name="direct_usb_held">Az Android Auto már átvette a kapcsolatot: húzd ki és dugd vissza a kábelt</string>
+    <string name="direct_nav_exit">%1$d. kijárat</string>
+    <string name="direct_nav_roundabout">Körforgalom</string>
 </resources>

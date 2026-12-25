@@ -66,6 +66,11 @@ object NavArrowSampler {
             if (runs.size >= 2 && runs[1][0] - runs[0][1] >= 3) twoStems++
         }
         if (twoStems >= 3) return NavigationType.U_TURN_LEFT
+        // «Mezza rotonda» che va dritta (Waze, registro del 25/12/2026): anello piccolo in basso con la freccia in su, tutto in
+        // asse (firma 0000600f00600f01981980f0060060000000: due pezzi dell'anello a 2 righe, niente cifra); prima non era
+        // riconosciuta e la Ford mostrava il simbolo del «torna indietro»
+        if (twoStems in 1..2 && count in 20..40 && topN > 0 && botN > 0 &&
+            kotlin.math.abs(topX / topN - botX / botN) <= 1.5) return NavigationType.STRAIGHT
         if (topN == 0 || botN == 0) return null
         val diff = topX / topN - botX / botN
         return if (diff > 1.5) NavigationType.TURN_NORMAL_RIGHT else if (diff < -1.5) NavigationType.TURN_NORMAL_LEFT else null

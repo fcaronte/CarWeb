@@ -1043,4 +1043,6 @@
     <string name="saver_on_cockpit_desc">如果汽车有仪表盘屏幕（cockpit）且乘客模式已开启，屏保也会显示在那里。仅供乘客使用：驾驶员不得使用。</string>
     <string name="direct_usb_connecting">正在查找 USB 连接…</string>
     <string name="direct_usb_held">Android Auto 已占用该连接：请拔下数据线并重新插上</string>
+    <string name="direct_nav_exit">第 %1$d 出口</string>
+    <string name="direct_nav_roundabout">环岛</string>
 </resources>

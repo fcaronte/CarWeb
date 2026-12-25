@@ -19,6 +19,8 @@ class NavArrowSamplerTest {
     // Registro del 24/12/2026 (Waze, rotonde): l'anello piccolo con la freccia a destra o a sinistra non è una rotonda da contare
     @Test fun smallRingArrowRight() = assertEquals(T.TURN_NORMAL_RIGHT, NavArrowSampler.classify(bits("0000000000600f419e19e0f4060060000000")))
     @Test fun smallRingArrowLeft() = assertEquals(T.TURN_NORMAL_LEFT, NavArrowSampler.classify(bits("0000000000602f07987982f0060060000000")))
+    // Registro del 25/12/2026: anello piccolo con la freccia in su (rotonda che va dritta)
+    @Test fun smallRingArrowStraight() = assertEquals(T.STRAIGHT, NavArrowSampler.classify(bits("0000600f00600f01981980f0060060000000")))
     @Test fun plainRingStaysRoundabout() = assertEquals(T.ROUNDABOUT_ENTER_AND_EXIT_CW, NavArrowSampler.classify(bits("0000000601f810830c30c1081f8060000000")))
     @Test fun ringWithDigitStaysRoundabout() {
         assertEquals(T.ROUNDABOUT_ENTER_AND_EXIT_CW, NavArrowSampler.classify(bits("0000000601f810832c32c1081f8060000000")))

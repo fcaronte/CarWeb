@@ -1055,4 +1055,6 @@
     <string name="saver_on_cockpit_desc">If the car has an instrument cluster (cockpit) and Passenger mode is on, the screen saver also shows there. Only for passengers: the driver must not use it.</string>
     <string name="direct_usb_connecting">Looking for the USB connection…</string>
     <string name="direct_usb_held">Android Auto already took the connection: unplug the cable and plug it in again</string>
+    <string name="direct_nav_exit">Exit %1$d</string>
+    <string name="direct_nav_roundabout">Roundabout</string>
 </resources>
