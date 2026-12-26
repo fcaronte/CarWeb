@@ -6,7 +6,7 @@
 - Test del modulo protocollo (AAP): `./gradlew --offline :aap:test -q`
 - Test JavaScript (Node, titoli brani e altri moduli puri): `node --test browser/src/test/js/`
 - Build di release (per generare l'APK di prova): `./gradlew --offline :browser:assembleRelease -q`
-- L'APK risultante va copiato come `CarWeb-v2.9.apk` in `/mnt/Code-Server/Progetti/CarWeb-release/` (nome fisso,
+- L'APK risultante va copiato come `CarWeb-v2.9.apk` in `/mnt/Code-Server/Progetti/Release/` (nome fisso,
   un solo file in quella cartella).
 
 ## Provare una pagina web dell'app senza l'emulatore

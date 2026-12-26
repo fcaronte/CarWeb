@@ -30,7 +30,7 @@ Comandi:
   tocca solo per una release e solo se l'utente lo chiede; mai riscrivere la storia di `main` (push forzato) senza che l'utente lo
   chieda; se lo chiede, `--force-with-lease`.
 - **Apk di prova**: `./gradlew --offline -q :browser:testDebugUnitTest :browser:assembleRelease`, poi copiare
-  `browser/build/outputs/apk/release/CarWeb-vX.Y.apk` in `/mnt/Code-Server/Progetti/CarWeb-release/` **con lo stesso nome, sovrascrivendo**
+  `browser/build/outputs/apk/release/CarWeb-vX.Y.apk` in `/mnt/Code-Server/Progetti/Release/` **con lo stesso nome, sovrascrivendo**
   (X.Y = versione in corso). Un nome speciale (per esempio `-bt-test`) solo per condividere una prova su GitHub, e va tolto dopo.
 - **Testi dell'app in 11 lingue** (`values`, `-ar`, `-de`, `-es`, `-fr`, `-hi`, `-hu`, `-it`, `-pt`, `-ru`, `-zh`): `SettingsSchemaTest` fallisce
   se manca una lingua. Mai cancellare e riscrivere un `strings.xml`: sono grandi e già tradotti.
@@ -73,12 +73,12 @@ Funziona senza `gh` (non è installato): solo `git` e Python. L'utente ha detto 
 **quando lui dà il via** (la 3.4 aspetta i riscontri di architettorei e della prova sulla Škoda/Pixel 7); senza il via non si tocca GitHub.
 1. **Versione**: `browser/build.gradle` (`versionCode` +1, `versionName` nuovo, per esempio 3.4). README: l'etichetta «novità di» passa alla versione nuova.
 2. **Novità nell'app**: cartella `browser/src/main/assets/whatsnew/<versione>/` con `it.txt` e `en.txt` (punti con «• », come la 3.3; chi ha provato va citato, senza chiocciola).
-3. **Note di GitHub**: file `/mnt/Code-Server/Progetti/CarWeb-release/RELEASE-NOTES-<versione>.md` nel formato fisso di `CarWeb.md` («Release Changelog
+3. **Note di GitHub**: file `/mnt/Code-Server/Progetti/Release/RELEASE-NOTES-<versione>.md` nel formato fisso di `CarWeb.md` («Release Changelog
    Generation Standard»): scarica, FAQ, avviso KingInstaller, italiano poi inglese, sostegno al progetto. Il link è
    `https://github.com/fcaronte/CarWeb/releases/download/<versione>/CarWeb-v<versione>.apk`.
 4. **Controlli**: `./gradlew --offline -q :browser:testDebugUnitTest :browser:assembleRelease` e `node --test browser/src/test/js/`; l'APK è
    `browser/build/outputs/apk/release/CarWeb-v<versione>.apk`, **firmato con la chiave dell'utente** (variabili `KEYSTORE_*` di `browser/build.gradle`; stessa dell'app installata: un'altra
-   chiave, per esempio quella di debug, non aggiornerebbe: controllare il certificato con `apksigner verify --print-certs`); copiarlo in `CarWeb-release/` con quel nome. `FAQ.md` deve essere già su `main` di GitHub.
+   chiave, per esempio quella di debug, non aggiornerebbe: controllare il certificato con `apksigner verify --print-certs`); copiarlo in `Release/` con quel nome. `FAQ.md` deve essere già su `main` di GitHub.
 5. **Commit e push**: commit «CarWeb <versione>: versione N e Novità in app», `git push gitea main`, poi (solo con il via) `git push github main`.
 6. **Pubblicazione** (API di GitHub, credenziale da `git credential fill` con `protocol=https`, `host=github.com`: mai stampare né salvare il token):
    `GET /repos/fcaronte/CarWeb/releases/tags/<versione precedente>` per copiare il nome della release (si cambia solo il numero), poi `POST /releases`
