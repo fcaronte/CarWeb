@@ -686,8 +686,12 @@ internal class DirectSession(
         Log.i(TAG, "codecs: head unit service type ${if (sink.hasAvailableType()) sink.availableType.name else "not given"}, " +
             "configs ${if (types.isEmpty()) "none say" else types.joinToString()}; phone encoders $phone")
         val wanted = com.fcaronte.aabrowser.settings.AppSettings.directCodec.value == "h265"
-        val use = wanted && offered && phone.contains("H.265") && !DirectState.hevcFailed
-        Log.i(TAG, "codec chosen: ${if (use) "H.265" else "H.264"} (setting ${if (wanted) "H.265" else "H.264"}, offered $offered, failed before ${DirectState.hevcFailed})")
+        // Una «autoradio» che offre solo H.265 (Open Headunit su un telefono: registro del 26/12/2026) rifiuta il video H.264 e chiude
+        // il collegamento: con l'impostazione su H.264 il suo «Media Setup rejected: codec 3». Se le configurazioni dichiarano
+        // espressamente dei codec e nessuno è H.264, si usa H.265 anche contro l'impostazione (se il telefono lo sa fare)
+        val onlyHevc = offered && types.isNotEmpty() && types.none { it == MediaCodecType.MEDIA_CODEC_VIDEO_H264_BP.name }
+        val use = (wanted || onlyHevc) && offered && phone.contains("H.265") && !DirectState.hevcFailed
+        Log.i(TAG, "codec chosen: ${if (use) "H.265" else "H.264"} (setting ${if (wanted) "H.265" else "H.264"}, offered $offered, only H.265 offered $onlyHevc, failed before ${DirectState.hevcFailed})")
         return use
     }
 
