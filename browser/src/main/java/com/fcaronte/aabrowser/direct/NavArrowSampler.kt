@@ -44,6 +44,14 @@ object NavArrowSampler {
             minX = minOf(minX, x); maxX = maxOf(maxX, x); minY = minOf(minY, y); maxY = maxOf(maxY, y)
             if (y < N / 3) { topX += x; topN++ } else if (y >= N * 2 / 3) { botX += x; botN++ }
         }
+        // Arrivo (bandiera a scacchi di Waze, registro del 26/12/2026): in miniatura è una macchia piena di 65 punti (firma
+        // 0001f83fc3fc3fc3fc3fc3fc1f8070060000), con il centro tutto acceso. Una rotonda è un anello: al massimo 36 punti e il centro
+        // vuoto. Prima passava per rotonda e la cifra letta nel pieno dava «Uscita 8» sul quadro.
+        if (count >= 48) {
+            var centre = 0
+            for (y in 4..7) for (x in 4..7) if (b[y * N + x]) centre++
+            if (centre == 16) return NavigationType.DESTINATION
+        }
         if (count >= 24 && maxX - minX >= 6 && maxY - minY >= 6) {
             // Anello piccolo con la freccia di uscita a un lato («mezza rotonda» di Waze, senza cifra, registro del 24/12/2026):
             // la massa dei pezzi è spostata da una parte (12 contro 6), mentre l'anello normale, anche con la cifra, è in equilibrio (10 e 10)
@@ -163,7 +171,7 @@ object NavArrowSampler {
             val best = dist.firstOrNull() ?: return null
             val second = dist.getOrNull(1)?.value ?: 999
             val sig = (g.toList() + listOf(false, false, false, false)).chunked(4).joinToString("") { c -> Integer.toHexString(c.fold(0) { a, b -> a * 2 + if (b) 1 else 0 }) }
-            val ok = best.value <= 40 && second - best.value >= 6
+            val ok = best.value <= 30 && second - best.value >= 6
             val key = "d$sig"
             if (sampled.size < 90 && sampled.add(key)) Log.i("DirectNav", "exit digit ${DW}x$DH sig=$sig read=${best.key} dist=${best.value} next=$second accepted=$ok")
             if (ok) best.key else null
