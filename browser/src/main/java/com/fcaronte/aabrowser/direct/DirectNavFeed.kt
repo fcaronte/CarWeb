@@ -91,10 +91,10 @@ class DirectNavFeed(private val context: android.content.Context, private val ch
                 if (n != null && n in 1..9) context.getString(com.fcaronte.aabrowser.R.string.direct_nav_exit, n)
                 else context.getString(com.fcaronte.aabrowser.R.string.direct_nav_roundabout)
             }.getOrNull()
-            // Rotonda con la via nota: «Uscita 3 · via…» se sta in una riga corta, altrimenti la sola uscita (il quadro ha un solo simbolo)
+            // Rotonda con la via nota: «Uscita 3 · via…» sempre intera, senza limite nostro: se non ci sta, il quadro mette da solo
+            // i puntini (prova del 26/12/2026 sulla Ford: il limite di 28 caratteri toglieva la via inutilmente)
             val road = if (exitText != null && streetName.isNotEmpty()) {
-                val both = "$exitText · $streetName"
-                if (both.length <= 28) both else exitText
+                "$exitText · $streetName"
             } else streetName.ifEmpty { exitText ?: if (now.pkg.contains("waze")) "Waze" else if (now.pkg.contains("maps")) "Maps" else "-" }
             val step = NavigationStep.newBuilder().setManeuver(
                 NavigationManeuver.newBuilder().setType(maneuver.type).also { b -> maneuver.exitNumber?.let { b.roundaboutExitNumber = it } }
