@@ -333,6 +333,7 @@ internal fun WideScreen.layoutVisibleArea() {
     } else {
         sb.visibility = View.GONE
     }
+    layoutWideFab()
 
     val lp = (wv.layoutParams as? FrameLayout.LayoutParams)
         ?: FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)

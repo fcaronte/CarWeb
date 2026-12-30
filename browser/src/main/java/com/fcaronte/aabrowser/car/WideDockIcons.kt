@@ -6,6 +6,10 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuOpen
+import androidx.compose.material.icons.automirrored.filled.ViewSidebar
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -41,6 +45,12 @@ internal object WideDockIcons {
 
     /** Il tasto ⋯ della seconda colonna. */
     fun more(): Bitmap = draw(Icons.Default.MoreHoriz)
+
+    /** Le icone del tasto rotondo (menu/chiusura) e di mostra/nascondi sidebar. */
+    fun menu(): Bitmap = draw(Icons.Default.Menu)
+    fun close(): Bitmap = draw(Icons.Default.Close)
+    fun hideSidebar(): Bitmap = draw(Icons.AutoMirrored.Filled.MenuOpen)
+    fun showSidebar(): Bitmap = draw(Icons.AutoMirrored.Filled.ViewSidebar)
 
     private fun draw(vector: ImageVector): Bitmap {
         val bitmap = createBitmap(SIZE, SIZE)

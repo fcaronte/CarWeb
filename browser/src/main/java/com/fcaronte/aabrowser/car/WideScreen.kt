@@ -4,9 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Presentation
 import android.content.Context
 import android.content.res.Configuration
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
 import android.graphics.Rect
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
@@ -40,14 +37,10 @@ import androidx.car.app.SurfaceCallback
 import androidx.car.app.SurfaceContainer
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
-import androidx.car.app.model.CarColor
-import androidx.car.app.model.CarIcon
 import androidx.car.app.model.Template
 import androidx.car.app.navigation.NavigationManager
 import androidx.car.app.navigation.NavigationManagerCallback
 import androidx.car.app.navigation.model.NavigationTemplate
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.toColorInt
 import androidx.core.os.HandlerCompat
 import androidx.core.view.isVisible
@@ -229,8 +222,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // ------------------------------------------------------------------
     internal fun reopenEnabled(): Boolean = AppSettings.wideReopenLastPage.value
 
-    // Il dock (la sidebar a sinistra): una sola modalità, sempre presente. L'unico tasto che Android Auto vuole in alto a
-    // destra lo mostra o lo nasconde, insieme alla barra dell'app del telefono se ce n'è una aperta. Vale per questa apertura
+    // Il dock (la sidebar sul lato guidatore), con la stessa logica della Main: finché dockMode è attivo il tasto rotondo
+    // con dissolvenza mostra/nasconde la sidebar; il tasto fisso in fondo al dock disattiva dockMode e fa aprire al tasto
+    // rotondo il menu completo a ventaglio (WideFab). Vale per questa apertura.
+    internal var dockMode = true
     internal var dockVisible = true
     // La sidebar sta dal lato del guidatore detto dall'auto (dove Android Auto mette la sua barra); se l'auto non lo dice,
     // decide il verso della lingua, come prima
@@ -275,10 +270,26 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     internal var popupOverlayReference: FrameLayout? = null
     internal var sidebarContainerReference: LinearLayout? = null
 
-    // La seconda colonna del dock (WideDockOverflow) e il tasto ⋯ che la apre
+    // La seconda colonna del dock (WideDockOverflow), il tasto ⋯ che la apre e il tasto fisso per nascondere la sidebar
     internal var dockOverflowReference: LinearLayout? = null
     internal var dockMoreButton: ImageButton? = null
+    internal var dockHideButton: ImageButton? = null
     internal val closeDockOverflowLater = Runnable { closeDockOverflow() }
+
+    // Tasto rotondo con menu a ventaglio e dissolvenza (WideFab, stessa logica della Main)
+    internal var wideFabOverlay: FrameLayout? = null
+    internal var wideFabScrim: View? = null
+    internal var wideFabFanLayer: FrameLayout? = null
+    internal var wideFabButton: ImageButton? = null
+    internal var wideFabItems: List<WideFabItem> = emptyList()
+    internal var wideFabMenuOpen = false
+    internal var wideFabVisibleState = false
+    internal val fadeWideFabLater = Runnable { fadeWideFab() }
+    internal val closeWideFabOnBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            closeWideFabMenu()
+        }
+    }
 
     // I tasti del dock, per azione: si ricostruiscono quando l'utente cambia quali mostrare (SidebarAction)
     internal val dockButtons = LinkedHashMap<SidebarAction, ImageButton>()
@@ -549,20 +560,6 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     }
 
     internal var downTime = 0L
-    private val iconPan: CarIcon = CarIcon.PAN
-    // Tre righe: mostra o nasconde il dock (la sidebar e la barra dell'app del telefono)
-    private val iconSidebarToggle: CarIcon by lazy {
-        maskIcon { c, p, s ->
-            for (y in floatArrayOf(0.30f, 0.50f, 0.70f)) c.drawLine(s * 0.24f, s * y, s * 0.76f, s * y, p)
-        }
-    }
-    // Una X: con la sidebar in vista il tasto la chiude, come il tasto rotondo della Main con il dock
-    private val iconSidebarClose: CarIcon by lazy {
-        maskIcon { c, p, s ->
-            c.drawLine(s * 0.30f, s * 0.30f, s * 0.70f, s * 0.70f, p)
-            c.drawLine(s * 0.70f, s * 0.30f, s * 0.30f, s * 0.70f, p)
-        }
-    }
     private val sidebarDesktopButton: ImageButton? get() = dockButtons[SidebarAction.DESKTOP]
 
     init {
@@ -574,8 +571,9 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                 WideTouchProbe.Layout(surfaceWidth, surfaceHeight, view?.left ?: 0, view?.top ?: 0, view?.width ?: 0, view?.height ?: 0)
             }
         }
-        // Risponde l'ultimo registrato: quello che sta più sopra (tastiera, codice QR) prima del video a schermo intero
+        // Risponde l'ultimo registrato: quello che sta più sopra (tastiera, codice QR, ventaglio) prima del video a schermo intero
         carContext.onBackPressedDispatcher.addCallback(this, closeVideoOnBack)
+        carContext.onBackPressedDispatcher.addCallback(this, closeWideFabOnBack)
         carContext.onBackPressedDispatcher.addCallback(this, closeKeyboardOnBack)
         carContext.onBackPressedDispatcher.addCallback(this, closeQrOnBack)
         try {
@@ -689,25 +687,15 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // ------------------------------------------------------------------
 
     override fun onGetTemplate(): Template {
-        // In alto a destra un tasto solo, quello che Android Auto vuole nell'angolo: mostra o nasconde il dock (la sidebar e,
-        // con un'app del telefono aperta, anche la sua barra). Tutto il resto, l'AdBlock compreso, sta nel dock
-        val strip = ActionStrip.Builder()
-            .addAction(
-                Action.Builder()
-                    .setIcon(if (dockVisible) iconSidebarClose else iconSidebarToggle)
-                    .setOnClickListener { toggleDock() }
-                    .build()
-            )
-            .build()
-
-        // In basso solo PAN: senza, l'host non manda lo scorrimento (onScroll)
-        val mapStrip = ActionStrip.Builder()
-            .addAction(Action.Builder(Action.PAN).setIcon(iconPan).build())
+        // Solo Action.PAN standard (senza icona né listener) in entrambe le strip: mantiene
+        // lo scorrimento (onScroll) sulla superficie senza disegnare tasti dell'host sopra la pagina.
+        val panStrip = ActionStrip.Builder()
+            .addAction(Action.PAN)
             .build()
 
         return NavigationTemplate.Builder()
-            .setActionStrip(strip)
-            .setMapActionStrip(mapStrip)
+            .setActionStrip(panStrip)
+            .setMapActionStrip(panStrip)
             .build()
     }
 
@@ -989,6 +977,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         // a quale pannello vanno poi scorrimenti e Indietro. Un video a schermo intero nello schermo diviso riempie solo il
         // pannello del browser (layoutCustomView): l'app resta toccabile, e il resto va al video
         if (handleDockOverflowTap(x, y)) return
+        if (handleWideFabTap(x, y)) return
 
         // Il primo tocco sulla metà non attiva la seleziona soltanto, senza premere niente (utente, 13/12/2026); il mouse ha
         // il puntatore e preme subito
@@ -1075,6 +1064,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         if (BuildConfig.DEBUG) WideTouchProbe.hostScroll(distanceX, distanceY)
         if (saver.userActed()) return
         closeDockOverflow()
+        if (closeWideFabMenu()) return
+        wakeWideFab()
         if (isInputPopupVisible || isPageCovered()) return
         // All'inizio di uno scorrimento si vede chi lo riceve
         val scrollAt = SystemClock.uptimeMillis()
@@ -1117,6 +1108,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     override fun onFling(velocityX: Float, velocityY: Float) {
         if (BuildConfig.DEBUG) WideTouchProbe.hostFling(velocityX, velocityY)
         if (saver.userActed()) return
+        wakeWideFab()
         if (isInputPopupVisible || isPageCovered()) return
         gestureApp()?.let {
             it.onFling(velocityX, velocityY)
@@ -1156,6 +1148,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) {
         if (BuildConfig.DEBUG) WideTouchProbe.hostScale(focusX, focusY, scaleFactor)
         if (saver.userActed()) return
+        wakeWideFab()
         // Scrivendo veloce, il secondo di due tocchi ravvicinati arriva dall'host come doppio tocco (un salto di scala):
         // sulla tastiera passeggero è un tasto premuto, scartarlo perdeva la lettera
         if (passengerKeyboard?.isVisible == true && !isDriveLocked()) {
@@ -1287,6 +1280,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     val dockOverflow = buildDockOverflow(ctx)
                     dockOverflowReference = dockOverflow
                     dockMoreButton = buildDockMoreButton(ctx)
+                    dockHideButton = buildDockHideButton(ctx)
                     fillDock(sidebarContainer)
 
                     val qrOverlay = buildQrOverlay(ctx, dp)
@@ -1306,6 +1300,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                     otherApp.setSidebarVisible(dockVisible)
                     // La seconda colonna del dock: sopra l'app del telefono, sotto popup, tastiera e copertura
                     frame.addView(dockOverflow, FrameLayout.LayoutParams(-2, -2))
+                    // Tasto rotondo con menu a ventaglio quando la sidebar è nascosta
+                    frame.addView(buildWideFabOverlay(ctx), FrameLayout.LayoutParams(-1, -1))
                     applySidebarColors()
                     // Il segno del pannello attivo nello schermo diviso (non prende tocchi)
                     val focusMark = View(ctx).apply {
@@ -1435,6 +1431,16 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         sidebarContainerReference = null
         dockOverflowReference = null
         dockMoreButton = null
+        dockHideButton = null
+        wideFabOverlay?.removeCallbacks(fadeWideFabLater)
+        wideFabOverlay = null
+        wideFabScrim = null
+        wideFabFanLayer = null
+        wideFabButton = null
+        wideFabItems = emptyList()
+        wideFabMenuOpen = false
+        wideFabVisibleState = false
+        closeWideFabOnBack.isEnabled = false
         passengerKeyboard = null
         closeKeyboardOnBack.isEnabled = false
         driveLockReference = null
@@ -1502,26 +1508,4 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
         }
         virtualDisplay = null
     }
-
-    // ------------------------------------------------------------------
-    // Icone disegnate a codice (maschere nere con tint scelto dall'host)
-    // ------------------------------------------------------------------
-
-    private fun maskIcon(draw: (Canvas, Paint, Float) -> Unit): CarIcon {
-        val size = 96
-        val bmp = createBitmap(size, size)
-        val canvas = Canvas(bmp)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.BLACK
-            style = Paint.Style.STROKE
-            strokeWidth = size * 0.09f
-            strokeCap = Paint.Cap.ROUND
-            strokeJoin = Paint.Join.ROUND
-        }
-        draw(canvas, paint, size.toFloat())
-        return CarIcon.Builder(IconCompat.createWithBitmap(bmp))
-            .setTint(CarColor.DEFAULT)
-            .build()
-    }
-
 }

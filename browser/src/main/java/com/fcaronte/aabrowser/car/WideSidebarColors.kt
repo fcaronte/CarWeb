@@ -35,6 +35,8 @@ internal fun WideScreen.applySidebarColors() {
     dockOverflowReference?.setBackgroundColor(colors.overflow)
     dockButtons.values.forEach { it.setColorFilter(colors.icon) }
     dockMoreButton?.setColorFilter(colors.icon)
+    dockHideButton?.setColorFilter(colors.icon)
+    applyWideFabColors()
     virtualApp.setColors(colors)
     otherApp.setColors(colors)
 }
@@ -51,7 +53,14 @@ internal fun WideScreen.applyCarTheme(source: String) {
 
 internal fun WideScreen.watchSidebarColors() {
     lifecycleScope.launch {
-        snapshotFlow { AppSettings.wideSidebarForceColor.value to AppSettings.wideSidebarDark.value }.drop(1)
-            .collect { applySidebarColors() }
+        snapshotFlow {
+            listOf(
+                AppSettings.wideSidebarForceColor.value,
+                AppSettings.wideSidebarDark.value,
+                AppSettings.forceTheme.value,
+                AppSettings.themeMode.value,
+                AppSettings.dynamicColor.value,
+            )
+        }.drop(1).collect { applySidebarColors() }
     }
 }

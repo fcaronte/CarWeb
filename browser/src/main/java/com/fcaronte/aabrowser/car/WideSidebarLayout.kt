@@ -74,10 +74,11 @@ internal fun WideScreen.layoutSidebar(
     // Solo a sinistra la colonna resta centrata (stesso spazio anche in basso): a destra si toglie solo quello in alto
     val bottomOffset = if (underHostButton || rtl) 0 else buttonOffset
     // I tasti restano della loro misura (si stringe solo lo spazio, fino a un quarto): quelli che non ci stanno vanno
-    // nella seconda colonna del ⋯
+    // nella seconda colonna del ⋯. Uno slot resta sempre riservato al tasto «Nascondi la barra» in fondo al dock.
     val tightGap = (gap / 4).coerceAtLeast(SIDEBAR_MIN_GAP_PX)
     val capacity = DockOverflow.capacity((height - buttonOffset - bottomOffset).toFloat(), icon.toFloat(), tightGap.toFloat())
-    splitDockButtons(sb, DockOverflow.inBar(total, capacity), capacity)
+    val actionCapacity = (capacity - if (dockHideButton != null) 1 else 0).coerceAtLeast(1)
+    splitDockButtons(sb, DockOverflow.inBar(total, actionCapacity), capacity)
     val count = sb.childCount
     val columnIcon = icon
     // Lo spazio per i tasti è quello sotto il tasto dell'host, se sta a sinistra: contarlo qui evita che la colonna, riempito
@@ -104,7 +105,12 @@ internal fun WideScreen.layoutSidebar(
             gravity = Gravity.CENTER_HORIZONTAL
         }
     }
-    layoutDockOverflow(width, edgeInset, rtl, columnIcon, tightGap, adjustedFirstTop + used)
+    val moreBottom = if (dockHideButton?.parent === sb) {
+        adjustedFirstTop + used - icon - gap
+    } else {
+        adjustedFirstTop + used
+    }
+    layoutDockOverflow(width, edgeInset, rtl, columnIcon, tightGap, moreBottom)
 }
 
 /**

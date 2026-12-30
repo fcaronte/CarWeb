@@ -176,6 +176,7 @@ internal fun WideScreen.btShortcut(shortcut: BtInput.Shortcut): Boolean {
         BtInput.Shortcut.BACK -> when {
             closeQrOnBack.isEnabled -> closeQrOnBack.handleOnBackPressed()
             closeKeyboardOnBack.isEnabled -> closeKeyboardOnBack.handleOnBackPressed()
+            closeWideFabOnBack.isEnabled -> closeWideFabOnBack.handleOnBackPressed()
             isInputPopupVisible -> hidePopupRunnable.run()
             else -> goBack()
         }

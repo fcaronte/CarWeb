@@ -29,7 +29,6 @@ import java.util.UUID
 
 /** Mostra o nasconde il dock e, insieme, la barra dell'app del telefono se ce n'è una aperta: la pagina si riadatta. */
 internal fun WideScreen.toggleDock() {
-    // Il tasto di Android Auto in alto a destra resta sopra il salvaschermo: anche lui lo chiude soltanto
     if (saver.userActed()) return
     dockVisible = !dockVisible
     closeDockOverflow()
@@ -37,10 +36,44 @@ internal fun WideScreen.toggleDock() {
     virtualApp.setSidebarVisible(dockVisible)
     otherApp.setSidebarVisible(dockVisible)
     // Se la barra di un'app restasse in vista, il registro dice in che stato era
-    DiagnosticLog.i("WideDock", "dock visible=$dockVisible app=${virtualApp.isShown} split=${virtualApp.isSplit}")
+    DiagnosticLog.i("WideDock", "dock visible=$dockVisible mode=$dockMode app=${virtualApp.isShown} split=${virtualApp.isSplit}")
     applyVisibleArea()
-    // L'icona del tasto in alto a destra cambia (tre righe / X): il modello va richiesto di nuovo
-    invalidate()
+}
+
+/** Disattiva la modalità sidebar: nasconde la barra e fa aprire al tasto rotondo il menu completo a ventaglio. */
+internal fun WideScreen.disableDockMode() {
+    if (saver.userActed()) return
+    dockMode = false
+    dockVisible = false
+    closeDockOverflow()
+    navCardListener?.invoke()
+    virtualApp.setSidebarVisible(false)
+    otherApp.setSidebarVisible(false)
+    DiagnosticLog.i("WideDock", "dock mode off (fan menu)")
+    applyVisibleArea()
+    wakeWideFab()
+}
+
+/** Riattiva la modalità sidebar dal menu a ventaglio e la mostra subito. */
+internal fun WideScreen.enableDockMode() {
+    dockMode = true
+    dockVisible = true
+    closeWideFabMenu(animate = false)
+    navCardListener?.invoke()
+    virtualApp.setSidebarVisible(true)
+    otherApp.setSidebarVisible(true)
+    DiagnosticLog.i("WideDock", "dock mode on")
+    applyVisibleArea()
+    wakeWideFab()
+}
+
+/** Tasto fisso in fondo al dock: disattiva la sidebar e passa al menu completo a ventaglio (come nella Main). */
+internal fun WideScreen.buildDockHideButton(ctx: android.content.Context): ImageButton = ImageButton(ctx).apply {
+    background = null
+    scaleType = ImageView.ScaleType.FIT_CENTER
+    setImageBitmap(WideDockIcons.hideSidebar())
+    contentDescription = strings.getString(R.string.dock_turn_off)
+    setOnClickListener { disableDockMode() }
 }
 
 /** I tasti da mostrare: quelli scelti dall'utente che la Wide sa fare (niente schede: ha una pagina sola). */

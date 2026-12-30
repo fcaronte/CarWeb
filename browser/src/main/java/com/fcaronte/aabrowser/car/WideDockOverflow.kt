@@ -81,7 +81,9 @@ internal fun WideScreen.splitDockButtons(dock: LinearLayout, inBar: Int, rows: I
     val buttons = dockButtons.values.toList()
     val rest = buttons.drop(inBar)
     val panel = dockOverflowReference
-    val wanted = buttons.take(inBar) + listOfNotNull(dockMoreButton.takeIf { rest.isNotEmpty() })
+    val wanted = buttons.take(inBar) +
+        listOfNotNull(dockMoreButton.takeIf { rest.isNotEmpty() }) +
+        listOfNotNull(dockHideButton)
     val now = (0 until dock.childCount).map { dock.getChildAt(it) }
     val panelNow = panel?.let { p ->
         (0 until p.childCount).map { c -> (p.getChildAt(c) as LinearLayout).childCount }

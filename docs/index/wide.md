@@ -9,7 +9,8 @@ argomento, non in `WideScreen.kt`.
 | File | Argomento |
 |---|---|
 | `WideScreen.kt` | stato della classe, callback dell'host (Car App Library), display/Presentation |
-| `WideDock.kt` | mostra/nasconde il dock (sidebar) |
+| `WideDock.kt` | mostra/nasconde il dock (sidebar), `enableDockMode`/`disableDockMode` e il tasto fisso in fondo per passare al menu a ventaglio |
+| `WideFab.kt` | tasto rotondo in basso a destra con tema della Main (`appColorScheme`) e dissolvenza: mostra/nasconde il dock o apre il menu completo a ventaglio (`FanMenu`) |
 | `WideDockIcons.kt` | icone dei tasti del dock (disegnate a mano, niente icone di sistema) |
 | `WideSidebarLayout.kt` | misure della sidebar; con il tasto di Google a sinistra (inset fino al 22%, `LEFT_BUTTON_MAX_WIDTH` in `WideScreen`) la colonna resta sotto di lui e sale solo se serve (`bottomOffset`, `DockOverflow.firstTop`) |
 | `WideLayout.kt` | schermo diviso pagina+pagina (`pairMode`), margini |
@@ -37,8 +38,7 @@ argomento, non in `WideScreen.kt`.
 | `MainHandOver.kt` | passaggio Wide → Main ("Ok Google, apri CarWeb", tasto player) |
 
 ## Cose da NON rompere
-- Il tasto obbligatorio in alto a destro (dato dall'host) non si può togliere: ogni pagina con qualcosa lì usa la
-  classe CSS `in-wide` (impostata a inizio documento, vedi `web/BrowserJavascript.kt`) e la variabile `--host-end`.
+- `onGetTemplate()` usa `Action.PAN` standard (senza icona né listener) in `setActionStrip` e `setMapActionStrip` così l'host non disegna tasti sopra la pagina ma continua a inviare `onScroll`; il controllo sidebar/ventaglio sta in `WideDock.kt` e `WideFab.kt` (stessa logica della Main).
 - Wide ≠ MainCarActivity: la Wide non ha schede multiple (solo la Main le ha), non guida mai
   (`navigationStarted()` non si chiama MAI).
 - Lo schermo diviso della Wide (pagina+app del telefono) è diverso dallo schermo diviso pagina+pagina
