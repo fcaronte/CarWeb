@@ -312,6 +312,8 @@
     <string name="skip_onboarding_button">मैं जानता हूँ कि मैं क्या कर रहा हूँ (छोड़ें)</string>
     <string name="wide_reopen_last_page">पिछला पृष्ठ फिर से खोलें</string>
     <string name="wide_sidebar_size">साइडबार का आकार</string>
+    <string name="wide_hide_fab_when_sidebar">साइडबार खुला होने पर FAB छिपाएँ</string>
+    <string name="wide_hide_fab_when_sidebar_desc">साइडबार खुला होने पर FAB गायब हो जाएगा और उसे दिखाने या छिपाने के लिए इस्तेमाल नहीं होगा।</string>
     <string name="wide_no_favorites">कोई पसंदीदा नहीं। खोजने के लिए आवर्धक लेंस का उपयोग करें।</string>
     <string name="home_delete">हटाएँ</string>
     <string name="home_move_back">पहले ले जाएँ</string>
@@ -364,6 +366,8 @@
     <string name="ssl_warning_proceed">फिर भी जारी रखें</string>
     <string name="ssl_warning_cancel">रद्द करें</string>
     <string name="voice_command_button">वॉइस कमांड</string>
+    <string name="move_fab_button">फ़्लोटिंग बटन खिसकाएँ</string>
+    <string name="move_fab_hint">फ़्लोटिंग बटन को खिसकाने के लिए स्क्रीन पर दिए तीरों का उपयोग करें; सहेजने के लिए बीच वाले बटन को टैप करें।</string>
     <string name="voice_command_hint">आज़माएँ: «YouTube पर … चलाओ», «रेडियो पर … चलाओ», «टीवी पर … लगाओ», «Amazon पर … खोजो», «… खोलो», «रोको»</string>
     <string name="voice_command_hint_wheel">CarWeb में कुछ चलाने के बाद: स्टीयरिंग पर ⏮ दो बार दबाएँ</string>
     <string name="voice_command_youtube">YouTube: %1$s</string>

@@ -312,6 +312,8 @@
     <string name="skip_onboarding_button">Tudom, mit csinálok (Kihagyás)</string>
     <string name="wide_reopen_last_page">Utolsó oldal újranyitása</string>
     <string name="wide_sidebar_size">Oldalsáv mérete</string>
+    <string name="wide_hide_fab_when_sidebar">FAB elrejtése nyitott oldalsávnál</string>
+    <string name="wide_hide_fab_when_sidebar_desc">Nyitott oldalsáv esetén a FAB eltűnik, így nem ezzel lehet megjeleníteni vagy elrejteni az oldalsávot.</string>
     <string name="wide_no_favorites">Nincs kedvenc. A kereséshez használd a nagyítót.</string>
     <string name="home_delete">Törlés</string>
     <string name="home_move_back">Előrébb</string>
@@ -364,6 +366,8 @@
     <string name="ssl_warning_proceed">Folytatás mégis</string>
     <string name="ssl_warning_cancel">Mégse</string>
     <string name="voice_command_button">Hangparancs</string>
+    <string name="move_fab_button">Lebegő gomb áthelyezése</string>
+    <string name="move_fab_hint">A lebegő gomb mozgatásához használd a képernyőn lévő nyilakat; a mentéshez koppints a középső gombra.</string>
     <string name="voice_command_hint">Például: „játszd le … a YouTube-on”, „játszd le … a rádióban”, „mutasd … a tévében”, „keresd meg … az Amazon oldalon”, „nyisd meg …”, „szünet”</string>
     <string name="voice_command_hint_wheel">Miután a CarWebben lejátszottál valamit: nyomd meg kétszer a ⏮ gombot a kormányon</string>
     <string name="voice_command_youtube">YouTube: %1$s</string>

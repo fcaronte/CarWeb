@@ -51,6 +51,27 @@ internal object WideDockIcons {
     fun close(): Bitmap = draw(Icons.Default.Close)
     fun hideSidebar(): Bitmap = draw(Icons.AutoMirrored.Filled.MenuOpen)
     fun showSidebar(): Bitmap = draw(Icons.AutoMirrored.Filled.ViewSidebar)
+    fun moveUp(): Bitmap = drawMoveArrow(0f)
+    fun moveRight(): Bitmap = drawMoveArrow(90f)
+    fun moveDown(): Bitmap = drawMoveArrow(180f)
+    fun moveLeft(): Bitmap = drawMoveArrow(270f)
+
+    private fun drawMoveArrow(rotation: Float): Bitmap {
+        val bitmap = createBitmap(SIZE, SIZE)
+        val canvas = Canvas(bitmap).apply { rotate(rotation, SIZE / 2f, SIZE / 2f) }
+        val path = Path().apply {
+            moveTo(48f, 10f)
+            lineTo(80f, 42f)
+            lineTo(60f, 42f)
+            lineTo(60f, 86f)
+            lineTo(36f, 86f)
+            lineTo(36f, 42f)
+            lineTo(16f, 42f)
+            close()
+        }
+        canvas.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+        return bitmap
+    }
 
     private fun draw(vector: ImageVector): Bitmap {
         val bitmap = createBitmap(SIZE, SIZE)

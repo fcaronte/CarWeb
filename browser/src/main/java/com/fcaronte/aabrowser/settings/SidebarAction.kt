@@ -38,6 +38,9 @@ enum class SidebarAction(
     SHARE("share", R.string.share_button),
     SETTINGS("settings", R.string.settings_button),
 
+    /** Modalità spostamento FAB: apre il D-pad per spostare il tasto rotondo. Solo Wide. */
+    MOVE_FAB("move_fab", R.string.move_fab_button, hosts = setOf(SidebarHost.WIDE)),
+
     /** Due pagine web una accanto all'altra: la pagina aperta resta e a fianco si apre la home per il secondo sito. Wide e Main (il secondo sito si sceglie dalla home). */
     PAIR("pair", R.string.pair_button),
 
@@ -57,7 +60,7 @@ enum class SidebarAction(
         fun inDock(actions: List<SidebarAction>, paired: Boolean): List<SidebarAction> = if (paired) actions else actions - SWAP
 
         /** Quelli mostrati di serie, nell'ordine di serie: gli altri si accendono nelle Impostazioni. */
-        val DEFAULT: List<SidebarAction> = listOf(HOME, BACK, FORWARD, RELOAD, SEARCH, ADBLOCK, DESKTOP, VOICE, FAVORITE, PAIR, SWAP, SETTINGS)
+        val DEFAULT: List<SidebarAction> = listOf(HOME, BACK, FORWARD, RELOAD, SEARCH, ADBLOCK, DESKTOP, VOICE, FAVORITE, MOVE_FAB, PAIR, SWAP, SETTINGS)
 
         /**
          * Dalla preferenza salvata ("home,back,reload"): null (mai scelta) = [DEFAULT]. Un tasto sconosciuto (di una versione

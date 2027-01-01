@@ -18,6 +18,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
+import androidx.compose.material.icons.filled.DragIndicator
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Layers
@@ -207,4 +209,5 @@ private fun SidebarAction.icon(): ImageVector = when (this) {
     SidebarAction.EXIT -> Icons.AutoMirrored.Filled.ExitToApp
     SidebarAction.PAIR -> Icons.Default.VerticalSplit
     SidebarAction.SWAP -> Icons.Default.SwapHoriz
+    SidebarAction.MOVE_FAB -> Icons.Default.Add
 }

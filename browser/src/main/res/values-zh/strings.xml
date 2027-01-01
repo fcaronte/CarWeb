@@ -311,6 +311,8 @@
     <string name="skip_onboarding_button">我知道我在做什么 (跳过)</string>
     <string name="wide_reopen_last_page">重新打开最后一页</string>
     <string name="wide_sidebar_size">侧边栏大小</string>
+    <string name="wide_hide_fab_when_sidebar">侧边栏打开时隐藏 FAB</string>
+    <string name="wide_hide_fab_when_sidebar_desc">侧边栏打开时，FAB 会完全隐藏，不再用于显示或隐藏侧边栏。</string>
     <string name="wide_no_favorites">没有收藏。使用放大镜进行搜索。</string>
     <string name="home_delete">删除</string>
     <string name="home_move_back">前移</string>
@@ -363,6 +365,8 @@
     <string name="ssl_warning_proceed">仍然继续</string>
     <string name="ssl_warning_cancel">取消</string>
     <string name="voice_command_button">语音命令</string>
+    <string name="move_fab_button">移动悬浮按钮</string>
+    <string name="move_fab_hint">使用屏幕上的箭头移动悬浮按钮；点击中间的按钮保存。</string>
     <string name="voice_command_hint">试试：“在 YouTube 上播放 …”、“在收音机上播放 …”、“在电视上看 …”、“在亚马逊上搜索 …”、“打开 …”、“暂停”</string>
     <string name="voice_command_hint_wheel">在 CarWeb 中播放过内容后：在方向盘上连按两次 ⏮</string>
     <string name="voice_command_youtube">YouTube：%1$s</string>

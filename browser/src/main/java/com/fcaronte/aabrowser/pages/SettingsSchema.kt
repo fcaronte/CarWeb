@@ -532,6 +532,7 @@ internal object SettingsSchema {
             Card(
                 listOf(
                     Switch("wide_reopen_last_page", R.string.wide_reopen_last_page),
+                    Switch("wide_hide_fab_when_sidebar", R.string.wide_hide_fab_when_sidebar, R.string.wide_hide_fab_when_sidebar_desc),
                     Choice("wide_sidebar_size", R.string.wide_sidebar_size, optionsData = "wide_sidebar_size_options", buttons = true),
                 )
             ),

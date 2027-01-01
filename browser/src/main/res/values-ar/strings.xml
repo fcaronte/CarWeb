@@ -316,6 +316,8 @@
     <string name="skip_onboarding_button">أنا أعرف ما أفعله (تخطي)</string>
     <string name="wide_reopen_last_page">إعادة فتح الصفحة الأخيرة</string>
     <string name="wide_sidebar_size">حجم الشريط الجانبي</string>
+    <string name="wide_hide_fab_when_sidebar">إخفاء زر FAB عند فتح الشريط الجانبي</string>
+    <string name="wide_hide_fab_when_sidebar_desc">عند فتح الشريط الجانبي، يختفي زر FAB بدلاً من استخدامه لإظهار الشريط أو إخفائه.</string>
     <string name="wide_no_favorites">لا توجد مفضلة. استخدم العدسة للبحث.</string>
     <string name="home_delete">حذف</string>
     <string name="home_move_back">نقل إلى الأمام</string>
@@ -368,6 +370,8 @@
     <string name="ssl_warning_proceed">المتابعة على أي حال</string>
     <string name="ssl_warning_cancel">إلغاء</string>
     <string name="voice_command_button">أمر صوتي</string>
+    <string name="move_fab_button">نقل الزر العائم</string>
+    <string name="move_fab_hint">استخدم الأسهم على الشاشة لتحريك الزر العائم، واضغط على الزر الأوسط للحفظ.</string>
     <string name="voice_command_hint">جرّب: «شغّل … على YouTube»، «شغّل … على الراديو»، «شغّل … على التلفزيون»، «ابحث عن … في Amazon»، «افتح …»، «إيقاف مؤقت»</string>
     <string name="voice_command_hint_wheel">بعد تشغيل شيء في CarWeb: اضغط مرتين على ⏮ في المقود</string>
     <string name="voice_command_youtube">YouTube: %1$s</string>

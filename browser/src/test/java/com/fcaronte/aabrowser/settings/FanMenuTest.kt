@@ -68,4 +68,15 @@ class FanMenuTest {
         for (h in listOf(340f, 400f, 480f)) assertFits(450f, h / 2f, 900f, h)
         assertFits(195f, 400f, 390f, 800f)
     }
+
+    @Test
+    fun wideFanFitsTheNarrowVisibleAreaBesideTheAndroidAutoPlayer() {
+        val width = 783f
+        val height = 435f
+        val x = 738f
+        val y = 358f
+
+        assertEquals(180f, FanMenu.fan(x, y, width, height).startAngle, 0.5f)
+        assertFits(x, y, width, height)
+    }
 }

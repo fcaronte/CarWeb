@@ -314,6 +314,8 @@
     <string name="skip_onboarding_button">Я знаю, что делаю (Пропустить)</string>
     <string name="wide_reopen_last_page">Открыть последнюю страницу</string>
     <string name="wide_sidebar_size">Размер боковой панели</string>
+    <string name="wide_hide_fab_when_sidebar">Скрывать FAB при открытой боковой панели</string>
+    <string name="wide_hide_fab_when_sidebar_desc">При открытой боковой панели FAB исчезает и больше не используется для её показа или скрытия.</string>
     <string name="wide_no_favorites">Нет избранного. Нажмите на лупу для поиска.</string>
     <string name="home_delete">Удалить</string>
     <string name="home_move_back">Переместить раньше</string>
@@ -366,6 +368,8 @@
     <string name="ssl_warning_proceed">Всё равно продолжить</string>
     <string name="ssl_warning_cancel">Отмена</string>
     <string name="voice_command_button">Голосовая команда</string>
+    <string name="move_fab_button">Переместить плавающую кнопку</string>
+    <string name="move_fab_hint">Перемещайте плавающую кнопку стрелками на экране; нажмите центральную кнопку, чтобы сохранить.</string>
     <string name="voice_command_hint">Например: «включи … на YouTube», «включи … на радио», «покажи … на ТВ», «найди … на Amazon», «открой …», «пауза»</string>
     <string name="voice_command_hint_wheel">После воспроизведения чего-либо в CarWeb: дважды нажмите ⏮ на руле</string>
     <string name="voice_command_youtube">YouTube: %1$s</string>

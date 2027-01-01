@@ -225,8 +225,8 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     // Il dock (la sidebar sul lato guidatore), con la stessa logica della Main: finché dockMode è attivo il tasto rotondo
     // con dissolvenza mostra/nasconde la sidebar; il tasto fisso in fondo al dock disattiva dockMode e fa aprire al tasto
     // rotondo il menu completo a ventaglio (WideFab). Vale per questa apertura.
-    internal var dockMode = true
-    internal var dockVisible = true
+    internal var dockMode = AppSettings.wideDockMode.value
+    internal var dockVisible = dockMode && AppSettings.wideDockVisible.value
     // La sidebar sta dal lato del guidatore detto dall'auto (dove Android Auto mette la sua barra); se l'auto non lo dice,
     // decide il verso della lingua, come prima
     internal val sidebarOnRight: Boolean
@@ -284,6 +284,14 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     internal var wideFabItems: List<WideFabItem> = emptyList()
     internal var wideFabMenuOpen = false
     internal var wideFabVisibleState = false
+    internal var wideFabFirstTapAt = 0L
+    internal var wideFabFirstTapConsumed = false
+    internal val wideFabSingleTapRunnable = Runnable {
+        if (wideFabFirstTapAt != 0L && !wideFabFirstTapConsumed) {
+            wideFabFirstTapAt = 0L
+            performWideFabPrimaryAction()
+        }
+    }
     internal val fadeWideFabLater = Runnable { fadeWideFab() }
     internal val closeWideFabOnBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
@@ -602,6 +610,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
                 watchDesktopModeSites()
                 watchDockActions()
                 watchSidebarSize()
+                watchFabVisibility()
                 watchSidebarColors()
                 watchVirtualSplit()
                 watchFavorites()

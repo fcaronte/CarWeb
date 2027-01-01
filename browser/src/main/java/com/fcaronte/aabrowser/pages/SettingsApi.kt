@@ -503,6 +503,7 @@ object SettingsApi {
 
         // --- CarWebWide ---
         flag("wide_reopen_last_page", { AppSettings.wideReopenLastPage.value }) { c, v -> AppSettings.setWideReopenLastPage(c, v) }
+        flag("wide_hide_fab_when_sidebar", { AppSettings.wideHideFabWhenSidebar.value }) { c, v -> AppSettings.setWideHideFabWhenSidebar(c, v) }
         flag("wide_sidebar_force_color", { AppSettings.wideSidebarForceColor.value }) { c, v -> AppSettings.setWideSidebarForceColor(c, v) }
         pick("wide_sidebar_color", { if (AppSettings.wideSidebarDark.value) "dark" else "light" }) { c, v ->
             (v == "dark" || v == "light").also { if (it) AppSettings.setWideSidebarDark(c, v == "dark") }

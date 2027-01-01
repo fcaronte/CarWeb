@@ -316,6 +316,8 @@
     <string name="skip_onboarding_button">I know what I\'m doing (Skip)</string>
     <string name="wide_reopen_last_page">Reopen last page</string>
     <string name="wide_sidebar_size">Sidebar size</string>
+    <string name="wide_hide_fab_when_sidebar">Hide FAB when sidebar is open</string>
+    <string name="wide_hide_fab_when_sidebar_desc">When the sidebar is open, the FAB disappears instead of being used to show or hide it.</string>
     <string name="wide_no_favorites">No favorites. Use the magnifier to search.</string>
     <string name="home_delete">Delete</string>
     <string name="home_move_back">Move earlier</string>
@@ -368,6 +370,8 @@
     <string name="ssl_warning_proceed">Continue anyway</string>
     <string name="ssl_warning_cancel">Cancel</string>
     <string name="voice_command_button">Voice command</string>
+    <string name="move_fab_button">Move FAB</string>
+    <string name="move_fab_hint">Use the on-screen arrows to move the floating button; tap the center button to save.</string>
     <string name="voice_command_hint">Try: “play … on YouTube”, “play … on the radio”, “watch … on TV”, “search … on Amazon”, “open …”, “pause”</string>
     <string name="voice_command_hint_wheel">After something has played in CarWeb: double tap ⏮ on the steering wheel</string>
     <string name="voice_command_youtube">YouTube: %1$s</string>

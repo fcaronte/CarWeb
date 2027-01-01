@@ -313,6 +313,8 @@
     <string name="skip_onboarding_button">Sei o que estou a fazer (Ignorar)</string>
     <string name="wide_reopen_last_page">Reabrir última página</string>
     <string name="wide_sidebar_size">Tamanho da barra lateral</string>
+    <string name="wide_hide_fab_when_sidebar">Ocultar o FAB com a barra lateral aberta</string>
+    <string name="wide_hide_fab_when_sidebar_desc">Com a barra lateral aberta, o FAB desaparece em vez de a mostrar ou ocultar.</string>
     <string name="wide_no_favorites">Sem favoritos. Use a lupa para pesquisar.</string>
     <string name="home_delete">Eliminar</string>
     <string name="home_move_back">Mover para antes</string>
@@ -365,6 +367,8 @@
     <string name="ssl_warning_proceed">Continuar mesmo assim</string>
     <string name="ssl_warning_cancel">Cancelar</string>
     <string name="voice_command_button">Comando de voz</string>
+    <string name="move_fab_button">Mover botão flutuante</string>
+    <string name="move_fab_hint">Use as setas no ecrã para mover o botão flutuante; toque no botão central para guardar.</string>
     <string name="voice_command_hint">Experimente: «toca … no YouTube», «toca … no rádio», «coloca … na TV», «pesquisa … na Amazon», «abre …», «pausa»</string>
     <string name="voice_command_hint_wheel">Depois de reproduzir algo no CarWeb: prima duas vezes ⏮ no volante</string>
     <string name="voice_command_youtube">YouTube: %1$s</string>

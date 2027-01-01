@@ -312,6 +312,8 @@
     <string name="skip_onboarding_button">Ich weiß, was ich tue (Überspringen)</string>
     <string name="wide_reopen_last_page">Letzte Seite wieder öffnen</string>
     <string name="wide_sidebar_size">Größe der Seitenleiste</string>
+    <string name="wide_hide_fab_when_sidebar">FAB bei geöffneter Seitenleiste ausblenden</string>
+    <string name="wide_hide_fab_when_sidebar_desc">Bei geöffneter Seitenleiste verschwindet der FAB, statt zum Ein- oder Ausblenden der Seitenleiste zu dienen.</string>
     <string name="wide_no_favorites">Keine Favoriten. Nutzen Sie die Lupe zum Suchen.</string>
     <string name="home_delete">Löschen</string>
     <string name="home_move_back">Nach vorne verschieben</string>
@@ -364,6 +366,8 @@
     <string name="ssl_warning_proceed">Trotzdem fortfahren</string>
     <string name="ssl_warning_cancel">Abbrechen</string>
     <string name="voice_command_button">Sprachbefehl</string>
+    <string name="move_fab_button">Schwebende Taste verschieben</string>
+    <string name="move_fab_hint">Verschiebe die schwebende Schaltfläche mit den Pfeilen auf dem Bildschirm; tippe zum Speichern auf die mittlere Taste.</string>
     <string name="voice_command_hint">Zum Beispiel: „spiele … auf YouTube“, „spiele … im Radio“, „schau … im Fernsehen“, „suche … auf Amazon“, „öffne …“, „Pause“</string>
     <string name="voice_command_hint_wheel">Nachdem in CarWeb etwas abgespielt wurde: drücken Sie zweimal ⏮ am Lenkrad</string>
     <string name="voice_command_youtube">YouTube: %1$s</string>

@@ -31,6 +31,7 @@ import java.util.UUID
 internal fun WideScreen.toggleDock() {
     if (saver.userActed()) return
     dockVisible = !dockVisible
+    AppSettings.setWideDockVisible(carContext, dockVisible)
     closeDockOverflow()
     navCardListener?.invoke() // la scheda della svolta si allinea alle tessere, con o senza sidebar
     virtualApp.setSidebarVisible(dockVisible)
@@ -45,6 +46,8 @@ internal fun WideScreen.disableDockMode() {
     if (saver.userActed()) return
     dockMode = false
     dockVisible = false
+    AppSettings.setWideDockMode(carContext, false)
+    AppSettings.setWideDockVisible(carContext, false)
     closeDockOverflow()
     navCardListener?.invoke()
     virtualApp.setSidebarVisible(false)
@@ -58,6 +61,8 @@ internal fun WideScreen.disableDockMode() {
 internal fun WideScreen.enableDockMode() {
     dockMode = true
     dockVisible = true
+    AppSettings.setWideDockMode(carContext, true)
+    AppSettings.setWideDockVisible(carContext, true)
     closeWideFabMenu(animate = false)
     navCardListener?.invoke()
     virtualApp.setSidebarVisible(true)
@@ -125,6 +130,12 @@ internal fun WideScreen.watchSidebarSize() {
     }
 }
 
+internal fun WideScreen.watchFabVisibility() {
+    lifecycleScope.launch {
+        snapshotFlow { AppSettings.wideHideFabWhenSidebar.value }.drop(1).collect { layoutWideFab() }
+    }
+}
+
 // I preferiti cambiati altrove (Impostazioni, ripristino, la stella): desktop e zoom si rileggono, e la home aperta si aggiorna
 internal fun WideScreen.watchFavorites() {
     lifecycleScope.launch {
@@ -189,9 +200,23 @@ internal fun WideScreen.performDockAction(action: SidebarAction) {
         SidebarAction.EXIT -> closeApp()
         SidebarAction.PAIR -> togglePair()
         SidebarAction.SWAP -> swapPages()
+        SidebarAction.MOVE_FAB -> enterMoveMode()
         // Le schede sono solo della Main: la Wide ha una pagina sola
         SidebarAction.TABS -> Unit
     }
+}
+
+internal fun WideScreen.enterMoveMode() {
+    AppSettings.setWideFabMoveMode(carContext, true)
+    layoutWideFab()
+    wakeWideFab()
+    CarToast.makeText(carContext, strings.getString(R.string.move_fab_hint), CarToast.LENGTH_SHORT).show()
+    val btn = wideFabButton ?: return
+    btn.animate().cancel()
+    btn.alpha = 1f
+    btn.animate().alpha(0.3f).setDuration(100L).withEndAction {
+        btn.animate().alpha(1f).setDuration(100L).start()
+    }.start()
 }
 
 /** La pagina aperta tra i preferiti (come la stella del tasto a ventaglio della Main), se non c'è già. */

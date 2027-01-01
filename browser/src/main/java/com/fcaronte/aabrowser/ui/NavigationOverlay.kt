@@ -149,6 +149,7 @@ fun NavigationOverlay(
             SidebarAction.EXIT -> onExit()
             SidebarAction.PAIR -> onPairPages()
             SidebarAction.SWAP -> onSwapPages?.invoke()
+            SidebarAction.MOVE_FAB -> onEnableDock()
         }
     }
 

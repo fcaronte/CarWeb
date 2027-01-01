@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.webkit.CookieManager
 import android.webkit.WebView
 import androidx.compose.runtime.State
@@ -109,6 +110,13 @@ object AppSettings {
     private val _wideReopenLastPage = mutableStateOf(false)
     val wideReopenLastPage: State<Boolean> = _wideReopenLastPage
 
+    private val _wideDockMode = mutableStateOf(true)
+    val wideDockMode: State<Boolean> = _wideDockMode
+    private val _wideDockVisible = mutableStateOf(true)
+    val wideDockVisible: State<Boolean> = _wideDockVisible
+    private val _wideHideFabWhenSidebar = mutableStateOf(false)
+    val wideHideFabWhenSidebar: State<Boolean> = _wideHideFabWhenSidebar
+
     // Dimensione del menu fisso della Wide, in percentuale: con schermi piccoli occupa troppo spazio
     val wideSidebarSizes = listOf(60, 70, 80, 90, 100, 115, 130)
     private val _wideSidebarSize = mutableStateOf(100)
@@ -133,6 +141,19 @@ object AppSettings {
     val fabPosition: State<String> = _fabPosition
     private val _fabLocation = mutableStateOf(FABLocation.BOTTOM_RIGHT)
     val fabLocation: State<FABLocation> = _fabLocation
+
+    // Stato FAB Wide: posizione, modalità spostamento e offset
+    private val _wideFabPosition = mutableStateOf("")
+    val wideFabPosition: State<String> = _wideFabPosition
+    private val _wideFabMoveMode = mutableStateOf(false)
+    val wideFabMoveMode: State<Boolean> = _wideFabMoveMode
+    private val _wideFabOffsetX = mutableFloatStateOf(0f)
+    val wideFabOffsetX: State<Float> = _wideFabOffsetX
+    private val _wideFabOffsetY = mutableFloatStateOf(0f)
+    val wideFabOffsetY: State<Float> = _wideFabOffsetY
+    // Timestamp d'ingresso, solo in memoria, per non interpretare il tap d'attivazione come OK del D-pad.
+    private val _wideFabMoveModeEnteredAt = mutableFloatStateOf(0f)
+    val wideFabMoveModeEnteredAt: State<Float> = _wideFabMoveModeEnteredAt
 
     private val _displayScale = mutableFloatStateOf(1.0f)
     val displayScale: State<Float> = _displayScale
@@ -413,6 +434,9 @@ object AppSettings {
         _preloadFavorites.value = prefs.getBoolean("preload_favorites", false)
         _preloadFavoritesCount.intValue = prefs.getInt("preload_favorites_count", 4)
         _wideReopenLastPage.value = prefs.getBoolean("reopen_last_page", false)
+        _wideDockMode.value = prefs.getBoolean("wide_dock_mode", true)
+        _wideDockVisible.value = prefs.getBoolean("wide_dock_visible", true)
+        _wideHideFabWhenSidebar.value = prefs.getBoolean("wide_hide_fab_when_sidebar", false)
         _wideSidebarSize.value = prefs.getInt("wide_sidebar_size", 100).takeIf { it in wideSidebarSizes } ?: 100
         _wideSidebarForceColor.value = prefs.getBoolean("wide_sidebar_force_color", false)
         _wideSidebarDark.value = prefs.getBoolean("wide_sidebar_dark", true)
@@ -438,6 +462,23 @@ object AppSettings {
             prefs.getString("fab_location", FABLocation.BOTTOM_RIGHT.name)
                 ?: FABLocation.BOTTOM_RIGHT.name
         )
+        _wideFabPosition.value = prefs.getString("wide_fab_position", "") ?: ""
+        // Move mode e tap singolo/doppio sono temporanei. Non lasciare il D-pad aperto dopo un riavvio.
+        _wideFabMoveMode.value = false
+        _wideFabOffsetX.value = prefs.getFloat("wide_fab_offset_x", 0f)
+        _wideFabOffsetY.value = prefs.getFloat("wide_fab_offset_y", 0f)
+        // Rimuovi eventuali chiavi temporanee delle build di prova precedenti.
+        prefs.edit { remove("wide_fab_move_mode"); remove("wide_fab_last_tap_time"); remove("wide_fab_move_mode_entered_at") }
+
+        // Applica offset salvati se presenti (risoluzione salvata è indicativa, user potrebbe aver cambiato schermo)
+        val savedPos = _wideFabPosition.value
+        if (savedPos.isNotEmpty()) {
+            val parts = savedPos.split('|')
+            if (parts.size >= 4) {
+                _wideFabOffsetX.value = parts[2].toFloat()
+                _wideFabOffsetY.value = parts[3].toFloat()
+            }
+        }
         _displayScale.floatValue = prefs.getFloat("display_scale", 1.0f)
         // 2.8: la modalità desktop generale non c'è più (ogni sito ha la sua scelta, il preferito anche lo zoom). Chi l'aveva
         // accesa la ritrova come scelta dei suoi preferiti: prima valeva per tutti i siti senza una scelta propria
@@ -998,6 +1039,24 @@ object AppSettings {
         saveBoolean(context, "reopen_last_page", enabled)
     }
 
+    fun setWideDockMode(context: Context, enabled: Boolean) {
+        if (_wideDockMode.value == enabled) return
+        _wideDockMode.value = enabled
+        saveBoolean(context, "wide_dock_mode", enabled)
+    }
+
+    fun setWideDockVisible(context: Context, visible: Boolean) {
+        if (_wideDockVisible.value == visible) return
+        _wideDockVisible.value = visible
+        saveBoolean(context, "wide_dock_visible", visible)
+    }
+
+    fun setWideHideFabWhenSidebar(context: Context, enabled: Boolean) {
+        if (_wideHideFabWhenSidebar.value == enabled) return
+        _wideHideFabWhenSidebar.value = enabled
+        saveBoolean(context, "wide_hide_fab_when_sidebar", enabled)
+    }
+
     fun setMainDock(context: Context, enabled: Boolean) {
         _mainDock.value = enabled
         saveBoolean(context, "main_dock", enabled)
@@ -1078,6 +1137,27 @@ object AppSettings {
         if (_fabPosition.value == value) return
         _fabPosition.value = value
         saveString(context, "fab_position", value)
+    }
+
+    fun setWideFabPosition(context: Context, value: String) {
+        if (_wideFabPosition.value == value) return
+        _wideFabPosition.value = value
+        saveString(context, "wide_fab_position", value)
+    }
+
+    fun setWideFabMoveMode(context: Context, mode: Boolean) {
+        if (_wideFabMoveMode.value == mode) return
+        _wideFabMoveMode.value = mode
+        // Modalità temporanea per questa sessione: non salvare, altrimenti il D-pad può restare aperto al prossimo avvio.
+        if (mode) _wideFabMoveModeEnteredAt.value = SystemClock.uptimeMillis().toFloat()
+    }
+
+    fun setWideFabOffset(context: Context, offsetX: Float, offsetY: Float) {
+        if (_wideFabOffsetX.value == offsetX && _wideFabOffsetY.value == offsetY) return
+        _wideFabOffsetX.value = offsetX
+        _wideFabOffsetY.value = offsetY
+        saveFloat(context, "wide_fab_offset_x", offsetX)
+        saveFloat(context, "wide_fab_offset_y", offsetY)
     }
 
     fun setWideLastWasHome(context: Context, home: Boolean) {
