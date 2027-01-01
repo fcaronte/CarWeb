@@ -1045,6 +1045,8 @@
     <string name="nav_card_where_default">CarWebWide e modo direto (não o CarWeb dentro do Android Auto, que já tem o seu cartão)</string>
     <string name="nav_card_where_everywhere">Em todo o lado, também o CarWeb dentro do Android Auto</string>
     <string name="nav_card_where_wide">Só o CarWebWide</string>
+    <string name="nav_card_position_label">Posição do cartão de curva</string>
+    <string name="nav_card_position_desc">Escolha onde mostrar o cartão da próxima curva no ecrã do carro.</string>
     <string name="saver_on_cockpit_label">Também no painel de instrumentos</string>
     <string name="saver_on_cockpit_desc">Se o carro tiver painel de instrumentos (cockpit) e o modo passageiro estiver ativo, a proteção de ecrã também aparece lá. Só para passageiros: o condutor não deve usá-la.</string>
     <string name="direct_usb_connecting">A procurar a ligação USB…</string>

@@ -438,6 +438,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
     internal var visibleArea: Rect? = null
     internal var stableArea: Rect? = null
+    internal var navCardArea = Rect(0, 0, surfaceWidth, surfaceHeight)
 
     // Margine in alto e in basso che Android Auto tiene di solito in ogni disposizione (superficie e bordi laterali della
     // visible area): la fascia dei suoi tasti. Quello che toglie in più, come la chiamata in corso, si riconosce da qui
@@ -920,6 +921,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     internal fun applyVisibleArea() {
         layoutVisibleArea()
         applyPageFlags()
+        navCardListener?.invoke()
     }
 
     // Come la Wide è mostrata, detto alle pagine di CarWeb (home, Media...): la classe «wide-small» quando l'area è piccola sulla

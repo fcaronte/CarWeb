@@ -1052,6 +1052,8 @@
     <string name="nav_card_where_default">CarWebWide والوضع المباشر (وليس CarWeb داخل Android Auto الذي لديه بطاقته الخاصة)</string>
     <string name="nav_card_where_everywhere">في كل مكان، بما في ذلك CarWeb داخل Android Auto</string>
     <string name="nav_card_where_wide">CarWebWide فقط</string>
+    <string name="nav_card_position_label">موضع بطاقة الانعطاف</string>
+    <string name="nav_card_position_desc">اختر مكان ظهور بطاقة الانعطاف على شاشة السيارة.</string>
     <string name="saver_on_cockpit_label">على لوحة العدادات أيضًا</string>
     <string name="saver_on_cockpit_desc">إذا كان في السيارة شاشة لوحة عدادات (كوكبيت) وكان وضع الراكب مفعّلًا، تظهر شاشة التوقف هناك أيضًا. للركاب فقط: يجب ألا يستخدمها السائق.</string>
     <string name="direct_usb_connecting">جارٍ البحث عن اتصال USB…</string>

@@ -15,6 +15,7 @@ import com.fcaronte.aabrowser.phone.MessageApps
 import com.fcaronte.aabrowser.phone.MessageListener
 import com.fcaronte.aabrowser.phone.MessageStore
 import com.fcaronte.aabrowser.phone.PhoneMessagesGate
+import com.fcaronte.aabrowser.phone.NavCard
 import com.fcaronte.aabrowser.BuildConfig
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.phone.PhoneApi
@@ -428,6 +429,9 @@ object SettingsApi {
         }
         pick("nav_card_where", { AppSettings.navCardWhere.value }) { c, v ->
             if (v in listOf("default", "everywhere", "wide")) { AppSettings.setNavCardWhere(c, v); true } else false
+        }
+        pick("nav_card_position", { AppSettings.navCardPosition.value }) { c, v ->
+            if (v in NavCard.Position.values().map { it.value }) { AppSettings.setNavCardPosition(c, v); true } else false
         }
         pick("direct_clock", { AppSettings.directClock.value }) { c, v ->
             if (v in listOf("off", "top_end", "top_start", "top_center", "bottom_center", "bottom_start", "bottom_end")) { AppSettings.setDirectClock(c, v); true } else false

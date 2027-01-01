@@ -12,7 +12,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.toColorInt
+import androidx.compose.ui.graphics.toArgb
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.ui.appColorScheme
 
 // Le schede e le sovrapposizioni che la Wide disegna sopra la pagina (popup dei campi, ascolto vocale, copertura in movimento,
 // codice QR, ricerca con la tastiera Bluetooth). Le costruisce la Presentation (createVirtualDisplayAndPresentation), che le
@@ -151,6 +153,7 @@ internal fun WideScreen.buildNavCard(ctx: Context, dp: Float): LinearLayout {
         setTextColor(Color.WHITE)
         setTypeface(typeface, android.graphics.Typeface.BOLD)
         maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.END
     }
     val street = TextView(ctx).apply {
         textSize = 16f
@@ -164,6 +167,16 @@ internal fun WideScreen.buildNavCard(ctx: Context, dp: Float): LinearLayout {
     card.addView(arrow, LinearLayout.LayoutParams((44 * dp).toInt(), (44 * dp).toInt()).apply { rightMargin = (12 * dp).toInt() })
     card.addView(texts)
     val update: () -> Unit = {
+        val colors = appColorScheme(ctx, carContext.isDarkMode)
+        card.background = GradientDrawable().apply {
+            setColor(colors.surfaceVariant.toArgb())
+            cornerRadius = 20 * dp
+            setStroke((dp).toInt().coerceAtLeast(1), colors.outlineVariant.toArgb())
+        }
+        distance.setTextColor(colors.onSurface.toArgb())
+        street.setTextColor(colors.onSurfaceVariant.toArgb())
+        arrow.setColorFilter(colors.onSurface.toArgb(), android.graphics.PorterDuff.Mode.SRC_IN)
+
         val now = com.fcaronte.aabrowser.phone.NavCard.info.value
         val show = com.fcaronte.aabrowser.phone.NavCard.visible(
             com.fcaronte.aabrowser.settings.AppSettings.navCard.value, com.fcaronte.aabrowser.settings.AppSettings.navCardWhere.value,
@@ -176,15 +189,35 @@ internal fun WideScreen.buildNavCard(ctx: Context, dp: Float): LinearLayout {
             street.visibility = if (now.street.isBlank()) View.GONE else View.VISIBLE
             arrow.visibility = if (now.arrow == null) View.GONE else View.VISIBLE
             now.arrow?.let { arrow.setImageBitmap(it) }
-            // Accanto alla sidebar, sotto la fascia dei tasti di Android Auto
+            val position = com.fcaronte.aabrowser.phone.NavCard.Position.from(
+                com.fcaronte.aabrowser.settings.AppSettings.navCardPosition.value
+            )
             (card.layoutParams as? FrameLayout.LayoutParams)?.let {
-                // Con la sidebar nascosta le tessere partono più a sinistra (screenshot dell'utente, 22/12/2026 18:34)
-                // In alto al centro (utente, 22/12/2026): così non finisce sotto la sidebar né la barra dell'app
-                it.leftMargin = 0
-                it.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                // Allineata alle tessere dei preferiti della home (utente, 22/12/2026, screenshot: ritoccata dopo la prova: 25 dp dopo la
-                // sidebar, 64 dp dall'alto nel riquadro della Wide, che comincia sotto la fascia dei tasti dell'host)
-                it.topMargin = (64 * dp).toInt()
+                val edge = (24 * dp).toInt()
+                val leftInset = navCardArea.left
+                val rightInset = surfaceWidth - navCardArea.right
+                val rightReservation = if (position.isTop) (96 * dp).toInt() else edge
+                val centerOffset = com.fcaronte.aabrowser.phone.NavCard.Position.centerOffset(leftInset, rightInset)
+                val horizontalMargins = when {
+                    position.isLeft -> (leftInset + edge) to (rightInset + edge)
+                    position.isRight -> (leftInset + edge) to (rightInset + rightReservation)
+                    centerOffset >= 0 -> centerOffset to 0
+                    else -> 0 to -centerOffset
+                }
+                it.gravity = position.gravity
+                it.leftMargin = horizontalMargins.first
+                it.rightMargin = horizontalMargins.second
+                it.topMargin = navCardArea.top + if (position.isTop) (64 * dp).toInt() else 0
+                it.bottomMargin = surfaceHeight - navCardArea.bottom +
+                    if (position.isTop) 0 else (64 * dp).toInt()
+                val arrowLayout = arrow.layoutParams as LinearLayout.LayoutParams
+                val horizontalSafeSpace = edge + if (position.isRight) rightReservation else edge
+                val maxTextWidth = (
+                    navCardArea.width() - horizontalSafeSpace - card.paddingLeft - card.paddingRight -
+                        arrowLayout.width - arrowLayout.rightMargin
+                    ).coerceAtLeast(1)
+                distance.maxWidth = maxTextWidth
+                street.maxWidth = minOf((360 * dp).toInt(), maxTextWidth)
                 card.layoutParams = it
             }
             card.visibility = View.VISIBLE
@@ -195,8 +228,7 @@ internal fun WideScreen.buildNavCard(ctx: Context, dp: Float): LinearLayout {
     navCardListener = update
     navCardReference = card
     com.fcaronte.aabrowser.phone.NavCard.listen(update)
-    // Al primo giro la scheda non è ancora nella schermata e non ha parametri di layout dove scrivere i margini: finiva nell'angolo in
-    // alto a sinistra fino al primo aggiornamento (prova dell'utente, 22/12/2026, all'avvio dell'emulatore). Li si applica quando viene aggiunta.
+    // Al primo giro la scheda non è ancora nella schermata e non ha parametri di layout dove scrivere i margini: li si applica quando viene aggiunta.
     card.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
         override fun onViewAttachedToWindow(v: View) { update() }
         override fun onViewDetachedFromWindow(v: View) {}

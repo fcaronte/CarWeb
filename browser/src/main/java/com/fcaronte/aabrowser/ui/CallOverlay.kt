@@ -26,8 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fcaronte.aabrowser.R
@@ -194,13 +196,39 @@ fun MessageBannerOverlay(context: Context, onOpen: () -> Unit, onRead: (String) 
 fun NavCardOverlay(modifier: Modifier = Modifier) {
     val now = com.fcaronte.aabrowser.phone.NavCard.info.value
     val mode = com.fcaronte.aabrowser.settings.AppSettings.navCard.value
+    val position = com.fcaronte.aabrowser.phone.NavCard.Position.from(
+        com.fcaronte.aabrowser.settings.AppSettings.navCardPosition.value
+    )
     val surface = if (com.fcaronte.aabrowser.direct.DirectState.active.value) com.fcaronte.aabrowser.phone.NavCard.DIRECT else com.fcaronte.aabrowser.phone.NavCard.MAIN
     val frontApp = com.fcaronte.aabrowser.smartphone.VirtualApps.packageOf(com.fcaronte.aabrowser.model.TabManager.activeTab?.url)
     if (!com.fcaronte.aabrowser.phone.NavCard.visible(mode, com.fcaronte.aabrowser.settings.AppSettings.navCardWhere.value, surface, now, frontApp) || now == null) return
-    // In alto al centro (utente, 22/12/2026: a sinistra finiva sotto il dock e la barra dell'app); se l'orologio sta lì, sotto di lui
-    val clockOnTop = com.fcaronte.aabrowser.direct.DirectState.active.value &&
-        com.fcaronte.aabrowser.settings.AppSettings.directClock.value == "top_center"
-    Box(modifier = modifier.padding(horizontal = 16.dp).padding(top = if (clockOnTop) 116.dp else 72.dp)) {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val alignment = when (position) {
+        com.fcaronte.aabrowser.phone.NavCard.Position.TOP_LEFT -> if (isRtl) Alignment.TopEnd else Alignment.TopStart
+        com.fcaronte.aabrowser.phone.NavCard.Position.TOP_CENTER -> Alignment.TopCenter
+        com.fcaronte.aabrowser.phone.NavCard.Position.TOP_RIGHT -> if (isRtl) Alignment.TopStart else Alignment.TopEnd
+        com.fcaronte.aabrowser.phone.NavCard.Position.BOTTOM_LEFT -> if (isRtl) Alignment.BottomEnd else Alignment.BottomStart
+        com.fcaronte.aabrowser.phone.NavCard.Position.BOTTOM_CENTER -> Alignment.BottomCenter
+        com.fcaronte.aabrowser.phone.NavCard.Position.BOTTOM_RIGHT -> if (isRtl) Alignment.BottomStart else Alignment.BottomEnd
+    }
+    val directClockPosition = if (com.fcaronte.aabrowser.direct.DirectState.active.value) {
+        when (com.fcaronte.aabrowser.settings.AppSettings.directClock.value) {
+            "top_start" -> if (isRtl) com.fcaronte.aabrowser.phone.NavCard.Position.TOP_RIGHT else com.fcaronte.aabrowser.phone.NavCard.Position.TOP_LEFT
+            "top_center" -> com.fcaronte.aabrowser.phone.NavCard.Position.TOP_CENTER
+            "top_end" -> if (isRtl) com.fcaronte.aabrowser.phone.NavCard.Position.TOP_LEFT else com.fcaronte.aabrowser.phone.NavCard.Position.TOP_RIGHT
+            "bottom_start" -> if (isRtl) com.fcaronte.aabrowser.phone.NavCard.Position.BOTTOM_RIGHT else com.fcaronte.aabrowser.phone.NavCard.Position.BOTTOM_LEFT
+            "bottom_center" -> com.fcaronte.aabrowser.phone.NavCard.Position.BOTTOM_CENTER
+            "bottom_end" -> if (isRtl) com.fcaronte.aabrowser.phone.NavCard.Position.BOTTOM_LEFT else com.fcaronte.aabrowser.phone.NavCard.Position.BOTTOM_RIGHT
+            else -> null
+        }
+    } else null
+    val edgePadding = if (position == directClockPosition) 116.dp else 72.dp
+    Box(
+        modifier = modifier.fillMaxSize()
+            .padding(horizontal = 24.dp)
+            .padding(top = if (position.isTop) edgePadding else 0.dp, bottom = if (position.isTop) 0.dp else edgePadding),
+        contentAlignment = alignment
+    ) {
         Row(
             modifier = Modifier
                 .widthIn(max = 640.dp)

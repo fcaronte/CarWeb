@@ -1055,6 +1055,8 @@
     <string name="nav_card_where_default">CarWebWide and direct mode (not CarWeb inside Android Auto, which already has its own card)</string>
     <string name="nav_card_where_everywhere">Everywhere, also CarWeb inside Android Auto</string>
     <string name="nav_card_where_wide">Only CarWebWide</string>
+    <string name="nav_card_position_label">Turn card position</string>
+    <string name="nav_card_position_desc">Choose where the turn card appears on the car screen.</string>
     <string name="saver_on_cockpit_label">Also on the instrument cluster</string>
     <string name="saver_on_cockpit_desc">If the car has an instrument cluster (cockpit) and Passenger mode is on, the screen saver also shows there. Only for passengers: the driver must not use it.</string>
     <string name="direct_usb_connecting">Looking for the USB connection…</string>

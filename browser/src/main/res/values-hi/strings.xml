@@ -1044,6 +1044,8 @@
     <string name="nav_card_where_default">CarWebWide और डायरेक्ट मोड (Android Auto के अंदर CarWeb नहीं, जिसमें पहले से अपना कार्ड है)</string>
     <string name="nav_card_where_everywhere">हर जगह, Android Auto के अंदर CarWeb में भी</string>
     <string name="nav_card_where_wide">केवल CarWebWide</string>
+    <string name="nav_card_position_label">मोड़ कार्ड की स्थिति</string>
+    <string name="nav_card_position_desc">कार की स्क्रीन पर अगले मोड़ का कार्ड कहाँ दिखे, चुनें।</string>
     <string name="saver_on_cockpit_label">इंस्ट्रूमेंट क्लस्टर पर भी</string>
     <string name="saver_on_cockpit_desc">अगर कार में इंस्ट्रूमेंट क्लस्टर (कॉकपिट) है और यात्री मोड चालू है, तो स्क्रीन सेवर वहाँ भी दिखता है। केवल यात्रियों के लिए: चालक इसका उपयोग न करें।</string>
     <string name="direct_usb_connecting">USB कनेक्शन खोजा जा रहा है…</string>

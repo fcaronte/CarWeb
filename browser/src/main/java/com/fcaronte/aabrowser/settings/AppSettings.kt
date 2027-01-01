@@ -18,6 +18,7 @@ import androidx.core.os.LocaleListCompat
 import com.fcaronte.aabrowser.CarService
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.model.FavoritesRepository
+import com.fcaronte.aabrowser.phone.NavCard
 import com.fcaronte.aabrowser.smartphone.VirtualSplit
 import com.fcaronte.aabrowser.utils.AppLog
 import com.fcaronte.aabrowser.input.BtInput
@@ -283,6 +284,8 @@ object AppSettings {
     // Dove: "default" (Wide e modalità diretta), "everywhere" (anche la Main con Android Auto), "wide" (solo la Wide)
     private val _navCardWhere = mutableStateOf("default")
     val navCardWhere: State<String> = _navCardWhere
+    private val _navCardPosition = mutableStateOf(NavCard.Position.TOP_CENTER.value)
+    val navCardPosition: State<String> = _navCardPosition
     private val _directClock = mutableStateOf("top_end")
     val directClock: State<String> = _directClock
 
@@ -536,6 +539,7 @@ object AppSettings {
         _directClock.value = prefs.getString("direct_clock", "top_end") ?: "top_end"
         _navCard.value = (prefs.getString("nav_card", "near") ?: "near").let { if (it == "auto") "near" else it }
         _navCardWhere.value = prefs.getString("nav_card_where", "default") ?: "default"
+        _navCardPosition.value = NavCard.Position.from(prefs.getString("nav_card_position", null)).value
         _directResolution.value = prefs.getString("direct_resolution", "auto") ?: "auto"
         _directFpsLimit.value = prefs.getString("direct_fps_limit", "auto") ?: "auto"
         _phoneInAndroidAuto.value = prefs.getBoolean("phone_in_android_auto", false)
@@ -885,6 +889,13 @@ object AppSettings {
         _navCard.value = value
         saveString(context, "nav_card", value)
         com.fcaronte.aabrowser.phone.NavCard.changed()
+    }
+
+    fun setNavCardPosition(context: Context, value: String) {
+        val position = NavCard.Position.from(value).value
+        _navCardPosition.value = position
+        saveString(context, "nav_card_position", position)
+        NavCard.changed()
     }
 
     fun setDirectClock(context: Context, value: String) {

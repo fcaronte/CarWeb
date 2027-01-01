@@ -1045,6 +1045,8 @@
     <string name="nav_card_where_default">CarWebWide et mode direct (pas CarWeb dans Android Auto, qui a déjà sa propre carte)</string>
     <string name="nav_card_where_everywhere">Partout, y compris CarWeb dans Android Auto</string>
     <string name="nav_card_where_wide">Seulement CarWebWide</string>
+    <string name="nav_card_position_label">Position de la carte de virage</string>
+    <string name="nav_card_position_desc">Choisissez où afficher la carte du prochain virage sur l’écran de la voiture.</string>
     <string name="saver_on_cockpit_label">Aussi sur le combiné d’instruments</string>
     <string name="saver_on_cockpit_desc">Si la voiture a un combiné d’instruments (cockpit) et que le mode passager est activé, l’économiseur d’écran s’y affiche aussi. Réservé aux passagers : le conducteur ne doit pas l’utiliser.</string>
     <string name="direct_usb_connecting">Recherche de la connexion USB…</string>

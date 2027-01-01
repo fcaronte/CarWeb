@@ -1044,6 +1044,8 @@
     <string name="nav_card_where_default">CarWebWide és közvetlen mód (nem a CarWeb az Android Autóban, amelynek már van saját kártyája)</string>
     <string name="nav_card_where_everywhere">Mindenhol, az Android Autós CarWebben is</string>
     <string name="nav_card_where_wide">Csak a CarWebWide</string>
+    <string name="nav_card_position_label">A kanyarkártya helye</string>
+    <string name="nav_card_position_desc">Válaszd ki, hol jelenjen meg a következő kanyar kártyája az autó képernyőjén.</string>
     <string name="saver_on_cockpit_label">A műszerfalon is</string>
     <string name="saver_on_cockpit_desc">Ha az autónak van műszerfal-kijelzője (cockpit), és az utas mód be van kapcsolva, a képernyővédő ott is megjelenik. Csak utasoknak: a vezető ne használja.</string>
     <string name="direct_usb_connecting">USB-kapcsolat keresése…</string>

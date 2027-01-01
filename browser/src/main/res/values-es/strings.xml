@@ -1045,6 +1045,8 @@
     <string name="nav_card_where_default">CarWebWide y modo directo (no CarWeb dentro de Android Auto, que ya tiene su propia tarjeta)</string>
     <string name="nav_card_where_everywhere">En todas partes, también CarWeb dentro de Android Auto</string>
     <string name="nav_card_where_wide">Solo CarWebWide</string>
+    <string name="nav_card_position_label">Posición de la tarjeta de giro</string>
+    <string name="nav_card_position_desc">Elige dónde aparece la tarjeta del próximo giro en la pantalla del coche.</string>
     <string name="saver_on_cockpit_label">También en el cuadro de instrumentos</string>
     <string name="saver_on_cockpit_desc">Si el coche tiene cuadro de instrumentos (cockpit) y el modo pasajero está activo, el salvapantallas también aparece allí. Solo para pasajeros: el conductor no debe usarlo.</string>
     <string name="direct_usb_connecting">Buscando la conexión USB…</string>

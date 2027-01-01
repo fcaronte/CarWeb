@@ -106,8 +106,12 @@ class CockpitWebHost(
     private var navDistance: android.widget.TextView? = null
     private var navStreet: android.widget.TextView? = null
     private var navShown = false
+    private var navCardWidthPx = 0
+    private var navCardHeightPx = 0
 
     private fun buildNavCard(ctx: Context, width: Int, height: Int): android.widget.LinearLayout {
+        navCardWidthPx = width
+        navCardHeightPx = height
         val h = height.toFloat()
         val card = android.widget.LinearLayout(ctx).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
@@ -154,6 +158,15 @@ class CockpitWebHost(
     /** La scheda della svolta si vede solo a riposo (nessun video mandato) e con una navigazione in corso. */
     private fun updateNavCard() {
         val card = navCard ?: return
+        (card.layoutParams as? FrameLayout.LayoutParams)?.let {
+            it.gravity = android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL
+            val verticalMargin = (navCardHeightPx * 0.05f).toInt()
+            it.leftMargin = 0
+            it.rightMargin = 0
+            it.topMargin = verticalMargin
+            it.bottomMargin = 0
+            card.layoutParams = it
+        }
         val now = com.fcaronte.aabrowser.phone.NavCard.info.value
         val show = showNavigation && CockpitSource.url == null && now != null
         if (show && now != null) {
@@ -222,8 +235,7 @@ class CockpitWebHost(
                 if (showNavigation) {
                     val card = buildNavCard(this.context, width, height)
                     navCard = card
-                    // In alto al centro, piccola, come il titolo di un brano (utente, 23/12/2026: la prima versione era gigante)
-                    frame.addView(card, FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply {
+                    frame.addView(card, FrameLayout.LayoutParams(-2, -2, com.fcaronte.aabrowser.phone.NavCard.Position.TOP_CENTER.gravity).apply {
                         topMargin = (height * 0.05f).toInt()
                     })
                 }

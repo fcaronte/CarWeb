@@ -1048,6 +1048,8 @@
     <string name="nav_card_where_default">CarWebWide и прямой режим (не CarWeb внутри Android Auto, где уже есть своя карточка)</string>
     <string name="nav_card_where_everywhere">Везде, в том числе CarWeb внутри Android Auto</string>
     <string name="nav_card_where_wide">Только CarWebWide</string>
+    <string name="nav_card_position_label">Положение карточки поворота</string>
+    <string name="nav_card_position_desc">Выберите, где показывать карточку следующего поворота на экране автомобиля.</string>
     <string name="saver_on_cockpit_label">Также на приборной панели</string>
     <string name="saver_on_cockpit_desc">Если в машине есть экран приборной панели (cockpit) и включён режим пассажира, заставка показывается и там. Только для пассажиров: водитель не должен этим пользоваться.</string>
     <string name="direct_usb_connecting">Ищу USB-подключение…</string>

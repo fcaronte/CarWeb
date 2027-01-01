@@ -39,6 +39,7 @@ internal fun WideScreen.applySidebarColors() {
     applyWideFabColors()
     virtualApp.setColors(colors)
     otherApp.setColors(colors)
+    navCardListener?.invoke()
 }
 
 /** Android Auto passa da chiaro a scuro: la sidebar cambia colore e la home, che ha il tema scritto nella pagina, si ricarica. */

@@ -1003,6 +1003,8 @@
     <string name="nav_card_where_default">CarWebWide e modalità diretta (non CarWeb dentro Android Auto, che ha già la sua scheda)</string>
     <string name="nav_card_where_everywhere">Ovunque, anche CarWeb dentro Android Auto</string>
     <string name="nav_card_where_wide">Solo CarWebWide</string>
+    <string name="nav_card_position_label">Posizione delle indicazioni di svolta</string>
+    <string name="nav_card_position_desc">Scegli dove mostrare la scheda della prossima svolta sullo schermo dell’auto.</string>
     <string name="saver_on_cockpit_label">Anche sul quadro strumenti</string>
     <string name="saver_on_cockpit_desc">Se l’auto ha un quadro strumenti (cockpit) e la modalità passeggero è accesa, il salvaschermo compare anche lì. Solo per i passeggeri: il conducente non deve usarlo.</string>
     <string name="direct_usb_connecting">Cerco il collegamento USB…</string>

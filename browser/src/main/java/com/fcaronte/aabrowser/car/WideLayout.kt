@@ -360,6 +360,12 @@ internal fun WideScreen.layoutVisibleArea() {
     lp.topMargin = 0
     // La parte bassa che l'host usa per altro (layout verticale di Android Auto): la pagina finisce dove inizia
     lp.bottomMargin = bottomPanelPx()
+    navCardArea.set(
+        lp.leftMargin,
+        lp.topMargin,
+        (surfaceWidth - lp.rightMargin).coerceAtLeast(lp.leftMargin),
+        (surfaceHeight - lp.bottomMargin).coerceAtLeast(lp.topMargin)
+    )
     wv.layoutParams = lp
     wv.requestLayout()
     // La pagina sa quanto il tasto di Android Auto le copre a sinistra e si scosta (utente, 16/12/2026)

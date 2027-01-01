@@ -1044,6 +1044,8 @@
     <string name="nav_card_where_default">CarWebWide und Direktmodus (nicht CarWeb in Android Auto, das schon eine eigene Karte hat)</string>
     <string name="nav_card_where_everywhere">Überall, auch CarWeb in Android Auto</string>
     <string name="nav_card_where_wide">Nur CarWebWide</string>
+    <string name="nav_card_position_label">Position der Abbiegekarte</string>
+    <string name="nav_card_position_desc">Wähle, wo die Karte für die nächste Abbiegung auf dem Autobildschirm erscheint.</string>
     <string name="saver_on_cockpit_label">Auch im Kombiinstrument</string>
     <string name="saver_on_cockpit_desc">Hat das Auto ein Kombiinstrument (Cockpit) und ist der Beifahrermodus an, erscheint der Bildschirmschoner auch dort. Nur für Beifahrer: Fahrer dürfen ihn nicht nutzen.</string>
     <string name="direct_usb_connecting">Suche die USB-Verbindung…</string>

@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.service.notification.StatusBarNotification
+import android.view.Gravity
 import androidx.compose.runtime.mutableStateOf
 import com.fcaronte.aabrowser.direct.DirectState
 
@@ -17,6 +18,28 @@ import com.fcaronte.aabrowser.direct.DirectState
  */
 object NavCard {
     class Info(val distance: String, val street: String, val arrow: Bitmap?, val meters: Int?, val pkg: String = "", val instruction: String = "")
+
+    enum class Position(
+        val value: String,
+        val gravity: Int,
+        val isTop: Boolean,
+        val isLeft: Boolean,
+        val isRight: Boolean
+    ) {
+        TOP_LEFT("top_left", Gravity.TOP or Gravity.LEFT, true, true, false),
+        TOP_CENTER("top_center", Gravity.TOP or Gravity.CENTER_HORIZONTAL, true, false, false),
+        TOP_RIGHT("top_right", Gravity.TOP or Gravity.RIGHT, true, false, true),
+        BOTTOM_LEFT("bottom_left", Gravity.BOTTOM or Gravity.LEFT, false, true, false),
+        BOTTOM_CENTER("bottom_center", Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, false, false, false),
+        BOTTOM_RIGHT("bottom_right", Gravity.BOTTOM or Gravity.RIGHT, false, false, true);
+
+        companion object {
+            fun from(value: String?): Position = values().firstOrNull { it.value == value } ?: TOP_CENTER
+
+            /** FrameLayout applies the difference of center margins as a full offset, so viewport insets need halving. */
+            fun centerOffset(leftInset: Int, rightInset: Int): Int = (leftInset - rightInset) / 2
+        }
+    }
 
     val info = mutableStateOf<Info?>(null)
     private var key: String? = null

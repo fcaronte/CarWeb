@@ -681,6 +681,18 @@ internal object SettingsSchema {
                         ),
                         showIf = listOf(Cond("nav_card", ne = "off")),
                     ),
+                    Choice(
+                        "nav_card_position", R.string.nav_card_position_label, R.string.nav_card_position_desc,
+                        options = listOf(
+                            Option("top_left", R.string.direct_clock_top_start),
+                            Option("top_center", R.string.direct_clock_top_center),
+                            Option("top_right", R.string.direct_clock_top_end),
+                            Option("bottom_left", R.string.direct_clock_bottom_start),
+                            Option("bottom_center", R.string.direct_clock_bottom_center),
+                            Option("bottom_right", R.string.direct_clock_bottom_end),
+                        ),
+                        showIf = listOf(Cond("nav_card", ne = "off")),
+                    ),
                     Switch("phone_in_android_auto", R.string.phone_in_aa_label, R.string.phone_in_aa_desc),
                     Switch(
                         "phone_aa_alerts", R.string.phone_alerts_label, R.string.phone_alerts_desc,

@@ -1043,6 +1043,8 @@
     <string name="nav_card_where_default">CarWebWide 和直连模式（不含 Android Auto 内的 CarWeb，它已有自己的卡片）</string>
     <string name="nav_card_where_everywhere">所有位置，包括 Android Auto 内的 CarWeb</string>
     <string name="nav_card_where_wide">仅 CarWebWide</string>
+    <string name="nav_card_position_label">转弯提示卡位置</string>
+    <string name="nav_card_position_desc">选择在车载屏幕上的哪个位置显示下一转弯提示卡。</string>
     <string name="saver_on_cockpit_label">也在仪表盘上显示</string>
     <string name="saver_on_cockpit_desc">如果汽车有仪表盘屏幕（cockpit）且乘客模式已开启，屏保也会显示在那里。仅供乘客使用：驾驶员不得使用。</string>
     <string name="direct_usb_connecting">正在查找 USB 连接…</string>
