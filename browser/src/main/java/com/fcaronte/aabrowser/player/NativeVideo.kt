@@ -346,8 +346,8 @@ internal class NativeVideo private constructor(
                 marginEnd = dp(12)
             })
         }
-        if (onStep != null) addCenter(button("⏮") { onStep.invoke(-1) })
-        val playPause = button(if (player?.isPlaying == false) "▶" else "⏸") {}
+        if (onStep != null) addCenter(button("⏮\uFE0E") { onStep.invoke(-1) })
+        val playPause = button(if (player?.isPlaying == false) "▶\uFE0E" else "❚❚") {}
         playPause.setOnClickListener {
             player?.let { if (it.isPlaying) it.pause() else it.play() }
             ui.removeCallbacks(hideBar)
@@ -355,11 +355,11 @@ internal class NativeVideo private constructor(
         }
         player?.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                playPause.text = if (isPlaying) "⏸" else "▶"
+                playPause.text = if (isPlaying) "❚❚" else "▶\uFE0E"
             }
         })
         addCenter(playPause)
-        if (onStep != null) addCenter(button("⏭") { onStep.invoke(1) })
+        if (onStep != null) addCenter(button("⏭\uFE0E") { onStep.invoke(1) })
         centerBar = center
         val modes = listOf(
             AspectRatioFrameLayout.RESIZE_MODE_FIT to R.string.video_fit,
