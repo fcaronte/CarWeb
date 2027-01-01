@@ -290,10 +290,20 @@ internal class NativeVideo private constructor(
         }
         add(button("✕") { finish("closed") })
         if (sidebar != null) add(button("☰") { sidebar.invoke() })
-        if (onStep != null) {
-            add(button("⏮") { onStep.invoke(-1) })
-            add(button("⏭") { onStep.invoke(1) })
+        if (onStep != null) add(button("⏮") { onStep.invoke(-1) })
+        val playPause = button(if (player?.isPlaying == false) "▶" else "⏸") {}
+        playPause.setOnClickListener {
+            player?.let { if (it.isPlaying) it.pause() else it.play() }
+            ui.removeCallbacks(hideBar)
+            ui.postDelayed(hideBar, BAR_MS)
         }
+        player?.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                playPause.text = if (isPlaying) "⏸" else "▶"
+            }
+        })
+        add(playPause)
+        if (onStep != null) add(button("⏭") { onStep.invoke(1) })
         val modes = listOf(
             AspectRatioFrameLayout.RESIZE_MODE_FIT to R.string.video_fit,
             AspectRatioFrameLayout.RESIZE_MODE_ZOOM to R.string.video_fill,
