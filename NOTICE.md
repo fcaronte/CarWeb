@@ -8,6 +8,10 @@ CarWeb è distribuito con la GPL-3.0-or-later (vedi `LICENSE`). Contiene codice 
   USB, controlli dei certificati).
 - **aasdk** (https://github.com/opencardev/aasdk, GPL-3.0-or-later): le definizioni dei messaggi in `aap/src/main/proto/`
   (vedi `aap/src/main/proto/NOTICE.md`).
+- **NewPipeExtractor** (https://github.com/TeamNewPipe/NewPipeExtractor, GPL-3.0-or-later): libreria, usata com'è come
+  dipendenza (`gradle/libs.versions.toml`), che ricava i flussi dei video per YouTube nell'ExoPlayer (beta). Copyright dei
+  suoi autori (Team NewPipe).
+- **Media3 / ExoPlayer** (https://github.com/androidx/media, Apache 2.0): motore di riproduzione nativo per la TV e YouTube.
 - **Shizuku API**, **hls.js**, **mpegts.js**, **zxing**, **Coil** e altre librerie (Apache 2.0 e simili): le loro licenze sono
   nelle cartelle `browser/src/main/assets/player/lib/` e nelle dipendenze indicate in `gradle/libs.versions.toml`.
 
