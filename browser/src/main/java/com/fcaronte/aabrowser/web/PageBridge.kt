@@ -50,6 +50,9 @@ internal abstract class PageBridge {
     /** Runs [block] on the thread of the page's view: the Main's tabs post it, the Wide is already there. */
     protected open fun onViewThread(block: () -> Unit) = block()
 
+    /** true for a page of the Wide, false for a Main tab (decides where the automatic fullscreen applies). */
+    protected open fun isWidePage(): Boolean = false
+
     /** Fullscreen-only sidebar controls: Wide overrides these, Main keeps them unavailable. */
     protected open fun fullscreenSidebarModeAvailable(): Boolean = false
     protected open fun toggleFullscreenSidebarImpl(): Boolean = false
@@ -175,6 +178,11 @@ internal abstract class PageBridge {
             mediaSession?.setPlaybackCapabilities(canSeek, canSkipNext, canSkipPrevious)
         }
     }
+
+    /** Read by the page at every playback, so the setting also works on pages opened before it was changed. */
+    @JavascriptInterface
+    @Suppress("unused")
+    fun autoFullscreenAllowed(): Boolean = AutoFullscreen.applies(isWidePage())
 
     @JavascriptInterface
     @Suppress("unused")

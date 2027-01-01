@@ -9,8 +9,18 @@
     const host = String(root.location && root.location.hostname || '').toLowerCase();
     const isCarWebMedia = host === 'player.local';
 
+    function log(text) {
+        try { console.log('AABrowser AutoFullscreen: ' + text); } catch (_) {}
+    }
+
+    // The app decides at every video (the setting can change while the page is open); mode is the fallback
     function enabled() {
-        return mode === 'both' || (mode === 'web' && !isCarWebMedia) || (mode === 'media' && isCarWebMedia);
+        try {
+            if (root.AndroidBridge && typeof root.AndroidBridge.autoFullscreenAllowed === 'function') {
+                return !!root.AndroidBridge.autoFullscreenAllowed();
+            }
+        } catch (_) {}
+        return mode === 'both';
     }
 
     function targetFor(video) {
@@ -81,8 +91,12 @@
     }
 
     function enter(video) {
-        if (!enabled() || !hasUserActivation() || !video || root.document.fullscreenElement ||
-            root.__aabFullscreenUserExit) return;
+        if (!video || root.document.fullscreenElement) return;
+        const allowed = enabled();
+        const activated = hasUserActivation();
+        log('video started: allowed=' + allowed + ' activation=' + activated + ' userExit=' + !!root.__aabFullscreenUserExit +
+            ' frame=' + (root === root.top ? 'top' : 'sub'));
+        if (!allowed || !activated || root.__aabFullscreenUserExit) return;
         if (isYouTube()) {
             // Fullscreen on the bare player skips YouTube's own fullscreen state, which leaves its controls hidden:
             // only its own button is used, retried while the button is not ready yet
@@ -149,9 +163,7 @@
         }, true);
     }
 
-    if (enabled()) {
-        installGestureMarker();
-        installPlayHook();
-        installPlayingListener();
-    }
+    installGestureMarker();
+    installPlayHook();
+    installPlayingListener();
 })(window);

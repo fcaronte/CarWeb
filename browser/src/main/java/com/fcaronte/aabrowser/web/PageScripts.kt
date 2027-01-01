@@ -33,9 +33,8 @@ internal fun WebView.addCommonPageScripts(context: Context, wide: Boolean = fals
     // Video dei siti a schermo intero: Adatta, Riempi o Allunga (VideoFit)
     add(VideoFit.script(context))
     // Schermo intero automatico: vale solo per un avvio video dentro un gesto dell'utente.
-    if (AutoFullscreen.applies(wide)) {
-        add(AutoFullscreen.script(context, wide))
-    }
+    // Sempre aggiunto: se vale lo decide la pagina a ogni video (AndroidBridge.autoFullscreenAllowed)
+    add(AutoFullscreen.script(context))
     // Elemento a schermo intero (player di YouTube, video): ci si rientra al ritorno dal background
     add(FullscreenScripts.getFullscreenMemoryScript())
     // WhatsApp Web e Telegram Web: i suoni dei messaggi restano muti (ChatSounds)

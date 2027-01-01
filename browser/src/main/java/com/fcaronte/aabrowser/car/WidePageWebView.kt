@@ -141,6 +141,7 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             override fun openLinkTab(url: String) = loadInPage(url)
             override fun openPopupWindow(url: String) = loadInPage(url)
 
+            override fun isWidePage(): Boolean = true
             override fun fullscreenSidebarModeAvailable(): Boolean = dockMode
 
             override fun toggleFullscreenSidebarImpl(): Boolean {
@@ -214,6 +215,7 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
                 android.util.Log.i("AdBlockJs", msg.take(300))
             }
             // La TV dal vivo che continua muta: cosa decide la pagina (solo stati, mai indirizzi)
+            if (msg.startsWith("AABrowser AutoFullscreen:")) android.util.Log.i("AutoFullscreen", msg.take(200))
             if (msg.startsWith("AABrowser TV:")) android.util.Log.i("TvSilent", msg.take(200))
             return super.onConsoleMessage(consoleMessage)
         }

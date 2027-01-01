@@ -67,6 +67,7 @@ internal class BrowserBridge(
     override fun onViewThread(block: () -> Unit) {
         webView.post(block)
     }
+    override fun isWidePage(): Boolean = false
     override fun fullscreenSidebarModeAvailable(): Boolean = mainDockMode()
     override fun toggleFullscreenSidebarImpl(): Boolean {
         if (!mainDockMode()) return false
