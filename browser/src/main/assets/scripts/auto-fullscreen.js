@@ -60,11 +60,12 @@
     function enterYouTubeFullscreen() {
         if (!isYouTube()) return false;
         const button = root.document.querySelector(
-            '.ytp-fullscreen-button, [data-title-no-tooltip="Fullscreen"], ' +
+            '.ytp-fullscreen-button, button.fullscreen-icon, [data-title-no-tooltip="Fullscreen"], ' +
             '[aria-label="Fullscreen"], [aria-label="Schermo intero"]'
         );
         if (!button || button.disabled || button.getAttribute('aria-hidden') === 'true') return false;
         try {
+            root.__aabFsRequestAt = Date.now();
             button.click();
             const player = button.closest && button.closest('.html5-video-player');
             if (player) {
@@ -90,6 +91,16 @@
         }
     }
 
+    function requestOn(target) {
+        const request = target && (target.requestFullscreen || target.webkitRequestFullscreen);
+        if (!request) return;
+        root.__aabFsRequestAt = Date.now();
+        try {
+            const result = request.call(target);
+            if (result && result.catch) result.catch(function () {});
+        } catch (_) {}
+    }
+
     function enter(video) {
         if (!video || root.document.fullscreenElement) return;
         const allowed = enabled();
@@ -97,17 +108,29 @@
         log('video started: allowed=' + allowed + ' activation=' + activated + ' userExit=' + !!root.__aabFullscreenUserExit +
             ' frame=' + (root === root.top ? 'top' : 'sub'));
         if (!allowed || !activated || root.__aabFullscreenUserExit) return;
+        // play() and the playing event both land here for one start; YouTube's button toggles, so it is pressed once
+        if (Date.now() - (root.__aabFsRequestAt || 0) < 2500) return;
         if (isYouTube()) {
-            // Fullscreen on the bare player skips YouTube's own fullscreen state, which leaves its controls hidden:
-            // only its own button is used, retried while the button is not ready yet
-            if (enterYouTubeFullscreen()) return;
+            // YouTube's own button keeps its fullscreen state (and controls) right; retried while it is not ready yet
+            const found = enterYouTubeFullscreen();
+            log('youtube button ' + (found ? 'clicked' : 'not found'));
+            if (found) return;
             [250, 700, 1500].forEach(function (delay) {
                 root.setTimeout(function () {
-                    if (!root.document.fullscreenElement && !root.__aabFullscreenUserExit) enterYouTubeFullscreen();
+                    if (root.document.fullscreenElement || root.__aabFullscreenUserExit ||
+                        Date.now() - (root.__aabFsRequestAt || 0) < 2500) return;
+                    if (enterYouTubeFullscreen()) log('youtube button clicked later');
                 }, delay);
             });
+            // No usable button: the player container, as for any other site
+            root.setTimeout(function () {
+                if (root.document.fullscreenElement || Date.now() - (root.__aabFsRequestAt || 0) < 2500) return;
+                log('youtube fallback to player fullscreen');
+                requestOn(targetFor(video));
+            }, 1800);
             return;
         }
+        root.__aabFsRequestAt = Date.now();
         const target = targetFor(video);
         const request = target && (target.requestFullscreen || target.webkitRequestFullscreen);
         if (!request) return;
