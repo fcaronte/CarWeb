@@ -43,15 +43,15 @@ import java.nio.ByteBuffer
 
 /** I canali IPTV per l'ExoPlayer: l'indirizzo vero e gli header restano in Kotlin, alla pagina arriva solo un numero. */
 internal object NativeChannels {
-    private class Entry(val url: String, val headers: Map<String, String>, val kind: String, val name: String)
+    private class Entry(val url: String, val headers: Map<String, String>, val kind: String, val name: String, val logo: String?)
 
     private val entries = LinkedHashMap<Int, Entry>()
     private var next = 0
 
     @Synchronized
-    fun register(url: String, headers: Map<String, String>, kind: String, name: String = ""): Int {
+    fun register(url: String, headers: Map<String, String>, kind: String, name: String = "", logo: String? = null): Int {
         val id = ++next
-        entries[id] = Entry(url, headers, kind, name)
+        entries[id] = Entry(url, headers, kind, name, logo)
         if (entries.size > 64) entries.remove(entries.keys.first())
         return id
     }
@@ -61,6 +61,9 @@ internal object NativeChannels {
 
     @Synchronized
     fun name(id: Int): String = entries[id]?.name.orEmpty()
+
+    @Synchronized
+    fun logo(id: Int): String? = entries[id]?.logo
 
     @Synchronized
     fun kind(id: Int): String = entries[id]?.kind.orEmpty()
@@ -144,6 +147,7 @@ internal class NativeVideo private constructor(
     val videoId: String?,
     private val media: MediaSessionManager? = null,
     private var mediaTitle: String? = null,
+    private var mediaArt: String? = null,
 ) : MediaSessionManager.Remote {
     private val context: Context = host.context
     private val ui = Handler(Looper.getMainLooper())
@@ -245,7 +249,7 @@ internal class NativeVideo private constructor(
         media?.attachRemote(
             this, mediaTitle, videoId != null, onStep != null, mediaDuration,
             if (bufferingShown) context.getString(R.string.player_loading) else null,
-            videoId?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" }
+            videoId?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" } ?: mediaArt
         )
     }
 
@@ -563,16 +567,18 @@ internal class NativeVideo private constructor(
             sidebar: (() -> Unit)?,
             media: MediaSessionManager?,
             title: String,
+            art: String?,
             onEnded: (String) -> Unit,
         ) {
             val current = active
             if (current != null && current.host === host && !current.released && current.videoId == null) {
+                current.mediaArt = art
                 current.retitle(title)
                 current.load(url, headers, kind)
                 return
             }
             current?.let { it.finish("closed") }
-            val video = NativeVideo(host, onStep, sidebar, { reason, _ -> onEnded(reason) }, null, media, title)
+            val video = NativeVideo(host, onStep, sidebar, { reason, _ -> onEnded(reason) }, null, media, title, art)
             active = video
             video.present()
             video.load(url, headers, kind)

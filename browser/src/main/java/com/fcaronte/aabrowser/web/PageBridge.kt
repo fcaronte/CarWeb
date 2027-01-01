@@ -203,7 +203,7 @@ internal abstract class PageBridge {
             val ended = { reason: String ->
                 host.evaluateJavascript("window.__aabNativeEnded&&window.__aabNativeEnded('$reason')", null)
             }
-            NativeVideo.play(host, url, headers, NativeChannels.kind(id), step, toggle, mediaSession, NativeChannels.name(id), ended)
+            NativeVideo.play(host, url, headers, NativeChannels.kind(id), step, toggle, mediaSession, NativeChannels.name(id), NativeChannels.logo(id), ended)
         }
         return true
     }
