@@ -176,9 +176,11 @@ internal class NativeVideo private constructor(
     }
     private var zapRow: LinearLayout? = null
     private var zapScroll: View? = null
+    private var centerBar: View? = null
     private val hideBar = Runnable {
         bar?.visibility = View.GONE
         zapScroll?.visibility = View.GONE
+        centerBar?.visibility = View.GONE
     }
 
     private fun ensurePlayer(): ExoPlayer {
@@ -251,6 +253,7 @@ internal class NativeVideo private constructor(
         val controls = buildBar()
         bar = controls
         frame.addView(controls, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
+        centerBar?.let { frame.addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER)) }
         if (videoId == null) {
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -315,6 +318,12 @@ internal class NativeVideo private constructor(
         }
     }
 
+    private fun View.textSizeBig() {
+        (this as? TextView)?.textSize = 34f
+        minimumWidth = dp(88)
+        minimumHeight = dp(72)
+    }
+
     private fun buildBar(): View {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -326,7 +335,18 @@ internal class NativeVideo private constructor(
         }
         add(button("✕") { finish("closed") })
         if (sidebar != null) add(button("☰") { sidebar.invoke() })
-        if (onStep != null) add(button("⏮") { onStep.invoke(-1) })
+        val center = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        fun addCenter(view: View) {
+            view.textSizeBig()
+            center.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dp(12)
+                marginEnd = dp(12)
+            })
+        }
+        if (onStep != null) addCenter(button("⏮") { onStep.invoke(-1) })
         val playPause = button(if (player?.isPlaying == false) "▶" else "⏸") {}
         playPause.setOnClickListener {
             player?.let { if (it.isPlaying) it.pause() else it.play() }
@@ -338,8 +358,9 @@ internal class NativeVideo private constructor(
                 playPause.text = if (isPlaying) "⏸" else "▶"
             }
         })
-        add(playPause)
-        if (onStep != null) add(button("⏭") { onStep.invoke(1) })
+        addCenter(playPause)
+        if (onStep != null) addCenter(button("⏭") { onStep.invoke(1) })
+        centerBar = center
         val modes = listOf(
             AspectRatioFrameLayout.RESIZE_MODE_FIT to R.string.video_fit,
             AspectRatioFrameLayout.RESIZE_MODE_ZOOM to R.string.video_fill,
@@ -416,6 +437,7 @@ internal class NativeVideo private constructor(
         } else {
             view.visibility = View.VISIBLE
             zapScroll?.visibility = View.VISIBLE
+            centerBar?.visibility = View.VISIBLE
             ui.postDelayed(hideBar, BAR_MS)
         }
     }

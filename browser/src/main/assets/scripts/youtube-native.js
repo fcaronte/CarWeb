@@ -39,13 +39,26 @@
         }
     }
 
+    // On the very first video the site has not applied the saved speed yet: the player's own value, then the one the site stores
+    function playbackRate(video) {
+        try {
+            const player = document.getElementById('movie_player');
+            const current = player && typeof player.getPlaybackRate === 'function' ? Number(player.getPlaybackRate()) : 0;
+            if (current && current !== 1) return current;
+            const stored = JSON.parse(root.localStorage.getItem('yt-player-playback-rate') || 'null');
+            const saved = Number(stored && stored.data);
+            if (saved && isFinite(saved) && saved !== 1) return saved;
+        } catch (_) {}
+        return video.playbackRate || 1;
+    }
+
     function intercept(element, fallback, args) {
         const video = document.querySelector('video');
         const id = videoId();
         if (!bridge() || !video || !id || !(element === video || element.contains(video))) return fallback.apply(element, args);
         let taken = false;
         try {
-            taken = !!root.AndroidBridge.playYoutubeNative(id, video.currentTime || 0, video.playbackRate || 1, audioTrack());
+            taken = !!root.AndroidBridge.playYoutubeNative(id, video.currentTime || 0, playbackRate(video), audioTrack());
         } catch (_) {}
         if (!taken) return fallback.apply(element, args);
         pending = { element: element, fallback: fallback, args: args };
