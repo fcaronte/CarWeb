@@ -87,16 +87,16 @@ class MediaSessionManager(
     private var viaRemote = false
 
     /** Dal thread principale. Mentre il player nativo c'è, gli stati e i metadati della pagina (ferma) non contano. */
-    fun attachRemote(r: Remote, title: String?, canSeek: Boolean, canSkip: Boolean, durationMs: Long = 0) {
+    fun attachRemote(r: Remote, title: String?, canSeek: Boolean, canSkip: Boolean, durationMs: Long = 0, artist: String? = null, artUrl: String? = null) {
         remote = r
         viaRemote = true
         try {
             setPlaybackCapabilities(canSeek, canSkip, canSkip)
             if (title != null) {
-                updateMetadata(title, null, null, durationMs)
+                updateMetadata(title, artist, artUrl, durationMs)
             } else {
                 val shown = lastTitle.takeIf { it.isNotBlank() } ?: fallbackTitle()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.app_name)
-                updateMetadata(shown, lastArtist, lastArtUrl, lastDuration)
+                updateMetadata(shown, artist ?: lastArtist, artUrl ?: lastArtUrl, lastDuration)
             }
         } finally {
             viaRemote = false

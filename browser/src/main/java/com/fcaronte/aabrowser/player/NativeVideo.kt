@@ -210,7 +210,7 @@ internal class NativeVideo private constructor(
             }
         })
         player = exo
-        media?.attachRemote(this, mediaTitle, videoId != null, onStep != null)
+        pushMeta()
         return exo
     }
 
@@ -223,6 +223,11 @@ internal class NativeVideo private constructor(
             else -> PlaybackStateCompat.STATE_PAUSED
         }
         val position = if (videoId != null) exo.currentPosition else 0L
+        val buffering = state == PlaybackStateCompat.STATE_BUFFERING
+        if (buffering != bufferingShown) {
+            bufferingShown = buffering
+            pushMeta()
+        }
         AppLog.i("NativeVideo", "state=$state start=$start pos=${position / 1000}s")
         media?.remoteState(this, state, position, exo.playbackParameters.speed, start && state == PlaybackStateCompat.STATE_PLAYING)
     }
@@ -232,9 +237,22 @@ internal class NativeVideo private constructor(
     override fun skip(by: Int) { onStep?.invoke(by) }
     override fun seekTo(positionMs: Long) { if (videoId != null) player?.seekTo(positionMs) }
 
+    private var mediaDuration = 0L
+    private var bufferingShown = false
+
+    // Titolo, copertina (YouTube) e, mentre carica, la scritta di caricamento al posto dell'artista: così non sembra una pausa
+    private fun pushMeta() {
+        media?.attachRemote(
+            this, mediaTitle, videoId != null, onStep != null, mediaDuration,
+            if (bufferingShown) context.getString(R.string.player_loading) else null,
+            videoId?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" }
+        )
+    }
+
     private fun retitle(title: String?, durationMs: Long = 0) {
         mediaTitle = title
-        media?.attachRemote(this, title, videoId != null, onStep != null, durationMs)
+        mediaDuration = durationMs
+        pushMeta()
     }
 
     // YouTube: il titolo è quello della pagina (il suo ultimo invio può essere del video prima) e la durata la conosce il player
