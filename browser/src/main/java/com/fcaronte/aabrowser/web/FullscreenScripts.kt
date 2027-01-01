@@ -44,11 +44,12 @@ object FullscreenScripts {
             'background:transparent;touch-action:manipulation';
         // Ascoltatori passivi: lo strato non blocca lo scorrimento in attesa della pagina
         const swallow = function(e) { e.stopPropagation(); };
-        ['touchstart', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'].forEach(function(type) {
+        ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup'].forEach(function(type) {
             layer.addEventListener(type, swallow, { capture: true, passive: true });
         });
-        // Fine del tocco: qui il browser concede lo schermo intero; preventDefault toglie il click che seguirebbe
-        layer.addEventListener('touchend', function(e) {
+        // Il click nasce dal tocco completo (gesto "tap"): lì il browser concede lo schermo intero. Il tocco non è
+        // annullato, altrimenti il click non nascerebbe; il click si ferma sullo strato e non arriva alla pagina
+        layer.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
             layer.remove();

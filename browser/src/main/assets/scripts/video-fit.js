@@ -439,8 +439,11 @@
             showInline(event.clientX, event.clientY);
             return;
         }
-        if (target) show();
-        else log('tap in fullscreen without a video');
+        if (target) {
+            show();
+            // The site's own tap handling can toggle its controls off right after: reveal again once it ran
+            [80, 350].forEach((delay) => setTimeout(revealSiteControls, delay));
+        } else log('tap in fullscreen without a video');
     }, { capture: true, passive: true });
 
     // Filmato nuovo o con altre dimensioni nello stesso video

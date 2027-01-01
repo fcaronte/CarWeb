@@ -90,16 +90,20 @@ internal class FullscreenRestore(
         val downTime = SystemClock.uptimeMillis()
         syntheticTap.set(true)
         try {
-            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
-                val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
-                event.source = InputDevice.SOURCE_TOUCHSCREEN
-                webView.dispatchTouchEvent(event)
-                event.recycle()
-            }
+            sendTouch(MotionEvent.ACTION_DOWN, downTime, x, y)
         } finally {
             syntheticTap.set(false)
         }
-        log("tap sent")
+        // Un tocco con un minimo di durata: il browser lo riconosce come tap e genera il click
+        handler.postDelayed({
+            syntheticTap.set(true)
+            try {
+                sendTouch(MotionEvent.ACTION_UP, downTime, x, y)
+            } finally {
+                syntheticTap.set(false)
+            }
+            log("tap sent")
+        }, TAP_DURATION_MS)
         // Senza schermo intero lo strato non deve restare a prendere i tocchi: lo toglie l'app, senza contare sui
         // timer della pagina
         handler.postDelayed({
@@ -112,6 +116,13 @@ internal class FullscreenRestore(
         }, LAYER_CHECK_MS)
     }
 
+    private fun sendTouch(action: Int, downTime: Long, x: Float, y: Float) {
+        val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, x, y, 0)
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        webView.dispatchTouchEvent(event)
+        event.recycle()
+    }
+
     // Anche nelle build di rilascio, con le righe di PageResumeCheck: dicono dove si ferma il ritorno davanti
     private fun log(message: String) {
         Log.d(PageResumeCheck.TAG, "Fullscreen restore: $message (+${SystemClock.uptimeMillis() - startedAt} ms)")
@@ -120,6 +131,7 @@ internal class FullscreenRestore(
     private companion object {
         const val READY_TIMEOUT_MS = 5000L
         const val FALLBACK_DELAY_MS = 500L
-        const val LAYER_CHECK_MS = 1500L
+        const val LAYER_CHECK_MS = 2000L
+        const val TAP_DURATION_MS = 70L
     }
 }

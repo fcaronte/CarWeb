@@ -43,8 +43,12 @@
             !!root.__aabAutoFullscreenGesture;
     }
 
+    function isYouTube() {
+        return /(^|\.)youtube\.com$/.test(host);
+    }
+
     function enterYouTubeFullscreen() {
-        if (!/(^|\.)youtube\.com$/.test(host) && host !== 'm.youtube.com') return false;
+        if (!isYouTube()) return false;
         const button = root.document.querySelector(
             '.ytp-fullscreen-button, [data-title-no-tooltip="Fullscreen"], ' +
             '[aria-label="Fullscreen"], [aria-label="Schermo intero"]'
@@ -66,7 +70,7 @@
                     }));
                 };
                 reveal();
-                [0, 100, 500, 1000].forEach(function (delay) {
+                [0, 100, 500, 1000, 2000, 3000].forEach(function (delay) {
                     root.setTimeout(reveal, delay);
                 });
             }
@@ -79,7 +83,17 @@
     function enter(video) {
         if (!enabled() || !hasUserActivation() || !video || root.document.fullscreenElement ||
             root.__aabFullscreenUserExit) return;
-        if (enterYouTubeFullscreen()) return;
+        if (isYouTube()) {
+            // Fullscreen on the bare player skips YouTube's own fullscreen state, which leaves its controls hidden:
+            // only its own button is used, retried while the button is not ready yet
+            if (enterYouTubeFullscreen()) return;
+            [250, 700, 1500].forEach(function (delay) {
+                root.setTimeout(function () {
+                    if (!root.document.fullscreenElement && !root.__aabFullscreenUserExit) enterYouTubeFullscreen();
+                }, delay);
+            });
+            return;
+        }
         const target = targetFor(video);
         const request = target && (target.requestFullscreen || target.webkitRequestFullscreen);
         if (!request) return;
