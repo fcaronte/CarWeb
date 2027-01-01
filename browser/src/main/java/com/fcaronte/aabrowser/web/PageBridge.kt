@@ -203,7 +203,7 @@ internal abstract class PageBridge {
             val ended = { reason: String ->
                 host.evaluateJavascript("window.__aabNativeEnded&&window.__aabNativeEnded('$reason')", null)
             }
-            NativeVideo.play(host, url, headers, NativeChannels.kind(id), step, toggle, ended)
+            NativeVideo.play(host, url, headers, NativeChannels.kind(id), step, toggle, mediaSession, NativeChannels.name(id), ended)
         }
         return true
     }
@@ -224,7 +224,7 @@ internal abstract class PageBridge {
             Thread {
                 val streams = YoutubeNative.resolve(videoId, audioTrack)
                 onViewThread {
-                    if (streams == null) ended("error", startMs) else NativeVideo.playYoutube(host, videoId, streams, startMs, rate.toFloat().coerceIn(0.25f, 4f), toggle, ended)
+                    if (streams == null) ended("error", startMs) else NativeVideo.playYoutube(host, videoId, streams, startMs, rate.toFloat().coerceIn(0.25f, 4f), toggle, mediaSession, ended)
                 }
             }.start()
         }

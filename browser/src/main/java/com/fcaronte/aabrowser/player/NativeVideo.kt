@@ -35,27 +35,32 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.fcaronte.aabrowser.R
+import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.utils.AppLog
+import android.support.v4.media.session.PlaybackStateCompat
 import java.nio.ByteBuffer
 
 /** I canali IPTV per l'ExoPlayer: l'indirizzo vero e gli header restano in Kotlin, alla pagina arriva solo un numero. */
 internal object NativeChannels {
-    private class Entry(val url: String, val headers: Map<String, String>, val kind: String)
+    private class Entry(val url: String, val headers: Map<String, String>, val kind: String, val name: String)
 
     private val entries = LinkedHashMap<Int, Entry>()
     private var next = 0
 
     @Synchronized
-    fun register(url: String, headers: Map<String, String>, kind: String): Int {
+    fun register(url: String, headers: Map<String, String>, kind: String, name: String = ""): Int {
         val id = ++next
-        entries[id] = Entry(url, headers, kind)
+        entries[id] = Entry(url, headers, kind, name)
         if (entries.size > 64) entries.remove(entries.keys.first())
         return id
     }
 
     @Synchronized
     fun url(id: Int): String? = entries[id]?.url
+
+    @Synchronized
+    fun name(id: Int): String = entries[id]?.name.orEmpty()
 
     @Synchronized
     fun kind(id: Int): String = entries[id]?.kind.orEmpty()
@@ -137,7 +142,9 @@ internal class NativeVideo private constructor(
     private val sidebar: (() -> Unit)?,
     private val onEnded: (String, Long) -> Unit,
     val videoId: String?,
-) {
+    private val media: MediaSessionManager? = null,
+    private var mediaTitle: String? = null,
+) : MediaSessionManager.Remote {
     private val context: Context = host.context
     private val ui = Handler(Looper.getMainLooper())
     private val delay = AudioDelayProcessor().also {
@@ -190,13 +197,40 @@ internal class NativeVideo private constructor(
                 finish("error")
             }
 
+            override fun onIsPlayingChanged(isPlaying: Boolean) = publishState(isPlaying)
+            override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) = publishState(false)
+
             override fun onPlaybackStateChanged(state: Int) {
+                publishState(false)
                 // Un video di YouTube che finisce: la pagina passa al prossimo. Un canale dal vivo che finisce è un errore della rete
                 if (state == Player.STATE_ENDED && videoId != null) finish("ended")
             }
         })
         player = exo
+        media?.attachRemote(this, mediaTitle, videoId != null, onStep != null)
         return exo
+    }
+
+    /** Lo stato per il player di Android Auto (e i tasti del volante). */
+    private fun publishState(start: Boolean) {
+        val exo = player ?: return
+        val state = when {
+            exo.isPlaying -> PlaybackStateCompat.STATE_PLAYING
+            exo.playWhenReady && exo.playbackState == Player.STATE_BUFFERING -> PlaybackStateCompat.STATE_BUFFERING
+            else -> PlaybackStateCompat.STATE_PAUSED
+        }
+        val position = if (videoId != null) exo.currentPosition else 0L
+        media?.remoteState(this, state, position, exo.playbackParameters.speed, start && state == PlaybackStateCompat.STATE_PLAYING)
+    }
+
+    override fun play() { player?.play() }
+    override fun pause() { player?.pause() }
+    override fun skip(by: Int) { onStep?.invoke(by) }
+    override fun seekTo(positionMs: Long) { if (videoId != null) player?.seekTo(positionMs) }
+
+    private fun retitle(title: String?) {
+        mediaTitle = title
+        media?.attachRemote(this, title, videoId != null, onStep != null)
     }
 
     /** Mette la vista a schermo intero dell'host. */
@@ -265,12 +299,14 @@ internal class NativeVideo private constructor(
     private fun button(label: String, action: () -> Unit): TextView = TextView(context).apply {
         text = label
         setTextColor(Color.WHITE)
-        textSize = 16f
+        textSize = 22f
         gravity = Gravity.CENTER
-        setPadding(dp(16), dp(8), dp(16), dp(8))
+        minWidth = dp(56)
+        minHeight = dp(48)
+        setPadding(dp(18), dp(10), dp(18), dp(10))
         background = GradientDrawable().apply {
             setColor(0x99000000.toInt())
-            cornerRadius = dp(18).toFloat()
+            cornerRadius = dp(24).toFloat()
         }
         setOnClickListener {
             action()
@@ -327,7 +363,10 @@ internal class NativeVideo private constructor(
         updateSyncLabel()
         add(label)
         add(button("+") { changeSync(SYNC_STEP_MS) })
-        return row
+        return android.widget.HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(row)
+        }
     }
 
     private fun changeSync(by: Int) {
@@ -445,6 +484,7 @@ internal class NativeVideo private constructor(
         released = true
         ui.removeCallbacks(hideBar)
         lastPositionMs = player?.currentPosition ?: lastPositionMs
+        media?.detachRemote(this, lastPositionMs)
         player?.release()
         player = null
         playerView?.player = null
@@ -469,15 +509,18 @@ internal class NativeVideo private constructor(
             kind: String,
             onStep: (Int) -> Unit,
             sidebar: (() -> Unit)?,
+            media: MediaSessionManager?,
+            title: String,
             onEnded: (String) -> Unit,
         ) {
             val current = active
             if (current != null && current.host === host && !current.released && current.videoId == null) {
+                current.retitle(title)
                 current.load(url, headers, kind)
                 return
             }
             current?.let { it.finish("closed") }
-            val video = NativeVideo(host, onStep, sidebar, { reason, _ -> onEnded(reason) }, null)
+            val video = NativeVideo(host, onStep, sidebar, { reason, _ -> onEnded(reason) }, null, media, title)
             active = video
             video.present()
             video.load(url, headers, kind)
@@ -498,10 +541,11 @@ internal class NativeVideo private constructor(
             startMs: Long,
             rate: Float,
             sidebar: (() -> Unit)?,
+            media: MediaSessionManager?,
             onEnded: (String, Long) -> Unit,
         ) {
             active?.finish("closed")
-            val video = NativeVideo(host, null, sidebar, onEnded, videoId)
+            val video = NativeVideo(host, null, sidebar, onEnded, videoId, media)
             active = video
             video.present()
             video.ui.postDelayed(video.watchPage, WATCH_MS * 3)

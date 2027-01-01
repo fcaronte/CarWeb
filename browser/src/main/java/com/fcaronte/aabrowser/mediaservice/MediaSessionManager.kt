@@ -49,6 +49,7 @@ class MediaSessionManager(
         // Già in pausa: niente script, su alcuni siti il tasto play/pausa è un interruttore e la farebbe ripartire
         if (!isPlayingState(lastState)) return
         AppLog.d(TAG, "pauseMedia triggered by MediaFocusManager for source $source")
+        remote?.let { it.pause(); return }
         onPause?.invoke()
     }
 
@@ -72,6 +73,56 @@ class MediaSessionManager(
     var onSkipToPrevious: (() -> Unit)? = null
     var onSeekTo: ((Long) -> Unit)? = null
     var onHeartTapped: (() -> Unit)? = null
+
+    /** Un player nativo (ExoPlayer) che suona al posto della pagina: comandi e stato del player di Android Auto passano da lui. */
+    interface Remote {
+        fun play()
+        fun pause()
+        fun skip(by: Int)
+        fun seekTo(positionMs: Long)
+    }
+
+    @Volatile
+    private var remote: Remote? = null
+    private var viaRemote = false
+
+    /** Dal thread principale. Mentre il player nativo c'è, gli stati e i metadati della pagina (ferma) non contano. */
+    fun attachRemote(r: Remote, title: String?, canSeek: Boolean, canSkip: Boolean) {
+        remote = r
+        viaRemote = true
+        try {
+            setPlaybackCapabilities(canSeek, canSkip, canSkip)
+            if (title != null) {
+                updateMetadata(title, null, null, 0)
+            } else {
+                val shown = lastTitle.takeIf { it.isNotBlank() } ?: fallbackTitle()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.app_name)
+                updateMetadata(shown, lastArtist, lastArtUrl, lastDuration)
+            }
+        } finally {
+            viaRemote = false
+        }
+    }
+
+    fun remoteState(r: Remote, state: Int, positionMs: Long, speed: Float, start: Boolean) {
+        if (remote !== r) return
+        viaRemote = true
+        try {
+            updatePlaybackState(state, positionMs, speed, isPlaybackStart = start)
+        } finally {
+            viaRemote = false
+        }
+    }
+
+    fun detachRemote(r: Remote, positionMs: Long) {
+        if (remote !== r) return
+        viaRemote = true
+        try {
+            updatePlaybackState(PlaybackStateCompat.STATE_PAUSED, positionMs, 1.0f, pauseIfUnwanted = false)
+        } finally {
+            viaRemote = false
+            remote = null
+        }
+    }
 
     // false quando la pagina non è visibile (scheda in background): una riproduzione partita da sola
     // non può prendersi il player e viene messa in pausa
@@ -206,6 +257,20 @@ class MediaSessionManager(
                     "Received PlaybackAction ($source): $action"
                 )
 
+                remote?.let { r ->
+                    val seek = extras?.getLong("SeekPosition") ?: 0L
+                    metadataScope.launch(Dispatchers.Main) {
+                        when (action) {
+                            PlaybackStateCompat.ACTION_PLAY -> r.play()
+                            PlaybackStateCompat.ACTION_PAUSE, PlaybackStateCompat.ACTION_STOP -> r.pause()
+                            PlaybackStateCompat.ACTION_SKIP_TO_NEXT -> r.skip(1)
+                            PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS -> r.skip(-1)
+                            PlaybackStateCompat.ACTION_SEEK_TO -> r.seekTo(seek)
+                        }
+                    }
+                    return
+                }
+
                 when (action) {
 
                     PlaybackStateCompat.ACTION_PLAY -> {
@@ -300,6 +365,7 @@ class MediaSessionManager(
         canSkipNext: Boolean,
         canSkipPrevious: Boolean
     ) {
+        if (remote != null && !viaRemote) return
         runOnMain {
             AppLog.d(
                 "AABrowserPlayback",
@@ -337,6 +403,7 @@ class MediaSessionManager(
         // stesso account, e metterla in pausa ferma la riproduzione vera
         pauseIfUnwanted: Boolean = true
     ) {
+        if (remote != null && !viaRemote) return
         runOnMain {
             AppLog.d(TAG, "updatePlaybackState ($source): state=$state, pos=$position, speed=$speed, start=$isPlaybackStart, isFocusOwner=${MediaFocusManager.isFocusOwner(this)}")
 
@@ -413,6 +480,7 @@ class MediaSessionManager(
         artUrl: String?,
         duration: Long = 0
     ) {
+        if (remote != null && !viaRemote) return
         runOnMain {
             val mediaChanged = (title != lastTitle || artist != lastArtist)
             lastTitle = title
