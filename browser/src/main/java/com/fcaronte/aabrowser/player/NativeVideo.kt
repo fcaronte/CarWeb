@@ -151,6 +151,7 @@ internal class NativeVideo private constructor(
             }
         }
     }
+    private var boost: android.media.audiofx.LoudnessEnhancer? = null
     private var zapRow: LinearLayout? = null
     private var zapScroll: View? = null
     private val hideBar = Runnable {
@@ -174,6 +175,8 @@ internal class NativeVideo private constructor(
                 finish("error")
             }
 
+            override fun onAudioSessionIdChanged(audioSessionId: Int) = applyBoost(audioSessionId)
+
             override fun onPlaybackStateChanged(state: Int) {
                 // Un video di YouTube che finisce: la pagina passa al prossimo. Un canale dal vivo che finisce è un errore della rete
                 if (state == Player.STATE_ENDED && videoId != null) finish("ended")
@@ -181,6 +184,22 @@ internal class NativeVideo private constructor(
         })
         player = exo
         return exo
+    }
+
+    /** Il potenziamento audio delle impostazioni (fino a 15 dB), che nella pagina fa lo script: qui l'amplificatore di Android. */
+    private fun applyBoost(session: Int) {
+        boost?.release()
+        boost = null
+        val db = AppSettings.audioBoostDb.value
+        if (db <= 0f || session == C.AUDIO_SESSION_ID_UNSET) return
+        try {
+            boost = android.media.audiofx.LoudnessEnhancer(session).apply {
+                setTargetGain((db * 100).toInt())
+                enabled = true
+            }
+        } catch (e: Exception) {
+            AppLog.i("NativeVideo", "boost failed: ${e.javaClass.simpleName}")
+        }
     }
 
     /** Mette la vista a schermo intero dell'host. */
@@ -419,6 +438,8 @@ internal class NativeVideo private constructor(
         released = true
         ui.removeCallbacks(hideBar)
         lastPositionMs = player?.currentPosition ?: lastPositionMs
+        boost?.release()
+        boost = null
         player?.release()
         player = null
         playerView?.player = null
