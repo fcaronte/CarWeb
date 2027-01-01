@@ -211,7 +211,7 @@ internal abstract class PageBridge {
     /** YouTube (beta): the site's fullscreen video played by ExoPlayer. False: not enabled, the page keeps its own fullscreen. */
     @JavascriptInterface
     @Suppress("unused")
-    fun playYoutubeNative(videoId: String, positionSeconds: Double, rate: Double): Boolean {
+    fun playYoutubeNative(videoId: String, positionSeconds: Double, rate: Double, audioTrack: String): Boolean {
         val host = hostWebView() ?: return false
         if (!AppSettings.youtubeExoplayer.value || !videoId.matches(Regex("[\\w-]{11}"))) return false
         val startMs = (positionSeconds * 1000).toLong().coerceAtLeast(0)
@@ -222,7 +222,7 @@ internal abstract class PageBridge {
         onViewThread {
             if (NativeVideo.resumeYoutube(host, videoId)) return@onViewThread
             Thread {
-                val streams = YoutubeNative.resolve(videoId)
+                val streams = YoutubeNative.resolve(videoId, audioTrack)
                 onViewThread {
                     if (streams == null) ended("error", startMs) else NativeVideo.playYoutube(host, videoId, streams, startMs, rate.toFloat().coerceIn(0.25f, 4f), toggle, ended)
                 }

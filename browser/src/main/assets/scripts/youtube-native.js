@@ -22,13 +22,30 @@
         return root.AndroidBridge && typeof root.AndroidBridge.playYoutubeNative === 'function' ? root.AndroidBridge : null;
     }
 
+    // The audio track the site is playing (dubbed language), so the app can pick the same one
+    function audioTrack() {
+        try {
+            const player = document.getElementById('movie_player');
+            const track = player && typeof player.getAudioTrack === 'function' ? player.getAudioTrack() : null;
+            if (!track) return '';
+            const text = function (value) { return typeof value === 'string' ? value : ''; };
+            const id = text(track.id) || text(track.audioTrackId);
+            const name = text(track.displayName) || text(track.name) || text(track.label);
+            const out = JSON.stringify({ id: id, name: name, keys: Object.keys(track).join(',') });
+            console.log('AABrowser YoutubeNative: track ' + out);
+            return out;
+        } catch (_) {
+            return '';
+        }
+    }
+
     function intercept(element, fallback, args) {
         const video = document.querySelector('video');
         const id = videoId();
         if (!bridge() || !video || !id || !(element === video || element.contains(video))) return fallback.apply(element, args);
         let taken = false;
         try {
-            taken = !!root.AndroidBridge.playYoutubeNative(id, video.currentTime || 0, video.playbackRate || 1);
+            taken = !!root.AndroidBridge.playYoutubeNative(id, video.currentTime || 0, video.playbackRate || 1, audioTrack());
         } catch (_) {}
         if (!taken) return fallback.apply(element, args);
         pending = { element: element, fallback: fallback, args: args };

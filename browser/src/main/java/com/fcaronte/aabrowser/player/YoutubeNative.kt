@@ -57,7 +57,7 @@ internal object YoutubeNative {
     }
 
     /** I flussi di un video (rete: non sul thread UI). Nulla se non si riesce. */
-    fun resolve(videoId: String): Streams? = try {
+    fun resolve(videoId: String, siteTrack: String = ""): Streams? = try {
         synchronized(this) {
             if (!initialised) {
                 val locale = java.util.Locale.getDefault()
@@ -70,7 +70,20 @@ internal object YoutubeNative {
         val usable = info.audioStreams.filter { !it.content.isNullOrEmpty() && it.isUrl }
             .filter { it.audioTrackType != org.schabi.newpipe.extractor.stream.AudioTrackType.DESCRIPTIVE }
         // Più tracce (doppiaggi): quella nella lingua dell'app, altrimenti l'originale, come sceglie il sito
-        val track = usable.filter { it.audioLocale?.language == language }.ifEmpty {
+        val wanted = try {
+            org.json.JSONObject(siteTrack).let { it.optString("id") to it.optString("name") }
+        } catch (_: Exception) {
+            "" to ""
+        }
+        AppLog.i("YoutubeNative", "site track=$wanted tracks=" + usable.map { "${it.audioTrackId}/${it.audioTrackName}/${it.audioLocale}/${it.audioTrackType}" }.distinct())
+        // La traccia che il sito sta suonando, se la si riconosce (id, nome o lingua dell'id)
+        val chosen = usable.filter { wanted.first.isNotEmpty() && it.audioTrackId == wanted.first }
+            .ifEmpty { usable.filter { wanted.second.isNotEmpty() && it.audioTrackName.equals(wanted.second, ignoreCase = true) } }
+            .ifEmpty {
+                val code = wanted.first.substringBefore('.').substringBefore('-').substringBefore('_').lowercase()
+                usable.filter { code.length in 2..3 && it.audioLocale?.language == code }
+            }
+        val track = chosen.ifEmpty { usable.filter { it.audioLocale?.language == language } }.ifEmpty {
             usable.filter { it.audioTrackType == org.schabi.newpipe.extractor.stream.AudioTrackType.ORIGINAL }
         }.ifEmpty { usable }
         val audio = track.filter { it.format?.suffix == "m4a" }.ifEmpty { track }.maxByOrNull { it.averageBitrate }
