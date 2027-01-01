@@ -23,6 +23,8 @@
     let target = null;          // il video a schermo intero
     let host = null;            // la scritta
     let button = null;
+    let exitButton = null;
+    let sidebarButton = null;
     let cockpitButton = null;
     let pipButton = null;
     let inlineVideo = null;     // il video fuori dallo schermo intero su cui è comparso il tasto della finestrella
@@ -30,6 +32,10 @@
     let inlineTimer = 0;
     let resizeObserver = null;
     let lastLogged = '';
+
+    function currentFullscreen() {
+        return document.fullscreenElement || null;
+    }
 
     // Righe nel registro dell'app (le vede chi condivide il log): solo forme e misure, mai indirizzi. Quella di prima non si
     // ripete: il sito ridimensiona il video di continuo
@@ -121,7 +127,7 @@
     // Con !important: il sito che riscrive lo stile del video (YouTube a ogni ridimensionamento) non le toglie. Un video
     // grande quanto il filmato e non quanto lo schermo (YouTube) viene allargato a tutto lo schermo intero
     function apply() {
-        const fullscreen = document.fullscreenElement;
+        const fullscreen = currentFullscreen();
         if (!fullscreen || !target) return;
         clear(target);
         // Con il solo video a schermo intero la scritta non c'è: quello che non si può cambiare resta com'è
@@ -171,6 +177,47 @@
             saveMode();
             apply();
         });
+        exitButton = makeButton(() => {
+            window.__aabFullscreenUserExit = true;
+            window.__aabFullscreenExitGesture = true;
+            setTimeout(() => { window.__aabFullscreenExitGesture = false; }, 700);
+            revealSiteControls();
+            const youtubePlayer = document.getElementById('movie_player');
+            if (youtubePlayer && typeof youtubePlayer.playVideo === 'function' && target && !target.paused) {
+                youtubePlayer.playVideo();
+            }
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            } catch (_) {}
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.exitFullscreen === 'function') {
+                    window.AndroidBridge.exitFullscreen();
+                }
+            } catch (_) {}
+            return true;
+        });
+        exitButton.setAttribute('aria-label', labels.exit || 'Exit fullscreen');
+        exitButton.textContent = '×';
+        exitButton.addEventListener('pointerdown', () => {
+            window.__aabFullscreenUserExit = true;
+            window.__aabFullscreenExitGesture = true;
+            setTimeout(() => { window.__aabFullscreenExitGesture = false; }, 700);
+        });
+        sidebarButton = makeButton(() => {
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.toggleFullscreenSidebar === 'function') {
+                    window.AndroidBridge.toggleFullscreenSidebar();
+                    updateSidebarButton();
+                }
+            } catch (_) {}
+            return true;
+        });
+        sidebarButton.setAttribute('aria-label', labels.sidebar || 'Sidebar');
+        sidebarButton.textContent = '☰';
         cockpitButton = makeButton(sendToCockpit);
         cockpitButton.textContent = labels.cockpit || 'Cockpit';
         let playing = false;
@@ -187,8 +234,22 @@
             const video = target || inlineVideo;
             playing = !!video && !video.paused;
         });
-        row.append(button, cockpitButton, pipButton);
+        row.append(sidebarButton, button, exitButton, cockpitButton, pipButton);
         shadow.appendChild(row);
+    }
+
+    function sidebarAvailable() {
+        try {
+            return !!window.AndroidBridge &&
+                typeof window.AndroidBridge.fullscreenSidebarAvailable === 'function' &&
+                window.AndroidBridge.fullscreenSidebarAvailable() === true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function updateSidebarButton() {
+        if (sidebarButton) sidebarButton.hidden = !sidebarAvailable();
     }
 
     // Solo nella pagina principale (l'indirizzo di un riquadro non basta a ritrovare il video) e solo se l'app dice che
@@ -241,7 +302,7 @@
     }
 
     function show() {
-        const fullscreen = document.fullscreenElement;
+        const fullscreen = currentFullscreen();
         if (!fullscreen || !target || fullscreen.tagName === 'VIDEO') return;
         if (!host) makeLabel();
         // Di nuovo dentro, se il lettore del sito ha rifatto i suoi elementi (con <html> a schermo intero, nel <body>)
@@ -250,14 +311,31 @@
         log('label shown in ' + describe(parent));
         inlineVideo = null;
         button.hidden = false;
+        exitButton.hidden = false;
+        updateSidebarButton();
         host.style.top = '12px';
         host.style.left = '50%';
         button.textContent = labels[mode] || mode;
         cockpitButton.hidden = !cockpitAvailable();
         pipButton.hidden = !pipAvailable();
+        revealSiteControls();
         clearTimeout(hideTimer);
         hideTimer = setTimeout(hide, HIDE_MS);
     }
+
+    function revealSiteControls() {
+        if (!target || !/(^|\.)youtube\.com$/.test(location.hostname)) return;
+        const player = target.closest && target.closest('.html5-video-player');
+        if (!player) return;
+        player.classList.add('ytp-user-active');
+        player.classList.remove('ytp-autohide');
+        player.dispatchEvent(new MouseEvent('mousemove', {
+            bubbles: true,
+            clientX: innerWidth / 2,
+            clientY: innerHeight / 2
+        }));
+    }
+    window.__aabRevealYouTubeControls = revealSiteControls;
 
     // YouTube senza schermo intero: toccando il lettore compare, in alto al centro del video, il solo tasto della finestrella.
     // Solo nella pagina di un video già partito: scegliendo un video dall'elenco non deve capitare sotto il dito
@@ -271,7 +349,7 @@
 
     function placeInline(x, y, href) {
         // Il tocco ha cambiato pagina o aperto lo schermo intero
-        if (location.href !== href || document.fullscreenElement) return;
+        if (location.href !== href || currentFullscreen()) return;
         const video = largestVideo(document);
         const rect = video && video.getBoundingClientRect();
         if (!rect || rect.width < 200 || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
@@ -298,14 +376,22 @@
         inlineVideo = null;
         clearTimeout(inlineTimer);
         clearTimeout(hideTimer);
-        if (host) host.remove();
+        if (host && currentFullscreen()) {
+            button.hidden = true;
+            exitButton.hidden = true;
+            sidebarButton.hidden = true;
+            cockpitButton.hidden = true;
+            pipButton.hidden = true;
+        } else if (host) {
+            host.remove();
+        }
     }
 
     // Il lettore del sito può mettere il video dentro l'elemento a schermo intero un attimo dopo: si riprova qualche volta
     function findLater(fullscreen, attempt) {
         if (attempt > 4) return;
         setTimeout(() => {
-            if (document.fullscreenElement !== fullscreen || target) return;
+            if (currentFullscreen() !== fullscreen || target) return;
             if (largestVideo(fullscreen)) {
                 log('video found ' + attempt + ' retries later');
                 enter();
@@ -342,14 +428,14 @@
 
     // Lo schermo che cambia misura (rotazione, Wide che sposta i margini): <html> a schermo intero non lo dice all'osservatore
     window.addEventListener('resize', () => {
-        if (document.fullscreenElement && target) apply();
+        if (currentFullscreen() && target) apply();
     });
 
     // Un tocco a schermo intero mostra la scritta, insieme ai comandi del sito
     document.addEventListener('pointerdown', (event) => {
         // Il tocco sulla scritta stessa non la sposta
         if (host && event.target === host) return;
-        if (!document.fullscreenElement) {
+        if (!currentFullscreen()) {
             showInline(event.clientX, event.clientY);
             return;
         }

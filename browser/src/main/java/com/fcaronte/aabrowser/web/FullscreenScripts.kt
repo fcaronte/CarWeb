@@ -33,6 +33,7 @@ object FullscreenScripts {
     (function() {
         const old = document.getElementById('__aab_fullscreen_restore');
         if (old) old.remove();
+        if (window.__aabFullscreenUserExit) return 'user-exit';
         if (document.fullscreenElement || document.webkitFullscreenElement) return 'already';
         let target = window.__aabFullscreenTarget;
         if (!target || !target.isConnected) target = document.querySelector('video');
@@ -51,6 +52,16 @@ object FullscreenScripts {
             e.preventDefault();
             e.stopPropagation();
             layer.remove();
+            const youtubeButton = document.querySelector(
+                '.ytp-fullscreen-button, [data-title-no-tooltip="Fullscreen"], ' +
+                '[aria-label="Fullscreen"], [aria-label="Schermo intero"]'
+            );
+            if (youtubeButton && /(^|\.)youtube\.com$/.test(location.hostname)) {
+                try {
+                    youtubeButton.click();
+                    return;
+                } catch (_) {}
+            }
             const request = target.requestFullscreen || target.webkitRequestFullscreen;
             if (!request) return;
             try {

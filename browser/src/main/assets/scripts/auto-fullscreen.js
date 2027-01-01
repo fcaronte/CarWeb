@@ -1,0 +1,129 @@
+/*
+ * Automatic video fullscreen. The browser only allows requestFullscreen while a user activation is active,
+ * so this deliberately does not force fullscreen for autoplay or media commands sent from Android Auto.
+ */
+(function (root) {
+    'use strict';
+
+    const mode = /*AAB_MODE*/null;
+    const host = String(root.location && root.location.hostname || '').toLowerCase();
+    const isCarWebMedia = host === 'player.local';
+
+    function enabled() {
+        return mode === 'both' || (mode === 'web' && !isCarWebMedia) || (mode === 'media' && isCarWebMedia);
+    }
+
+    function targetFor(video) {
+        if (isCarWebMedia) {
+            return video.closest && (video.closest('.stage') || video.closest('.zoom-box')) || video;
+        }
+        // Fullscreening the bare <video> gives Android only the native video view. The
+        // page controls (VideoFit, including mode and exit) stay outside that view.
+        // Use the site's player container so its controls and the saved fit mode travel
+        // with the fullscreen content. YouTube and the common web players have stable
+        // container classes; the parent fallback covers simpler players.
+        const selectors = [
+            '.html5-video-player',
+            '.video-js',
+            '.jwplayer',
+            '.plyr',
+            '[data-vjs-player]',
+            '[class*="video-player"]',
+            '[class*="player-container"]'
+        ];
+        for (const selector of selectors) {
+            const player = video.closest && video.closest(selector);
+            if (player && player !== root.document.documentElement && player !== root.document.body) return player;
+        }
+        return video.parentElement || video;
+    }
+
+    function hasUserActivation() {
+        return !!(root.navigator && root.navigator.userActivation && root.navigator.userActivation.isActive) ||
+            !!root.__aabAutoFullscreenGesture;
+    }
+
+    function enterYouTubeFullscreen() {
+        if (!/(^|\.)youtube\.com$/.test(host) && host !== 'm.youtube.com') return false;
+        const button = root.document.querySelector(
+            '.ytp-fullscreen-button, [data-title-no-tooltip="Fullscreen"], ' +
+            '[aria-label="Fullscreen"], [aria-label="Schermo intero"]'
+        );
+        if (!button || button.disabled || button.getAttribute('aria-hidden') === 'true') return false;
+        try {
+            button.click();
+            const player = button.closest && button.closest('.html5-video-player');
+            if (player) {
+                // The real YouTube button changes its fullscreen state; keep its controls
+                // user-active for the first frame just as a manual tap does.
+                const reveal = function () {
+                    player.classList.add('ytp-user-active');
+                    player.classList.remove('ytp-autohide');
+                    player.dispatchEvent(new root.MouseEvent('mousemove', {
+                        bubbles: true,
+                        clientX: root.innerWidth / 2,
+                        clientY: root.innerHeight / 2
+                    }));
+                };
+                reveal();
+                [0, 100, 500, 1000].forEach(function (delay) {
+                    root.setTimeout(reveal, delay);
+                });
+            }
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function enter(video) {
+        if (!enabled() || !hasUserActivation() || !video || root.document.fullscreenElement ||
+            root.__aabFullscreenUserExit) return;
+        if (enterYouTubeFullscreen()) return;
+        const target = targetFor(video);
+        const request = target && (target.requestFullscreen || target.webkitRequestFullscreen);
+        if (!request) return;
+        try {
+            const result = request.call(target);
+            if (result && result.catch) result.catch(function () {});
+        } catch (_) {}
+    }
+
+    function installGestureMarker() {
+        if (root.__aabAutoFullscreenInstalled) return;
+        root.__aabAutoFullscreenInstalled = true;
+        const mark = function () {
+            root.__aabAutoFullscreenGesture = true;
+            root.setTimeout(function () { root.__aabAutoFullscreenGesture = false; }, 350);
+        };
+        root.document.addEventListener('pointerdown', mark, true);
+        root.document.addEventListener('touchstart', mark, true);
+        root.document.addEventListener('mousedown', mark, true);
+    }
+
+    function installPlayHook() {
+        if (!root.HTMLMediaElement || !root.HTMLMediaElement.prototype) return;
+        const prototype = root.HTMLMediaElement.prototype;
+        const original = prototype.play;
+        if (typeof original !== 'function' || original.__aabAutoFullscreen) return;
+        const wrapped = function () {
+            const video = this instanceof root.HTMLVideoElement ? this : null;
+            const activated = !!video && hasUserActivation();
+            if (activated && !root.__aabFullscreenExitGesture) {
+                root.__aabFullscreenUserExit = false;
+            }
+            const result = original.apply(this, arguments);
+            if (activated) enter(video);
+            return result;
+        };
+        wrapped.__aabAutoFullscreen = true;
+        try {
+            prototype.play = wrapped;
+        } catch (_) {}
+    }
+
+    if (enabled()) {
+        installGestureMarker();
+        installPlayHook();
+    }
+})(window);

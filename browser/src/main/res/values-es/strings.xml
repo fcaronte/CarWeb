@@ -73,6 +73,12 @@
     <string name="auto_open_none">Ninguno (Abrir panel)</string>
     <string name="autoplay_label">Reproducción automática de medios</string>
     <string name="autoplay_desc">Permitir que el audio y el video comiencen inmediatamente al abrir pestañas. También reanuda lo que sonaba al reconectar el coche.</string>
+    <string name="auto_fullscreen_video_label">Pantalla completa automática de vídeos</string>
+    <string name="auto_fullscreen_video_desc">Entrar en pantalla completa cuando un vídeo comienza al tocarlo. El autoplay y los comandos de Android Auto no cambian.</string>
+    <string name="auto_fullscreen_video_off">Desactivado</string>
+    <string name="auto_fullscreen_video_web">Sitios web</string>
+    <string name="auto_fullscreen_video_media">CarWeb Media e IPTV</string>
+    <string name="auto_fullscreen_video_both">Sitios web y CarWeb Media</string>
     <string name="weather_widget_label">Widget del clima en la barra del reproductor</string>
     <string name="weather_widget_desc">Mostrar el clima y la temperatura en la barra del reproductor cuando la reproducción esté inactiva</string>
     <string name="weather_clear">Despejado</string>
@@ -352,6 +358,7 @@
     <string name="video_fill">Rellenar</string>
     <string name="video_stretch">Estirar</string>
     <string name="video_fullscreen">Pantalla completa</string>
+    <string name="video_exit_fullscreen">Salir de pantalla completa</string>
     <string name="lyrics_button">Letra</string>
     <string name="lyrics_loading">Cargando letra…</string>
     <string name="lyrics_not_found">No se encontraron letras.</string>

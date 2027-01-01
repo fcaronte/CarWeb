@@ -6,6 +6,7 @@ import android.webkit.WebView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.fcaronte.aabrowser.adblock.AdBlockJavascript
+import com.fcaronte.aabrowser.settings.AppSettings
 
 /**
  * Gli script che ogni pagina riceve prima dei suoi, in qualunque schermata stia: scheda della Main, Wide, cockpit. Uno script
@@ -31,6 +32,10 @@ internal fun WebView.addCommonPageScripts(context: Context) {
     add(InputScripts.getAutoSaveActiveElementScript())
     // Video dei siti a schermo intero: Adatta, Riempi o Allunga (VideoFit)
     add(VideoFit.script(context))
+    // Schermo intero automatico: vale solo per un avvio video dentro un gesto dell'utente.
+    if (AppSettings.autoFullscreenVideo.value != "off") {
+        add(AutoFullscreen.script(context))
+    }
     // WhatsApp Web e Telegram Web: i suoni dei messaggi restano muti (ChatSounds)
     add(ChatSounds.script(context), ChatSounds.ORIGINS)
 }

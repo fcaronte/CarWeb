@@ -372,6 +372,19 @@ internal object SettingsSchema {
             ),
             Card(listOf(Stepper("audio_boost", 0, 15, 1, label = R.string.audio_boost_label, desc = R.string.audio_boost_desc, format = R.string.audio_boost_value))),
             Card(listOf(Switch("autoplay", R.string.autoplay_label, R.string.autoplay_desc))),
+            Card(
+                listOf(
+                    Choice(
+                        "auto_fullscreen_video", R.string.auto_fullscreen_video_label, R.string.auto_fullscreen_video_desc,
+                        options = listOf(
+                            Option("off", R.string.auto_fullscreen_video_off),
+                            Option("web", R.string.auto_fullscreen_video_web),
+                            Option("media", R.string.auto_fullscreen_video_media),
+                            Option("both", R.string.auto_fullscreen_video_both),
+                        )
+                    )
+                )
+            ),
             // Il widget del meteo vale solo con il player media acceso (sostituisce la sua scheda sul lettore):
             // nella stessa scheda dello schema, non lontano, perché le due cose sono legate (richiesta dell'utente, 29/11/2026)
             Card(

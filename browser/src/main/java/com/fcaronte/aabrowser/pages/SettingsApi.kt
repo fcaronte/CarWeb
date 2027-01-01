@@ -298,6 +298,12 @@ object SettingsApi {
         number("car_bottom_margin", 0..150, 5, { AppSettings.carBottomMargin.value }) { c, n -> AppSettings.setCarBottomMargin(c, n) }
         number("audio_boost", 0..15, 1, { AppSettings.audioBoostDb.value.roundToInt() }) { c, n -> AppSettings.setAudioBoostDb(c, n.toFloat()) }
         flag("autoplay", { AppSettings.autoplayMedia.value }) { c, v -> AppSettings.setAutoplayMedia(c, v) }
+        pick("auto_fullscreen_video", { AppSettings.autoFullscreenVideo.value }) { c, v ->
+            if (v in listOf("off", "web", "media", "both")) {
+                AppSettings.setAutoFullscreenVideo(c, v)
+                true
+            } else false
+        }
         // Il lettore multimediale e il meteo si applicano al riavvio dell'app: la pagina lo chiede dove può (telefono)
         flagWith("media_player", { AppSettings.mediaPlayerEnabled.value }) { c, v ->
             AppSettings.setMediaPlayerEnabled(c, v)

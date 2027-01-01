@@ -73,6 +73,12 @@
     <string name="auto_open_none">Nincs (Műszerfal megnyitása)</string>
     <string name="autoplay_label">Média automatikus lejátszása</string>
     <string name="autoplay_desc">Hang és videó azonnali indításának engedélyezése lapok megnyitásakor. Az autó újracsatlakozásakor folytatja az utoljára játszottat is.</string>
+    <string name="auto_fullscreen_video_label">Videók automatikus teljes képernyője</string>
+    <string name="auto_fullscreen_video_desc">Teljes képernyőre vált, amikor a videó koppintással indul. Az automatikus lejátszás és az Android Auto parancsai változatlanok.</string>
+    <string name="auto_fullscreen_video_off">Ki</string>
+    <string name="auto_fullscreen_video_web">Webhelyek</string>
+    <string name="auto_fullscreen_video_media">CarWeb Media és IPTV</string>
+    <string name="auto_fullscreen_video_both">Webhelyek és CarWeb Media</string>
     <string name="weather_widget_label">Időjárás widget a lejátszó sávban</string>
     <string name="weather_widget_desc">Időjárás és hőmérséklet megjelenítése a lejátszó sávban, ha a lejátszás nem aktív</string>
     <string name="weather_clear">Derült</string>
@@ -351,6 +357,7 @@
     <string name="video_fill">Kitöltés</string>
     <string name="video_stretch">Nyújtás</string>
     <string name="video_fullscreen">Teljes képernyő</string>
+    <string name="video_exit_fullscreen">Kilépés a teljes képernyőből</string>
     <string name="lyrics_button">Dalszöveg</string>
     <string name="lyrics_loading">Dalszöveg betöltése…</string>
     <string name="lyrics_not_found">Nem található dalszöveg.</string>

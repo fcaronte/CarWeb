@@ -73,6 +73,12 @@
     <string name="auto_open_none">بلا (فتح لوحة التحكم)</string>
     <string name="autoplay_label">تشغيل الوسائط تلقائياً</string>
     <string name="autoplay_desc">السماح بتشغيل الصوت والفيديو فوراً عند فتح علامات التبويب. يستأنف أيضًا ما كان يُشغَّل عند إعادة اتصال السيارة.</string>
+    <string name="auto_fullscreen_video_label">ملء شاشة الفيديو تلقائياً</string>
+    <string name="auto_fullscreen_video_desc">الانتقال إلى ملء الشاشة عند بدء الفيديو بلمسة. لا يتغير التشغيل التلقائي ولا أوامر Android Auto.</string>
+    <string name="auto_fullscreen_video_off">متوقف</string>
+    <string name="auto_fullscreen_video_web">مواقع الويب</string>
+    <string name="auto_fullscreen_video_media">CarWeb Media و IPTV</string>
+    <string name="auto_fullscreen_video_both">مواقع الويب و CarWeb Media</string>
     <string name="weather_widget_label">أداة الطقس في شريط المشغل</string>
     <string name="weather_widget_desc">عرض الطقس ودرجة الحرارة في شريط المشغل عندما يكون التشغيل متوقفاً</string>
     <string name="weather_clear">صافٍ</string>
@@ -355,6 +361,7 @@
     <string name="video_fill">ملء</string>
     <string name="video_stretch">تمديد</string>
     <string name="video_fullscreen">ملء الشاشة</string>
+    <string name="video_exit_fullscreen">الخروج من ملء الشاشة</string>
     <string name="lyrics_button">كلمات الأغنية</string>
     <string name="lyrics_loading">جارٍ تحميل الكلمات…</string>
     <string name="lyrics_not_found">لم يتم العثور على الكلمات.</string>

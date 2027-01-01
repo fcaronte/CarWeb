@@ -317,6 +317,7 @@ object LocalPlayer {
         .put("stretch", context.getString(R.string.video_stretch))
         .put("fullscreen", context.getString(R.string.video_fullscreen))
         .put("cockpit", context.getString(R.string.cockpit_send))
+        .put("sidebar", context.getString(R.string.main_dock_label))
 
     private fun page(appContext: Context): WebResourceResponse {
         // Nella Wide il context ha la lingua del telefono: i testi vanno nella lingua dell'app

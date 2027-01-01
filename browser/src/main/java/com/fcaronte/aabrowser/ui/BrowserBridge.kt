@@ -52,6 +52,9 @@ internal class BrowserBridge(
     private val closeFullscreen: () -> Unit,
     private val setPopupUrl: (String?) -> Unit,
     private val setPopupWebView: (WebView?) -> Unit,
+    private val mainDockMode: () -> Boolean = { false },
+    private val mainDockVisible: () -> Boolean = { false },
+    private val toggleMainDock: () -> Unit = {},
 ) : PageBridge() {
     override val serviceContext: Context get() = context
     override val textContext: Context get() = context
@@ -63,6 +66,12 @@ internal class BrowserBridge(
     override fun logDetail(): String = ", tabId=$tabId, isTabActive=${currentIsTabActive()}"
     override fun onViewThread(block: () -> Unit) {
         webView.post(block)
+    }
+    override fun fullscreenSidebarModeAvailable(): Boolean = mainDockMode()
+    override fun toggleFullscreenSidebarImpl(): Boolean {
+        if (!mainDockMode()) return false
+        toggleMainDock()
+        return true
     }
 
     // Il punto d'ascolto della pagina (per riprendere dopo che l'auto si è spenta)
@@ -90,6 +99,15 @@ internal class BrowserBridge(
     @JavascriptInterface
     @Suppress("unused")
     fun pipAvailable(): Boolean = PhonePip.available(activity)
+
+    /** Native fallback for leaving a WebView custom fullscreen view. */
+    @JavascriptInterface
+    @Suppress("unused")
+    fun exitFullscreen(): Boolean {
+        if (!isFullscreen()) return false
+        webView.post { closeFullscreen() }
+        return true
+    }
 
     // Solo subito dopo un tocco, con un video a schermo intero o nella pagina
     @JavascriptInterface

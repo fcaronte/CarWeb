@@ -50,6 +50,10 @@ internal abstract class PageBridge {
     /** Runs [block] on the thread of the page's view: the Main's tabs post it, the Wide is already there. */
     protected open fun onViewThread(block: () -> Unit) = block()
 
+    /** Fullscreen-only sidebar controls: Wide overrides these, Main keeps them unavailable. */
+    protected open fun fullscreenSidebarModeAvailable(): Boolean = false
+    protected open fun toggleFullscreenSidebarImpl(): Boolean = false
+
     /** The page says it plays or stops: the Main keeps the resume point of the page, the Wide does not. */
     protected open fun rememberPlayback(isPlaying: Boolean, time: Float, minIntervalMs: Long) {}
 
@@ -170,6 +174,17 @@ internal abstract class PageBridge {
         onViewThread {
             mediaSession?.setPlaybackCapabilities(canSeek, canSkipNext, canSkipPrevious)
         }
+    }
+
+    @JavascriptInterface
+    @Suppress("unused")
+    fun fullscreenSidebarAvailable(): Boolean = fullscreenSidebarModeAvailable()
+
+    @JavascriptInterface
+    @Suppress("unused")
+    fun toggleFullscreenSidebar(): Boolean {
+        onViewThread { toggleFullscreenSidebarImpl() }
+        return true
     }
 
     @JavascriptInterface

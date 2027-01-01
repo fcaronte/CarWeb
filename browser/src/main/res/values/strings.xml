@@ -74,6 +74,12 @@
     <string name="auto_open_none">None (Open Dashboard)</string>
     <string name="autoplay_label">Autoplay media</string>
     <string name="autoplay_desc">Allow audio and video to start immediately when opening tabs. Also resumes what was playing when the car reconnects.</string>
+    <string name="auto_fullscreen_video_label">Automatic video fullscreen</string>
+    <string name="auto_fullscreen_video_desc">Enter fullscreen when a video starts from a tap. Autoplay and Android Auto commands stay unchanged.</string>
+    <string name="auto_fullscreen_video_off">Off</string>
+    <string name="auto_fullscreen_video_web">Websites</string>
+    <string name="auto_fullscreen_video_media">CarWeb Media and IPTV</string>
+    <string name="auto_fullscreen_video_both">Websites and CarWeb Media</string>
     <string name="weather_widget_label">Weather Widget in Player Bar</string>
     <string name="weather_widget_desc">Show weather and temperature in player bar when playback is inactive</string>
     <string name="weather_clear">Clear</string>
@@ -355,6 +361,7 @@
     <string name="video_fill">Fill</string>
     <string name="video_stretch">Stretch</string>
     <string name="video_fullscreen">Fullscreen</string>
+    <string name="video_exit_fullscreen">Exit fullscreen</string>
     <string name="lyrics_button">Lyrics</string>
     <string name="lyrics_loading">Loading lyrics…</string>
     <string name="lyrics_not_found">Lyrics not found.</string>

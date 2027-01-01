@@ -61,6 +61,7 @@
             '<button class="zoom-button" data-zoom="out">−</button>' +
             '<button class="zoom-button" data-zoom="reset"></button>' +
             '<button class="zoom-button" data-zoom="in">+</button>' +
+            '<button class="zoom-button zoom-sidebar" data-zoom="sidebar" hidden>☰</button>' +
             '<button class="zoom-button zoom-mode" data-zoom="mode"></button>' +
             '<button class="zoom-button" data-zoom="full">' +
             '<svg class="icon-enter" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>' +
@@ -73,6 +74,7 @@
         stage.appendChild(bar);
         const button = (name) => bar.querySelector('[data-zoom="' + name + '"]');
         button('full').setAttribute('aria-label', S.fullscreen || 'Fullscreen');
+        button('sidebar').setAttribute('aria-label', S.sidebar || 'Sidebar');
         button('pip').setAttribute('aria-label', 'Picture-in-picture');
         button('cockpit').textContent = S.cockpit || 'Cockpit';
 
@@ -98,6 +100,16 @@
         function pipAvailable() {
             try {
                 return !!root.AndroidBridge && root.AndroidBridge.pipAvailable() === true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function sidebarAvailable() {
+            try {
+                return !!root.AndroidBridge &&
+                    typeof root.AndroidBridge.fullscreenSidebarAvailable === 'function' &&
+                    root.AndroidBridge.fullscreenSidebarAvailable() === true;
             } catch (_) {
                 return false;
             }
@@ -158,6 +170,7 @@
             button('mode').textContent = S[mode] || mode;
             button('pip').hidden = !pipAvailable();
             button('cockpit').hidden = !cockpitAvailable();
+            button('sidebar').hidden = !sidebarAvailable();
             bar.classList.toggle('in-fullscreen', inFullscreen());
         }
 
@@ -216,6 +229,11 @@
                     } catch (_) {}
                     size = null;
                     layout();
+                    break;
+                case 'sidebar':
+                    if (root.AndroidBridge && typeof root.AndroidBridge.toggleFullscreenSidebar === 'function') {
+                        root.AndroidBridge.toggleFullscreenSidebar();
+                    }
                     break;
                 case 'full':
                     if (doc.fullscreenElement) {

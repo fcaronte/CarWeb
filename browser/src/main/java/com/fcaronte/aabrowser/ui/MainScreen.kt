@@ -867,6 +867,13 @@ fun MainScreen(
                                     isScreenVisible = isBrowserVisible,
                                     isGlobalSearchActive = isGlobalSearchActive,
                                     isAppDarkOverride = isAppDark, // <--- Passato correttamente alla WebView
+                                    mainDockMode = mainDock,
+                                    mainDockVisible = isDockOpen,
+                                    onToggleMainDock = {
+                                        isDockOpen = !isDockOpen
+                                        appBarsHidden = !isDockOpen
+                                        DiagnosticLog.i("MainDock", "fullscreen toggle open=$isDockOpen")
+                                    },
                                     onPageFinished = { newUrl ->
                                         TabManager.updateTabUrl(tab.id, newUrl)
                                         if (isTabActive) AppSettings.setLastUrl(context, newUrl)

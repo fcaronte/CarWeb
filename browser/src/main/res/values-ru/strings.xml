@@ -73,6 +73,12 @@
     <string name="auto_open_none">Нет (открывать панель)</string>
     <string name="autoplay_label">Автовоспроизведение медиа</string>
     <string name="autoplay_desc">Разрешить автоматический запуск аудио и видео при открытии вкладок. Также возобновляет воспроизведение при повторном подключении к автомобилю.</string>
+    <string name="auto_fullscreen_video_label">Автоматический полноэкранный режим видео</string>
+    <string name="auto_fullscreen_video_desc">Переходить в полноэкранный режим при запуске видео касанием. Автовоспроизведение и команды Android Auto не изменяются.</string>
+    <string name="auto_fullscreen_video_off">Выключено</string>
+    <string name="auto_fullscreen_video_web">Сайты</string>
+    <string name="auto_fullscreen_video_media">CarWeb Media и IPTV</string>
+    <string name="auto_fullscreen_video_both">Сайты и CarWeb Media</string>
     <string name="weather_widget_label">Виджет погоды в панели плеера</string>
     <string name="weather_widget_desc">Показывать погоду и температуру в панели плеера при остановке воспроизведения</string>
     <string name="weather_clear">Ясно</string>
@@ -353,6 +359,7 @@
     <string name="video_fill">Заполнить</string>
     <string name="video_stretch">Растянуть</string>
     <string name="video_fullscreen">Во весь экран</string>
+    <string name="video_exit_fullscreen">Выйти из полноэкранного режима</string>
     <string name="lyrics_button">Текст песни</string>
     <string name="lyrics_loading">Загрузка текста песни…</string>
     <string name="lyrics_not_found">Текст песни не найден.</string>

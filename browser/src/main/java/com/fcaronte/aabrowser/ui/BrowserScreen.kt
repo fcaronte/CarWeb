@@ -217,6 +217,9 @@ fun BrowserScreen(
     isScreenVisible: Boolean = true,
     isGlobalSearchActive: Boolean = false,
     isAppDarkOverride: Boolean? = null, // <--- Riceve lo stato in tempo reale da MainScreen
+    mainDockMode: Boolean = false,
+    mainDockVisible: Boolean = false,
+    onToggleMainDock: () -> Unit = {},
     onPageFinished: (String) -> Unit,
     onWebViewCreated: (WebView) -> Unit = {},
     onFullScreenChange: (Boolean) -> Unit = {},
@@ -278,6 +281,9 @@ fun BrowserScreen(
     // I callback della WebView vengono creati una volta sola: da qui leggono sempre il valore attuale
     val currentIsTabActive by rememberUpdatedState(isTabActive)
     val currentIsGlobalSearchActive by rememberUpdatedState(isGlobalSearchActive)
+    val currentMainDockMode by rememberUpdatedState(mainDockMode)
+    val currentMainDockVisible by rememberUpdatedState(mainDockVisible)
+    val currentOnToggleMainDock by rememberUpdatedState(onToggleMainDock)
     val currentOpenVirtualApp by rememberUpdatedState(onOpenVirtualApp)
 
     // Un solo punto (DesktopModeSites.wantsDesktop) per user agent, zoom e icona: sito, poi preferito, altrimenti mobile
@@ -380,6 +386,7 @@ fun BrowserScreen(
 
     // Ultimo tocco sulla pagina (letto dal thread del JavaBridge)
     val lastTouchAt = remember { AtomicLong(0L) }
+    val lastYouTubeRevealAt = remember { AtomicLong(0L) }
     // Tocco mandato dall'app (rientro a schermo intero): non conta come tocco dell'utente
     val syntheticTap = remember { AtomicBoolean(false) }
 
@@ -484,8 +491,6 @@ fun BrowserScreen(
         wv.loadUrl(targetUrl)
     }
 
-    var isFullscreenPending by remember { mutableStateOf(false) }
-
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -502,20 +507,12 @@ fun BrowserScreen(
                     // Con il video ancora a schermo intero (si torna dalla finestrella) la pagina non va toccata
                     webViewReference?.takeIf { currentIsTabActive && customView == null }?.let { PageResumeCheck(it).start() }
                     if (currentIsTabActive) WideMirror.show(tabId, webViewReference, mediaSessionManager)
-                    if (isFullscreenPending) {
-                        isFullscreenPending = false
-                        // Solo la scheda visibile (una in background resta com'è), e a WebView di nuovo pronta
-                        webViewReference?.takeIf { currentIsTabActive }?.let { webView ->
-                            FullscreenRestore(webView, syntheticTap) { customView != null }.start()
-                        }
-                    }
                 }
                 Lifecycle.Event.ON_PAUSE -> {
-                    // A schermo intero in background la riproduzione si fermava: si esce e al ritorno si rientra.
-                    // Non per la finestrella (anche lei è una pausa): lì il video resta a schermo intero
+                    // La custom view nativa si ferma in background: usciamo senza riagganciarla al ritorno,
+                    // perché Chromium può lasciare una Surface nera/invalidata.
                     if (customView != null && activity?.isInPictureInPictureMode != true) {
-                        AppLog.d("##BrowserScreen", "App paused, exiting fullscreen and marking as pending")
-                        isFullscreenPending = true
+                        AppLog.d("##BrowserScreen", "App paused, exiting fullscreen")
                         closeFullscreen()
                     }
                 }
@@ -755,6 +752,9 @@ fun BrowserScreen(
                                 showInputPopup = { showInputPopup = true },
                                 setPopupUrl = { popupUrl = it },
                                 setPopupWebView = { popupWebView = it },
+                                mainDockMode = { currentMainDockMode },
+                                mainDockVisible = { currentMainDockVisible },
+                                toggleMainDock = { currentOnToggleMainDock() },
                             ),
                             "AndroidBridge",
                         )
@@ -875,7 +875,18 @@ fun BrowserScreen(
                             awaitPointerEventScope {
                                 while (true) {
                                     awaitPointerEvent(PointerEventPass.Initial)
-                                    if (!syntheticTap.get()) lastTouchAt.set(SystemClock.uptimeMillis())
+                                    if (!syntheticTap.get()) {
+                                        val now = SystemClock.uptimeMillis()
+                                        lastTouchAt.set(now)
+                                        if (now - lastYouTubeRevealAt.get() >= 250L &&
+                                            lastYouTubeRevealAt.compareAndSet(lastYouTubeRevealAt.get(), now)
+                                        ) {
+                                            webViewReference?.evaluateJavascript(
+                                                "window.__aabRevealYouTubeControls && window.__aabRevealYouTubeControls()",
+                                                null
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }

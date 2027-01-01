@@ -89,6 +89,12 @@ class SettingsSchemaTest {
     }
 
     @Test
+    fun autoFullscreenVideoOffersOffWebMediaAndBoth() {
+        val choice = rows.filterIsInstance<Choice>().single { it.key == "auto_fullscreen_video" }
+        assertEquals(listOf("off", "web", "media", "both"), choice.options.map { it.value })
+    }
+
+    @Test
     fun switchesDescribeBothStatesOrNeither() {
         rows.filterIsInstance<Switch>().forEach {
             assertEquals("${it.key}: testo da acceso e da spento", it.descOn != 0, it.descOff != 0)

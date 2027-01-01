@@ -70,6 +70,9 @@ object AppSettings {
     // Autoplay media all'avvio
     private val _autoplayMedia = mutableStateOf(false)
     val autoplayMedia: State<Boolean> = _autoplayMedia
+    // Schermo intero automatico dei video: off, web, media (player.local), both
+    private val _autoFullscreenVideo = mutableStateOf("off")
+    val autoFullscreenVideo: State<String> = _autoFullscreenVideo
 
     private val _audioBoostDb = mutableFloatStateOf(0f)
     val audioBoostDb: State<Float> = _audioBoostDb
@@ -426,6 +429,8 @@ object AppSettings {
         _dynamicColor.value = prefs.getBoolean("dynamic_color", true)
         _darkPages.value = prefs.getBoolean("dark_pages", false)
         _autoplayMedia.value = prefs.getBoolean("autoplay_media", false)
+        _autoFullscreenVideo.value = prefs.getString("auto_fullscreen_video", "off")
+            ?.takeIf { it in setOf("off", "web", "media", "both") } ?: "off"
         _audioBoostDb.floatValue = prefs.getFloat("audio_boost_db", 0f).coerceIn(0f, 15f)
         _forceMaxYouTubeQuality.value = prefs.getBoolean("force_max_youtube_quality", false)
         _sponsorBlock.value = prefs.getBoolean("sponsorblock", true)
@@ -718,6 +723,12 @@ object AppSettings {
     fun setAutoplayMedia(context: Context, enabled: Boolean) {
         _autoplayMedia.value = enabled
         saveBoolean(context, "autoplay_media", enabled)
+    }
+
+    fun setAutoFullscreenVideo(context: Context, value: String) {
+        val clean = value.takeIf { it in setOf("off", "web", "media", "both") } ?: "off"
+        _autoFullscreenVideo.value = clean
+        saveString(context, "auto_fullscreen_video", clean)
     }
 
     fun setTabBarActions(context: Context, actions: List<TabBarAction>) {

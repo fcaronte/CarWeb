@@ -127,6 +127,9 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
 
             override val mediaSession: MediaSessionManager? get() = msm
             override val logTag: String get() = "WideScreenBridge"
+            override fun onViewThread(block: () -> Unit) {
+                handler.post(block)
+            }
 
             // Il punto d'ascolto per riprendere alla riapertura della Wide (opzione «Riproduzione automatica media»)
             override fun rememberPlayback(isPlaying: Boolean, time: Float, minIntervalMs: Long) {
@@ -137,6 +140,13 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             override fun openTab(url: String) = loadInPage(url)
             override fun openLinkTab(url: String) = loadInPage(url)
             override fun openPopupWindow(url: String) = loadInPage(url)
+
+            override fun fullscreenSidebarModeAvailable(): Boolean = dockMode
+
+            override fun toggleFullscreenSidebarImpl(): Boolean {
+                toggleDock()
+                return true
+            }
 
             // La Wide non ha schede né finestre popup: quello che la pagina chiede di aprire si carica con il loadUrl della Wide
             private fun loadInPage(url: String) {
@@ -184,6 +194,14 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
                     handler.removeCallbacks(hidePopupRunnable)
                     handler.postDelayed(hidePopupRunnable, INPUT_POPUP_TIMEOUT_MS)
                 }
+            }
+
+            @JavascriptInterface
+            @Suppress("unused")
+            fun exitFullscreen(): Boolean {
+                if (customView == null) return false
+                post { hideCustomView() }
+                return true
             }
         },
         "AndroidBridge"
