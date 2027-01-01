@@ -2,7 +2,6 @@ package com.fcaronte.aabrowser.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.fcaronte.aabrowser.web.AutoFullscreen
 import com.fcaronte.aabrowser.web.RestableWebView
 import com.fcaronte.aabrowser.web.DesktopSpoofScripts
 import com.fcaronte.aabrowser.web.InputScripts
@@ -492,7 +491,7 @@ fun BrowserScreen(
         wv.loadUrl(targetUrl)
     }
 
-    // Schermo intero lasciato per il background: al ritorno ci si rientra (solo con lo schermo intero automatico acceso)
+    // Schermo intero lasciato per il background: al ritorno ci si rientra (anche se lo schermo intero non era automatico)
     var isFullscreenPending by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner) {
@@ -524,7 +523,7 @@ fun BrowserScreen(
                     // perché Chromium può lasciare una Surface nera/invalidata.
                     if (customView != null && activity?.isInPictureInPictureMode != true) {
                         AppLog.d("##BrowserScreen", "App paused, exiting fullscreen")
-                        isFullscreenPending = AutoFullscreen.applies(wide = false)
+                        isFullscreenPending = true
                         closeFullscreen()
                     }
                 }

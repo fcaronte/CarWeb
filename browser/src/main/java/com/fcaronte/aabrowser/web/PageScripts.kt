@@ -36,6 +36,8 @@ internal fun WebView.addCommonPageScripts(context: Context, wide: Boolean = fals
     if (AutoFullscreen.applies(wide)) {
         add(AutoFullscreen.script(context, wide))
     }
+    // Elemento a schermo intero (player di YouTube, video): ci si rientra al ritorno dal background
+    add(FullscreenScripts.getFullscreenMemoryScript())
     // WhatsApp Web e Telegram Web: i suoni dei messaggi restano muti (ChatSounds)
     add(ChatSounds.script(context), ChatSounds.ORIGINS)
 }

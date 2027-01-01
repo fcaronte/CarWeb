@@ -44,6 +44,7 @@ import androidx.car.app.navigation.model.NavigationTemplate
 import androidx.core.graphics.toColorInt
 import androidx.core.os.HandlerCompat
 import androidx.core.view.isVisible
+import com.fcaronte.aabrowser.ui.FullscreenRestore
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.fcaronte.aabrowser.BuildConfig
@@ -254,6 +255,7 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
     internal var webView: WebView? = null
     internal var surface: Surface? = null
 
+    private var fullscreenPending = false
     internal var customView: View? = null            // video a schermo intero
     internal var customViewCallback: WebChromeClient.CustomViewCallback? = null
     internal var lastRenderCrash = 0L
@@ -638,6 +640,10 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
             override fun onResume(owner: LifecycleOwner) {
                 isWideResumed = true
                 ensureSurface()
+                if (fullscreenPending) {
+                    fullscreenPending = false
+                    webView?.let { wv -> FullscreenRestore(wv, java.util.concurrent.atomic.AtomicBoolean(false)) { customView != null }.start() }
+                }
                 com.fcaronte.aabrowser.direct.CarStats.start(carContext, "Wide")
                 // Avvisi di messaggi e chiamate (se accesi nelle Impostazioni): qui un avviso breve di Android Auto
                 com.fcaronte.aabrowser.phone.CarAlerts.wideToast = { CarToast.makeText(carContext, it, CarToast.LENGTH_LONG).show() }
@@ -646,6 +652,12 @@ class WideScreen(carContext: CarContext) : Screen(carContext), SurfaceCallback {
 
             override fun onPause(owner: LifecycleOwner) {
                 isWideResumed = false
+                // Il video a schermo intero si ferma in background: si esce e al ritorno ci si rientra (anche se lo
+                // schermo intero non era automatico)
+                if (customView != null) {
+                    fullscreenPending = true
+                    hideCustomView()
+                }
                 com.fcaronte.aabrowser.direct.CarStats.stop("Wide")
                 com.fcaronte.aabrowser.phone.CarAlerts.wideToast = null
             }

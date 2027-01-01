@@ -85,12 +85,4 @@ internal fun WebView.configureTabWebView(
 
     // Gli script di tutte le schermate, poi quello solo della Main
     addCommonPageScripts(context)
-    if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-        // Elemento a schermo intero (player di YouTube, video): ci si rientra al ritorno dal background
-        WebViewCompat.addDocumentStartJavaScript(
-            this,
-            FullscreenScripts.getFullscreenMemoryScript(),
-            setOf("*")
-        )
-    }
 }
