@@ -1,0 +1,7 @@
+• TV with ExoPlayer: in Settings (Media) you can choose the IPTV engine: Automatic (the browser's player and, if a channel does not start, ExoPlayer), WebView or ExoPlayer. ExoPlayer also plays channels with codecs the WebView cannot, in fullscreen with its own buttons (close, sidebar, previous and next channel, Fit/Fill/Stretch) and a strip with the nearby channels.
+• Audio/video sync: from −1000 to +1000 ms, from Settings or the − and + buttons of the player (positive delays the sound, negative brings it forward). Works for TV and for YouTube in ExoPlayer. The audio boost in Settings also applies in ExoPlayer.
+• YouTube in ExoPlayer (beta): with the switch in Settings (Media), YouTube's fullscreen is played by ExoPlayer (streams obtained with NewPipeExtractor, GPL-3.0). It keeps the position, speed and audio track chosen on the site; in the background the picture stops and the audio goes on. If it cannot, the normal fullscreen is used.
+• Automatic fullscreen: a switch with a choice of Wide, Main or all; the video goes fullscreen by itself, YouTube included (with its own controls), and leaving and re-entering the app brings it back to fullscreen, in the Wide too.
+• Fullscreen videos have a button to hide the sidebar, in the TV player as well.
+• Turn card: choose its position (top or bottom, left, centre or right) for Main, Wide and direct mode.
+• Wide: round button with a fan menu and the Main's theme, instead of the host's mandatory button.
