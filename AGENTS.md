@@ -14,7 +14,7 @@ Questo file è per qualsiasi agente AI che lavora su questo repository (non solo
 
 Regole base:
 - Comunicazione con l'utente in **italiano**; le note di rilascio sono bilingui (italiano prima, inglese dopo).
-- `PROJECT_MEMORY.md` deve restare sotto i **100k caratteri**: lo storico nuovo va nell'archivio.
+- `PROJECT_MEMORY.md` deve restare sotto i **25k caratteri**: lo storico nuovo va nell'archivio.
 - Commit e push su **`main`**, senza rami nuovi.
 - Dipendenze solo in `gradle/libs.versions.toml`.
 - Log: mai URL, token o dati personali in chiaro (passare da `AppLog`).
@@ -36,7 +36,7 @@ Comandi:
   se manca una lingua. Mai cancellare e riscrivere un `strings.xml`: sono grandi e già tradotti.
 - **Registro diagnostico**: le righe utili restano anche in release (sono quelle che gli utenti ci mandano); mai pacchetti, indirizzi o dati
   personali. L'orario del server è UTC, quello dei registri dei telefoni è locale (di solito CET, +1).
-- **Memoria del progetto**: `PROJECT_MEMORY.md` < 100k caratteri; le voci vecchie di «Recent Updates» vanno in `PROJECT_MEMORY_ARCHIVE.md`.
+- **Memoria del progetto**: `PROJECT_MEMORY.md` < 25k caratteri; le voci vecchie di «Recent Updates» vanno in `PROJECT_MEMORY_ARCHIVE.md`.
   Le regole che durano (cosa NON rifare) vanno nella sezione 3 «Architectural Decisions».
 - **Cose provate e tolte, da non rifare**: zittire un'app con `appops PLAY_AUDIO` (rompe il suo audio, `cmd appops set <pkg> PLAY_AUDIO allow`
   lo ripara); usare i tasti multimediali per fermare un'app sul display virtuale (vanno alla sessione attiva, per esempio Spotify);

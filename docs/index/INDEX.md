@@ -9,7 +9,7 @@ leggere tutti i file dell'indice per un lavoro che riguarda un solo argomento.
 risorse web sono relativi a `browser/src/main/assets/`.
 
 **Prima di tutto**: per le regole del progetto (licenza, lingua, convenzioni, decisioni architetturali già prese)
-leggi `/mnt/Code-Server/Progetti/CarWeb/CarWeb.md` e `/mnt/Code-Server/Progetti/CarWeb/PROJECT_MEMORY.md` — questo
+leggi `../../CarWeb.md` e `../../PROJECT_MEMORY.md` — questo
 indice dice DOVE sta il codice, quei due file dicono PERCHÉ è fatto così e cosa è già stato deciso o provato.
 
 | Argomento | File indice | Quando leggerlo |

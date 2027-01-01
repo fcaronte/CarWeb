@@ -48,3 +48,7 @@ per host esatto.
 `web/UrlUtils.kt` (validazione indirizzi web), `web/WebViewScriptRouter.kt` (quale script tocca a quale pagina).
 
 - `web/PageScripts.kt` — gli script all'inizio di ogni pagina comuni a Main, Wide e cockpit (`addCommonPageScripts`); quelli di una sola schermata restano in `ui/BrowserTabSetup.kt` e `car/WidePageWebView.kt`.
+
+## Stato recente fullscreen (01/01/2027)
+
+- La `×` dell’overlay resta visibile dopo il timeout degli altri comandi e chiama sia l’API fullscreen della pagina sia un fallback nativo su Main e Wide. Su YouTube il player viene lasciato in stato `user-active` dopo il fullscreen automatico; l’avvio automatico attiva il pulsante fullscreen del player con fallback al contenitore.

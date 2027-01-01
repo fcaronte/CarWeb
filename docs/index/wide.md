@@ -47,3 +47,7 @@ argomento, non in `WideScreen.kt`.
   Impostazioni).
 - `car/WideDockOverflow.kt`, `settings/DockOverflow.kt` — seconda colonna del dock (tasto ⋯) quando i tasti non ci stanno.
 - `car/WideSidebarColors.kt` — colori chiari/scuri di dock, seconda colonna e barra dell'app del telefono.
+
+## Stato recente layout Wide (01/01/2027)
+
+- La modalità dock e la visibilità della sidebar sono persistite in `aa_browser_settings`; il menu a ventaglio usa l’area visibile attuale. La posizione della scheda supporta alto/basso e sinistra/centro/destra, con default alto-centro, ed è applicata a Main, Wide e diretta. La prova in auto/DHU resta da fare.

@@ -27,5 +27,5 @@ mouse/tastiera Bluetooth reali, mirroring Accessibilità reale.
 - Push solo su Gitea (`git push gitea main`); mai su GitHub prima di un rilascio deciso dall'utente.
 - Testi utente-visibili nelle 11 lingue (`values`, `values-ar`, `-de`, `-es`, `-fr`, `-hi`, `-hu`, `-it`, `-pt`,
   `-ru`).
-- `PROJECT_MEMORY.md` sotto i 100k caratteri: lo storico più vecchio va in `PROJECT_MEMORY_ARCHIVE.md`.
+- `PROJECT_MEMORY.md` sotto i 25k caratteri: lo storico più vecchio va in `PROJECT_MEMORY_ARCHIVE.md`.
 - Mai tradurre "mirroring" in italiano nei testi/commenti del progetto.

@@ -51,3 +51,7 @@ pagina riceve solo id e nomi, con un token nell'HTML che solo le pagine dell'app
 - Finestrella (PiP) sul telefono: `ui/PhonePip.kt`, `enterPip` in `ui/BrowserBridge.kt`, tasti in `assets/player/video-zoom.js` e `assets/scripts/video-fit.js`.
 - Cockpit per TV, video dei file e video condivisi: `cockpit/CockpitMedia.kt`, `assets/player/cockpit.html` (`/cockpit`), `sendMediaToCockpit` in `web/PageBridge.kt`.
 - Video condiviso delle pagine: barra in `assets/player/video-zoom.js` + `video-zoom.css` (TV, Media, `shared.html`); collegamento degli stream in `assets/player/stream.js` (TV e `cockpit.html`).
+
+## Stato recente (01/01/2027)
+
+- **3.5 ExoPlayer e YouTube beta**: motore IPTV Automatico/WebView/ExoPlayer (Media3 1.11.2) con sync A/V da -1000 a +1000 ms (`AudioDelayProcessor`), fila canali nativa e boost audio con `LoudnessEnhancer`. YouTube beta passa a ExoPlayer in fullscreen con flussi di NewPipeExtractor 0.27.3, mantiene velocità e traccia audio scelta nel sito e si chiude se la pagina cambia. Provato solo dai log dell’utente; YouTube beta e boost in ExoPlayer non sono provati su dispositivo, il player IPTV nativo si ferma in background nella Main.
