@@ -179,6 +179,7 @@
         });
         exitButton = makeButton(() => {
             window.__aabFullscreenUserExit = true;
+            window.__aabFullscreenExitAt = Date.now();
             window.__aabFullscreenExitGesture = true;
             setTimeout(() => { window.__aabFullscreenExitGesture = false; }, 700);
             revealSiteControls();
@@ -204,6 +205,7 @@
         exitButton.textContent = '×';
         exitButton.addEventListener('pointerdown', () => {
             window.__aabFullscreenUserExit = true;
+            window.__aabFullscreenExitAt = Date.now();
             window.__aabFullscreenExitGesture = true;
             setTimeout(() => { window.__aabFullscreenExitGesture = false; }, 700);
         });

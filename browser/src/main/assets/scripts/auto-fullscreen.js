@@ -136,8 +136,22 @@
         } catch (_) {}
     }
 
+    // Sites such as YouTube start playback from their own code after a tap, sometimes without going through the
+    // hooked play() while the tap is still recent; the playing event covers that path
+    function installPlayingListener() {
+        root.document.addEventListener('playing', function (event) {
+            const video = event.target;
+            if (!(video instanceof root.HTMLVideoElement) || !hasUserActivation()) return;
+            // Playback resuming after the exit tap is not a new request for fullscreen
+            if (Date.now() - (root.__aabFullscreenExitAt || 0) < 6000) return;
+            if (!root.__aabFullscreenExitGesture) root.__aabFullscreenUserExit = false;
+            enter(video);
+        }, true);
+    }
+
     if (enabled()) {
         installGestureMarker();
         installPlayHook();
+        installPlayingListener();
     }
 })(window);
