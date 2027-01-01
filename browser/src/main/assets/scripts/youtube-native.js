@@ -28,7 +28,7 @@
         if (!bridge() || !video || !id || !(element === video || element.contains(video))) return fallback.apply(element, args);
         let taken = false;
         try {
-            taken = !!root.AndroidBridge.playYoutubeNative(id, video.currentTime || 0);
+            taken = !!root.AndroidBridge.playYoutubeNative(id, video.currentTime || 0, video.playbackRate || 1);
         } catch (_) {}
         if (!taken) return fallback.apply(element, args);
         pending = { element: element, fallback: fallback, args: args };

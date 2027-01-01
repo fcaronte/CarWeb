@@ -139,6 +139,18 @@ internal class NativeVideo private constructor(
     private var closing = false
     private var lastPositionMs = 0L
     private var resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+    // Il sito ha cambiato pagina (Home, altro video): il video nativo non ha più senso e si chiude, anche se era solo audio
+    private val watchPage = object : Runnable {
+        override fun run() {
+            val id = videoId ?: return
+            if (released) return
+            if ((host.url ?: "").contains(id)) {
+                ui.postDelayed(this, WATCH_MS)
+            } else {
+                closeQuietly()
+            }
+        }
+    }
     private var zapRow: LinearLayout? = null
     private var zapScroll: View? = null
     private val hideBar = Runnable {
@@ -363,13 +375,14 @@ internal class NativeVideo private constructor(
     }
 
     /** Video e audio separati (YouTube): due flussi uniti, da [startMs]. [audioUrl] nullo: un flusso solo. */
-    private fun loadMerged(videoUrl: String, audioUrl: String?, userAgent: String, startMs: Long) {
+    private fun loadMerged(videoUrl: String, audioUrl: String?, userAgent: String, startMs: Long, rate: Float) {
         val exo = player ?: return
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setUserAgent(userAgent)
         val factory = ProgressiveMediaSource.Factory(http)
         val sources = mutableListOf<MediaSource>(factory.createMediaSource(MediaItem.fromUri(videoUrl)))
         if (audioUrl != null) sources += factory.createMediaSource(MediaItem.fromUri(audioUrl))
         exo.setMediaSource(if (sources.size == 1) sources[0] else MergingMediaSource(*sources.toTypedArray()), startMs)
+        exo.setPlaybackSpeed(rate)
         exo.playWhenReady = true
         exo.prepare()
     }
@@ -390,8 +403,19 @@ internal class NativeVideo private constructor(
         }
     }
 
+    private fun closeQuietly() {
+        if (released) return
+        closing = true
+        if (root != null) {
+            host.webChromeClient?.onHideCustomView()
+            callback?.onCustomViewHidden()
+        }
+        release()
+    }
+
     private fun release() {
         if (released) return
+        ui.removeCallbacks(watchPage)
         released = true
         ui.removeCallbacks(hideBar)
         lastPositionMs = player?.currentPosition ?: lastPositionMs
@@ -405,6 +429,7 @@ internal class NativeVideo private constructor(
 
     companion object {
         private const val BAR_MS = 4000L
+        private const val WATCH_MS = 1000L
         private const val SYNC_STEP_MS = 50
 
         @Volatile
@@ -445,6 +470,7 @@ internal class NativeVideo private constructor(
             videoId: String,
             streams: YoutubeNative.Streams,
             startMs: Long,
+            rate: Float,
             sidebar: (() -> Unit)?,
             onEnded: (String, Long) -> Unit,
         ) {
@@ -452,7 +478,8 @@ internal class NativeVideo private constructor(
             val video = NativeVideo(host, null, sidebar, onEnded, videoId)
             active = video
             video.present()
-            video.loadMerged(streams.videoUrl, streams.audioUrl, streams.userAgent, startMs)
+            video.ui.postDelayed(video.watchPage, WATCH_MS * 3)
+            video.loadMerged(streams.videoUrl, streams.audioUrl, streams.userAgent, startMs, rate)
         }
     }
 }

@@ -60,15 +60,20 @@ internal object YoutubeNative {
     fun resolve(videoId: String): Streams? = try {
         synchronized(this) {
             if (!initialised) {
-                NewPipe.init(Http)
+                val locale = java.util.Locale.getDefault()
+                NewPipe.init(Http, org.schabi.newpipe.extractor.localization.Localization(locale.language, locale.country))
                 initialised = true
             }
         }
         val info = StreamInfo.getInfo("https://www.youtube.com/watch?v=$videoId")
-        val audio = info.audioStreams.filter { !it.content.isNullOrEmpty() && it.isUrl }
-            .filter { it.format?.suffix == "m4a" }
-            .ifEmpty { info.audioStreams.filter { !it.content.isNullOrEmpty() && it.isUrl } }
-            .maxByOrNull { it.averageBitrate }
+        val language = java.util.Locale.getDefault().language
+        val usable = info.audioStreams.filter { !it.content.isNullOrEmpty() && it.isUrl }
+            .filter { it.audioTrackType != org.schabi.newpipe.extractor.stream.AudioTrackType.DESCRIPTIVE }
+        // Più tracce (doppiaggi): quella nella lingua dell'app, altrimenti l'originale, come sceglie il sito
+        val track = usable.filter { it.audioLocale?.language == language }.ifEmpty {
+            usable.filter { it.audioTrackType == org.schabi.newpipe.extractor.stream.AudioTrackType.ORIGINAL }
+        }.ifEmpty { usable }
+        val audio = track.filter { it.format?.suffix == "m4a" }.ifEmpty { track }.maxByOrNull { it.averageBitrate }
         // Senza audio separato serve un flusso completo; H.264 (mp4) si decodifica con l'hardware
         val videos = info.videoOnlyStreams.filter { it.isUrl && it.height <= MAX_HEIGHT }
             .sortedWith(compareByDescending<org.schabi.newpipe.extractor.stream.VideoStream> { it.format?.suffix == "mp4" }.thenByDescending { it.height })
