@@ -104,6 +104,9 @@ Not every phone allows everything: the status of Shizuku and of the phone is at 
 **My car draws its own bar over the bottom of CarWeb (keyboard, round button or videos end up under it).**
 Some cars (for example some vertical Renault screens) draw a bar of their own without telling the app. Turn on Settings > "Bottom margin" and raise the value until everything stays above the bar: 85-90 dp is a good start, steps of 5.
 
+**Audio and video are out of sync (IPTV or YouTube).**
+Use ExoPlayer: in Settings > TV choose the engine "ExoPlayer" (or "Automatic") and set the audio/video sync, from −1000 to +1000 ms: positive delays the sound, negative brings it forward. For YouTube turn on the beta "YouTube in ExoPlayer": the site stays as it is and only the fullscreen video switches to ExoPlayer. The audio boost from the settings also works there. It is a beta: if a video does not start it falls back to the normal fullscreen.
+
 **Where do I find the latest version?**
 On the [releases page](https://github.com/fcaronte/CarWeb/releases/latest). The app also checks for updates by itself.
 
@@ -207,6 +210,9 @@ Sono limiti che Google impone alle app di Android Auto: l'host non dà la posizi
 
 **Il mio telefono non è un Samsung né un Pixel. Funzionerà?**
 Non tutti i telefoni permettono tutto: lo stato di Shizuku e del telefono è in alto nella pagina «Altre App». Xiaomi / POCO / Redmi funzionano; se lì KingInstaller richieda Shizuku non è certo, quindi prova in entrambi i modi.
+
+**Audio e video non sono sincronizzati (IPTV o YouTube).**
+Usa ExoPlayer: in Impostazioni > TV scegli il motore «ExoPlayer» (o «Automatico») e regola il sync audio/video da −1000 a +1000 ms: positivo ritarda l'audio, negativo lo anticipa. Per YouTube attiva la beta «YouTube in ExoPlayer»: il sito resta com'è e solo il video a schermo intero passa a ExoPlayer. Il potenziamento audio delle impostazioni funziona anche lì. È una beta: se un video non parte si torna allo schermo intero normale.
 
 **La mia auto disegna una barra sopra il fondo di CarWeb (tastiera, tasto rotondo o video finiscono sotto).**
 Alcune auto (per esempio certi schermi verticali Renault) disegnano una barra propria senza dirlo all'app. Accendi «Margine in basso» nelle Impostazioni e alza il valore finché tutto resta sopra la barra: 85-90 dp è un buon punto di partenza, a passi di 5.

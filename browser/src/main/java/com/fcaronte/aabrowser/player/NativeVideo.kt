@@ -74,6 +74,9 @@ internal class AudioDelayProcessor : BaseAudioProcessor() {
     @Volatile
     var delayMs: Int = 0
 
+    // Potenziamento audio delle impostazioni, come il guadagno che nella pagina applica lo script; si legge a ogni buffer e segue i cambi dal vivo
+    var gainDb: () -> Float = { 0f }
+
     private var silenceBytes = 0
     private var dropBytes = 0
 
@@ -101,7 +104,17 @@ internal class AudioDelayProcessor : BaseAudioProcessor() {
             out.position(out.position() + silenceBytes)
             silenceBytes = 0
         }
-        out.put(inputBuffer)
+        val gain = Math.pow(10.0, gainDb().coerceIn(0f, 15f) / 20.0).toFloat()
+        if (gain <= 1.001f) {
+            out.put(inputBuffer)
+        } else {
+            val order = java.nio.ByteOrder.nativeOrder()
+            inputBuffer.order(order)
+            out.order(order)
+            while (inputBuffer.remaining() >= 2) {
+                out.putShort((inputBuffer.short * gain).toInt().coerceIn(-32768, 32767).toShort())
+            }
+        }
         out.flip()
     }
 
@@ -127,7 +140,10 @@ internal class NativeVideo private constructor(
 ) {
     private val context: Context = host.context
     private val ui = Handler(Looper.getMainLooper())
-    private val delay = AudioDelayProcessor().also { it.delayMs = AppSettings.iptvAvSyncMs.value }
+    private val delay = AudioDelayProcessor().also {
+        it.delayMs = AppSettings.iptvAvSyncMs.value
+        it.gainDb = { AppSettings.audioBoostDb.value }
+    }
     private var player: ExoPlayer? = null
     private var root: FrameLayout? = null
     private var playerView: PlayerView? = null
@@ -151,7 +167,6 @@ internal class NativeVideo private constructor(
             }
         }
     }
-    private var boost: android.media.audiofx.LoudnessEnhancer? = null
     private var zapRow: LinearLayout? = null
     private var zapScroll: View? = null
     private val hideBar = Runnable {
@@ -175,8 +190,6 @@ internal class NativeVideo private constructor(
                 finish("error")
             }
 
-            override fun onAudioSessionIdChanged(audioSessionId: Int) = applyBoost(audioSessionId)
-
             override fun onPlaybackStateChanged(state: Int) {
                 // Un video di YouTube che finisce: la pagina passa al prossimo. Un canale dal vivo che finisce è un errore della rete
                 if (state == Player.STATE_ENDED && videoId != null) finish("ended")
@@ -184,22 +197,6 @@ internal class NativeVideo private constructor(
         })
         player = exo
         return exo
-    }
-
-    /** Il potenziamento audio delle impostazioni (fino a 15 dB), che nella pagina fa lo script: qui l'amplificatore di Android. */
-    private fun applyBoost(session: Int) {
-        boost?.release()
-        boost = null
-        val db = AppSettings.audioBoostDb.value
-        if (db <= 0f || session == C.AUDIO_SESSION_ID_UNSET) return
-        try {
-            boost = android.media.audiofx.LoudnessEnhancer(session).apply {
-                setTargetGain((db * 100).toInt())
-                enabled = true
-            }
-        } catch (e: Exception) {
-            AppLog.i("NativeVideo", "boost failed: ${e.javaClass.simpleName}")
-        }
     }
 
     /** Mette la vista a schermo intero dell'host. */
@@ -438,8 +435,6 @@ internal class NativeVideo private constructor(
         released = true
         ui.removeCallbacks(hideBar)
         lastPositionMs = player?.currentPosition ?: lastPositionMs
-        boost?.release()
-        boost = null
         player?.release()
         player = null
         playerView?.player = null

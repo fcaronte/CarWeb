@@ -155,6 +155,11 @@ from the misuse of this application. Use at your own risk.
   car has a single roundabout symbol). Maps: start it from the phone (CarWeb needs Notification access). Waze posts its notification
   only inside Android Auto, so open it in the "Android Auto" window of CarWeb: the turn direction and the roundabout exit number are
   read from its icon. What the cluster shows depends on the car.
+* **ExoPlayer (new in 3.5):** in Settings > TV you can pick the engine for IPTV channels: Automatic (ExoPlayer when the page cannot
+  handle the format), WebView or ExoPlayer. With ExoPlayer there is an audio/video sync from −1000 to +1000 ms (audio late or early)
+  and the audio boost from the settings stays on. YouTube in ExoPlayer (beta): in fullscreen the video switches to ExoPlayer, using
+  streams from NewPipeExtractor (GPL-3.0, credits in `NOTICE.md`); it keeps the speed and audio language chosen on the site and the
+  sound continues in the background.
 * **Phone and messages in the car (new in 3.0):** two pages, reachable like any favorite from the home screen, show the
   notifications of your messaging apps (WhatsApp, Signal, SMS…) with reading aloud and replies by voice or by keyboard, and
   let you answer, decline, hang up or place calls, search your contacts and see recent calls. Nothing is saved or sent
@@ -544,6 +549,11 @@ proprio rischio e pericolo.
   destra, dritto o sinistra secondo l'uscita). Maps: avviala dal telefono (a CarWeb serve l'Accesso alle notifiche). Waze pubblica la
   notifica solo dentro Android Auto, quindi aprilo nella finestra «Android Auto» di CarWeb: direzione della svolta e numero
   dell'uscita delle rotonde si leggono dalla sua icona. Cosa mostra il quadro dipende dall'auto.
+* **ExoPlayer (novità 3.5):** in Impostazioni > TV puoi scegliere il motore dei canali IPTV: Automatico (ExoPlayer se la pagina non regge il
+  formato), WebView o ExoPlayer. Con ExoPlayer c'è il sync audio/video da −1000 a +1000 ms (audio in ritardo o anticipato) e il
+  potenziamento audio delle impostazioni resta attivo. YouTube in ExoPlayer (beta): a schermo intero il video passa a ExoPlayer,
+  con i flussi di NewPipeExtractor (GPL-3.0, crediti in `NOTICE.md`); tiene velocità e lingua audio scelte nel sito e l'audio continua
+  in background.
 * **Telefono e messaggi in auto (novità 3.0):** due pagine, raggiungibili come un preferito qualunque dalla home,
   mostrano le notifiche delle tue app di messaggistica (WhatsApp, Signal, SMS…) con lettura a voce alta e risposte
   vocali o da tastiera, e permettono di rispondere, rifiutare, chiudere o fare chiamate, cercare i contatti e vedere
