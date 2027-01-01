@@ -609,7 +609,7 @@
     }
 
     setInterval(() => {
-        if (!current) return;
+        if (!current || nativeOn) return;
         silentTick();
         const action = recover.tick(Date.now(), {
             paused: media.paused,
@@ -676,8 +676,39 @@
 
     let playing = null; // l'indirizzo (dell'app) e il tipo dello stream in onda, per mandarlo sul cockpit
 
+    let nativeOn = false; // l'ExoPlayer ha lo schermo: il <video> della pagina resta fermo e non va ripreso
+
+    /** Passa il canale all'ExoPlayer dell'app; false se non si può (nessun numero dall'app, o il ponte manca). */
+    function startNative(info) {
+        if (!info.nativeId || !window.AndroidBridge || typeof window.AndroidBridge.playNative !== 'function') return false;
+        if (!window.AndroidBridge.playNative(info.nativeId)) return false;
+        nativeOn = true;
+        stopPlayer();
+        showMessage('');
+        return true;
+    }
+
+    /** Un errore grave del player della pagina: in automatico ci pensa l'ExoPlayer, prima del messaggio. */
+    function failed(info) {
+        if (info.engine === 'auto' && !nativeOn && startNative(info)) return;
+        showMessage(S.unavailable);
+        recover.error(Date.now());
+    }
+
+    window.__aabNativeStep = (offset) => step(offset);
+    window.__aabNativeEnded = (reason) => {
+        nativeOn = false;
+        if (reason === 'error') {
+            showMessage(S.unavailable);
+            recover.error(Date.now());
+        } else {
+            recover.userPause();
+        }
+    };
+
     function start(info) {
         playing = info;
+        if (info.engine === 'exoplayer' && startNative(info)) return;
         ({ hls, ts } = window.AABStream.open(media, info, {
             hls: (player, data) => {
                 // Un tentativo di ripresa, poi il messaggio
@@ -688,14 +719,10 @@
                     retried = true;
                     player.recoverMediaError();
                 } else {
-                    showMessage(S.unavailable);
-                    recover.error(Date.now());
+                    failed(info);
                 }
             },
-            ts: () => {
-                showMessage(S.unavailable);
-                recover.error(Date.now());
-            },
+            ts: () => failed(info),
         }));
     }
 
@@ -804,10 +831,7 @@
         document.body.classList.toggle('has-video', media.videoWidth > 0);
     });
     media.addEventListener('error', () => {
-        if (current && media.getAttribute('src')) {
-            showMessage(S.unavailable);
-            recover.error(Date.now());
-        }
+        if (current && media.getAttribute('src')) failed(playing || {});
     });
     // Un flusso dal vivo che finisce è un flusso caduto: si riconnette
     media.addEventListener('ended', () => {

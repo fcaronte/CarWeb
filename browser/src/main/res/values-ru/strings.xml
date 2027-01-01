@@ -443,6 +443,14 @@
     <string name="tv_no_results">Каналы не найдены</string>
     <string name="tv_no_favorites">Нет избранных каналов: нажмите ★ на текущем канале, чтобы добавить его.</string>
     <string name="tv_guide_label">Телепрограмма</string>
+    <string name="iptv_engine_label">Плеер ТВ</string>
+    <string name="iptv_engine_desc">Автоматически используется плеер браузера, при сбое канала включается ExoPlayer. ExoPlayer воспроизводит каналы нативно, с большим числом кодеков.</string>
+    <string name="iptv_engine_auto">Автоматически</string>
+    <string name="iptv_engine_webview">Браузер (WebView)</string>
+    <string name="iptv_engine_exoplayer">ExoPlayer</string>
+    <string name="iptv_sync_label">Задержка звука (ExoPlayer)</string>
+    <string name="iptv_sync_desc">Задерживает звук, если он идёт раньше изображения. Действует для ExoPlayer.</string>
+    <string name="iptv_sync_value">%1$d мс</string>
     <string name="tv_guide_desc">Показывает текущую и следующую передачу. Программа вашей страны загружается с free-epg.de, бесплатного стороннего сервиса.</string>
     <string name="tv_guide_next">Далее</string>
     <string name="radio_title">Радио</string>

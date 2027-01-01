@@ -156,7 +156,11 @@ internal object IptvApi {
     private fun play(lineup: IptvLibrary.Lineup, url: Uri): WebResourceResponse {
         val channel = lineup.channel(url.getQueryParameter("ch")) ?: return error(404, "channel")
         val kind = IptvProxy.kindOf(channel.url, channel.headers)
-        return json(JSONObject().put("url", IptvProxy.proxyPath(channel.url, channel.headers)).put("kind", kind))
+        val reply = JSONObject().put("url", IptvProxy.proxyPath(channel.url, channel.headers)).put("kind", kind)
+            .put("engine", AppSettings.iptvEngine.value)
+        // L'ExoPlayer apre l'indirizzo vero, non il proxy della WebView: alla pagina arriva solo un numero
+        if (AppSettings.iptvEngine.value != "webview") reply.put("nativeId", NativeChannels.register(channel.url, channel.headers))
+        return json(reply)
     }
 
     private fun json(value: JSONObject): WebResourceResponse =

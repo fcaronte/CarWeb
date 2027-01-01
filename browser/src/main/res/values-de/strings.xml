@@ -441,6 +441,14 @@
     <string name="tv_no_results">Keine Sender gefunden</string>
     <string name="tv_no_favorites">Keine Favoriten: Tippe beim laufenden Sender auf ★, um ihn hinzuzufügen.</string>
     <string name="tv_guide_label">TV-Programm</string>
+    <string name="iptv_engine_label">TV-Player</string>
+    <string name="iptv_engine_desc">Automatisch nutzt den Browser-Player und wechselt zu ExoPlayer, wenn ein Sender nicht startet. ExoPlayer spielt Sender nativ ab, mit mehr Codecs.</string>
+    <string name="iptv_engine_auto">Automatisch</string>
+    <string name="iptv_engine_webview">Browser (WebView)</string>
+    <string name="iptv_engine_exoplayer">ExoPlayer</string>
+    <string name="iptv_sync_label">Audioverzögerung (ExoPlayer)</string>
+    <string name="iptv_sync_desc">Verzögert den Ton, wenn er vor dem Bild kommt. Gilt für ExoPlayer.</string>
+    <string name="iptv_sync_value">%1$d ms</string>
     <string name="tv_guide_desc">Zeigt die laufende und die nächste Sendung. Das Programm deines Landes wird von free-epg.de geladen, einem kostenlosen Drittanbieter.</string>
     <string name="tv_guide_next">Danach</string>
     <string name="radio_title">Radio</string>

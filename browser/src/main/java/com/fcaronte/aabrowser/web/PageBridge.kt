@@ -9,6 +9,8 @@ import com.fcaronte.aabrowser.adblock.PopupGuard
 import com.fcaronte.aabrowser.cockpit.CockpitSource
 import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
 import com.fcaronte.aabrowser.pages.LocalPlayer
+import com.fcaronte.aabrowser.player.NativeChannels
+import com.fcaronte.aabrowser.player.NativeVideo
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.smartphone.VirtualAppAudio
@@ -183,6 +185,27 @@ internal abstract class PageBridge {
     @JavascriptInterface
     @Suppress("unused")
     fun autoFullscreenAllowed(): Boolean = AutoFullscreen.applies(isWidePage())
+
+    /** The WebView that hosts the page, where the native video is shown as a fullscreen custom view. */
+    protected open fun hostWebView(): android.webkit.WebView? = null
+
+    /** IPTV channel played by ExoPlayer instead of the page's own player (see NativeVideo). */
+    @JavascriptInterface
+    @Suppress("unused")
+    fun playNative(id: Int): Boolean {
+        val host = hostWebView() ?: return false
+        val url = NativeChannels.url(id) ?: return false
+        val headers = NativeChannels.headers(id)
+        onViewThread {
+            val step = { offset: Int -> host.evaluateJavascript("window.__aabNativeStep&&window.__aabNativeStep($offset)", null) }
+            val toggle: (() -> Unit)? = if (fullscreenSidebarModeAvailable()) ({ toggleFullscreenSidebarImpl() }) else null
+            val ended = { reason: String ->
+                host.evaluateJavascript("window.__aabNativeEnded&&window.__aabNativeEnded('$reason')", null)
+            }
+            NativeVideo.play(host, url, headers, step, toggle, ended)
+        }
+        return true
+    }
 
     @JavascriptInterface
     @Suppress("unused")

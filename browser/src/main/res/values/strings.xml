@@ -445,6 +445,14 @@
     <string name="tv_no_results">No channels found</string>
     <string name="tv_no_favorites">No favorite channels: tap ★ on the channel that is playing to add it.</string>
     <string name="tv_guide_label">TV guide</string>
+    <string name="iptv_engine_label">TV engine</string>
+    <string name="iptv_engine_desc">Automatic uses the built-in browser player and switches to ExoPlayer when a channel does not start. ExoPlayer plays channels natively, with more codecs.</string>
+    <string name="iptv_engine_auto">Automatic</string>
+    <string name="iptv_engine_webview">Browser (WebView)</string>
+    <string name="iptv_engine_exoplayer">ExoPlayer</string>
+    <string name="iptv_sync_label">Audio delay (ExoPlayer)</string>
+    <string name="iptv_sync_desc">Delays the sound when it arrives before the picture. Applies to ExoPlayer.</string>
+    <string name="iptv_sync_value">%1$d ms</string>
     <string name="tv_guide_desc">Shows what is on now and next. The guide of your country is downloaded from free-epg.de, a free third-party service.</string>
     <string name="tv_guide_next">Next</string>
     <string name="radio_title">Radio</string>

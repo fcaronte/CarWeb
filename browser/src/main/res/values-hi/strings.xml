@@ -441,6 +441,14 @@
     <string name="tv_no_results">कोई चैनल नहीं मिला</string>
     <string name="tv_no_favorites">कोई पसंदीदा चैनल नहीं: जोड़ने के लिए चल रहे चैनल पर ★ दबाएँ।</string>
     <string name="tv_guide_label">टीवी गाइड</string>
+    <string name="iptv_engine_label">टीवी इंजन</string>
+    <string name="iptv_engine_desc">ऑटोमैटिक ब्राउज़र प्लेयर इस्तेमाल करता है और चैनल न चलने पर ExoPlayer पर जाता है। ExoPlayer चैनल नेटिव रूप से और अधिक कोडेक के साथ चलाता है।</string>
+    <string name="iptv_engine_auto">ऑटोमैटिक</string>
+    <string name="iptv_engine_webview">ब्राउज़र (WebView)</string>
+    <string name="iptv_engine_exoplayer">ExoPlayer</string>
+    <string name="iptv_sync_label">ऑडियो विलंब (ExoPlayer)</string>
+    <string name="iptv_sync_desc">आवाज़ तस्वीर से पहले आने पर उसे देर से चलाता है। ExoPlayer पर लागू।</string>
+    <string name="iptv_sync_value">%1$d ms</string>
     <string name="tv_guide_desc">चल रहा और अगला कार्यक्रम दिखाता है। आपके देश की गाइड free-epg.de से डाउनलोड होती है, जो एक निःशुल्क तृतीय-पक्ष सेवा है।</string>
     <string name="tv_guide_next">अगला</string>
     <string name="radio_title">रेडियो</string>

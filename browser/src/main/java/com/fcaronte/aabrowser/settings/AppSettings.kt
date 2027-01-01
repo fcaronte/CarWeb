@@ -71,6 +71,12 @@ object AppSettings {
     private val _autoplayMedia = mutableStateOf(false)
     val autoplayMedia: State<Boolean> = _autoplayMedia
     // Schermo intero automatico dei video: off, web, media (player.local), both
+    // Motore dei canali TV: "auto" (WebView, poi ExoPlayer se il canale non parte), "webview" o "exoplayer"
+    private val _iptvEngine = mutableStateOf("auto")
+    val iptvEngine: State<String> = _iptvEngine
+    // Ritardo dell'audio in ExoPlayer (ms): sistema l'audio che arriva prima dell'immagine
+    private val _iptvAvSyncMs = mutableIntStateOf(0)
+    val iptvAvSyncMs: State<Int> = _iptvAvSyncMs
     private val _autoFullscreenEnabled = mutableStateOf(false)
     val autoFullscreenEnabled: State<Boolean> = _autoFullscreenEnabled
     // Dove vale lo schermo intero automatico: "all", "wide" o "main"
@@ -91,6 +97,8 @@ object AppSettings {
 
     // Qualità massima di YouTube con forceMaxYouTubeQuality attiva: livello del player (hd1080, hd1440, ...)
     const val DEFAULT_YOUTUBE_QUALITY = "hd1440"
+    val IPTV_ENGINES = setOf("auto", "webview", "exoplayer")
+    const val MAX_AV_SYNC_MS = 1000
     val AUTO_FULLSCREEN_SCOPES = setOf("all", "wide", "main")
     private val _youtubeQuality = mutableStateOf(DEFAULT_YOUTUBE_QUALITY)
     val youtubeQuality: State<String> = _youtubeQuality
@@ -434,6 +442,8 @@ object AppSettings {
         _darkPages.value = prefs.getBoolean("dark_pages", false)
         _autoplayMedia.value = prefs.getBoolean("autoplay_media", false)
         // Prima era una scelta unica (off, web, media, both): chi l'aveva acceso lo ritrova acceso su tutto
+        _iptvEngine.value = prefs.getString("iptv_engine", "auto")?.takeIf { it in IPTV_ENGINES } ?: "auto"
+        _iptvAvSyncMs.intValue = prefs.getInt("iptv_av_sync_ms", 0).coerceIn(0, MAX_AV_SYNC_MS)
         _autoFullscreenEnabled.value = prefs.getBoolean(
             "auto_fullscreen_enabled", (prefs.getString("auto_fullscreen_video", "off") ?: "off") != "off"
         )
@@ -731,6 +741,18 @@ object AppSettings {
     fun setAutoplayMedia(context: Context, enabled: Boolean) {
         _autoplayMedia.value = enabled
         saveBoolean(context, "autoplay_media", enabled)
+    }
+
+    fun setIptvEngine(context: Context, value: String) {
+        val clean = value.takeIf { it in IPTV_ENGINES } ?: "auto"
+        _iptvEngine.value = clean
+        saveString(context, "iptv_engine", clean)
+    }
+
+    fun setIptvAvSyncMs(context: Context, value: Int) {
+        val clean = value.coerceIn(0, MAX_AV_SYNC_MS)
+        _iptvAvSyncMs.intValue = clean
+        saveInt(context, "iptv_av_sync_ms", clean)
     }
 
     fun setAutoFullscreenEnabled(context: Context, enabled: Boolean) {

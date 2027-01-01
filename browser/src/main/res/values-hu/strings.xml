@@ -441,6 +441,14 @@
     <string name="tv_no_results">Nincs találat</string>
     <string name="tv_no_favorites">Nincs kedvenc csatorna: koppints a ★ gombra az éppen játszott csatornánál a hozzáadáshoz.</string>
     <string name="tv_guide_label">TV-műsor</string>
+    <string name="iptv_engine_label">TV-lejátszó</string>
+    <string name="iptv_engine_desc">Az automatikus a böngészőlejátszót használja, és ExoPlayerre vált, ha egy csatorna nem indul. Az ExoPlayer natívan, több kodekkel játssza le a csatornákat.</string>
+    <string name="iptv_engine_auto">Automatikus</string>
+    <string name="iptv_engine_webview">Böngésző (WebView)</string>
+    <string name="iptv_engine_exoplayer">ExoPlayer</string>
+    <string name="iptv_sync_label">Hangkésleltetés (ExoPlayer)</string>
+    <string name="iptv_sync_desc">Késlelteti a hangot, ha a kép előtt érkezik. Az ExoPlayerre vonatkozik.</string>
+    <string name="iptv_sync_value">%1$d ms</string>
     <string name="tv_guide_desc">Mutatja a futó és a következő műsort. Az országod műsorújsága a free-epg.de ingyenes, külső szolgáltatásból töltődik le.</string>
     <string name="tv_guide_next">Utána</string>
     <string name="radio_title">Rádió</string>

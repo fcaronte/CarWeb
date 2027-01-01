@@ -142,6 +142,7 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
             override fun openPopupWindow(url: String) = loadInPage(url)
 
             override fun isWidePage(): Boolean = true
+            override fun hostWebView(): WebView? = this@apply
             override fun fullscreenSidebarModeAvailable(): Boolean = dockMode
 
             override fun toggleFullscreenSidebarImpl(): Boolean {

@@ -440,6 +440,14 @@
     <string name="tv_no_results">未找到频道</string>
     <string name="tv_no_favorites">还没有收藏的频道：点按正在播放的频道上的 ★ 即可添加。</string>
     <string name="tv_guide_label">电视节目单</string>
+    <string name="iptv_engine_label">电视播放引擎</string>
+    <string name="iptv_engine_desc">自动：使用浏览器播放器，频道无法播放时切换到 ExoPlayer。ExoPlayer 原生播放频道，支持更多编解码器。</string>
+    <string name="iptv_engine_auto">自动</string>
+    <string name="iptv_engine_webview">浏览器 (WebView)</string>
+    <string name="iptv_engine_exoplayer">ExoPlayer</string>
+    <string name="iptv_sync_label">音频延迟 (ExoPlayer)</string>
+    <string name="iptv_sync_desc">声音早于画面时延迟声音。适用于 ExoPlayer。</string>
+    <string name="iptv_sync_value">%1$d 毫秒</string>
     <string name="tv_guide_desc">显示正在播出和下一个节目。所在国家的节目单从免费的第三方服务 free-epg.de 下载。</string>
     <string name="tv_guide_next">接下来</string>
     <string name="radio_title">收音机</string>

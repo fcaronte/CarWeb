@@ -3,6 +3,7 @@ package com.fcaronte.aabrowser.pages
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.saver.SaverSettings
 import com.fcaronte.aabrowser.direct.HeadUnitScreen
+import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.settings.SearchEngine
 import com.fcaronte.aabrowser.settings.TabBarAction
 import com.fcaronte.aabrowser.settings.ThemeMode
@@ -1014,6 +1015,19 @@ internal object SettingsSchema {
                 listOf(
                     Heading(R.string.iptv_title, R.string.iptv_desc),
                     Switch("tv_guide", R.string.tv_guide_label, R.string.tv_guide_desc),
+                    Choice(
+                        "iptv_engine", R.string.iptv_engine_label, R.string.iptv_engine_desc,
+                        options = listOf(
+                            Option("auto", R.string.iptv_engine_auto),
+                            Option("webview", R.string.iptv_engine_webview),
+                            Option("exoplayer", R.string.iptv_engine_exoplayer),
+                        )
+                    ),
+                    Stepper(
+                        "iptv_av_sync", 0, AppSettings.MAX_AV_SYNC_MS, 50,
+                        label = R.string.iptv_sync_label, desc = R.string.iptv_sync_desc, format = R.string.iptv_sync_value,
+                        showIf = listOf(Cond("iptv_engine", ne = "webview"))
+                    ),
                     Items("iptv_tv", "iptv_remove", scope = "tv"),
                     Buttons(
                         phoneNote = R.string.iptv_add_on_phone,

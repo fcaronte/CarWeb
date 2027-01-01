@@ -442,6 +442,14 @@
     <string name="tv_no_results">No se encontraron canales</string>
     <string name="tv_no_favorites">No hay canales favoritos: toca ★ en el canal que se está reproduciendo para añadirlo.</string>
     <string name="tv_guide_label">Guía de TV</string>
+    <string name="iptv_engine_label">Motor de la TV</string>
+    <string name="iptv_engine_desc">Automático usa el reproductor del navegador y cambia a ExoPlayer cuando un canal no arranca. ExoPlayer reproduce los canales de forma nativa, con más códecs.</string>
+    <string name="iptv_engine_auto">Automático</string>
+    <string name="iptv_engine_webview">Navegador (WebView)</string>
+    <string name="iptv_engine_exoplayer">ExoPlayer</string>
+    <string name="iptv_sync_label">Retraso del audio (ExoPlayer)</string>
+    <string name="iptv_sync_desc">Retrasa el sonido cuando llega antes que la imagen. Vale para ExoPlayer.</string>
+    <string name="iptv_sync_value">%1$d ms</string>
     <string name="tv_guide_desc">Muestra el programa en emisión y el siguiente. La guía de tu país se descarga de free-epg.de, un servicio gratuito de terceros.</string>
     <string name="tv_guide_next">A continuación</string>
     <string name="radio_title">Radio</string>

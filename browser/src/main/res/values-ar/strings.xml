@@ -445,6 +445,14 @@
     <string name="tv_no_results">لم يتم العثور على قنوات</string>
     <string name="tv_no_favorites">لا توجد قنوات مفضلة: اضغط ★ على القناة الجارية لإضافتها.</string>
     <string name="tv_guide_label">دليل التلفزيون</string>
+    <string name="iptv_engine_label">محرك التلفزيون</string>
+    <string name="iptv_engine_desc">تلقائي يستخدم مشغل المتصفح ثم ينتقل إلى ExoPlayer عند تعذر تشغيل قناة. يشغّل ExoPlayer القنوات محليًا مع ترميزات أكثر.</string>
+    <string name="iptv_engine_auto">تلقائي</string>
+    <string name="iptv_engine_webview">المتصفح (WebView)</string>
+    <string name="iptv_engine_exoplayer">ExoPlayer</string>
+    <string name="iptv_sync_label">تأخير الصوت (ExoPlayer)</string>
+    <string name="iptv_sync_desc">يؤخّر الصوت عندما يسبق الصورة. ينطبق على ExoPlayer.</string>
+    <string name="iptv_sync_value">%1$d ms</string>
     <string name="tv_guide_desc">يعرض البرنامج الحالي والتالي. يُنزَّل دليل بلدك من free-epg.de، وهي خدمة مجانية من طرف ثالث.</string>
     <string name="tv_guide_next">التالي</string>
     <string name="radio_title">راديو</string>
