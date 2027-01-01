@@ -1,6 +1,7 @@
 package com.fcaronte.aabrowser.player
 
 import android.content.Context
+import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.utils.AppLog
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.downloader.Downloader
@@ -19,7 +20,14 @@ internal object YoutubeNative {
     class Streams(val videoUrl: String, val audioUrl: String?, val userAgent: String)
 
     private const val DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0"
-    private const val MAX_HEIGHT = 1080
+    private const val DEFAULT_MAX_HEIGHT = 1080
+
+    // Livello di qualità del player del sito -> altezza massima
+    private fun heightOf(level: String): Int = when (level) {
+        "tiny" -> 144; "small" -> 240; "medium" -> 360; "large" -> 480; "hd720" -> 720; "hd1080" -> 1080
+        "hd1440" -> 1440; "hd2160" -> 2160; "hd2880", "highres" -> 4320
+        else -> DEFAULT_MAX_HEIGHT
+    }
 
     @Volatile
     private var source: String? = null
@@ -58,6 +66,7 @@ internal object YoutubeNative {
 
     /** I flussi di un video (rete: non sul thread UI). Nulla se non si riesce. */
     fun resolve(videoId: String, siteTrack: String = ""): Streams? = try {
+        val maxHeight = if (AppSettings.forceMaxYouTubeQuality.value) heightOf(AppSettings.youtubeQuality.value) else DEFAULT_MAX_HEIGHT
         synchronized(this) {
             if (!initialised) {
                 val locale = java.util.Locale.getDefault()
@@ -88,9 +97,13 @@ internal object YoutubeNative {
         }.ifEmpty { usable }
         val audio = track.filter { it.format?.suffix == "m4a" }.ifEmpty { track }.maxByOrNull { it.averageBitrate }
         // Senza audio separato serve un flusso completo; H.264 (mp4) si decodifica con l'hardware
-        val videos = info.videoOnlyStreams.filter { it.isUrl && it.height <= MAX_HEIGHT }
-            .sortedWith(compareByDescending<org.schabi.newpipe.extractor.stream.VideoStream> { it.format?.suffix == "mp4" }.thenByDescending { it.height })
-        val muxed = info.videoStreams.filter { it.isUrl && it.height <= MAX_HEIGHT }.maxByOrNull { it.height }
+        val videos = info.videoOnlyStreams.filter { it.isUrl && it.height <= maxHeight }
+            .sortedWith(
+                compareByDescending<org.schabi.newpipe.extractor.stream.VideoStream> { it.height }
+                    .thenByDescending { it.format?.suffix == "mp4" }
+                    .thenByDescending { it.codec?.startsWith("av01") != true }
+            )
+        val muxed = info.videoStreams.filter { it.isUrl && it.height <= maxHeight }.maxByOrNull { it.height }
         val video = videos.firstOrNull()
         when {
             video != null && audio != null -> Streams(video.content, audio.content, userAgentFor(video.content))

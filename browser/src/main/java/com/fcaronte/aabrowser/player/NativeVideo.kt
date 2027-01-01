@@ -381,16 +381,21 @@ internal class NativeVideo private constructor(
             })
         }
         if (onStep != null) addCenter(button("⏮\uFE0E") { onStep.invoke(-1) })
-        val playPause = button(if (player?.isPlaying == false) "▶\uFE0E" else "❚❚") {}
+        fun glyph(exo: Player?) = when {
+            exo == null || exo.isPlaying -> "❚❚"
+            exo.playWhenReady && exo.playbackState == Player.STATE_BUFFERING -> "…"
+            else -> "▶\uFE0E"
+        }
+        val playPause = button(glyph(player)) {}
         playPause.setOnClickListener {
             player?.let { if (it.isPlaying) it.pause() else it.play() }
             ui.removeCallbacks(hideBar)
             ui.postDelayed(hideBar, BAR_MS)
         }
         player?.addListener(object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                playPause.text = if (isPlaying) "❚❚" else "▶\uFE0E"
-            }
+            override fun onIsPlayingChanged(isPlaying: Boolean) { playPause.text = glyph(player) }
+            override fun onPlaybackStateChanged(state: Int) { playPause.text = glyph(player) }
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) { playPause.text = glyph(player) }
         })
         addCenter(playPause)
         if (onStep != null) addCenter(button("⏭\uFE0E") { onStep.invoke(1) })
