@@ -223,11 +223,12 @@ internal class NativeVideo private constructor(
             else -> PlaybackStateCompat.STATE_PAUSED
         }
         val position = if (videoId != null) exo.currentPosition else 0L
+        AppLog.i("NativeVideo", "state=$state start=$start pos=${position / 1000}s")
         media?.remoteState(this, state, position, exo.playbackParameters.speed, start && state == PlaybackStateCompat.STATE_PLAYING)
     }
 
-    override fun play() { player?.play() }
-    override fun pause() { player?.pause() }
+    override fun play() { AppLog.i("NativeVideo", "remote play"); player?.play() }
+    override fun pause() { AppLog.i("NativeVideo", "remote pause"); player?.pause() }
     override fun skip(by: Int) { onStep?.invoke(by) }
     override fun seekTo(positionMs: Long) { if (videoId != null) player?.seekTo(positionMs) }
 

@@ -258,6 +258,7 @@ class MediaSessionManager(
                 )
 
                 remote?.let { r ->
+                    AppLog.i("AABrowserPlayback", "command $action -> native player")
                     val seek = extras?.getLong("SeekPosition") ?: 0L
                     metadataScope.launch(Dispatchers.Main) {
                         when (action) {
@@ -367,6 +368,7 @@ class MediaSessionManager(
     ) {
         if (remote != null && !viaRemote) return
         runOnMain {
+            if (remote != null && !viaRemote) return@runOnMain
             AppLog.d(
                 "AABrowserPlayback",
                 "SET CAPABILITIES ($source): seek=$canSeek, next=$canSkipNext, previous=$canSkipPrevious"
@@ -405,6 +407,8 @@ class MediaSessionManager(
     ) {
         if (remote != null && !viaRemote) return
         runOnMain {
+            // Una chiamata partita dalla pagina prima del player nativo può arrivare dopo: non deve sovrascrivere il suo stato
+            if (remote != null && !viaRemote) return@runOnMain
             AppLog.d(TAG, "updatePlaybackState ($source): state=$state, pos=$position, speed=$speed, start=$isPlaybackStart, isFocusOwner=${MediaFocusManager.isFocusOwner(this)}")
 
             // La finestra nascosta già chiusa può ancora segnalare «suono»: si riprendeva il player e la pagina vera, appena
@@ -482,6 +486,7 @@ class MediaSessionManager(
     ) {
         if (remote != null && !viaRemote) return
         runOnMain {
+            if (remote != null && !viaRemote) return@runOnMain
             val mediaChanged = (title != lastTitle || artist != lastArtist)
             lastTitle = title
             lastArtist = artist
