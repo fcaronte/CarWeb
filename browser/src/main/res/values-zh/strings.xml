@@ -445,9 +445,13 @@
     <string name="iptv_engine_auto">自动</string>
     <string name="iptv_engine_webview">浏览器 (WebView)</string>
     <string name="iptv_engine_exoplayer">ExoPlayer</string>
-    <string name="iptv_sync_label">音频延迟 (ExoPlayer)</string>
-    <string name="iptv_sync_desc">声音早于画面时延迟声音。适用于 ExoPlayer。</string>
+    <string name="iptv_sync_label">音画同步 (ExoPlayer)</string>
+    <string name="iptv_sync_desc">正值延迟声音，负值提前声音。适用于 ExoPlayer 中的电视和 YouTube。</string>
     <string name="iptv_sync_value">%1$d 毫秒</string>
+    <string name="youtube_exo_title">YouTube（测试版）</string>
+    <string name="youtube_exo_desc">全屏的 YouTube 视频可在 ExoPlayer 中播放，从而支持上面的音画同步。后台继续播放。</string>
+    <string name="youtube_exo_label">在 ExoPlayer 中全屏播放 YouTube</string>
+    <string name="youtube_exo_switch_desc">使用 NewPipeExtractor 库 (GPL-3.0) 获取视频流，部分视频可能无法播放。</string>
     <string name="tv_guide_desc">显示正在播出和下一个节目。所在国家的节目单从免费的第三方服务 free-epg.de 下载。</string>
     <string name="tv_guide_next">接下来</string>
     <string name="radio_title">收音机</string>

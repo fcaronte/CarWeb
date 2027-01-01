@@ -6,6 +6,7 @@ import android.webkit.WebView
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.fcaronte.aabrowser.adblock.AdBlockJavascript
+import com.fcaronte.aabrowser.player.YoutubeNative
 import com.fcaronte.aabrowser.settings.AppSettings
 
 /**
@@ -35,6 +36,8 @@ internal fun WebView.addCommonPageScripts(context: Context, wide: Boolean = fals
     // Schermo intero automatico: vale solo per un avvio video dentro un gesto dell'utente.
     // Sempre aggiunto: se vale lo decide la pagina a ogni video (AndroidBridge.autoFullscreenAllowed)
     add(AutoFullscreen.script(context))
+    // YouTube (beta): lo schermo intero del sito passa all'ExoPlayer (AndroidBridge.playYoutubeNative)
+    add(YoutubeNative.script(context), AdBlockJavascript.YOUTUBE_ORIGINS)
     // Elemento a schermo intero (player di YouTube, video): ci si rientra al ritorno dal background
     add(FullscreenScripts.getFullscreenMemoryScript())
     // WhatsApp Web e Telegram Web: i suoni dei messaggi restano muti (ChatSounds)

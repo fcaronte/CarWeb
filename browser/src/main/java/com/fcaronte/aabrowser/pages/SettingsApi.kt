@@ -304,7 +304,8 @@ object SettingsApi {
                 true
             } else false
         }
-        number("iptv_av_sync", 0..AppSettings.MAX_AV_SYNC_MS, 50, { AppSettings.iptvAvSyncMs.value }) { c, n -> AppSettings.setIptvAvSyncMs(c, n) }
+        flag("youtube_exoplayer", { AppSettings.youtubeExoplayer.value }) { c, v -> AppSettings.setYoutubeExoplayer(c, v) }
+        number("iptv_av_sync", -AppSettings.MAX_AV_SYNC_MS..AppSettings.MAX_AV_SYNC_MS, 50, { AppSettings.iptvAvSyncMs.value }) { c, n -> AppSettings.setIptvAvSyncMs(c, n) }
         flag("auto_fullscreen_enabled", { AppSettings.autoFullscreenEnabled.value }) { c, v -> AppSettings.setAutoFullscreenEnabled(c, v) }
         pick("auto_fullscreen_scope", { AppSettings.autoFullscreenScope.value }) { c, v ->
             if (v in AppSettings.AUTO_FULLSCREEN_SCOPES) {

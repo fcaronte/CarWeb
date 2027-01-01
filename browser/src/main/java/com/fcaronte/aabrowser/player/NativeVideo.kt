@@ -19,6 +19,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.util.UnstableApi
@@ -27,24 +28,28 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.MergingMediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.fcaronte.aabrowser.R
 import com.fcaronte.aabrowser.settings.AppSettings
+import com.fcaronte.aabrowser.utils.AppLog
 import java.nio.ByteBuffer
 
 /** I canali IPTV per l'ExoPlayer: l'indirizzo vero e gli header restano in Kotlin, alla pagina arriva solo un numero. */
 internal object NativeChannels {
-    private class Entry(val url: String, val headers: Map<String, String>)
+    private class Entry(val url: String, val headers: Map<String, String>, val kind: String)
 
     private val entries = LinkedHashMap<Int, Entry>()
     private var next = 0
 
     @Synchronized
-    fun register(url: String, headers: Map<String, String>): Int {
+    fun register(url: String, headers: Map<String, String>, kind: String): Int {
         val id = ++next
-        entries[id] = Entry(url, headers)
+        entries[id] = Entry(url, headers, kind)
         if (entries.size > 64) entries.remove(entries.keys.first())
         return id
     }
@@ -53,30 +58,45 @@ internal object NativeChannels {
     fun url(id: Int): String? = entries[id]?.url
 
     @Synchronized
+    fun kind(id: Int): String = entries[id]?.kind.orEmpty()
+
+    @Synchronized
     fun headers(id: Int): Map<String, String> = entries[id]?.headers.orEmpty()
 }
 
-/** Ritarda l'audio di [delayMs]: ExoPlayer non ha uno sfasamento audio/video, e qui lo si ottiene con un po' di silenzio. */
+/**
+ * Sfasa l'audio rispetto al video di [delayMs]: positivo ritarda il suono (silenzio davanti), negativo lo anticipa (si scarta
+ * l'inizio). ExoPlayer non ha uno sfasamento audio/video e la sua posizione segue i campioni suonati, quindi il video si
+ * adegua: è lo stesso effetto di ritardare il video.
+ */
 @OptIn(UnstableApi::class)
 internal class AudioDelayProcessor : BaseAudioProcessor() {
     @Volatile
     var delayMs: Int = 0
 
     private var silenceBytes = 0
+    private var dropBytes = 0
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat =
         if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT) inputAudioFormat else AudioProcessor.AudioFormat.NOT_SET
 
     override fun onFlush() {
         val format = inputAudioFormat
-        silenceBytes = (format.sampleRate.toLong() * delayMs / 1000).toInt() * format.bytesPerFrame
+        val bytes = (format.sampleRate.toLong() * Math.abs(delayMs) / 1000).toInt() * format.bytesPerFrame
+        silenceBytes = if (delayMs > 0) bytes else 0
+        dropBytes = if (delayMs < 0) bytes else 0
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
+        if (dropBytes > 0) {
+            val skip = minOf(dropBytes, inputBuffer.remaining())
+            inputBuffer.position(inputBuffer.position() + skip)
+            dropBytes -= skip
+        }
         val size = inputBuffer.remaining()
         if (size == 0) return
         val out = replaceOutputBuffer(silenceBytes + size)
-        // Il silenzio è a zeri: il buffer nuovo parte già vuoto
+        // Il buffer nuovo parte a zeri: avanzare la posizione lascia il silenzio davanti
         if (silenceBytes > 0) {
             out.position(out.position() + silenceBytes)
             silenceBytes = 0
@@ -87,20 +107,23 @@ internal class AudioDelayProcessor : BaseAudioProcessor() {
 
     override fun onReset() {
         silenceBytes = 0
+        dropBytes = 0
     }
 }
 
 /**
- * Lo schermo intero dell'ExoPlayer per l'IPTV: una vista nativa (video e tasti) che si mostra come il video a schermo intero
- * della pagina (onShowCustomView), così Main e Wide la trattano come ogni altro schermo intero.
+ * Lo schermo intero dell'ExoPlayer: una vista nativa (video e tasti) che si mostra come il video a schermo intero della pagina
+ * (onShowCustomView), così Main e Wide la trattano come ogni altro schermo intero. Serve alla TV (IPTV) e a YouTube (beta):
+ * con YouTube, se la vista viene tolta dall'host (l'app va in background) il video si spegne ma l'audio continua.
  */
 @OptIn(UnstableApi::class)
 @SuppressLint("SetTextI18n")
 internal class NativeVideo private constructor(
     private val host: WebView,
-    private val onStep: (Int) -> Unit,
+    private val onStep: ((Int) -> Unit)?,
     private val sidebar: (() -> Unit)?,
-    private val onEnded: (String) -> Unit,
+    private val onEnded: (String, Long) -> Unit,
+    val videoId: String?,
 ) {
     private val context: Context = host.context
     private val ui = Handler(Looper.getMainLooper())
@@ -108,14 +131,23 @@ internal class NativeVideo private constructor(
     private var player: ExoPlayer? = null
     private var root: FrameLayout? = null
     private var playerView: PlayerView? = null
-    private var callback: WebChromeClient.CustomViewCallback? = null
     private var syncLabel: TextView? = null
     private var bar: View? = null
+    private var callback: WebChromeClient.CustomViewCallback? = null
     private var released = false
     private var endReason = "closed"
-    private val hideBar = Runnable { bar?.visibility = View.GONE }
+    private var closing = false
+    private var lastPositionMs = 0L
+    private var resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+    private var zapRow: LinearLayout? = null
+    private var zapScroll: View? = null
+    private val hideBar = Runnable {
+        bar?.visibility = View.GONE
+        zapScroll?.visibility = View.GONE
+    }
 
-    private fun show() {
+    private fun ensurePlayer(): ExoPlayer {
+        player?.let { return it }
         val renderers = object : DefaultRenderersFactory(context) {
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
                 DefaultAudioSink.Builder(context).setAudioProcessors(arrayOf<AudioProcessor>(delay)).build()
@@ -124,17 +156,28 @@ internal class NativeVideo private constructor(
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
             .setHandleAudioBecomingNoisy(true)
             .build()
-        exo.addListener(object : androidx.media3.common.Player.Listener {
+        exo.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
-                com.fcaronte.aabrowser.utils.AppLog.i("NativeVideo", "player error code=${error.errorCodeName}")
+                AppLog.i("NativeVideo", "player error code=${error.errorCodeName}")
                 finish("error")
+            }
+
+            override fun onPlaybackStateChanged(state: Int) {
+                // Un video di YouTube che finisce: la pagina passa al prossimo. Un canale dal vivo che finisce è un errore della rete
+                if (state == Player.STATE_ENDED && videoId != null) finish("ended")
             }
         })
         player = exo
+        return exo
+    }
+
+    /** Mette la vista a schermo intero dell'host. */
+    private fun present() {
+        val exo = ensurePlayer()
         val view = PlayerView(context).apply {
             useController = false
             setShutterBackgroundColor(Color.BLACK)
-            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            resizeMode = this@NativeVideo.resizeMode
             player = exo
         }
         playerView = view
@@ -146,21 +189,47 @@ internal class NativeVideo private constructor(
         val controls = buildBar()
         bar = controls
         frame.addView(controls, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
+        if (videoId == null) {
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+            }
+            val scroll = android.widget.HorizontalScrollView(context).apply {
+                isHorizontalScrollBarEnabled = false
+                setBackgroundColor(0x66000000)
+                addView(row)
+            }
+            zapRow = row
+            zapScroll = scroll
+            frame.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        }
         root = frame
         val client = host.webChromeClient
+        if (client == null) {
+            release()
+            onEnded("error", lastPositionMs)
+            return
+        }
         val hidden = object : WebChromeClient.CustomViewCallback {
             override fun onCustomViewHidden() {
-                if (released) return
-                release()
-                onEnded(endReason)
+                if (released || callback !== this) return
+                callback = null
+                root = null
+                val keepAudio = videoId != null && !closing && exo.playWhenReady
+                if (keepAudio) {
+                    // L'app è andata in background: il video si spegne, l'audio continua
+                    view.player = null
+                    exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true).build()
+                    ui.removeCallbacks(hideBar)
+                } else {
+                    release()
+                    onEnded(endReason, lastPositionMs)
+                }
             }
         }
         callback = hidden
-        if (client == null) {
-            release()
-            onEnded("error")
-            return
-        }
+        exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, false).build()
         client.onShowCustomView(frame, hidden)
         ui.postDelayed(hideBar, BAR_MS)
     }
@@ -193,40 +262,69 @@ internal class NativeVideo private constructor(
         }
         add(button("✕") { finish("closed") })
         if (sidebar != null) add(button("☰") { sidebar.invoke() })
-        add(button("⏮") { onStep(-1) })
-        add(button("⏭") { onStep(1) })
+        if (onStep != null) {
+            add(button("⏮") { onStep.invoke(-1) })
+            add(button("⏭") { onStep.invoke(1) })
+        }
         val modes = listOf(
             AspectRatioFrameLayout.RESIZE_MODE_FIT to R.string.video_fit,
             AspectRatioFrameLayout.RESIZE_MODE_ZOOM to R.string.video_fill,
             AspectRatioFrameLayout.RESIZE_MODE_FILL to R.string.video_stretch
         )
-        var mode = 0
-        val fit = button(context.getString(modes[0].second)) {}
-        fit.setOnClickListener {
-            mode = (mode + 1) % modes.size
-            playerView?.resizeMode = modes[mode].first
-            fit.text = context.getString(modes[mode].second)
-            ui.removeCallbacks(hideBar)
-            ui.postDelayed(hideBar, BAR_MS)
-        }
-        add(fit)
+        var mode = modes.indexOfFirst { it.first == resizeMode }.coerceAtLeast(0)
+        add(button(context.getString(modes[mode].second)) {}.also { fit ->
+            fit.setOnClickListener {
+                mode = (mode + 1) % modes.size
+                resizeMode = modes[mode].first
+                playerView?.resizeMode = resizeMode
+                fit.text = context.getString(modes[mode].second)
+                ui.removeCallbacks(hideBar)
+                ui.postDelayed(hideBar, BAR_MS)
+            }
+        })
         add(button("−") { changeSync(-SYNC_STEP_MS) })
         val label = button("") {}
+        label.setOnClickListener(null)
         syncLabel = label
         updateSyncLabel()
-        label.setOnClickListener(null)
         add(label)
         add(button("+") { changeSync(SYNC_STEP_MS) })
         return row
     }
 
     private fun changeSync(by: Int) {
-        val value = (delay.delayMs + by).coerceIn(0, AppSettings.MAX_AV_SYNC_MS)
+        val value = (delay.delayMs + by).coerceIn(-AppSettings.MAX_AV_SYNC_MS, AppSettings.MAX_AV_SYNC_MS)
         delay.delayMs = value
         AppSettings.setIptvAvSyncMs(context, value)
         updateSyncLabel()
-        // L'audio già in coda non si cambia: si riparte dal punto in diretta per applicare il nuovo ritardo
-        player?.seekToDefaultPosition()
+        // L'audio già in coda non si cambia: si riparte dal punto attuale (o in diretta) per applicare il nuovo valore
+        player?.let { if (videoId != null) it.seekTo(it.currentPosition) else it.seekToDefaultPosition() }
+    }
+
+    /** La fila dei canali vicini a quello in onda: la dà la pagina (tv.js), che tiene l'elenco. */
+    private fun refreshZap() {
+        val row = zapRow ?: return
+        host.evaluateJavascript("window.__aabNativeList&&window.__aabNativeList()") { raw ->
+            val list = try {
+                (org.json.JSONTokener(raw).nextValue() as? String)?.let { org.json.JSONArray(it) }
+            } catch (_: Exception) {
+                null
+            } ?: return@evaluateJavascript
+            row.removeAllViews()
+            var current: View? = null
+            for (n in 0 until list.length()) {
+                val item = list.getJSONObject(n)
+                val chip = button(item.optString("n")) {
+                    host.evaluateJavascript("window.__aabNativeZapTo&&window.__aabNativeZapTo(${item.optInt("i")})", null)
+                }
+                if (item.optBoolean("c")) {
+                    current = chip
+                    (chip.background as GradientDrawable).setColor(0xCC1565C0.toInt())
+                }
+                row.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(8) })
+            }
+            current?.let { chip -> row.post { (zapScroll as? android.widget.HorizontalScrollView)?.scrollTo(maxOf(0, chip.left - dp(48)), 0) } }
+        }
     }
 
     private fun updateSyncLabel() {
@@ -237,18 +335,41 @@ internal class NativeVideo private constructor(
         val view = bar ?: return
         ui.removeCallbacks(hideBar)
         if (view.visibility == View.VISIBLE) {
-            view.visibility = View.GONE
+            hideBar.run()
         } else {
             view.visibility = View.VISIBLE
+            zapScroll?.visibility = View.VISIBLE
             ui.postDelayed(hideBar, BAR_MS)
         }
     }
 
-    private fun load(url: String, headers: Map<String, String>) {
+    private fun load(url: String, headers: Map<String, String>, kind: String) {
         val exo = player ?: return
         val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setDefaultRequestProperties(headers)
         headers.entries.firstOrNull { it.key.equals("User-Agent", ignoreCase = true) }?.let { http.setUserAgent(it.value) }
-        exo.setMediaSource(DefaultMediaSourceFactory(http).createMediaSource(MediaItem.fromUri(url)))
+        // Il tipo lo dà l'app (IptvProxy.kindOf): indovinarlo dall'indirizzo sceglierebbe a volte DASH, che non c'è
+        val item = MediaItem.fromUri(url)
+        val source = try {
+            if (kind == "hls") HlsMediaSource.Factory(http).createMediaSource(item) else ProgressiveMediaSource.Factory(http).createMediaSource(item)
+        } catch (e: Exception) {
+            AppLog.i("NativeVideo", "source failed: ${e.javaClass.simpleName}")
+            finish("error")
+            return
+        }
+        exo.setMediaSource(source)
+        exo.playWhenReady = true
+        exo.prepare()
+        refreshZap()
+    }
+
+    /** Video e audio separati (YouTube): due flussi uniti, da [startMs]. [audioUrl] nullo: un flusso solo. */
+    private fun loadMerged(videoUrl: String, audioUrl: String?, userAgent: String, startMs: Long) {
+        val exo = player ?: return
+        val http = DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setUserAgent(userAgent)
+        val factory = ProgressiveMediaSource.Factory(http)
+        val sources = mutableListOf<MediaSource>(factory.createMediaSource(MediaItem.fromUri(videoUrl)))
+        if (audioUrl != null) sources += factory.createMediaSource(MediaItem.fromUri(audioUrl))
+        exo.setMediaSource(if (sources.size == 1) sources[0] else MergingMediaSource(*sources.toTypedArray()), startMs)
         exo.playWhenReady = true
         exo.prepare()
     }
@@ -257,12 +378,15 @@ internal class NativeVideo private constructor(
     private fun finish(reason: String) {
         if (released) return
         endReason = reason
-        host.webChromeClient?.onHideCustomView()
-        // Main non chiama il callback da onHideCustomView
-        callback?.onCustomViewHidden()
+        closing = true
+        if (root != null) {
+            host.webChromeClient?.onHideCustomView()
+            // Main non chiama il callback da onHideCustomView
+            callback?.onCustomViewHidden()
+        }
         if (!released) {
             release()
-            onEnded(reason)
+            onEnded(reason, lastPositionMs)
         }
     }
 
@@ -270,6 +394,7 @@ internal class NativeVideo private constructor(
         if (released) return
         released = true
         ui.removeCallbacks(hideBar)
+        lastPositionMs = player?.currentPosition ?: lastPositionMs
         player?.release()
         player = null
         playerView?.player = null
@@ -290,19 +415,44 @@ internal class NativeVideo private constructor(
             host: WebView,
             url: String,
             headers: Map<String, String>,
+            kind: String,
             onStep: (Int) -> Unit,
             sidebar: (() -> Unit)?,
             onEnded: (String) -> Unit,
         ) {
             val current = active
-            if (current != null && current.host === host && !current.released) {
-                current.load(url, headers)
+            if (current != null && current.host === host && !current.released && current.videoId == null) {
+                current.load(url, headers, kind)
                 return
             }
-            val video = NativeVideo(host, onStep, sidebar, onEnded)
+            current?.let { it.finish("closed") }
+            val video = NativeVideo(host, onStep, sidebar, { reason, _ -> onEnded(reason) }, null)
             active = video
-            video.show()
-            video.load(url, headers)
+            video.present()
+            video.load(url, headers, kind)
+        }
+
+        /** Un video di YouTube già in onda (anche solo audio, in background): la vista torna a schermo intero. */
+        fun resumeYoutube(host: WebView, videoId: String): Boolean {
+            val current = active ?: return false
+            if (current.host !== host || current.released || current.videoId != videoId || current.root != null) return false
+            current.present()
+            return true
+        }
+
+        fun playYoutube(
+            host: WebView,
+            videoId: String,
+            streams: YoutubeNative.Streams,
+            startMs: Long,
+            sidebar: (() -> Unit)?,
+            onEnded: (String, Long) -> Unit,
+        ) {
+            active?.finish("closed")
+            val video = NativeVideo(host, null, sidebar, onEnded, videoId)
+            active = video
+            video.present()
+            video.loadMerged(streams.videoUrl, streams.audioUrl, streams.userAgent, startMs)
         }
     }
 }

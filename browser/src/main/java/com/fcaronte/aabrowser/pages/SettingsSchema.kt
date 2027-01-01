@@ -1024,9 +1024,8 @@ internal object SettingsSchema {
                         )
                     ),
                     Stepper(
-                        "iptv_av_sync", 0, AppSettings.MAX_AV_SYNC_MS, 50,
+                        "iptv_av_sync", -AppSettings.MAX_AV_SYNC_MS, AppSettings.MAX_AV_SYNC_MS, 50,
                         label = R.string.iptv_sync_label, desc = R.string.iptv_sync_desc, format = R.string.iptv_sync_value,
-                        showIf = listOf(Cond("iptv_engine", ne = "webview"))
                     ),
                     Items("iptv_tv", "iptv_remove", scope = "tv"),
                     Buttons(
@@ -1039,6 +1038,13 @@ internal object SettingsSchema {
                     ),
                 ),
                 id = "tv"
+            ),
+            Card(
+                listOf(
+                    Heading(R.string.youtube_exo_title, R.string.youtube_exo_desc),
+                    Switch("youtube_exoplayer", R.string.youtube_exo_label, R.string.youtube_exo_switch_desc),
+                ),
+                id = "youtube_exo"
             ),
             Card(
                 listOf(

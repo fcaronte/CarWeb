@@ -75,6 +75,8 @@ object AppSettings {
     private val _iptvEngine = mutableStateOf("auto")
     val iptvEngine: State<String> = _iptvEngine
     // Ritardo dell'audio in ExoPlayer (ms): sistema l'audio che arriva prima dell'immagine
+    private val _youtubeExoplayer = mutableStateOf(false)
+    val youtubeExoplayer: State<Boolean> = _youtubeExoplayer
     private val _iptvAvSyncMs = mutableIntStateOf(0)
     val iptvAvSyncMs: State<Int> = _iptvAvSyncMs
     private val _autoFullscreenEnabled = mutableStateOf(false)
@@ -443,7 +445,8 @@ object AppSettings {
         _autoplayMedia.value = prefs.getBoolean("autoplay_media", false)
         // Prima era una scelta unica (off, web, media, both): chi l'aveva acceso lo ritrova acceso su tutto
         _iptvEngine.value = prefs.getString("iptv_engine", "auto")?.takeIf { it in IPTV_ENGINES } ?: "auto"
-        _iptvAvSyncMs.intValue = prefs.getInt("iptv_av_sync_ms", 0).coerceIn(0, MAX_AV_SYNC_MS)
+        _youtubeExoplayer.value = prefs.getBoolean("youtube_exoplayer", false)
+        _iptvAvSyncMs.intValue = prefs.getInt("iptv_av_sync_ms", 0).coerceIn(-MAX_AV_SYNC_MS, MAX_AV_SYNC_MS)
         _autoFullscreenEnabled.value = prefs.getBoolean(
             "auto_fullscreen_enabled", (prefs.getString("auto_fullscreen_video", "off") ?: "off") != "off"
         )
@@ -749,8 +752,13 @@ object AppSettings {
         saveString(context, "iptv_engine", clean)
     }
 
+    fun setYoutubeExoplayer(context: Context, enabled: Boolean) {
+        _youtubeExoplayer.value = enabled
+        saveBoolean(context, "youtube_exoplayer", enabled)
+    }
+
     fun setIptvAvSyncMs(context: Context, value: Int) {
-        val clean = value.coerceIn(0, MAX_AV_SYNC_MS)
+        val clean = value.coerceIn(-MAX_AV_SYNC_MS, MAX_AV_SYNC_MS)
         _iptvAvSyncMs.intValue = clean
         saveInt(context, "iptv_av_sync_ms", clean)
     }

@@ -695,6 +695,17 @@
         recover.error(Date.now());
     }
 
+    // La fila dei canali vicini per lo schermo intero dell'ExoPlayer (la vista nativa copre quella della pagina)
+    window.__aabNativeList = () => {
+        const index = current ? items.findIndex((channel) => sameChannel(channel, current)) : -1;
+        const from = Math.max(0, (index < 0 ? 0 : index) - 6);
+        return JSON.stringify(items.slice(from, from + 15).map((channel, n) => ({
+            i: from + n, n: channel.n, c: from + n === index
+        })));
+    };
+    window.__aabNativeZapTo = (index) => {
+        if (items[index]) play(items[index]);
+    };
     window.__aabNativeStep = (offset) => step(offset);
     window.__aabNativeEnded = (reason) => {
         nativeOn = false;

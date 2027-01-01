@@ -447,9 +447,13 @@
     <string name="iptv_engine_auto">Automático</string>
     <string name="iptv_engine_webview">Navegador (WebView)</string>
     <string name="iptv_engine_exoplayer">ExoPlayer</string>
-    <string name="iptv_sync_label">Retraso del audio (ExoPlayer)</string>
-    <string name="iptv_sync_desc">Retrasa el sonido cuando llega antes que la imagen. Vale para ExoPlayer.</string>
+    <string name="iptv_sync_label">Sincronía audio/vídeo (ExoPlayer)</string>
+    <string name="iptv_sync_desc">Los valores positivos retrasan el sonido y los negativos lo adelantan. Vale para TV y YouTube en ExoPlayer.</string>
     <string name="iptv_sync_value">%1$d ms</string>
+    <string name="youtube_exo_title">YouTube (beta)</string>
+    <string name="youtube_exo_desc">Los vídeos de YouTube en pantalla completa pueden reproducirse en ExoPlayer, lo que permite la sincronía audio/vídeo de arriba. La reproducción sigue en segundo plano.</string>
+    <string name="youtube_exo_label">Pantalla completa de YouTube en ExoPlayer</string>
+    <string name="youtube_exo_switch_desc">Usa la biblioteca NewPipeExtractor (GPL-3.0) para obtener los flujos del vídeo. Puede que no todos los vídeos funcionen.</string>
     <string name="tv_guide_desc">Muestra el programa en emisión y el siguiente. La guía de tu país se descarga de free-epg.de, un servicio gratuito de terceros.</string>
     <string name="tv_guide_next">A continuación</string>
     <string name="radio_title">Radio</string>

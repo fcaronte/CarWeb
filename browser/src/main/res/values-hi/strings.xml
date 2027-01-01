@@ -446,9 +446,13 @@
     <string name="iptv_engine_auto">ऑटोमैटिक</string>
     <string name="iptv_engine_webview">ब्राउज़र (WebView)</string>
     <string name="iptv_engine_exoplayer">ExoPlayer</string>
-    <string name="iptv_sync_label">ऑडियो विलंब (ExoPlayer)</string>
-    <string name="iptv_sync_desc">आवाज़ तस्वीर से पहले आने पर उसे देर से चलाता है। ExoPlayer पर लागू।</string>
+    <string name="iptv_sync_label">ऑडियो/वीडियो सिंक (ExoPlayer)</string>
+    <string name="iptv_sync_desc">धनात्मक मान आवाज़ को देर से और ऋणात्मक मान जल्दी चलाते हैं। ExoPlayer में टीवी और YouTube पर लागू।</string>
     <string name="iptv_sync_value">%1$d ms</string>
+    <string name="youtube_exo_title">YouTube (बीटा)</string>
+    <string name="youtube_exo_desc">फ़ुलस्क्रीन YouTube वीडियो ExoPlayer में चल सकते हैं, जिससे ऊपर का ऑडियो/वीडियो सिंक संभव होता है। प्लेबैक बैकग्राउंड में जारी रहता है।</string>
+    <string name="youtube_exo_label">ExoPlayer में YouTube फ़ुलस्क्रीन</string>
+    <string name="youtube_exo_switch_desc">वीडियो स्ट्रीम पाने के लिए NewPipeExtractor लाइब्रेरी (GPL-3.0) इस्तेमाल होती है। हो सकता है सभी वीडियो न चलें।</string>
     <string name="tv_guide_desc">चल रहा और अगला कार्यक्रम दिखाता है। आपके देश की गाइड free-epg.de से डाउनलोड होती है, जो एक निःशुल्क तृतीय-पक्ष सेवा है।</string>
     <string name="tv_guide_next">अगला</string>
     <string name="radio_title">रेडियो</string>

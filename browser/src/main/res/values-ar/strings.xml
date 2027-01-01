@@ -450,9 +450,13 @@
     <string name="iptv_engine_auto">تلقائي</string>
     <string name="iptv_engine_webview">المتصفح (WebView)</string>
     <string name="iptv_engine_exoplayer">ExoPlayer</string>
-    <string name="iptv_sync_label">تأخير الصوت (ExoPlayer)</string>
-    <string name="iptv_sync_desc">يؤخّر الصوت عندما يسبق الصورة. ينطبق على ExoPlayer.</string>
+    <string name="iptv_sync_label">مزامنة الصوت/الفيديو (ExoPlayer)</string>
+    <string name="iptv_sync_desc">القيم الموجبة تؤخّر الصوت والسالبة تقدّمه. تنطبق على التلفزيون ويوتيوب في ExoPlayer.</string>
     <string name="iptv_sync_value">%1$d ms</string>
+    <string name="youtube_exo_title">يوتيوب (تجريبي)</string>
+    <string name="youtube_exo_desc">يمكن تشغيل فيديوهات يوتيوب بملء الشاشة في ExoPlayer، مما يتيح مزامنة الصوت/الفيديو أعلاه. يستمر التشغيل في الخلفية.</string>
+    <string name="youtube_exo_label">ملء شاشة يوتيوب في ExoPlayer</string>
+    <string name="youtube_exo_switch_desc">يستخدم مكتبة NewPipeExtractor (GPL-3.0) للحصول على مسارات الفيديو. قد لا تعمل بعض الفيديوهات.</string>
     <string name="tv_guide_desc">يعرض البرنامج الحالي والتالي. يُنزَّل دليل بلدك من free-epg.de، وهي خدمة مجانية من طرف ثالث.</string>
     <string name="tv_guide_next">التالي</string>
     <string name="radio_title">راديو</string>

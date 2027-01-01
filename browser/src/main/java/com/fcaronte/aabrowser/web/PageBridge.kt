@@ -11,6 +11,7 @@ import com.fcaronte.aabrowser.mediaservice.MediaSessionManager
 import com.fcaronte.aabrowser.pages.LocalPlayer
 import com.fcaronte.aabrowser.player.NativeChannels
 import com.fcaronte.aabrowser.player.NativeVideo
+import com.fcaronte.aabrowser.player.YoutubeNative
 import com.fcaronte.aabrowser.settings.AdBlockSettings
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.smartphone.VirtualAppAudio
@@ -202,7 +203,30 @@ internal abstract class PageBridge {
             val ended = { reason: String ->
                 host.evaluateJavascript("window.__aabNativeEnded&&window.__aabNativeEnded('$reason')", null)
             }
-            NativeVideo.play(host, url, headers, step, toggle, ended)
+            NativeVideo.play(host, url, headers, NativeChannels.kind(id), step, toggle, ended)
+        }
+        return true
+    }
+
+    /** YouTube (beta): the site's fullscreen video played by ExoPlayer. False: not enabled, the page keeps its own fullscreen. */
+    @JavascriptInterface
+    @Suppress("unused")
+    fun playYoutubeNative(videoId: String, positionSeconds: Double): Boolean {
+        val host = hostWebView() ?: return false
+        if (!AppSettings.youtubeExoplayer.value || !videoId.matches(Regex("[\\w-]{11}"))) return false
+        val startMs = (positionSeconds * 1000).toLong().coerceAtLeast(0)
+        val toggle: (() -> Unit)? = if (fullscreenSidebarModeAvailable()) ({ toggleFullscreenSidebarImpl() }) else null
+        val ended = { reason: String, ms: Long ->
+            host.evaluateJavascript("window.__aabYtNativeEnded&&window.__aabYtNativeEnded('$reason',${ms / 1000.0})", null)
+        }
+        onViewThread {
+            if (NativeVideo.resumeYoutube(host, videoId)) return@onViewThread
+            Thread {
+                val streams = YoutubeNative.resolve(videoId)
+                onViewThread {
+                    if (streams == null) ended("error", startMs) else NativeVideo.playYoutube(host, videoId, streams, startMs, toggle, ended)
+                }
+            }.start()
         }
         return true
     }

@@ -1,0 +1,93 @@
+package com.fcaronte.aabrowser.player
+
+import android.content.Context
+import com.fcaronte.aabrowser.utils.AppLog
+import org.schabi.newpipe.extractor.NewPipe
+import org.schabi.newpipe.extractor.downloader.Downloader
+import org.schabi.newpipe.extractor.downloader.Request
+import org.schabi.newpipe.extractor.downloader.Response
+import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
+import org.schabi.newpipe.extractor.stream.StreamInfo
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * YouTube (beta): il video a schermo intero del sito passa all'ExoPlayer (NativeVideo). Gli indirizzi dei flussi li ricava
+ * NewPipeExtractor (https://github.com/TeamNewPipe/NewPipeExtractor, GPL-3.0), che segue da solo i cambi di YouTube.
+ */
+internal object YoutubeNative {
+    class Streams(val videoUrl: String, val audioUrl: String?, val userAgent: String)
+
+    private const val DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    private const val MAX_HEIGHT = 1080
+
+    @Volatile
+    private var source: String? = null
+
+    @Volatile
+    private var initialised = false
+
+    fun script(context: Context): String = source ?: context.assets.open("scripts/youtube-native.js").bufferedReader().use { it.readText() }
+        .also { source = it }
+
+    private object Http : Downloader() {
+        override fun execute(request: Request): Response {
+            val connection = URL(request.url()).openConnection() as HttpURLConnection
+            try {
+                connection.requestMethod = request.httpMethod()
+                connection.connectTimeout = 15_000
+                connection.readTimeout = 20_000
+                connection.setRequestProperty("User-Agent", DESKTOP_UA)
+                request.headers().forEach { (name, values) ->
+                    connection.setRequestProperty(name, values.joinToString(","))
+                }
+                request.dataToSend()?.let {
+                    connection.doOutput = true
+                    connection.outputStream.use { out -> out.write(it) }
+                }
+                val code = connection.responseCode
+                if (code == 429) throw ReCaptchaException("reCaptcha Challenge requested", request.url())
+                val stream = if (code >= 400) connection.errorStream else connection.inputStream
+                val body = stream?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
+                return Response(code, connection.responseMessage, connection.headerFields.filterKeys { it != null }, body, connection.url.toString())
+            } finally {
+                connection.disconnect()
+            }
+        }
+    }
+
+    /** I flussi di un video (rete: non sul thread UI). Nulla se non si riesce. */
+    fun resolve(videoId: String): Streams? = try {
+        synchronized(this) {
+            if (!initialised) {
+                NewPipe.init(Http)
+                initialised = true
+            }
+        }
+        val info = StreamInfo.getInfo("https://www.youtube.com/watch?v=$videoId")
+        val audio = info.audioStreams.filter { !it.content.isNullOrEmpty() && it.isUrl }
+            .filter { it.format?.suffix == "m4a" }
+            .ifEmpty { info.audioStreams.filter { !it.content.isNullOrEmpty() && it.isUrl } }
+            .maxByOrNull { it.averageBitrate }
+        // Senza audio separato serve un flusso completo; H.264 (mp4) si decodifica con l'hardware
+        val videos = info.videoOnlyStreams.filter { it.isUrl && it.height <= MAX_HEIGHT }
+            .sortedWith(compareByDescending<org.schabi.newpipe.extractor.stream.VideoStream> { it.format?.suffix == "mp4" }.thenByDescending { it.height })
+        val muxed = info.videoStreams.filter { it.isUrl && it.height <= MAX_HEIGHT }.maxByOrNull { it.height }
+        val video = videos.firstOrNull()
+        when {
+            video != null && audio != null -> Streams(video.content, audio.content, userAgentFor(video.content))
+            muxed != null -> Streams(muxed.content, null, userAgentFor(muxed.content))
+            else -> null
+        }
+    } catch (e: Exception) {
+        AppLog.i("YoutubeNative", "resolve failed: ${e.javaClass.simpleName}")
+        null
+    }
+
+    // Alcuni flussi si aprono solo con lo user agent del client che li ha chiesti
+    private fun userAgentFor(url: String): String = when {
+        "c=IOS" in url -> "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
+        "c=ANDROID" in url -> "com.google.android.youtube/20.10.38 (Linux; U; Android 11) gzip"
+        else -> DESKTOP_UA
+    }
+}

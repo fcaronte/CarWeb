@@ -448,9 +448,13 @@
     <string name="iptv_engine_auto">Автоматически</string>
     <string name="iptv_engine_webview">Браузер (WebView)</string>
     <string name="iptv_engine_exoplayer">ExoPlayer</string>
-    <string name="iptv_sync_label">Задержка звука (ExoPlayer)</string>
-    <string name="iptv_sync_desc">Задерживает звук, если он идёт раньше изображения. Действует для ExoPlayer.</string>
+    <string name="iptv_sync_label">Синхронизация звука и видео (ExoPlayer)</string>
+    <string name="iptv_sync_desc">Положительные значения задерживают звук, отрицательные опережают. Действует для ТВ и YouTube в ExoPlayer.</string>
     <string name="iptv_sync_value">%1$d мс</string>
+    <string name="youtube_exo_title">YouTube (бета)</string>
+    <string name="youtube_exo_desc">Полноэкранные видео YouTube могут воспроизводиться в ExoPlayer, что позволяет настроить синхронизацию выше. Воспроизведение продолжается в фоне.</string>
+    <string name="youtube_exo_label">Полный экран YouTube в ExoPlayer</string>
+    <string name="youtube_exo_switch_desc">Для получения потоков видео используется библиотека NewPipeExtractor (GPL-3.0). Не все видео могут работать.</string>
     <string name="tv_guide_desc">Показывает текущую и следующую передачу. Программа вашей страны загружается с free-epg.de, бесплатного стороннего сервиса.</string>
     <string name="tv_guide_next">Далее</string>
     <string name="radio_title">Радио</string>
