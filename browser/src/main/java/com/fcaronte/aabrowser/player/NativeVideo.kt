@@ -204,6 +204,7 @@ internal class NativeVideo private constructor(
 
             override fun onPlaybackStateChanged(state: Int) {
                 publishState(false)
+                if (state == Player.STATE_READY) titleFromPage()
                 // Un video di YouTube che finisce: la pagina passa al prossimo. Un canale dal vivo che finisce è un errore della rete
                 if (state == Player.STATE_ENDED && videoId != null) finish("ended")
             }
@@ -230,9 +231,19 @@ internal class NativeVideo private constructor(
     override fun skip(by: Int) { onStep?.invoke(by) }
     override fun seekTo(positionMs: Long) { if (videoId != null) player?.seekTo(positionMs) }
 
-    private fun retitle(title: String?) {
+    private fun retitle(title: String?, durationMs: Long = 0) {
         mediaTitle = title
-        media?.attachRemote(this, title, videoId != null, onStep != null)
+        media?.attachRemote(this, title, videoId != null, onStep != null, durationMs)
+    }
+
+    // YouTube: il titolo è quello della pagina (il suo ultimo invio può essere del video prima) e la durata la conosce il player
+    private var titled = false
+    private fun titleFromPage() {
+        if (titled || released || videoId == null) return
+        val duration = player?.duration?.takeIf { it > 0 && it != C.TIME_UNSET } ?: return
+        titled = true
+        val title = host.title.orEmpty().removeSuffix(" - YouTube").trim()
+        retitle(title.ifBlank { null }, duration)
     }
 
     /** Mette la vista a schermo intero dell'host. */
@@ -562,12 +573,14 @@ internal class NativeVideo private constructor(
             streams: YoutubeNative.Streams,
             startMs: Long,
             rate: Float,
+            onStep: (Int) -> Unit,
             sidebar: (() -> Unit)?,
             media: MediaSessionManager?,
             onEnded: (String, Long) -> Unit,
         ) {
-            active?.finish("closed")
-            val video = NativeVideo(host, null, sidebar, onEnded, videoId, media)
+            // Un altro video dal precedente/successivo: la pagina ha già il nuovo, non va riportata al punto del vecchio
+            active?.closeQuietly()
+            val video = NativeVideo(host, onStep, sidebar, onEnded, videoId, media)
             active = video
             video.present()
             video.ui.postDelayed(video.watchPage, WATCH_MS * 3)

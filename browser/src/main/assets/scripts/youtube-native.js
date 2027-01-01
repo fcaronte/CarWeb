@@ -75,6 +75,38 @@
         };
     }
 
+    // Previous / next from the native player: the site changes video and the app plays the new one the same way
+    root.__aabYtNativeStep = function (by) {
+        const player = document.getElementById('movie_player');
+        const from = videoId();
+        try {
+            if (by > 0) {
+                if (player && typeof player.nextVideo === 'function') player.nextVideo();
+                else {
+                    const button = document.querySelector('.ytp-next-button');
+                    if (button) button.click();
+                }
+            } else if (player && typeof player.previousVideo === 'function') {
+                player.previousVideo();
+            }
+        } catch (_) {}
+        let tries = 0;
+        const timer = root.setInterval(function () {
+            const id = videoId();
+            const video = document.querySelector('video');
+            if (id && id !== from && video && pending) {
+                root.clearInterval(timer);
+                video.pause();
+                root.setTimeout(function () { video.pause(); }, 600);
+                let taken = false;
+                try { taken = !!root.AndroidBridge.playYoutubeNative(id, 0, playbackRate(video), audioTrack()); } catch (_) {}
+                if (!taken) video.play().catch(function () {});
+            } else if (++tries > 40) {
+                root.clearInterval(timer);
+            }
+        }, 250);
+    };
+
     // The native player closed: [reason] is closed, ended or error, [seconds] where it stopped
     root.__aabYtNativeEnded = function (reason, seconds) {
         const video = document.querySelector('video');

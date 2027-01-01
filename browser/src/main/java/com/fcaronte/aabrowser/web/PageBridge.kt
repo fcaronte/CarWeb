@@ -216,6 +216,7 @@ internal abstract class PageBridge {
         if (!AppSettings.youtubeExoplayer.value || !videoId.matches(Regex("[\\w-]{11}"))) return false
         val startMs = (positionSeconds * 1000).toLong().coerceAtLeast(0)
         val toggle: (() -> Unit)? = if (fullscreenSidebarModeAvailable()) ({ toggleFullscreenSidebarImpl() }) else null
+        val step = { offset: Int -> host.evaluateJavascript("window.__aabYtNativeStep&&window.__aabYtNativeStep($offset)", null) }
         val ended = { reason: String, ms: Long ->
             host.evaluateJavascript("window.__aabYtNativeEnded&&window.__aabYtNativeEnded('$reason',${ms / 1000.0})", null)
         }
@@ -224,7 +225,7 @@ internal abstract class PageBridge {
             Thread {
                 val streams = YoutubeNative.resolve(videoId, audioTrack)
                 onViewThread {
-                    if (streams == null) ended("error", startMs) else NativeVideo.playYoutube(host, videoId, streams, startMs, rate.toFloat().coerceIn(0.25f, 4f), toggle, mediaSession, ended)
+                    if (streams == null) ended("error", startMs) else NativeVideo.playYoutube(host, videoId, streams, startMs, rate.toFloat().coerceIn(0.25f, 4f), step, toggle, mediaSession, ended)
                 }
             }.start()
         }
