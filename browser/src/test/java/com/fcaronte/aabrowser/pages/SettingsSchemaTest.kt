@@ -80,6 +80,15 @@ class SettingsSchemaTest {
     }
 
     @Test
+    fun turnCardPositionOffersTheSixRequestedAnchors() {
+        val position = rows.filterIsInstance<Choice>().single { it.key == "nav_card_position" }
+        assertEquals(
+            listOf("top_left", "top_center", "top_right", "bottom_left", "bottom_center", "bottom_right"),
+            position.options.map { it.value }
+        )
+    }
+
+    @Test
     fun switchesDescribeBothStatesOrNeither() {
         rows.filterIsInstance<Switch>().forEach {
             assertEquals("${it.key}: testo da acceso e da spento", it.descOn != 0, it.descOff != 0)
