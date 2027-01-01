@@ -1,5 +1,6 @@
 package com.fcaronte.aabrowser.player
 
+import android.os.SystemClock
 import android.webkit.WebResourceResponse
 import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
@@ -25,6 +26,7 @@ object IptvProxy {
     private const val USER_AGENT = "VLC/3.0.20 LibVLC/3.0.20"
     private const val MAX_REDIRECTS = 5
     private const val MAX_PLAYLIST_BYTES = 4 * 1024 * 1024
+    private const val HTTP_ERROR_LOG_INTERVAL_MS = 60_000L
 
     // Le liste HLS dal vivo cambiano segmenti di continuo: restano gli ultimi id dati
     private const val MAX_IDS = 4000
@@ -46,6 +48,7 @@ object IptvProxy {
             return true
         }
     }
+    private val httpErrorLogLimiter = IptvStatusLogLimiter(HTTP_ERROR_LOG_INTERVAL_MS)
 
     private val NO_STORE = mapOf("Cache-Control" to "no-store")
     private val URI_ATTRIBUTE = Regex("""URI="([^"]+)"""")
@@ -145,6 +148,9 @@ object IptvProxy {
             return status(502, "Bad Gateway")
         }
         if (upstream.status >= 400) {
+            if (httpErrorLogLimiter.shouldLog(upstream.status, SystemClock.elapsedRealtime())) {
+                AppLog.diagnosticW("IptvProxy", "Upstream HTTP error: ${upstream.status}")
+            }
             upstream.close()
             return status(upstream.status, "Upstream Error")
         }
@@ -240,4 +246,16 @@ object IptvProxy {
 
     private fun status(code: Int, reason: String): WebResourceResponse =
         WebResourceResponse("text/plain", "utf-8", code, reason, NO_STORE, ByteArrayInputStream(ByteArray(0)))
+}
+
+internal class IptvStatusLogLimiter(private val intervalMs: Long) {
+    private val lastLoggedAt = mutableMapOf<Int, Long>()
+
+    @Synchronized
+    fun shouldLog(statusCode: Int, nowMs: Long): Boolean {
+        val lastAt = lastLoggedAt[statusCode]
+        if (lastAt != null && nowMs - lastAt < intervalMs) return false
+        lastLoggedAt[statusCode] = nowMs
+        return true
+    }
 }

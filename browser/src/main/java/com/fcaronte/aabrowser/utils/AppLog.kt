@@ -20,6 +20,10 @@ object AppLog {
         }
     }
 
+    fun diagnosticW(tag: String, message: String) {
+        Log.w(tag, sanitize(message))
+    }
+
     fun e(tag: String, message: String, throwable: Throwable? = null) {
         if (BuildConfig.DEBUG) {
             if (throwable != null) Log.e(tag, sanitize(message), throwable)
