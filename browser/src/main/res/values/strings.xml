@@ -76,10 +76,10 @@
     <string name="autoplay_desc">Allow audio and video to start immediately when opening tabs. Also resumes what was playing when the car reconnects.</string>
     <string name="auto_fullscreen_video_label">Automatic video fullscreen</string>
     <string name="auto_fullscreen_video_desc">Enter fullscreen when a video starts from a tap. Autoplay and Android Auto commands stay unchanged.</string>
-    <string name="auto_fullscreen_video_off">Off</string>
-    <string name="auto_fullscreen_video_web">Websites</string>
-    <string name="auto_fullscreen_video_media">CarWeb Media and IPTV</string>
-    <string name="auto_fullscreen_video_both">Websites and CarWeb Media</string>
+    <string name="auto_fullscreen_scope_label">Where to use it</string>
+    <string name="auto_fullscreen_scope_all">Everywhere</string>
+    <string name="auto_fullscreen_scope_wide">Wide only</string>
+    <string name="auto_fullscreen_scope_main">Main only</string>
     <string name="weather_widget_label">Weather Widget in Player Bar</string>
     <string name="weather_widget_desc">Show weather and temperature in player bar when playback is inactive</string>
     <string name="weather_clear">Clear</string>

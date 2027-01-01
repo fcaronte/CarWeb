@@ -302,7 +302,7 @@ class CockpitWebHost(
             mediaPlaybackRequiresUserGesture = false
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-        addCommonPageScripts(context)
+        addCommonPageScripts(context, wide = true)
         // Il salvaschermo mostrato qui (YouTube incorporato) ha i suoi trucchi per togliere titolo e tasti
         addSaverYouTubeScripts(context, SaverScreen.MAIN)
         addJavascriptInterface(bridge(this), "AndroidBridge")

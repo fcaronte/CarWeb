@@ -298,9 +298,10 @@ object SettingsApi {
         number("car_bottom_margin", 0..150, 5, { AppSettings.carBottomMargin.value }) { c, n -> AppSettings.setCarBottomMargin(c, n) }
         number("audio_boost", 0..15, 1, { AppSettings.audioBoostDb.value.roundToInt() }) { c, n -> AppSettings.setAudioBoostDb(c, n.toFloat()) }
         flag("autoplay", { AppSettings.autoplayMedia.value }) { c, v -> AppSettings.setAutoplayMedia(c, v) }
-        pick("auto_fullscreen_video", { AppSettings.autoFullscreenVideo.value }) { c, v ->
-            if (v in listOf("off", "web", "media", "both")) {
-                AppSettings.setAutoFullscreenVideo(c, v)
+        flag("auto_fullscreen_enabled", { AppSettings.autoFullscreenEnabled.value }) { c, v -> AppSettings.setAutoFullscreenEnabled(c, v) }
+        pick("auto_fullscreen_scope", { AppSettings.autoFullscreenScope.value }) { c, v ->
+            if (v in AppSettings.AUTO_FULLSCREEN_SCOPES) {
+                AppSettings.setAutoFullscreenScope(c, v)
                 true
             } else false
         }

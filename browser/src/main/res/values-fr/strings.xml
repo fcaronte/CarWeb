@@ -75,10 +75,10 @@
     <string name="autoplay_desc">Permettre au son et aux vidéos de démarrer immédiatement lors de l\'ouverture des onglets. Reprend aussi la lecture en cours à la reconnexion de la voiture.</string>
     <string name="auto_fullscreen_video_label">Plein écran automatique des vidéos</string>
     <string name="auto_fullscreen_video_desc">Passer en plein écran lorsqu’une vidéo démarre après un toucher. La lecture automatique et les commandes Android Auto ne changent pas.</string>
-    <string name="auto_fullscreen_video_off">Désactivé</string>
-    <string name="auto_fullscreen_video_web">Sites web</string>
-    <string name="auto_fullscreen_video_media">CarWeb Media et IPTV</string>
-    <string name="auto_fullscreen_video_both">Sites web et CarWeb Media</string>
+    <string name="auto_fullscreen_scope_label">Où l\'utiliser</string>
+    <string name="auto_fullscreen_scope_all">Partout</string>
+    <string name="auto_fullscreen_scope_wide">Wide uniquement</string>
+    <string name="auto_fullscreen_scope_main">Main uniquement</string>
     <string name="weather_widget_label">Widget météo dans la barre du lecteur</string>
     <string name="weather_widget_desc">Afficher la météo et la température dans la barre du lecteur lorsque la lecture est inactive</string>
     <string name="weather_clear">Dégagé</string>

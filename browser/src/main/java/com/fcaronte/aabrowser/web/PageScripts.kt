@@ -13,7 +13,7 @@ import com.fcaronte.aabrowser.settings.AppSettings
  * nuovo per tutte si aggiunge qui; quelli di una sola schermata restano a lei. Chi li usa deve avere il ponte `AndroidBridge`
  * ([PageBridge]). L'AdBlock di YouTube a pagina finita non è qui: lo inietta [WebViewScriptRouter] sui domini di YouTube.
  */
-internal fun WebView.addCommonPageScripts(context: Context) {
+internal fun WebView.addCommonPageScripts(context: Context, wide: Boolean = false) {
     if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
     fun add(script: String, origins: Set<String> = setOf("*")) {
         WebViewCompat.addDocumentStartJavaScript(this, script, origins)
@@ -33,8 +33,8 @@ internal fun WebView.addCommonPageScripts(context: Context) {
     // Video dei siti a schermo intero: Adatta, Riempi o Allunga (VideoFit)
     add(VideoFit.script(context))
     // Schermo intero automatico: vale solo per un avvio video dentro un gesto dell'utente.
-    if (AppSettings.autoFullscreenVideo.value != "off") {
-        add(AutoFullscreen.script(context))
+    if (AutoFullscreen.applies(wide)) {
+        add(AutoFullscreen.script(context, wide))
     }
     // WhatsApp Web e Telegram Web: i suoni dei messaggi restano muti (ChatSounds)
     add(ChatSounds.script(context), ChatSounds.ORIGINS)

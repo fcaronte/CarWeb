@@ -374,14 +374,15 @@ internal object SettingsSchema {
             Card(listOf(Switch("autoplay", R.string.autoplay_label, R.string.autoplay_desc))),
             Card(
                 listOf(
+                    Switch("auto_fullscreen_enabled", R.string.auto_fullscreen_video_label, R.string.auto_fullscreen_video_desc),
                     Choice(
-                        "auto_fullscreen_video", R.string.auto_fullscreen_video_label, R.string.auto_fullscreen_video_desc,
+                        "auto_fullscreen_scope", R.string.auto_fullscreen_scope_label,
                         options = listOf(
-                            Option("off", R.string.auto_fullscreen_video_off),
-                            Option("web", R.string.auto_fullscreen_video_web),
-                            Option("media", R.string.auto_fullscreen_video_media),
-                            Option("both", R.string.auto_fullscreen_video_both),
-                        )
+                            Option("all", R.string.auto_fullscreen_scope_all),
+                            Option("wide", R.string.auto_fullscreen_scope_wide),
+                            Option("main", R.string.auto_fullscreen_scope_main),
+                        ),
+                        showIf = listOf(on("auto_fullscreen_enabled"))
                     )
                 )
             ),

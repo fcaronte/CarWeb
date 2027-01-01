@@ -99,7 +99,7 @@ internal fun WideScreen.buildPageWebView(ctx: Context, secondary: Boolean, popup
     msm.pageUrl = { url }
 
     // Gli script di tutte le schermate, poi quelli solo della Wide
-    addCommonPageScripts(carContext)
+    addCommonPageScripts(carContext, wide = true)
     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
         // Le pagine di CarWeb nella Wide sanno di esserlo: la loro barra in alto lascia libero l'angolo del tasto
         // che l'host vuole per forza (player.css, .in-wide)

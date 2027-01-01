@@ -75,10 +75,10 @@
     <string name="autoplay_desc">Permitir que o áudio e o vídeo comecem imediatamente ao abrir separadores. Também retoma o que estava a tocar quando o carro volta a ligar.</string>
     <string name="auto_fullscreen_video_label">Ecrã inteiro automático dos vídeos</string>
     <string name="auto_fullscreen_video_desc">Entra em ecrã inteiro quando um vídeo começa após um toque. A reprodução automática e os comandos do Android Auto não mudam.</string>
-    <string name="auto_fullscreen_video_off">Desligado</string>
-    <string name="auto_fullscreen_video_web">Sites</string>
-    <string name="auto_fullscreen_video_media">CarWeb Media e IPTV</string>
-    <string name="auto_fullscreen_video_both">Sites e CarWeb Media</string>
+    <string name="auto_fullscreen_scope_label">Onde usar</string>
+    <string name="auto_fullscreen_scope_all">Em todo o lado</string>
+    <string name="auto_fullscreen_scope_wide">Só Wide</string>
+    <string name="auto_fullscreen_scope_main">Só Main</string>
     <string name="weather_widget_label">Widget meteorológico na barra do leitor</string>
     <string name="weather_widget_desc">Mostrar meteorologia e temperatura na barra do leitor quando a reprodução estiver inativa</string>
     <string name="weather_clear">Céu limpo</string>

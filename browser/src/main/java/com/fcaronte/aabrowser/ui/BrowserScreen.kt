@@ -2,6 +2,7 @@ package com.fcaronte.aabrowser.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.fcaronte.aabrowser.web.AutoFullscreen
 import com.fcaronte.aabrowser.web.RestableWebView
 import com.fcaronte.aabrowser.web.DesktopSpoofScripts
 import com.fcaronte.aabrowser.web.InputScripts
@@ -491,6 +492,9 @@ fun BrowserScreen(
         wv.loadUrl(targetUrl)
     }
 
+    // Schermo intero lasciato per il background: al ritorno ci si rientra (solo con lo schermo intero automatico acceso)
+    var isFullscreenPending by remember { mutableStateOf(false) }
+
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -507,12 +511,20 @@ fun BrowserScreen(
                     // Con il video ancora a schermo intero (si torna dalla finestrella) la pagina non va toccata
                     webViewReference?.takeIf { currentIsTabActive && customView == null }?.let { PageResumeCheck(it).start() }
                     if (currentIsTabActive) WideMirror.show(tabId, webViewReference, mediaSessionManager)
+                    if (isFullscreenPending) {
+                        isFullscreenPending = false
+                        // Solo la scheda visibile (una in background resta com'è), e a WebView di nuovo pronta
+                        webViewReference?.takeIf { currentIsTabActive }?.let { webView ->
+                            FullscreenRestore(webView, syntheticTap) { customView != null }.start()
+                        }
+                    }
                 }
                 Lifecycle.Event.ON_PAUSE -> {
                     // La custom view nativa si ferma in background: usciamo senza riagganciarla al ritorno,
                     // perché Chromium può lasciare una Surface nera/invalidata.
                     if (customView != null && activity?.isInPictureInPictureMode != true) {
                         AppLog.d("##BrowserScreen", "App paused, exiting fullscreen")
+                        isFullscreenPending = AutoFullscreen.applies(wide = false)
                         closeFullscreen()
                     }
                 }

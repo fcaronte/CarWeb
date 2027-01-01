@@ -75,10 +75,10 @@
     <string name="autoplay_desc">السماح بتشغيل الصوت والفيديو فوراً عند فتح علامات التبويب. يستأنف أيضًا ما كان يُشغَّل عند إعادة اتصال السيارة.</string>
     <string name="auto_fullscreen_video_label">ملء شاشة الفيديو تلقائياً</string>
     <string name="auto_fullscreen_video_desc">الانتقال إلى ملء الشاشة عند بدء الفيديو بلمسة. لا يتغير التشغيل التلقائي ولا أوامر Android Auto.</string>
-    <string name="auto_fullscreen_video_off">متوقف</string>
-    <string name="auto_fullscreen_video_web">مواقع الويب</string>
-    <string name="auto_fullscreen_video_media">CarWeb Media و IPTV</string>
-    <string name="auto_fullscreen_video_both">مواقع الويب و CarWeb Media</string>
+    <string name="auto_fullscreen_scope_label">أين يُستخدم</string>
+    <string name="auto_fullscreen_scope_all">في كل مكان</string>
+    <string name="auto_fullscreen_scope_wide">Wide فقط</string>
+    <string name="auto_fullscreen_scope_main">Main فقط</string>
     <string name="weather_widget_label">أداة الطقس في شريط المشغل</string>
     <string name="weather_widget_desc">عرض الطقس ودرجة الحرارة في شريط المشغل عندما يكون التشغيل متوقفاً</string>
     <string name="weather_clear">صافٍ</string>

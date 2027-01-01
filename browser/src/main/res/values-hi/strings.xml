@@ -75,10 +75,10 @@
     <string name="autoplay_desc">टैब खोलते ही ऑडियो और वीडियो तुरंत शुरू होने दें। कार दोबारा जुड़ने पर जो चल रहा था उसे भी फिर से शुरू करता है।</string>
     <string name="auto_fullscreen_video_label">वीडियो को अपने आप पूर्ण स्क्रीन करें</string>
     <string name="auto_fullscreen_video_desc">टैप से वीडियो शुरू होने पर पूर्ण स्क्रीन करें। ऑटोप्ले और Android Auto के आदेश वैसे ही रहेंगे।</string>
-    <string name="auto_fullscreen_video_off">बंद</string>
-    <string name="auto_fullscreen_video_web">वेबसाइटें</string>
-    <string name="auto_fullscreen_video_media">CarWeb Media और IPTV</string>
-    <string name="auto_fullscreen_video_both">वेबसाइटें और CarWeb Media</string>
+    <string name="auto_fullscreen_scope_label">कहाँ उपयोग करें</string>
+    <string name="auto_fullscreen_scope_all">हर जगह</string>
+    <string name="auto_fullscreen_scope_wide">केवल Wide</string>
+    <string name="auto_fullscreen_scope_main">केवल Main</string>
     <string name="weather_widget_label">प्लेयर बार में मौसम विजेट</string>
     <string name="weather_widget_desc">प्लेबैक निष्क्रिय होने पर प्लेयर बार में मौसम और तापमान दिखाएं</string>
     <string name="weather_clear">साफ़ आसमान</string>

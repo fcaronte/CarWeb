@@ -75,10 +75,10 @@
     <string name="autoplay_desc">Hang és videó azonnali indításának engedélyezése lapok megnyitásakor. Az autó újracsatlakozásakor folytatja az utoljára játszottat is.</string>
     <string name="auto_fullscreen_video_label">Videók automatikus teljes képernyője</string>
     <string name="auto_fullscreen_video_desc">Teljes képernyőre vált, amikor a videó koppintással indul. Az automatikus lejátszás és az Android Auto parancsai változatlanok.</string>
-    <string name="auto_fullscreen_video_off">Ki</string>
-    <string name="auto_fullscreen_video_web">Webhelyek</string>
-    <string name="auto_fullscreen_video_media">CarWeb Media és IPTV</string>
-    <string name="auto_fullscreen_video_both">Webhelyek és CarWeb Media</string>
+    <string name="auto_fullscreen_scope_label">Hol használja</string>
+    <string name="auto_fullscreen_scope_all">Mindenhol</string>
+    <string name="auto_fullscreen_scope_wide">Csak Wide</string>
+    <string name="auto_fullscreen_scope_main">Csak Main</string>
     <string name="weather_widget_label">Időjárás widget a lejátszó sávban</string>
     <string name="weather_widget_desc">Időjárás és hőmérséklet megjelenítése a lejátszó sávban, ha a lejátszás nem aktív</string>
     <string name="weather_clear">Derült</string>

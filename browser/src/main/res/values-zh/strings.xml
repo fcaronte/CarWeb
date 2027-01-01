@@ -75,10 +75,10 @@
     <string name="autoplay_desc">允许打开标签页时立即开始播放音视频。汽车重新连接时也会继续播放之前的内容。</string>
     <string name="auto_fullscreen_video_label">视频自动全屏</string>
     <string name="auto_fullscreen_video_desc">视频通过点按开始时进入全屏。自动播放和 Android Auto 命令不受影响。</string>
-    <string name="auto_fullscreen_video_off">关闭</string>
-    <string name="auto_fullscreen_video_web">网站</string>
-    <string name="auto_fullscreen_video_media">CarWeb Media 和 IPTV</string>
-    <string name="auto_fullscreen_video_both">网站和 CarWeb Media</string>
+    <string name="auto_fullscreen_scope_label">使用范围</string>
+    <string name="auto_fullscreen_scope_all">所有位置</string>
+    <string name="auto_fullscreen_scope_wide">仅 Wide</string>
+    <string name="auto_fullscreen_scope_main">仅 Main</string>
     <string name="weather_widget_label">播放栏天气小部件</string>
     <string name="weather_widget_desc">在播放不活跃时在播放栏显示天气和温度</string>
     <string name="weather_clear">晴</string>

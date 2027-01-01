@@ -71,8 +71,11 @@ object AppSettings {
     private val _autoplayMedia = mutableStateOf(false)
     val autoplayMedia: State<Boolean> = _autoplayMedia
     // Schermo intero automatico dei video: off, web, media (player.local), both
-    private val _autoFullscreenVideo = mutableStateOf("off")
-    val autoFullscreenVideo: State<String> = _autoFullscreenVideo
+    private val _autoFullscreenEnabled = mutableStateOf(false)
+    val autoFullscreenEnabled: State<Boolean> = _autoFullscreenEnabled
+    // Dove vale lo schermo intero automatico: "all", "wide" o "main"
+    private val _autoFullscreenScope = mutableStateOf("all")
+    val autoFullscreenScope: State<String> = _autoFullscreenScope
 
     private val _audioBoostDb = mutableFloatStateOf(0f)
     val audioBoostDb: State<Float> = _audioBoostDb
@@ -88,6 +91,7 @@ object AppSettings {
 
     // Qualità massima di YouTube con forceMaxYouTubeQuality attiva: livello del player (hd1080, hd1440, ...)
     const val DEFAULT_YOUTUBE_QUALITY = "hd1440"
+    val AUTO_FULLSCREEN_SCOPES = setOf("all", "wide", "main")
     private val _youtubeQuality = mutableStateOf(DEFAULT_YOUTUBE_QUALITY)
     val youtubeQuality: State<String> = _youtubeQuality
 
@@ -429,8 +433,12 @@ object AppSettings {
         _dynamicColor.value = prefs.getBoolean("dynamic_color", true)
         _darkPages.value = prefs.getBoolean("dark_pages", false)
         _autoplayMedia.value = prefs.getBoolean("autoplay_media", false)
-        _autoFullscreenVideo.value = prefs.getString("auto_fullscreen_video", "off")
-            ?.takeIf { it in setOf("off", "web", "media", "both") } ?: "off"
+        // Prima era una scelta unica (off, web, media, both): chi l'aveva acceso lo ritrova acceso su tutto
+        _autoFullscreenEnabled.value = prefs.getBoolean(
+            "auto_fullscreen_enabled", (prefs.getString("auto_fullscreen_video", "off") ?: "off") != "off"
+        )
+        _autoFullscreenScope.value = prefs.getString("auto_fullscreen_scope", "all")
+            ?.takeIf { it in AUTO_FULLSCREEN_SCOPES } ?: "all"
         _audioBoostDb.floatValue = prefs.getFloat("audio_boost_db", 0f).coerceIn(0f, 15f)
         _forceMaxYouTubeQuality.value = prefs.getBoolean("force_max_youtube_quality", false)
         _sponsorBlock.value = prefs.getBoolean("sponsorblock", true)
@@ -725,10 +733,15 @@ object AppSettings {
         saveBoolean(context, "autoplay_media", enabled)
     }
 
-    fun setAutoFullscreenVideo(context: Context, value: String) {
-        val clean = value.takeIf { it in setOf("off", "web", "media", "both") } ?: "off"
-        _autoFullscreenVideo.value = clean
-        saveString(context, "auto_fullscreen_video", clean)
+    fun setAutoFullscreenEnabled(context: Context, enabled: Boolean) {
+        _autoFullscreenEnabled.value = enabled
+        saveBoolean(context, "auto_fullscreen_enabled", enabled)
+    }
+
+    fun setAutoFullscreenScope(context: Context, value: String) {
+        val clean = value.takeIf { it in AUTO_FULLSCREEN_SCOPES } ?: "all"
+        _autoFullscreenScope.value = clean
+        saveString(context, "auto_fullscreen_scope", clean)
     }
 
     fun setTabBarActions(context: Context, actions: List<TabBarAction>) {

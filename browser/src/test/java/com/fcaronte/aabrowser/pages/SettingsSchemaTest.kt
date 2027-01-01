@@ -89,9 +89,10 @@ class SettingsSchemaTest {
     }
 
     @Test
-    fun autoFullscreenVideoOffersOffWebMediaAndBoth() {
-        val choice = rows.filterIsInstance<Choice>().single { it.key == "auto_fullscreen_video" }
-        assertEquals(listOf("off", "web", "media", "both"), choice.options.map { it.value })
+    fun autoFullscreenVideoIsASwitchWithAScopeChoice() {
+        assertTrue(rows.filterIsInstance<Switch>().any { it.key == "auto_fullscreen_enabled" })
+        val choice = rows.filterIsInstance<Choice>().single { it.key == "auto_fullscreen_scope" }
+        assertEquals(listOf("all", "wide", "main"), choice.options.map { it.value })
     }
 
     @Test

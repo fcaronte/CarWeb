@@ -76,10 +76,10 @@
     <string name="autoplay_desc">Consente l\'avvio immediato di audio e video all\'apertura delle schede. Riprende anche ciò che suonava quando l\'auto si ricollega.</string>
     <string name="auto_fullscreen_video_label">Schermo intero automatico dei video</string>
     <string name="auto_fullscreen_video_desc">Entra a schermo intero quando un video parte da un tocco. Autoplay e comandi di Android Auto non cambiano.</string>
-    <string name="auto_fullscreen_video_off">Spento</string>
-    <string name="auto_fullscreen_video_web">Siti web</string>
-    <string name="auto_fullscreen_video_media">CarWeb Media e IPTV</string>
-    <string name="auto_fullscreen_video_both">Siti web e CarWeb Media</string>
+    <string name="auto_fullscreen_scope_label">Dove usarlo</string>
+    <string name="auto_fullscreen_scope_all">Ovunque</string>
+    <string name="auto_fullscreen_scope_wide">Solo Wide</string>
+    <string name="auto_fullscreen_scope_main">Solo Main</string>
     <string name="weather_widget_label">Widget Meteo nella Barra del Player</string>
     <string name="weather_widget_desc">Mostra meteo e temperatura nella barra del player quando la riproduzione è inattiva</string>
     <string name="weather_clear">Sereno</string>
