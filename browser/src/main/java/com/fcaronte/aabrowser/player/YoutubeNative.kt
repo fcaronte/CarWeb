@@ -1,6 +1,7 @@
 package com.fcaronte.aabrowser.player
 
 import android.content.Context
+import android.os.SystemClock
 import com.fcaronte.aabrowser.settings.AppSettings
 import com.fcaronte.aabrowser.utils.AppLog
 import org.schabi.newpipe.extractor.NewPipe
@@ -17,7 +18,13 @@ import java.net.URL
  * NewPipeExtractor (https://github.com/TeamNewPipe/NewPipeExtractor, GPL-3.0), che segue da solo i cambi di YouTube.
  */
 internal object YoutubeNative {
-    class Streams(val videoUrl: String, val audioUrl: String?, val userAgent: String)
+    class Streams(
+        val videoUrl: String,
+        val audioUrl: String?,
+        val userAgent: String,
+        val siteTrack: String = "",
+        val resolvedAtElapsedMs: Long = SystemClock.elapsedRealtime(),
+    )
 
     private const val DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0"
     private const val DEFAULT_MAX_HEIGHT = 1080
@@ -84,6 +91,7 @@ internal object YoutubeNative {
         } catch (_: Exception) {
             "" to ""
         }
+        AppLog.diagnosticI("YoutubeNative", "site audio track id=${wanted.first} name=${wanted.second}")
         AppLog.i("YoutubeNative", "site track=$wanted tracks=" + usable.map { "${it.audioTrackId}/${it.audioTrackName}/${it.audioLocale}/${it.audioTrackType}" }.distinct())
         // La traccia che il sito sta suonando, se la si riconosce (id, nome o lingua dell'id)
         val chosen = usable.filter { wanted.first.isNotEmpty() && it.audioTrackId == wanted.first }
@@ -96,6 +104,15 @@ internal object YoutubeNative {
             usable.filter { it.audioTrackType == org.schabi.newpipe.extractor.stream.AudioTrackType.ORIGINAL }
         }.ifEmpty { usable }
         val audio = track.filter { it.format?.suffix == "m4a" }.ifEmpty { track }.maxByOrNull { it.averageBitrate }
+        audio?.let {
+            AppLog.diagnosticI(
+                "YoutubeNative",
+                "selected audio id=${it.audioTrackId.orEmpty()} name=${it.audioTrackName.orEmpty()} " +
+                    "locale=${it.audioLocale?.toLanguageTag().orEmpty()} type=${it.audioTrackType} " +
+                    "codec=${it.codec.orEmpty()} format=${it.format?.suffix.orEmpty()} mime=${it.format?.mimeType.orEmpty()} " +
+                    "bitrate=${it.bitrate} averageBitrate=${it.averageBitrate} itag=${it.itag} formatId=${it.formatId}"
+            )
+        } ?: AppLog.diagnosticI("YoutubeNative", "selected audio none")
         // Senza audio separato serve un flusso completo; H.264 (mp4) si decodifica con l'hardware
         val videos = info.videoOnlyStreams.filter { it.isUrl && it.height <= maxHeight }
             .sortedWith(
@@ -106,8 +123,14 @@ internal object YoutubeNative {
         val muxed = info.videoStreams.filter { it.isUrl && it.height <= maxHeight }.maxByOrNull { it.height }
         val video = videos.firstOrNull()
         when {
-            video != null && audio != null -> Streams(video.content, audio.content, userAgentFor(video.content))
-            muxed != null -> Streams(muxed.content, null, userAgentFor(muxed.content))
+            video != null && audio != null -> {
+                logUrlLifetime(video.content, audio.content)
+                Streams(video.content, audio.content, userAgentFor(video.content), siteTrack)
+            }
+            muxed != null -> {
+                logUrlLifetime(muxed.content, null)
+                Streams(muxed.content, null, userAgentFor(muxed.content), siteTrack)
+            }
             else -> null
         }
     } catch (e: Exception) {
@@ -120,5 +143,15 @@ internal object YoutubeNative {
         "c=IOS" in url -> "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
         "c=ANDROID" in url -> "com.google.android.youtube/20.10.38 (Linux; U; Android 11) gzip"
         else -> DESKTOP_UA
+    }
+
+    private fun logUrlLifetime(videoUrl: String, audioUrl: String?) {
+        fun ttl(url: String): Long? =
+            Regex("[?&]expire=(\\d+)").find(url)?.groupValues?.getOrNull(1)?.toLongOrNull()
+                ?.minus(System.currentTimeMillis() / 1000L)
+        AppLog.diagnosticI(
+            "YoutubeNative",
+            "resolved URL ttlSec video=${ttl(videoUrl) ?: -1} audio=${audioUrl?.let { ttl(it) } ?: -1}"
+        )
     }
 }

@@ -9,6 +9,14 @@
     const failed = new WeakSet();
     const statuses = new WeakMap();
     let audioContext = null;
+    let lastDiagnostic = '';
+
+    function diagnostic(status, media, db) {
+        const text = status + ' db=' + db + ' media=' + (media && media.tagName || 'unknown');
+        if (text === lastDiagnostic) return;
+        lastDiagnostic = text;
+        try { console.log('AABrowser AudioBoost: ' + text); } catch (_) {}
+    }
 
     function currentDb() {
         try {
@@ -50,7 +58,11 @@
 
     function attach(media) {
         const db = currentDb();
-        if (db <= 0 || !media || failed.has(media)) return;
+        if (!media || failed.has(media)) return;
+        if (db <= 0) {
+            diagnostic('disabled', media, db);
+            return;
+        }
         if (records.has(media)) {
             setGain(records.get(media), db);
             return;
@@ -58,6 +70,7 @@
         if (pending.has(media)) return;
         if (!isCaptureSafe(media)) {
             statuses.set(media, media.mediaKeys ? 'protected' : 'cross-origin');
+            diagnostic(media.mediaKeys ? 'protected' : 'cross-origin', media, db);
             return;
         }
 
@@ -65,6 +78,7 @@
         if (!AudioContext) {
             failed.add(media);
             statuses.set(media, 'unsupported');
+            diagnostic('unsupported', media, db);
             return;
         }
 
@@ -73,11 +87,13 @@
             const context = audioContext;
             pending.add(media);
             statuses.set(media, 'waiting-for-audio-context');
+            diagnostic('waiting-for-audio-context', media, db);
             const resumed = context.state === 'running' ? Promise.resolve() : context.resume();
             Promise.resolve(resumed).then(function() {
                 pending.delete(media);
                 if (context.state !== 'running' || currentDb() <= 0 || media.mediaKeys) {
                     statuses.set(media, media.mediaKeys ? 'protected' : 'not-started');
+                    diagnostic(media.mediaKeys ? 'protected' : 'not-started', media, currentDb());
                     return;
                 }
                 const source = context.createMediaElementSource(media);
@@ -88,16 +104,19 @@
                 const record = { context: context, gain: gain };
                 records.set(media, record);
                 statuses.set(media, 'boosted');
+                diagnostic('boosted', media, currentDb());
             }).catch(function(error) {
                 pending.delete(media);
                 failed.add(media);
                 statuses.set(media, error && error.name === 'NotSupportedError' ? 'unsupported' : 'unavailable');
+                diagnostic(error && error.name === 'NotSupportedError' ? 'unsupported' : 'unavailable', media, db);
                 console.warn('[CarWeb] Audio boost unavailable:', error && error.name || 'Error');
             });
         } catch (error) {
             pending.delete(media);
             failed.add(media);
             statuses.set(media, 'unavailable');
+            diagnostic('unavailable', media, db);
             console.warn('[CarWeb] Audio boost unavailable:', error && error.name || 'Error');
         }
     }

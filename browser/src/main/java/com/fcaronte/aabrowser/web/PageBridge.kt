@@ -208,6 +208,10 @@ internal abstract class PageBridge {
         return true
     }
 
+    @JavascriptInterface
+    @Suppress("unused")
+    fun youtubeNativeEnabled(): Boolean = AppSettings.youtubeExoplayer.value
+
     /** YouTube (beta): the site's fullscreen video played by ExoPlayer. False: not enabled, the page keeps its own fullscreen. */
     @JavascriptInterface
     @Suppress("unused")

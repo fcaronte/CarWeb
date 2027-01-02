@@ -145,4 +145,5 @@ dependencies {
 
     // Test sulla JVM (frasi dei comandi vocali)
     testImplementation libs.junit
+    androidTestImplementation libs.junit
 }

@@ -24,6 +24,10 @@ object AppLog {
         Log.w(tag, sanitize(message))
     }
 
+    fun diagnosticI(tag: String, message: String) {
+        DiagnosticLog.i(tag, sanitize(message))
+    }
+
     fun e(tag: String, message: String, throwable: Throwable? = null) {
         if (BuildConfig.DEBUG) {
             if (throwable != null) Log.e(tag, sanitize(message), throwable)

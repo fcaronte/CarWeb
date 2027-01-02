@@ -27,6 +27,7 @@
     let sidebarButton = null;
     let cockpitButton = null;
     let pipButton = null;
+    let exoButton = null;
     let inlineVideo = null;     // il video fuori dallo schermo intero su cui è comparso il tasto della finestrella
     let hideTimer = 0;
     let inlineTimer = 0;
@@ -236,7 +237,15 @@
             const video = target || inlineVideo;
             playing = !!video && !video.paused;
         });
-        row.append(sidebarButton, button, exitButton, cockpitButton, pipButton);
+        exoButton = makeButton(() => {
+            if (window.__aabYtNativeOpen && window.__aabYtNativeOpen(target)) {
+                hide();
+                return true;
+            }
+            return false;
+        });
+        exoButton.textContent = 'ExoPlayer';
+        row.append(sidebarButton, button, exitButton, exoButton, cockpitButton, pipButton);
         shadow.appendChild(row);
     }
 
@@ -320,6 +329,7 @@
         button.textContent = labels[mode] || mode;
         cockpitButton.hidden = !cockpitAvailable();
         pipButton.hidden = !pipAvailable();
+        exoButton.hidden = !window.__aabYtNativeAvailable || !window.__aabYtNativeAvailable();
         revealSiteControls();
         clearTimeout(hideTimer);
         hideTimer = setTimeout(hide, HIDE_MS);
@@ -360,6 +370,7 @@
         if (host.parentNode !== document.body) document.body.appendChild(host);
         inlineVideo = video;
         button.hidden = true;
+        exoButton.hidden = true;
         cockpitButton.hidden = true;
         pipButton.hidden = false;
         host.style.top = Math.max(0, rect.top + 8) + 'px';
@@ -384,6 +395,7 @@
             sidebarButton.hidden = true;
             cockpitButton.hidden = true;
             pipButton.hidden = true;
+            exoButton.hidden = true;
         } else if (host) {
             host.remove();
         }

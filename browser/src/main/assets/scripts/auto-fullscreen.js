@@ -164,7 +164,7 @@
                 root.__aabFullscreenUserExit = false;
             }
             const result = original.apply(this, arguments);
-            if (activated) enter(video);
+            if (activated && !root.__aabFullscreenExitGesture) enter(video);
             return result;
         };
         wrapped.__aabAutoFullscreen = true;
