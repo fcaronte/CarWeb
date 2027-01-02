@@ -1,2 +1,3 @@
 • YouTube in ExoPlayer: optimized stream loading with chunked requests, seek handling and retries with refreshed URLs after errors.
 • Volume boost: aligned the volume between YouTube in the browser and ExoPlayer while keeping the value selected in Settings unchanged.
+• ExoPlayer: added a seek bar for quickly navigating through the video.
