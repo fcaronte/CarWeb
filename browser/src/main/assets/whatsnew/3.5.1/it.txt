@@ -1,0 +1,2 @@
+• YouTube in ExoPlayer: ottimizzato il caricamento dei flussi con richieste a blocchi, gestione dei seek e nuovi tentativi con URL aggiornati in caso di errore.
+• Boost volume: allineato il volume tra il player YouTube nel browser e ExoPlayer, mantenendo invariato il valore scelto nelle Impostazioni.
